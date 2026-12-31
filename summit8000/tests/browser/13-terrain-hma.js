@@ -91,7 +91,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     const drawn = ev.mesh?.software ? /drawn from every 6th grid point, about 94 m apart/ : /drawn from every 4th grid point, about 63 m apart/;
     check('Everest / Live: the opened caption says how coarse the drawn surface is and that figures use the full 16 m grid',
       drawn.test(list) && /worked out on the full 16 m grid, not on the drawn surface/.test(list), (list.match(/The surface in this picture[^.]*\./) ?? [''])[0]);
-    check('Everest / Live: the summit note uses the fine grid\u2019s high point', /reads 8,839 m, 35 m from the listed position/.test(list), (list.match(/Summit height:[^.]*\./) ?? [''])[0]);
+    check('Everest / Live: the summit note uses the fine grid\u2019s high point', /reads 8,839 m \(10 m lower\)/.test(list), (list.match(/Summit height:[^.]*\./) ?? [''])[0]);
     await page.locator('#view .tv__caption summary').click();
 
     // ---- Everest, Hazards ----
@@ -244,7 +244,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
       /Browser preview built from 16 m elevation data \(NASA High Mountain Asia 8 m data, gaps filled from the 30 m model\)/.test(v3) && !/built from 30 m elevation data/.test(v3));
     const v3All = await words(page);
     check('Everest / 3D view: the limits of the view say how coarse the drawn surface is', drawn.test(v3All) && /worked out on the full 16 m grid, not on the drawn surface/.test(v3All));
-    check('Everest / 3D view: the summit note uses the fine grid\u2019s high point', /reads 8,839 m, 35 m from the listed position \(10 m lower\)/.test(await text(page, '#view .v3d__summit-height')));
+    check('Everest / 3D view: the summit note uses the fine grid\u2019s high point', /reads 8,839 m \(10 m lower\)/.test(await text(page, '#view .v3d__summit-height')));
     const px3 = await canvasPixels(page);
     check('Everest / 3D view: the canvas is drawn and not blank', px3 && px3.variance > 200, px3 ? `variance ${px3.variance.toFixed(0)}` : 'no canvas');
     // Line of sight from Camp 2 to the summit, and what the view says of the model it used.
@@ -359,14 +359,14 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     check('K2 / Live: the notes are K2\u2019s own: its shift, its fill share, its join figures, its vertical spread, both credits, its summit figure',
       /shifted by one constant, \+20\.51 m/.test(listK2) && /Gap filling: 15% of the grid nodes are not measured 8 m data/.test(listK2) && /182\.6 m at most/.test(listK2)
         && /differs by 12\.7 m between the lowest and the highest square/.test(listK2) && /Citation: Shean, D\. \(2017\)/.test(listK2) && /Attribution: produced using Copernicus WorldDEM-30/.test(listK2)
-        && /reads 8,606 m, 109 m from the listed position/.test(listK2) && !/25\.35|263\.9|Measured on this peak|differ by 109\.3 m/.test(listK2) && /differ by 79\.1 m or less at 95% of them/.test(listK2), (listK2.match(/Gap filling:.{0,160}/) ?? [''])[0]);
+        && /reads 8,606 m \(5 m lower\)/.test(listK2) && !/25\.35|263\.9|Measured on this peak|differ by 109\.3 m/.test(listK2) && /differ by 79\.1 m or less at 95% of them/.test(listK2), (listK2.match(/Gap filling:.{0,160}/) ?? [''])[0]);
     await page.locator('#view .tv__caption summary').click();
     await goView(page, 'hazards');
     await page.waitForFunction(() => /\d of [\d,]+ sampled cells/.test(document.querySelector('#view .hz')?.textContent ?? ''), null, { timeout: 60000 });
     const hzK2 = await words(page);
     check('K2 / Hazards: basis, table header and profile name the 16 m grid averaged to 30 m cells, with K2\u2019s own join figures and no Everest sentence',
       /geometry-only, 16 m terrain averaged to 30 m cells/i.test(hzK2) && /Geometry-derived \u00b7 16 m terrain averaged to 30 m cells/i.test(hzK2)
-        && /Profile along straight lines between waypoints, not the route \u00b7 16 m terrain/i.test(hzK2) && /182\.6 m at most/.test(hzK2) && /one constant \(\+20\.51 m\)/.test(hzK2)
+        && /Profile along the mapped line and straight lines between waypoints \u00b7 16 m terrain/i.test(hzK2) && /182\.6 m at most/.test(hzK2) && /one constant \(\+20\.51 m\)/.test(hzK2)
         && /km of the line is on terrain that is not measured 8 m data \(filled from the 30 m model, or altered\); the allowance there is \u00b193 m/.test(hzK2)
         && !/five sections above about 8,300 m|Hillary Step/.test(hzK2), (hzK2.match(/Elevation allowance[^.]*\.[^.]*\./) ?? [''])[0]);
     const strayK2 = await strayValues(page);
@@ -425,7 +425,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
       if (id === 'manaslu') {
         await page.locator('#view .tv__caption summary').click();
         const list = await text(page, '#view .tv__caption ul:not(.tv__wplist)');
-        check('manaslu: the summit note says the top is 30 m data', /reads 8,037 m, 119 m from the listed position.*the top of this peak is not measured 8 m data: it is 30 m data \(Copernicus GLO-30\), shifted by about \u22128 m/.test(list), (list.match(/Summit height:.{0,330}/) ?? [''])[0]);
+        check('manaslu: the summit note says the top is 30 m data', /reads 8,037 m \(.*the top of this peak is not measured 8 m data: it is 30 m data \(Copernicus GLO-30\), shifted by about \u22128 m/.test(list), (list.match(/Summit height:.{0,330}/) ?? [''])[0]);
         check('manaslu: the allowance note says the summit check rests on filled terrain', /the summit position or the high point beside it is filled terrain, so this check rests on the 30 m model\u2019s surface/.test(list));
         await page.locator('#view .tv__caption summary').click();
       }
@@ -561,7 +561,7 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
     await goView(page, 'view3d');
     await settle(page, 600);
     check('fallback / 3D view: the note is shown and the summit note uses the 30 m high point',
-      await page.locator('#view .v3d__terrain-note').isVisible() && /reads 8,738 m, 97 m from the listed position/.test(await text(page, '#view .v3d__summit-height')));
+      await page.locator('#view .v3d__terrain-note').isVisible() && /reads 8,737 m \(112 m lower\)/.test(await text(page, '#view .v3d__summit-height')));
     // The connection comes back: choosing the peak again tries the finer file again.
     await page.unroute('**/terrain/hma/everest.bin');
     await goView(page, 'live');

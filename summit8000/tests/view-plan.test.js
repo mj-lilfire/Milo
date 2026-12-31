@@ -18,6 +18,8 @@ const manaslu = routeOf('manaslu-ne-face');
 //   choOyuNoOffset: no utcOffsetMinutes and no utcOffsetBasis. Every shipped route now states one.
 const choOyuSingleFigure = {
   ...choOyu,
+  // Made-up heights where the route file has none, so that the running figures can be compared.
+  waypoints: choOyu.waypoints.map((w, i) => (w.altM ? w : { ...w, altM: { min: 6000 + i * 500, max: 6000 + i * 500, typical: 6000 + i * 500 } })),
   sections: choOyu.sections.map((s) => (s.id === 'c3-to-summit' ? { ...s, hoursUp: { min: 6, max: 6 } } : s)),
 };
 const choOyuNoOffset = (() => { const { utcOffsetMinutes, utcOffsetBasis, ...rest } = choOyu; return rest; })();
@@ -106,8 +108,9 @@ test('editing the itinerary takes the template label off; a note alone does not'
 test('problems carry form names for nights, members and bottles', () => {
   let plan = L.newPlan(everest, peakOf(everest));
   plan = L.setOxygen(plan, 0, {}, everest);
-  ok(plan, everest);
-  assert.deepEqual(plan.team[0].oxygen, { bottles: [{ litres: 1200 }], flowLpmClimb: 0, flowLpmSleep: 0, startAtWaypointId: 'c4' });
+  // The form starts empty and the plan asks for each entry.
+  assert.deepEqual(plan.team[0].oxygen, { bottles: [{ litres: null }], flowLpmClimb: null, flowLpmSleep: null, startAtWaypointId: 'c4' });
+  assert.deepEqual(L.describeProblems(plan, everest).map((p) => p.path), ['team[0].oxygen.bottles[0].litres', 'team[0].oxygen.flowLpmClimb', 'team[0].oxygen.flowLpmSleep']);
   plan = L.addBottle(plan, 0);
   plan = L.setBottle(plan, 0, 1, null);
   plan = L.setMember(plan, 0, { residenceAltM: null, label: 'Lead guide' });
@@ -216,11 +219,11 @@ test('night rows group members who share a finding and keep the first night apar
   assert.equal(rows[0].unchecked[0].who, 'Climber B');
   const jump = rows[1];
   assert.equal(jump.sleepName, 'Camp 3');
-  assert.equal(jump.gainText, '+1,836 m');
+  assert.equal(jump.gainText, '+1,798 m');
   assert.equal(jump.findings.length, 1);
   assert.equal(jump.findings[0].who, 'All members');
   assert.equal(jump.findings[0].rule, 'gain-over-500-above-3000');
-  assert.match(jump.findings[0].detail, /up 1836 m to 7200 m/);
+  assert.match(jump.findings[0].detail, /up 1798 m to 7162 m/);
   assert.equal(rows[3].findings.length, 0);
   assert.equal(rows[17].isSummitDay, true);
   assert.equal(rows[17].highName, 'Summit');
@@ -417,7 +420,7 @@ test('a route without a stated offset starts on the top-bar convention, said to 
 
 test('compareRows names why a side has no figure instead of "no sourced value"', () => {
   const peak = peakOf(everest);
-  const a = L.setOxygen(L.newPlan(everest, peak), 0, { flowLpmClimb: 2 }, everest);
+  const a = L.setOxygen(L.newPlan(everest, peak), 0, { bottles: [{ litres: 1200 }], flowLpmClimb: 2, flowLpmSleep: 0 }, everest);
   let b = L.setPush(L.newPlan(everest, peak), everest, null);
   b = { ...b, team: [{ ...b.team[0], id: 'zz', label: 'Other person' }] };
   const c = L.compareRows(simulatePlan(a, { route: everest, peak }), simulatePlan(b, { route: everest, peak }));

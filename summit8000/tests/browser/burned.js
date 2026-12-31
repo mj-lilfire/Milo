@@ -19,6 +19,9 @@ export const burned = (page, { b64, type, at = 0, routeOn = true }) => page.eval
   } else { img = await createImageBitmap(blob); w = img.width; h = img.height; }
   const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };
   const g = mk(); g.drawImage(img, 0, 0, w, h);
+  // On a busy machine "seeked" can come before the frame is there to draw: the canvas then stays transparent (seen once in
+  // 144 videos, right 0.4 s later). Drawn again until there is a frame; a frame that is really black is opaque and fails.
+  for (let i = 0; i < 40 && g.getImageData(0, 0, 1, 1).data[3] === 0; i++) { await new Promise((r) => { setTimeout(r, 50); }); g.drawImage(img, 0, 0, w, h); }
   const words = f.video.wordsFor(on), cap = C.layoutCaption(g, w, h, words), got = g.getImageData(0, 0, w, h).data;
   const lin = (v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }, lum = (k) => 0.2126 * lin(got[k]) + 0.7152 * lin(got[k + 1]) + 0.0722 * lin(got[k + 2]);
   const look = (it, text) => {

@@ -24,6 +24,7 @@
    "c1",
    "c2"
   ],
+  "approximate": true,
   "hidden": {
    "strength": 0.35
   },
@@ -31,7 +32,10 @@
    "c1": 5000,
    "c2": 5700
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "side": {
+   "summit": "above"
+  }
  },
  "captions": [
   {
@@ -45,26 +49,37 @@
    "kind": "note",
    "start": 16.5,
    "end": 36.699999999999996,
-   "text": "Upper route not shown:\nno reliable position found.\nRoute match is our inference.\nNot for navigation.",
+   "text": "Solid: OpenStreetMap, our match.\nDashed: approximate, not mapped.\nGap: position not certain.\nNot for navigation.",
    "y": 0.5807,
    "size": 28,
    "with_line": true,
-   "x": 0.6144
+   "x": 0.6468
   },
   {
    "kind": "faint",
    "start": 16.5,
    "end": 36.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.5464,
-   "x": 0.5
+   "y": 0.4796,
+   "x": 0.4532
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors.\n3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors.\nDashed line: our approximation. 3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
    "start": 36.949999999999996,
    "end": 40.6,
    "y": 0.5539
+  }
+ ],
+ "neighbours": [
+  {
+   "name": "Manaslu",
+   "lat": 28.5499829,
+   "lon": 84.5597284,
+   "m": 8163,
+   "passing": true,
+   "source": "data/peaks.json: position from OpenStreetMap, 8,163 m",
+   "apart": 0.34
   }
  ]
 }

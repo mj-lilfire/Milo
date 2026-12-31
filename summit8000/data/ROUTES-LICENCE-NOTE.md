@@ -26,7 +26,9 @@ On a route:
 
 | Field | From OpenStreetMap |
 |---|---|
-| `routeLine.points` | always: the vertices of the named ways, in order, not resampled |
+| `routeLine.points` | always: the vertices of the named ways, in order, not resampled. A stretch in `routeLine.shared` may start or end at a cut between two vertices |
+| `routeLine.made` | `ways[].tags` are the ways' own tags as read; `words`, `short` and `flying` are this project's plain words for them |
+| `routeLine.shared` | says which points come from the line stored under another route (`from`), and why. The points are OpenStreetMap's, under the same licence and credit; `words` and `reason` are this project's, and quote Wikipedia (CC BY-SA 4.0). Entries are in `data/shared-stretches.json`; today Lhotse only, above Camp 3 |
 | `routeLine.breaksAfter` | this project's note of where two stored ways are not joined; the ways themselves are OpenStreetMap's |
 | `routeLine.osmWayIds`, `routeLine.osmRelationId`, `routeLine.source` | always |
 
@@ -41,8 +43,19 @@ Each of these objects carries its own `attribution` text, and the object id and 
 - A `positionSource` with `kind: "wikipedia"` (Everest South Base Camp, on two routes) is a
   coordinate read on a Wikipedia page, licensed CC BY-SA 4.0; the page and revision are in
   the object.
-- The three summit waypoints with a `positionCrossCheck` and no `positionSource` (Annapurna,
-  Broad Peak, Gasherbrum I) keep the peak position from `data/peaks.json`.
+- Three summits (Makalu, Cho Oyu, Shishapangma) stand at the point in the infobox of the
+  mountain's Wikipedia article: `positionSource` with `kind: "wikipedia-infobox"`, CC BY-SA 4.0.
+  Their `positionCrossCheck` is the OpenStreetMap node. Broad Peak (`kind: "earlier-point"`) keeps
+  the point it had, 27 m from the figure in Wikipedia's list of highest mountains, with the node as
+  its `positionCrossCheck`. The other ten stand at the node.
+
+## The summit files
+
+`data/summit-sources.json` holds what OpenStreetMap (ODbL: `osm`, `otherTops`) and Wikipedia
+(CC BY-SA 4.0: `wikipedia`, `list`, `also`) give for each summit. `tools/build_summits.mjs` writes the
+summit waypoints, `summit`, `coordsBasis` and `coordsVerified` in `data/peaks.json` from it, so
+those fields carry the same two credits. `lat` and `lon` of a peak are the centre of its terrain
+tile, not the summit.
 
 ## What "sourced" means here
 

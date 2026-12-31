@@ -434,7 +434,8 @@ test('progressFor: fixes the feed marks invalid are ignored and counted', () => 
 });
 
 test('progressFor: altitude wobble on a parked member does not read as climbing', () => {
-  const parked = progressFor([fix(0, -2, 7920), fix(10, -2, 7930)], route, { now: t(11) });
+  const anyHeight = { heightMisfitM: Infinity, heightMisfitLinkM: Infinity }; // the heights here are made up: only their change matters
+  const parked = progressFor([fix(0, -2, 7920), fix(10, -2, 7930)], route, { ...anyHeight, now: t(11) });
   assert.equal(parked.state, 'stationary');
   assert.equal(parked.stateBasis, 'within-noise-allowance');
   near(parked.verticalRateMph, 60);
@@ -443,19 +444,19 @@ test('progressFor: altitude wobble on a parked member does not read as climbing'
   near(parked.minDetectableVerticalRateMph, 180);
   assert.equal(parked.noiseAllowance.verified, false);
   for (const amp of [5, 10]) {
-    const wobble = progressFor([fix(0, -2, 7920), fix(10, -2, 7920 + amp), fix(20, -2, 7920 - amp), fix(30, -2, 7920 + amp)], route, { now: t(31) });
+    const wobble = progressFor([fix(0, -2, 7920), fix(10, -2, 7920 + amp), fix(20, -2, 7920 - amp), fix(30, -2, 7920 + amp)], route, { ...anyHeight, now: t(31) });
     assert.equal(wobble.state, 'stationary', `+-${amp} m`);
   }
   // horizontal jitter of a few metres along the route is not movement either
-  assert.equal(progressFor([fix(0, -2, 7920), fix(10, -1.99, 7920)], route, { now: t(11) }).state, 'stationary');
+  assert.equal(progressFor([fix(0, -2, 7920), fix(10, -1.99, 7920)], route, { ...anyHeight, now: t(11) }).state, 'stationary');
   // a change beyond the allowance still decides, and the allowance is the caller's to set
-  const moving = progressFor([fix(0, -2, 7000), fix(10, -1.9, 7050)], route, { now: t(11) });
+  const moving = progressFor([fix(0, -2, 7000), fix(10, -1.9, 7050)], route, { ...anyHeight, now: t(11) });
   assert.equal(moving.state, 'ascending');
   assert.equal(moving.stateBasis, 'vertical-rate');
-  assert.equal(progressFor([fix(0, -2, 7920), fix(10, -2, 7930)], route, { now: t(11), verticalNoiseM: 2 }).state, 'ascending');
+  assert.equal(progressFor([fix(0, -2, 7920), fix(10, -2, 7930)], route, { ...anyHeight, now: t(11), verticalNoiseM: 2 }).state, 'ascending');
   // two fixes seconds apart are too short a span to decide anything
   const burst = [{ ...fix(0, -2, 7000), time: '2027-05-20T00:00:00Z' }, { ...fix(0, -1.9, 7100), time: '2027-05-20T00:00:05Z' }];
-  const b = progressFor(burst, route, { now: t(1) });
+  const b = progressFor(burst, route, { ...anyHeight, now: t(1) });
   assert.equal(b.state, 'unknown');
   assert.equal(b.stateBasis, 'insufficient-data');
 });
@@ -618,7 +619,7 @@ test('progressFor: the long span does not turn wobble or an earlier move into mo
   const wobble = Array.from({ length: 13 }, (_, i) => fix(i * 10, -2, 7000 + (i % 2 ? 10 : -10)));
   const w = progressFor(wobble, route, { now: t(121) });
   assert.equal(w.state, 'stationary');
-  assert.equal(w.stateBasis, 'within-noise-allowance');
+  assert.equal(w.stateBasis, 'no-movement');
   assert.equal(w.longSpan, null);
   // a drift that stays inside the allowance over the whole two hours
   const drift = Array.from({ length: 13 }, (_, i) => fix(i * 10, -2, 7000 + i * 2));

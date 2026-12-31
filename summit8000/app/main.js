@@ -5,17 +5,20 @@
 
 import { store, DEFAULT_LAYERS, routePatch } from './store.js';
 import { buildSampleScenario, localTimeFor } from './scenario.js';
-import { el, clear, fill, errorPanel, fmtClock, fmtDate, fmtNum, FAR_DATE_DAYS } from './ui.js';
+import { readOwn, withOwn } from './own-team.js';
+import { createAlertBar } from './alertbar.js';
+import { el, clear, fill, errorPanel, fmtClock, fmtDate, fmtDayNear, fmtNum, FAR_DATE_DAYS } from './ui.js';
 import { readEmbedMode, createAutoTransport, createBridge, observeViewportRect, hostsReadHazardClass, hostsShowHazardNotes, hostsFly } from './bridge.js';
 import {
   PANEL_PARTS, sourceIdFor, isSceneDriver, toShared, createApplyShared, createScenePublisher,
-  createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear, syncCloudLook, hazardInfo, createHazardRefusals,
+  createEmbeddedView, openingCameraShared, sunForClock, cameraReadout, markerNear, syncCloudLook, hazardInfo, createHazardRefusals, markersScene,
 } from './embed.js';
 import { initReader, initLayout, bindPopover, icon } from './glass.js';
 import { createHostCover } from './hostCover.js';
 import { observeGlassRects } from './glassRects.js';
 import { createTerrainLoader } from './terrainLoader.js';
-import { teamView } from './views/live-logic.js';
+import { teamView, sampleParts, longStillWords, offRouteQuestion, hoursMinutes } from './views/live-logic.js';
+import { sampleOnScreen } from './views/wind-words.js';
 import { viewIdOf, readShare, sharePatch } from './share.js';
 import { routeHazardCells } from './views/hazards-logic.js';
 import * as routes from '../core/routes.js';
@@ -181,6 +184,41 @@ const hostLevels = new Map(); // source -> the peak it has said is open in it, s
 let flightOn = false;
 const hostPeers = () => (bridge?.peers() ?? []).filter((p) => p.role === 'viewer');
 let chosenRoute = null;
+let alertBar = null;
+/** From the bar at the top: the person in Live, on their own route. */
+function openPerson({ routeId, member, kind }) {
+  closeMenus();
+  store.set({ showPerson: { routeId, member, kind } }); // Live takes it when it is there
+  if (embed.mode === 'panel') return;
+  const st = store.get(), live = viewEl.dataset.view === LIVE.id;
+  if (viewEl.dataset.view === GLOBE?.id) { openRoute(routeId).catch(reportFatal); return; }
+  if (!live) location.hash = `#/${LIVE.id}`;
+  if (st.route?.id !== routeId) { dropLink(); selectRoute(routeId).catch(reportFatal); }
+}
+function startAlertBar() {
+  const placementOf = (st) => (!st.terrain && st.scenePlacement?.routeId === st.route.id ? st.scenePlacement : null) ?? routes.routePlacement(st.route, st.peak, st.terrain ?? null);
+  // A time with little room: the day only where it is not the clock's own.
+  const shortTime = (t, routeId) => { const r = dataset.routes[routeId], off = localTimeFor(r, dataset.peaks.find((p) => p.id === r.peakId)).utcOffsetMinutes, now = store.get().now ?? t, day = fmtDayNear(t, now, off); return `${day === fmtDayNear(now, now, off) ? '' : `${day} `}${fmtClock(t, off)}`; };
+  alertBar = createAlertBar({
+    store, embed, storage: ownStorage, routes: () => dataset?.routes ?? null, view: () => (panelPart ? LIVE.id : viewEl.dataset.view),
+    teamOf: (st) => teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now, placement: placementOf(st) }),
+    // Inside a 3D host the host draws the people, from the markers it is sent.
+    sentIds: (st, team) => (embed.embedded ? new Set(markersScene(team, { now: st.now }).markers.map((q) => q.id)) : null),
+    onTerrain: (st) => { const pl = placementOf(st); return (x, y) => (pl?.groundAt ? pl.groundAt(x, y) !== null : Math.hypot(x, y) > 60 ? false : null); },
+    when: (t, routeId) => { const r = dataset.routes[routeId], tz = localTimeFor(r, dataset.peaks.find((p) => p.id === r.peakId)); return `${fmtDayNear(t, store.get().now ?? t, tz.utcOffsetMinutes)} ${fmtClock(t, tz.utcOffsetMinutes)} ${tz.label}`; },
+    at: shortTime,
+    aside: (st, team) => {
+      const nowMs = Date.parse(st.now), clock = (t) => shortTime(t, st.route.id);
+      return {
+        still: team.filter((v) => v.longStill).map((v) => ({ id: v.id, label: v.label, key: v.longStill.since, camp: v.longStill.camp, minutes: v.longStill.minutes, text: longStillWords(v.longStill, clock, nowMs), brief: `${v.longStill.sure ? 'not moving' : 'little or no movement'} since ${v.longStill.atLeast ? 'at least ' : ''}${clock(v.longStill.since)} (${hoursMinutes(v.longStill.minutes)})` })),
+        off: team.filter((v) => !v.sample && offRouteQuestion(v, st.peak)).map((v) => ({ id: v.id, label: v.label, text: offRouteQuestion(v, st.peak, st.peaks), brief: offRouteQuestion(v, st.peak) })),
+      };
+    },
+    // Of docked panels only the one that sends the people knows their tracks, and one voice is enough.
+    speaks: () => embed.mode !== 'panel' || driver, watches: () => embed.mode !== 'panel' || driver,
+    open: openPerson,
+  });
+}
 /** Opens a route in the Live view. The view on screen stays until the terrain is there. */
 async function openRoute(routeId) {
   const token = navToken;
@@ -226,6 +264,7 @@ async function showView(def, { focus = false } = {}) {
     publisher.cover(open);
   }
   document.documentElement.dataset.view = def.id;
+  alertBar?.update();
   document.documentElement.dataset.immersive = String(def.immersive === true && !panelPart);
   closeMenus();
   updateStatus();
@@ -325,7 +364,7 @@ function buildTabs() {
   }
   $('tabwell').append(...nodes, moreBtn);
   $('reader-btn').append(icon('panels'));
-  $('refs-link').append(icon('references'));
+  $('refs-link').append(icon('references'), el('span', { class: 'topbar__refsword' }, 'References'));
   // Where the bar has no room for that link (tablets), it is in the panel menu.
   $('reader-pop').append(el('a', { class: 'pop__refs', href: '#/references' }, icon('references'), 'References'));
   // The menus open only where their button is shown; on a wide screen the same nodes sit in the bar.
@@ -357,16 +396,18 @@ function updateStatus() {
   // The zone is the route's own utcOffsetMinutes (core routeUtcOffsetMinutes) when it has one.
   const tz = st.scenario?.localTime ?? localTimeFor(st.route, st.peak);
   // The date is added once the clock has been moved well away from the scenario's own date.
-  const far = st.scenario?.now && Math.abs(Date.parse(st.now) - Date.parse(st.scenario.now)) > FAR_DATE_DAYS * 86400000;
-  clock.textContent = `${fmtClock(st.now, tz.utcOffsetMinutes)} ${tz.label}${far ? ` \u00b7 ${fmtDate(st.now, tz.utcOffsetMinutes)}` : ''}`;
+  const real = st.clockReal === true;
+  const far = !real && st.scenario?.now && Math.abs(Date.parse(st.now) - Date.parse(st.scenario.now)) > FAR_DATE_DAYS * 86400000;
+  clock.textContent = `${fmtClock(st.now, tz.utcOffsetMinutes)} ${tz.label}${real ? ' \u00b7 time now' : far ? ` \u00b7 ${fmtDate(st.now, tz.utcOffsetMinutes)}` : ''}`;
   // Local time first, UTC beside it.
-  fill(label, el('span', { class: 'topbar__timeword' }, 'Scenario clock \u00b7 '), `${fmtClock(st.now, 0)} UTC`);
-  $('topbar').classList.toggle('is-far', Boolean(far));
-  clock.title = `Scenario clock, ${fmtDate(st.now, tz.utcOffsetMinutes)}, ${tz.name}. Time zone: ${tz.basis}.`;
+  fill(label, el('span', { class: 'topbar__timeword' }, real ? 'Real time \u00b7 ' : 'Scenario clock \u00b7 '), `${fmtClock(st.now, 0)} UTC`);
+  $('topbar').classList.toggle('is-far', Boolean(far) || real);
+  clock.title = `${real ? 'The real time' : 'Scenario clock'}, ${fmtDate(st.now, tz.utcOffsetMinutes)}, ${tz.name}. Time zone: ${tz.basis}.`;
 }
 
 const compass = (deg) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 const offsetText = (xKm, yKm) => `${fmtNum(Math.abs(xKm), 1)} km ${xKm < 0 ? 'W' : 'E'}, ${fmtNum(Math.abs(yKm), 1)} km ${yKm < 0 ? 'S' : 'N'} of the summit`;
+const fromSummit = (p, peak) => { const s = routes.summitKm(peak); return offsetText(p.xKm - s.x, p.yKm - s.y); };
 
 // Whether a 3D host is there, and what it last told this page (its camera, a click on its terrain).
 function updateHostStatus() {
@@ -386,7 +427,7 @@ function updateHostStatus() {
   const cam = cameraReadout(st.camera);
   if (cam) bits.push(`Camera ${fmtNum(cam.altM)} m, looking ${compass(cam.bearingDeg)}`);
   const p = st.hostPick;
-  if (p) bits.push(`Host pick ${fmtNum(p.altM)} m, ${offsetText(p.xKm, p.yKm)}`);
+  if (p) bits.push(`Host pick ${fmtNum(p.altM)} m, ${fromSummit(p, st.peak)}`);
   out.hidden = bits.length === 0;
   out.textContent = bits.join(' \u00b7 ');
   out.title = `${bits.join('; ')}. As reported by the 3D host; the picked height is the host\u2019s, with no range.`;
@@ -413,8 +454,18 @@ async function selectRoute(routeId, opts = {}) {
   if (!keep) unmountActive();
   // Log entries, imported fixes, the clock and a loaded forecast stay with their route; the
   // wind threshold stays with the user. Nothing typed is discarded by looking elsewhere.
-  const patch = routePatch(store.get(), { route, peak, terrain: terrainObj, buildScenario: () => buildSampleScenario(route, peak) });
-  if (typeof opts.now === 'string') patch.now = opts.now;
+  // What the user entered on this route before, kept in this browser, stands in place of the sample.
+  let kept = { own: null, error: null };
+  const patch = routePatch(store.get(), { route, peak, terrain: terrainObj, buildScenario: () => {
+    const sample = buildSampleScenario(route, peak);
+    kept = readOwn(ownStorage(), route);
+    return kept.own ? withOwn(sample, embed.mode === 'panel' ? { ...kept.own, clock: 'scenario' } : kept.own, route) : sample;
+  } });
+  if (kept.own) patch.sampleData = sampleParts(patch.scenario, patch.weatherSeries).any;
+  patch.ownError = kept.error;
+  patch.clockReal = patch.scenario.realClock === true;
+  if (patch.clockReal) patch.now = new Date().toISOString();
+  if (typeof opts.now === 'string') { patch.now = opts.now; }
   store.set({ ...patch, hostPick: null, hazardScene: null, sunFollowsClock: true, ...(opts.extra ?? {}) });
   fillSelectors();
   if (def && !keep) await showView(def);
@@ -463,6 +514,7 @@ function refreshDriver() {
   const next = isSceneDriver(embed, bridge.sourceId, bridge.peers());
   if (next === driver) return;
   driver = next;
+  alertBar?.update();
   document.documentElement.dataset.sceneDriver = String(driver);
   if (driver) { deriveShared(store.get(), null); publisher.refresh(); }
 }
@@ -573,15 +625,36 @@ function startBridge() {
 
 // ---------- start ----------
 
+const ownStorage = () => { try { return window.localStorage; } catch { return null; } };
+// The real clock, while the user has asked for it. A clock another part of the page has moved
+// (Plan plays a day) is left alone, and goes on when that part has put it back.
+let lastTick = null;
+const TICK_MS = 5000;
+function tick() {
+  const st = store.get();
+  if (!st.clockReal || st.now !== lastTick) return;
+  lastTick = new Date().toISOString();
+  store.set({ now: lastTick });
+}
+
 async function init() {
+  setInterval(tick, TICK_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   buildTabs();
+  startAlertBar();
   if (GLOBE) { const b = $('brand'); b.href = `#/${GLOBE.id}`; b.setAttribute('aria-label', 'Summit 8000: all peaks on the globe'); b.title = 'All peaks on the globe'; b.prepend(icon('peaks', 17)); }
   if (!panelPart && !viewFromHash()) history.replaceState(null, '', `#/${START.id}`);
   // The globe is shown at once; the routes load behind it.
   if (viewFromHash()?.start) showView(GLOBE);
   window.addEventListener('hashchange', onHashChange);
   store.subscribe((st, prev) => {
-    if (st.now !== prev.now || st.sampleData !== prev.sampleData || st.scenario !== prev.scenario) updateStatus();
+    if (st.clockReal && (!prev.clockReal || st.route !== prev.route)) lastTick = st.now;
+    // One flag for the whole screen, worked out here whatever changed the team, the forecast or the limit.
+    if (st.scenario !== prev.scenario || st.weatherSeries !== prev.weatherSeries || st.thresholdKmh !== prev.thresholdKmh || st.thresholdIsSample !== prev.thresholdIsSample || st.sampleData !== prev.sampleData) {
+      const sample = sampleOnScreen(st);
+      if (st.scenario && sample !== st.sampleData) { store.set({ sampleData: sample }); return; }
+    }
+    if (st.clockReal !== prev.clockReal || st.now !== prev.now || st.sampleData !== prev.sampleData || st.scenario !== prev.scenario) updateStatus();
   });
   $('peak-select').addEventListener('change', (e) => {
     if (e.target.value === ALL_PEAKS) { e.target.value = store.get().peak.id; closeMenus(); location.hash = `#/${GLOBE.id}`; return; }

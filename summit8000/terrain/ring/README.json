@@ -1,0 +1,10 @@
+{
+ "what": "Distant ground out to 150 km round each mountain, for checking film titles and skylines only. Scenery: not for routes, hazard or line of sight.",
+ "nodes": 601,
+ "stepKm": 0.5,
+ "halfKm": 150,
+ "heights": "metres = 8 * value - 2500, after undoing two differences (rows, then columns)",
+ "curvature": "already lowered by d^2 / (2 x 6371 km), as in the PC scene (unreal/Tools/outer_terrain.py)",
+ "source": "Copernicus DEM GLO-90, AWS Open Data",
+ "attribution": "produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+}

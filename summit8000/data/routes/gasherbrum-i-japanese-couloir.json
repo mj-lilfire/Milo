@@ -19,7 +19,7 @@
       "altM": {
         "min": 5000,
         "max": 5300,
-        "typical": 5100
+        "typical": 5000
       },
       "positionVerified": false,
       "positionDerived": {
@@ -92,15 +92,15 @@
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 35.7242,
-      "lon": 76.6967,
+      "lat": 35.7246797,
+      "lon": 76.697623,
       "altM": {
         "min": 8068,
         "max": 8080,
         "typical": 8080
       },
-      "positionVerified": true,
-      "positionCrossCheck": {
+      "positionVerified": false,
+      "positionSource": {
         "kind": "osm-node",
         "osmId": "node/271971145",
         "url": "https://www.openstreetmap.org/node/271971145",
@@ -139,11 +139,9 @@
         },
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
-        "lat": 35.7246797,
-        "lon": 76.697623,
-        "distanceM": 99,
-        "note": "Research status \"sourced\". The route position was already marked verified and is kept; this object is recorded as a cross-check only. Checker (independent reader, same GLO-30 grid): cited OSM object re-read in the cached map response; coordinates, tags, version and timestamp match exactly; terrain height recomputed and agrees within 1 m. natural=peak, name:en=Gasherbrum I, ele=8080, v22. en.wikipedia raw text re-fetched: 35 43 28 N 76 41 47 E = 35.72444, 76.69639. Terrain is the same at both points; cross-check only, no reason to move a positionVerified=true summit."
-      }
+        "note": "OSM natural=peak node Gasherbrum I, ele=8080."
+      },
+      "positionCaveat": "Other sources put the summit elsewhere: Wikipedia’s article and its list of highest mountains 115 m away, a table in Wikipedia’s article on the Gasherbrum group 99 m away. So this position is not marked verified."
     }
   ],
   "sections": [
@@ -182,7 +180,7 @@
         {
           "type": "crevasse",
           "severity": 2,
-          "note": "Crevassed glacier towards the Gasherbrum La, with more crevasses in recent years, especially near the col where the glacier breaks and steepens; parties rope up and cross at night or early morning. A crevasse-fall death between Camp 1 and Camp 2 is recorded (2007 or 2008), and a 2015 summiter fell into a crevasse just before Camp 1 on a late-day descent."
+          "note": "Crevassed glacier towards the Gasherbrum La, with more crevasses than before, most of them close to the col, where the ice is broken and steeper; parties rope up and cross at night or early morning. A crevasse-fall death between Camp 1 and Camp 2 is recorded (2007 or 2008), and a 2015 summiter fell into a crevasse just before Camp 1 on a late-day descent."
         }
       ],
       "hoursUp": null,
@@ -227,7 +225,7 @@
         {
           "type": "exposure",
           "severity": 3,
-          "note": "Snow slopes steepen to 50-55 degrees just below the summit ridge; the ridge itself is knife-sharp and corniced with a drop on both sides. Deep snow makes for a very long day when there is no trail. Usually no fixed rope above Camp 3."
+          "note": "Snow slopes steepen to 50-55 degrees just below the summit ridge; the ridge itself is very narrow, has cornices and drops away on both sides. Deep snow makes for a very long day when there is no trail. Usually no fixed rope above Camp 3."
         },
         {
           "type": "altitude",
@@ -280,21 +278,23 @@
     "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 5 waypoints: 1 sourced, 0 sourced but inconsistent with the listed altitude, 2 derived on a mapped line, 2 not found (1 of these already marked verified and kept where they were, with the mapped object recorded as a cross-check). Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, and the proposals listed in verification.notApplied were not written to this file",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added or reworded on 2026-12-29",
-    "summit-coords-verified: summit lat/lon read at source on 8000ers.com (35 43 27 N, 76 41 48 E = 35.7242, 76.6967), so the summit waypoint has positionVerified true; every other waypoint stays false. This is agreement with a published arc-second figure only: the GLO-30 ambiguity between two high points (peaks.json coordsFlag) is not resolved by any source",
+    "summit-coords-verified: [superseded 2026-12-30: describes the position before that date and rests on pages that are no longer used; see summit-marker] summit lat/lon read at source on 8000ers.com (35 43 27 N, 76 41 48 E = 35.7242, 76.6967), so the summit waypoint has positionVerified true; every other waypoint stays false. This is agreement with a published arc-second figure only: the GLO-30 ambiguity between two high points (peaks.json coordsFlag) is not resolved by any source",
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
     "shared-nodes: Base Camp, the icefall and Camp 1 are shared between the Gasherbrum I and II routes (same waypoint ids and positions in both files). The icefall hazard severity differs between the two files: 2 here and 3 in the Gasherbrum II file. The Gasherbrum II re-check supported a rewrite of the shared section with severity 3; the Gasherbrum I re-check reworded the notes and proposed no severity (it remarks that 2 looks low). Severity is editorial in both.",
     "max-only-timing: Base Camp to Camp 1 takes several hours and up to 7 h before acclimatisation; no lower figure is sourced, so hoursUp is null",
     "c3-altitude: pages read give Camp 3 at 7,000 m (top of the rock spur) or 7,100 m (shoulder) and the couloir top at 7,050 m; 7,400-7,500 m was read only as an optional Camp 4 bivouac. The 7,200/7,500 m Camp 3 figures and the ~700 m couloir height were not found at source.",
     "c2-altitude: operators give 6,400-6,500 m; the Gasherbrum La reference point is about 6,600 m, about 1 h beyond the camp",
     "elevation-variant: 8,080 m on 8000ers.com, Wikipedia and most pages read; 8,068 m on Alan Arnette's 8000ers page, one ExplorersWeb report (2021) and one Wikipedia table; 8,086 m in the title of the 2012 AAJ winter-ascent article",
-    "base-camp-altitude: 5,000 m in both ExplorersWeb climber's guides (read at source); 5,100 m in one winter 2011 report, kept as the typical value on that single report; 5,300 m is an operator figure not found at source",
+    "base-camp-altitude: 5,000 m in both ExplorersWeb climber's guides (read at source) and the typical value; 5,100 m in one winter 2011 report; 5,300 m is an operator figure not found at source",
     "gap: summit-day duration and current ascent and death totals were not found for Gasherbrum I (a proposed totals flag was rejected at re-check; see accident-pattern for the death list read)",
     "season-2026 [read at source]: sources conflict. ExplorersWeb (3 Aug 2026) reports a five-person summit on 1 August 2026 and a possible earlier two-person no-oxygen ascent; Alan Arnette's season wrap-up (22 Aug 2026) says no one summited Gasherbrum I. The ExplorersWeb report names the summiters and is the stronger page.",
     "couloir-angle-moved: the 50-55 degree figure was read at source only for the slopes above Camp 3 just below the summit ridge, not for the Japanese Couloir; no angle or vertical height for the couloir was found on any page read",
     "fixed-rope-varies: depending on the year the route may be entirely fixed or have no ropes; in 2015 and 2023 there was no fixed rope above Camp 3, and in 2022 the couloir was reported as bare ice and windswept snow",
     "accident-pattern: the Wikipedia list (34 deaths, 1977 to August 2013, causes mostly uncited) breaks down as disappeared 11, avalanche 10, fall 9, crevasse fall 1, rockfall 1, illness 2. Multi-death events: avalanches on 29 July 1987 (4) and 1 August 1998 (4); three missing in winter on 9 March 2012 on a south-side route; three missing on descent after summiting on 21-22 July 2013. No death after 2013 appears on the pages read.",
     "glacier-timing: cross the Base Camp to Camp 2 glacier sections at night or early morning; late-day descents on weakened snow bridges have caused crevasse falls, and one summiter advises overnighting at Camp 2 on the way down to cross early",
-    "summit-coords-variant: the Wikipedia Gasherbrum table gives the same value as 8000ers.com; the Wikipedia Gasherbrum I infobox gives 35 43 28 N, 76 41 47 E, within one arc-second"
+    "summit-coords-variant: [superseded 2026-12-30: describes the position before that date and rests on pages that are no longer used; see summit-marker] the Wikipedia Gasherbrum table gives the same value as 8000ers.com; the Wikipedia Gasherbrum I infobox gives 35 43 28 N, 76 41 47 E, within one arc-second",
+    "camp-heights-2026-12-30: Base Camp typical 5,000 m (was 5,100; now from https://explorersweb.com/gasherbrum-i-a-climbers-guide/). The range is unchanged. The position is a junction of two mapped paths, not a height match, so it does not move.",
+    "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/271971145). Everything was read on 30 December 2026. OpenStreetMap: node/271971145, 35.7246797, 76.697623. Wikipedia’s article: 35°43′28″N 76°41′47″E, 115 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 35°43′28″N 76°41′47″E, 115 m from OpenStreetMap’s point and 0 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. A table in Wikipedia’s article on the Gasherbrum group: 35°43′27″N 76°41′48″E, 99 m from OpenStreetMap’s point and 39 m from the article’s. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/gasherbrum-i.json) the ground reads 8,012 m at OpenStreetMap’s point and 7,993 m at Wikipedia’s; the highest ground within 1 km reads 8,013 m, 14 m from the first and 127 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 99 m from the marker, and say nothing about the summit."
   ],
   "verification": {
     "date": "2026-12-29",
@@ -332,6 +332,26 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Single untagged OSM highway=path up the South Gasherbrum Glacier from the junction with the Concordia approach path (terrain 5040 m) to terrain 6058 m in the upper cwm. Covers base camp to Camp 1 only; shared with Gasherbrum II. Nothing is mapped on the Japanese Couloir.",
+    "made": {
+      "words": "The line is a path on OpenStreetMap, coarse, with 24 points in 8.8 km; it has no name or purpose there, so calling it this route is our reading of where it runs. How it was drawn is not stated.",
+      "short": "Coarse unnamed path, taken to be this route.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 23,
+          "kind": "path",
+          "flying": "A coarse, unnamed path; taken to be this route.",
+          "ways": [
+            {
+              "osmId": "way/1234843722",
+              "tags": {
+                "highway": "path"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "points": [
       [35.7351219, 76.6723609],
       [35.7333627, 76.6665888],

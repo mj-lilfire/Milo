@@ -15,12 +15,28 @@ def gap(name, width, shape, near=.5):
     for c, q in zip(name[:-1], w): x += q; g.append(x + tr / 2); x += tr
     g = np.array([.5 + width * (q / tot - .5) for q, c, e in zip(g, name, name[1:])]); return float(g[np.abs(g - near).argmin()])
 
+MAP_TAGS = {  # what the map itself says about each solid line, from our copies of 30 December 2026
+ "k2-abruzzi": "Base Camp to Advanced Base Camp, 4.1 km: no source given. From Advanced Base Camp to Camp 1, the last 1.3 km (way 896493445), the mapper tagged the position as estimated (location=estimated). The points are about 260 m apart, so it is a coarse line. Support for the dashed line, which stays our own estimate: (1) a route drawing on a photograph from Concordia, K2 south routes.svg on Wikimedia Commons, photograph by User:Kogo, drawn on by User:Alexparent, GFDL. Matched to our ground from the same spot, its Abruzzi line and ours are within about 30 m between 6,400 and 7,200 m, and within about 115 m on the skyline from there to 8,500 m, as seen across the view. Near Camp 1, from 6,000 to 6,200 m, the drawn route lies about 170 to 280 m further west than ours. (2) K2-above-Bottleneck.jpg by Rolf Zemp, CC BY-SA 3.0 or GFDL, shows a track along the foot of the ice wall. (3) K2 - bottleneck.jpg by Adha65, CC BY-SA 3.0, shows a climber in the gully below it. The agreement is across the view only: one photograph says nothing about depth. None of the three measures a position",
+ "manaslu-ne-face": "tagged trail_visibility=no. The mapper names a trip report as a description of the climb; how the line was drawn is not stated. Not marked as estimated. Points are typically 140 m apart",
+ "everest-south-col": "mapper's note: there is no path; the main route follows the Strava heatmap of 2022 to 2023. The first way above Base Camp says only that it comes from Strava (as read from the web session's raw copies)",
+ "everest-north-col": "source given as recorded activities (2bulu, Strava heatmap), except the first 15 points above Base Camp, which give none (as read from the web session's raw copies). One gap of 118 m in the map is left open",
+ "lhotse-west-face": "the Everest South Col line. Mapper's note: there is no path; the main route follows the Strava heatmap of 2022 to 2023. The first way above Base Camp says only that it comes from Strava (as read from the web session's raw copies). Where the two routes part is disputed: Wikipedia and a climber's accounts say after the Yellow Band above Camp 3, one ExplorersWeb article says Camp 3 and another Camp 4. The Yellow Band is the best supported and is what we draw",
+ "broad-peak-west-face": "a plain path with no name, source or purpose. Ten points over 4.6 km, up to 900 m apart: very coarse. That it is the normal route is our reading of its ends",
+ "gasherbrum-i-japanese-couloir": "a plain path with no name or source, up the glacier to Camp 1. Points up to 760 m apart: coarse",
+ "gasherbrum-ii-sw-ridge": "a plain path with no name or source, up the glacier to Camp 1. Points up to 760 m apart: coarse",
+ "annapurna-north-face": "source=Strava Heatmap, no name and no climbing tag. That it is the north face route is our inference"}
+
 def node(route):
-    """the mapped OpenStreetMap summit. Never use lat/lon in data/peaks.json for this: it is only the centre of the ground tiles, up to 405 m away"""
+    """the summit marker: `summit` in data/peaks.json. Never lat/lon there, which is only the centre of the ground tiles, up to 405 m away.
+    Where that field says the summit is disputed (Broad Peak, on hold), the mapped OpenStreetMap point stays until it is settled."""
+    P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]
+    peak = next(q["peak"] for q in FILMS.values() if q["route"] == route)          # some route files do not name their peak
     for f in glob.glob(os.path.join(o.CAMPS, "*.json")):
         d = json.load(open(f, encoding="utf-8"))["routes"].get(route)
-        if d: w = next(w for w in d["waypoints"] if w["id"] == "summit")["proposal"]; return w["lat"], w["lon"]
-    raise SystemExit(f"{route}: no mapped summit")
+        if not d: continue
+        w = next(w for w in d["waypoints"] if w["id"] == "summit")["proposal"]; s = next((p.get("summit") for p in P if p["id"] == peak), None)
+        return (s["lat"], s["lon"]) if s and s["kind"] != "earlier-point" else (w["lat"], w["lon"])
+    raise SystemExit(f"{route}: no summit")
 
 def make(i):
     q = FILMS[i]; name = q["title"]; P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]; p = next(z for z in P if z["id"] == q["peak"]); ter = o.Terrain(q["peak"])
@@ -36,6 +52,7 @@ def make(i):
     if "when_end" in q: s["sun_stands_for"] += f", moving on to {q['when_end'][11:]} by the end"
     if q.get("on_hold"): s = dict(on_hold=q["on_hold"], **s)
     if q.get("plume"): s["plume"] = q["plume"]
+    if "plume_length" in q: s["plume_length_m"] = q["plume_length"]
     if "plume_toward" in q: s["plume_toward_degrees"] = q["plume_toward"]          # where the snow blows to, not where the wind comes from
     if q.get("cloud_layers"): s["cloud_layers"] = q["cloud_layers"]
     if "arc" in q: s["arc"] = dict(zip(("from", "to"), q["arc"])); s["test_stills_seconds"] = q["stills"]
@@ -44,12 +61,16 @@ def make(i):
     for sh in ("16x9", "9x16"):
         v = sh == "9x16"; foot = .408 if not v else .413; h = f"{q.get('height', p['elevationM']):,.0f} " + ("METRES" if not (v and n == 2) else "m"); right = .5 + W[sh] / 2 + .03
         hc = dict(kind="height", text=h, start=1.0 if v else 2.6, end=5.2 if v else 7.0); hc.update(dict(x=right, y=foot, align="left") if (n == 2 or (not v and right < .78)) else dict(y="auto"))
+        if q.get("height_at"): hc.pop("x", None); hc.update(q["height_at"][sh])          # a long name over pale snow: the height goes beside the title or on the sky, never on the face
         cr = SRC + "\nRoute: © OpenStreetMap contributors." + (" Dashed line: our approximation." if q["approx"] else "") + " 3D visualisation.\n" + ("Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if q.get("smoothed") else HON)
         if v: cr = "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors." + ("\nDashed line: our approximation. 3D visualisation." if q["approx"] else "\n3D visualisation.") + ("\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative." if q.get("smoothed") else "\nFine rock and snow detail\nand cloud are illustrative.")
+        if "from_map" in q:                                            # nothing solid is drawn: the route is ours, and OpenStreetMap is credited only for the points it gave ("" = none)
+            m_ = q["from_map"]; nl = "\n" if v else " "; was = "\nRoute: © OpenStreetMap contributors." + nl + "Dashed line: our approximation. 3D visualisation."; assert was in cr and not o.route(q["route"], ter)[0], i
+            cr = cr.replace(was, "\nDashed route: our approximation, not mapped." + (nl + m_ + ":" + nl + "© OpenStreetMap contributors." if m_ else "") + (" " if m_ or not v else "\n") + "3D visualisation.")
         if q.get("summit_shape"): cr += ("\n" if v else " ") + q["summit_shape"]
         a, b = q["draw"]; end = T - 3.1; assert end - .5 - a - b >= 4 - 1e-6, (i, "the whole route must stay up four seconds")
         pl = dict(peak=q["peak"], title=dict(text=name, start=.2 if v else 1.0, end=5.5 if v else 7.5, reveal=1.2 if v else 2.5, width=W[sh], foot=foot, light=q["tone"], **({"plume": True} if q.get("title_plume") else {})), summit_label=dict(text=q["label"], start=a + b, end=T + .4),
-                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {}), **({"heights": q["heights"]} if q.get("heights") else {}), **({} if q.get("summit_fixed") else {"climbing_order": True}), **({"on_line": q["on_line"]} if q.get("on_line") else {})),
+                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {}), **({"heights": q["heights"]} if q.get("heights") else {}), **({} if q.get("summit_fixed") else {"climbing_order": True}), **({"on_line": q["on_line"]} if q.get("on_line") else {}), **({"one_more": 1} if q.get("one_more") else {}), **({"steady": True} if sh in q.get("steady", []) else {}), **({"approx_side": q["approx_side"][sh]} if q.get("approx_side", {}).get(sh) else {}), **({"side": {k: (z_[sh] if isinstance(z_, dict) else z_) for k, z_ in q["side"].items() if not isinstance(z_, dict) or sh in z_}} if q.get("side") else {})),
                   captions=[hc, dict(kind="note", start=a, end=end - .2, text=q["note"][1 if v else 0], y=.6, size=28 if v else 22, **({} if q.get("summit_fixed") else {"with_line": True})), dict(kind="credit", text=cr, start=end + .05, end=T + .6, **({"y": round(.645 - cr.count("\n") * 25 * 1.4 / 1920, 4)} if v else {}))])
         if q.get("neighbours"): pl["neighbours"] = q["neighbours"]
         if q.get("hidden"): pl["captions"].insert(2, dict(kind="faint", start=a, end=end - .2, text=o.FAINT, y=.55))
@@ -60,8 +81,17 @@ def make(i):
                 for z_ in w:
                     if (z_["kind"], z_["text"]) == (c["kind"], c["text"]): c.update({k_: z_[k_] for k_ in ("x", "y")})
         json.dump(pl, open(os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+        if q.get("note_without_dashes"):                              # the same film with its dashed part left out: use this plan file instead, nothing else changes
+            pw = json.loads(json.dumps(pl)); pw["route"].pop("approximate", None); f2 = os.path.join(o.HERE, "shots", f"{i}-{sh}-without-dashes-plan.json"); was = {c["kind"]: c for c in json.load(open(f2, encoding="utf-8"))["captions"]} if os.path.exists(f2) else {}
+            for c in pw["captions"]:
+                if c["kind"] == "note": c["text"] = q["note_without_dashes"][1 if v else 0]
+                if c["kind"] == "credit": c["text"] = c["text"].replace(" Dashed line: our approximation.", "").replace("Dashed line: our approximation. ", "")
+                if c["kind"] in ("note", "faint"): [c.pop(k_, None) for k_ in ("x",)]; c.update({k_: was[c["kind"]][k_] for k_ in ("x", "y") if was.get(c["kind"], {}).get("text") == c["text"] and k_ in was[c["kind"]]})
+            json.dump(pw, open(f2, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     a = os.path.join(o.HERE, "approx", q["route"] + ".json"); L = [f"# {q['label']}: where the route line comes from", "", f"Film `{i}`, route `{q['route']}`. For films only, not for navigation.", ""]; pc, km, _ = o.route(q["route"], ter)
     L += [f"- **Solid, mapped:** {km:.1f} km on the map, OpenStreetMap, as fetched for `camp-positions/`. Community-mapped, not surveyed."] if pc else ["- **Solid, mapped:** none. No open map of this route was found."]
+    if q["route"] in MAP_TAGS and pc: L += [f"- **What the map says about the solid line:** {MAP_TAGS[q['route']]}."]
+    if os.path.exists(a) and json.load(open(a, encoding="utf-8")).get("follow_map"): L += [f"- **Solid, shared with another mapped route:** {json.load(open(a, encoding='utf-8'))['follow_map']['why']}."]
     if q["approx"]:
         A = json.load(open(a, encoding="utf-8")); L += [f"- **Dashed, to {s_['to']}** (certainty: {s_['sure']}): {s_['basis']}. Sources: {'; '.join(s_['sources'])}." for s_ in A["sections"]] + [f"- **Left out:** {s_}." for s_ in A["left_out"]]
     elif os.path.exists(a): L += [f"- **Left out:** {s_}." for s_ in json.load(open(a, encoding="utf-8"))["left_out"]]

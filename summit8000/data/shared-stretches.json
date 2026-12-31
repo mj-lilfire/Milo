@@ -1,0 +1,11 @@
+[
+ {
+  "route": "lhotse-west-face",
+  "from": "everest-south-col",
+  "start": [27.9690012, 86.9179369],
+  "end": [27.96728, 86.92344],
+  "words": "Above Camp 3 the line is the Everest South Col line, used here because the two routes share it up to the Yellow Band. It is drawn from a heatmap, not surveyed. No surveyed point is known for where the routes part.",
+  "reason": "Wikipedia (Lhotse): \"The Lhotse standard climbing route follows the same path as Everest's South Col route up to the Yellow Band beyond Camp 3.\" The research notes (verified/lhotse.md, \"Where the Lhotse line leaves the Everest South Col line\") hold two more statements that say the same and one that puts the Yellow Band at about 7,467 m. Two summary articles there say \"at Camp 3\" and \"at Camp 4\" instead and contradict each other; the notes take the Yellow Band as the best supported. The end is a cut 37 m past a mapped vertex and about 20 m before the vertex where the line bends to the South Col; the terrain reads about 7,493 m there.",
+  "checkedOn": "2026-12-30"
+ }
+]

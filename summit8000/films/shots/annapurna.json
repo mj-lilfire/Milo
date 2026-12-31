@@ -13,8 +13,8 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "A sea of cloud filling the valleys to about 4,000 m, its top catching the light, and a thin plume off the summit from a westerly wind, blowing toward 95 degrees: away from the camera and to the right behind the title. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "A clear winter afternoon, the sun about 30 degrees high and sinking, from the southwest: off to the right at the title and fully side-on by the end, so the ribs keep their shadows and the mapped line stays in sun. Warm white, not orange.",
+ "cloud": "Cold, clear winter air. Low broken cloud in the valleys, with gaps and deep blue shadow between the banks, tops catching the light; a clean dark blue sky above, no high veil or haze; and a short, thin plume off the summit from a westerly wind, blowing toward 95 degrees, no longer than about 500 m so that it stays clear of the letters. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "A clear winter afternoon, the sun about 30 degrees high and sinking, from the southwest: off to the right at the title and fully side-on by the end, so the ribs keep their shadows and the mapped line stays in sun. Warm white, not orange. If the stills fail, the fallback is the June evening plan in commit 35a274d.",
  "sun_stands_for": "2025-01-25T14:30 local time, moving on to 14:55 by the end",
  "least_lead": 0.015,
  "why_least_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame in the first second only, before the title has faded in; it is still the highest point",
@@ -30,6 +30,7 @@
    "height": 29.86
   }
  ],
+ "plume_length_m": 500,
  "plume_toward_degrees": 95,
  "cloud_layers": [
   {

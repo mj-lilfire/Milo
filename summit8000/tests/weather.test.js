@@ -49,7 +49,7 @@ test('LICENCE_NOTES and FLAGS carry the unverified status', () => {
   assert.match(W.LICENCE_NOTES.openMeteoHostedApi, /non-commercial/);
   assert.match(W.LICENCE_NOTES.ecmwfOpenData, /CC-BY-4\.0/);
   assert.match(W.LICENCE_NOTES.gfs, /not confirmed/);
-  assert.ok(W.FLAGS.some((f) => /from memory/.test(f)));
+  assert.ok(W.FLAGS.some((f) => /checked once against a real answer.*were not yet seen/.test(f)));
 });
 
 test('fetchForecast needs an injected fetch and parses its result', async () => {
@@ -77,7 +77,7 @@ test('parseOpenMeteo: multi-model response', () => {
   assert.ok(s.models.ecmwf_ifs025.levels[350].windKmh.every((v) => v === null));
   assert.equal(s.models.dwd_icon_seamless.surface.surface_pressure.length, 24);
   assert.equal(s.meta.responseElevationM, 8849);
-  assert.equal(s.meta.verifiedShape, false);
+  assert.equal(s.meta.verifiedShape, true); assert.match(W.SHAPE_CHECK, /checked once against a real answer/);
 });
 
 test('parseOpenMeteo: single model, unit conversion, nulls, missing pieces', () => {
@@ -213,11 +213,10 @@ test('findWindows: null gaps', () => {
   const split = W.findWindows(windSeries({ a: [10, 10, 10, null, 10, 10, 10], b: [12, 12, 12, null, 12, 12, 12] }), { maxWindKmh: 30, minHours: 2 });
   assert.deepEqual(split.windows.map((w) => [w.startIndex, w.endIndex]), [[0, 2], [4, 6]]);
   assert.equal(W.findWindows(windSeries({ a: [10, 10, 10, null, 10, 10, 10] }), { maxWindKmh: 30, minHours: 3 }).windows.length, 0);
-  // one model null: the period continues on the others but confidence drops
+  // one model null: no window rests on the others alone, and the silent one is named
   const part = W.findWindows(windSeries({ a: [10, 10, 10, null, 10, 10, 10], b: [12, 12, 12, 12, 12, 12, 12] }), { maxWindKmh: 30, minHours: 2 });
-  assert.equal(part.windows.length, 1);
-  assert.equal(part.windows[0].minModels, 1);
-  assert.equal(part.windows[0].modelAgreement.level, 'low');
+  assert.deepEqual(part.windows.map((w) => [w.startIndex, w.endIndex, w.minModels]), [[0, 2, 2], [4, 6, 2]]);
+  assert.deepEqual(part.dropouts.map((d) => [d.model, d.startIndex, d.endIndex, d.hidesWindow, d.lastValueKmh]), [['a', 3, 3, true, 10]]);
   // a jump in the time axis also splits
   const jump = W.findWindows(windSeries({ a: [10, 10, 10, 10, 10, 10], b: [10, 10, 10, 10, 10, 10] }, { skipAfter: 2 }), { maxWindKmh: 30 });
   assert.deepEqual(jump.windows.map((w) => [w.startIndex, w.endIndex]), [[0, 2], [3, 5]]);
@@ -290,12 +289,13 @@ test('findWindows: model agreement follows spread, agreement and lead time', () 
 
 test('findWindows on the multi-model fixture via altM', () => {
   const s = W.parseOpenMeteo(fixture('openmeteo-multi-model.json'));
-  const r = W.findWindows(s, { maxWindKmh: 30, minHours: 6, altM: 8849 });
+  const r = W.findWindows(s, { maxWindKmh: 30, minHours: 3, altM: 8849 });
   assert.equal(r.altM, 8849);
-  assert.equal(r.windows.length, 1);
+  // GFS wind is null at hour 10, so the calm spell is two windows and not one over it.
+  assert.deepEqual(r.windows.map((x) => [x.startIndex, x.endIndex]), [[6, 9], [11, 15]]);
+  assert.equal(r.dropouts.length, 1);
   const w = r.windows[0];
-  assert.deepEqual([w.startIndex, w.endIndex, w.hours], [6, 15, 9]);
-  assert.equal(w.minModels, 2); // GFS wind is null at hour 10
+  assert.equal(w.minModels, 3);
   assert.equal(w.modelAgreement.level, 'moderate');
   assert.equal(W.findWindows(s, { maxWindKmh: 30, minHours: 12, altM: 8849 }).windows.length, 0);
   assert.equal(W.findWindows(s, { maxWindKmh: 15, altM: 8849 }).windows.length, 0);

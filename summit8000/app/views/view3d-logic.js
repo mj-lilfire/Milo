@@ -213,6 +213,11 @@ export function offsetText(xKm, yKm) {
   return `${Math.abs(xKm).toFixed(2)} km ${xKm < 0 ? 'W' : 'E'}, ${Math.abs(yKm).toFixed(2)} km ${yKm < 0 ? 'S' : 'N'}`;
 }
 
+/** The same from the summit s ({ x, y }, core summitKm), which is not the frame's zero point. */
+export function fromSummitText(xKm, yKm, s) {
+  return `${offsetText(xKm - s.x, yKm - s.y)} of the summit`;
+}
+
 /** Stable key for comparing what a readout shows, so the DOM is only touched on change. */
 export function cameraKey(cam) {
   if (!cam) return 'none';

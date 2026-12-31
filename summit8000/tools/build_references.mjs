@@ -9,8 +9,8 @@
 // cut out of the files that hold them (a line that is no longer there stops the build), and whether
 // a page was read directly comes from the data's own verification fields and the research notes:
 //   direct     cited by a case whose verification says that each entry was read on a fetched page; or by a
-//              route history with a quotation, where that peak's notes say that quotations were taken from
-//              fetched pages; or listed in the notes of the independent re-check (verified/*.md); or an
+//              route history with a quotation or a note on a passage, where that peak's notes say that the
+//              passages were taken from fetched pages; or listed in the notes of the independent re-check (verified/*.md); or an
 //              OpenStreetMap object stored with its own time stamp and the day it was read
 //   extract    listed only in the first research notes, whose method note says that no page could be opened
 //   unrecorded none of these. It is never guessed.
@@ -173,10 +173,12 @@ function gather() {
     }
   }
 
-  // Peaks: one address, and the pages its position notes name without one.
+  // Peaks: the pages their summit positions are compared on.
+  const summits = json('data/summit-sources.json');
   for (const p of json('data/peaks.json')) {
-    if (p.pendingCoords?.source) cite(p.pendingCoords.source, 'peak', { peak: peakAt(p.id) });
-    if (/Wikipedia|8000ers\.com/.test(p.coordsBasis ?? '')) noLink.set(`peak ${p.id}`, 1);
+    // The Wikipedia figures the summit note compares; the OpenStreetMap object is cited with the route's summit.
+    const s = summits[p.id];
+    for (const q of [s?.wikipedia, s?.list, ...(s?.also ?? [])].filter(Boolean)) cite(q.url, 'peak', { peak: peakAt(p.id), read: 'direct' });
   }
 
   // Routes: the list of sources, the source of each position, and the mapped line.
@@ -210,7 +212,7 @@ function gather() {
     }(c));
     if (fs.existsSync(path.join(ROOT, 'data/cases/names', file))) {
       const said = /script as (?:a |an )?(?:exact|verbatim) substring|verbatim on the fetched page|Pages? fetched|fetched pages?/i.test(text(`${NOTES}/cases/curation/names/${id}.notes.md`));
-      for (const p of json(`data/cases/names/${file}`).people) { if (p.sourceUrl) cite(p.sourceUrl, 'names', { ...at, read: said ? 'direct' : null, note: p.quote ?? '' }); }
+      for (const p of json(`data/cases/names/${file}`).people) { if (p.sourceUrl) cite(p.sourceUrl, 'names', { ...at, read: said ? 'direct' : null }); }
     }
     if (/re-fetch/.test(v.checkedBy)) tally.cases++;
     tally.quotes += s.quotesChecked ?? s.quotesCheckedAsExactSubstring ?? s.sourceQuotesChecked ?? fail(`${id}: no count of checked quotes`);
@@ -221,14 +223,14 @@ function gather() {
   }
 
   // Route histories: every statement that points at a passage is one citation of its page.
-  const hist = { routes: 0, quotes: 0, disputes: 0, gaps: 0, named: 0 };
+  const hist = { routes: 0, quotes: 0, noted: 0, disputes: 0, gaps: 0, named: 0 };
   for (const p of peaks) {
     const h = json(`data/history/${p.id}.json`), peak = peakAt(p.id), notes = `${text(`${NOTES}/route-history/${p.id}.md`)}\n${text(`${NOTES}/route-history/${p.id}.json`)}`;
     const said = /quotes?[^.]{0,160}(?:verbatim|matched|checked by script|machine-checked)|verbatim quote/i.test(notes) && /fetched/i.test(notes);
     (function walk(o, k) {
-      if (Array.isArray(o)) { if (k === 's') for (const i of o) { const [u, quote] = h.src[i]; cite(h.urls[u], 'history', { peak, read: said && quote ? 'direct' : null }); } else o.forEach((x) => walk(x, null)); } else if (isObj(o)) { if (o.named) hist.named += o.named.length; for (const [kk, x] of Object.entries(o)) if (kk !== 'src' && kk !== 'urls') walk(x, kk); }
+      if (Array.isArray(o)) { if (k === 's') for (const i of o) { const [u, quote, , passage] = h.src[i]; cite(h.urls[u], 'history', { peak, read: said && (quote || passage) ? 'direct' : null }); } else o.forEach((x) => walk(x, null)); } else if (isObj(o)) { if (o.named) hist.named += o.named.length; for (const [kk, x] of Object.entries(o)) if (kk !== 'src' && kk !== 'urls') walk(x, kk); }
     }(h, null));
-    hist.routes += h.routes.length; hist.quotes += h.src.filter((x) => x[1]).length; hist.disputes += h.disputes.length; hist.gaps += h.gaps.length;
+    hist.routes += h.routes.length; hist.quotes += h.src.filter((x) => x[1]).length; hist.noted += h.src.filter((x) => x[3]).length; hist.disputes += h.disputes.length; hist.gaps += h.gaps.length;
     for (const g of h.gaps) open.push({ use: 'history', peak, ref: -1, t: g.t });
   }
 
@@ -259,6 +261,7 @@ function credits(g) {
   for (const f of list('terrain').filter((x) => x !== 'index.json')) if (json(`terrain/${f}`).attribution !== glo.attribution) fail(`${f} has another credit line`);
   for (const f of list('terrain/hma')) { const h = json(`terrain/hma/${f}`); if (h.citation !== hma.citation || h.attribution !== glo.attribution) fail(`hma/${f} has another credit line`); }
   flag(/remainder is from memory/); flag(/liability disclaimer/);
+  const named = json('data/peaks.json'), peakName = (id) => named.find((p) => p.id === id).name;
   const osm = routes.find((r) => r.routeLine).routeLine.attribution, L = weather.LICENCE_NOTES, tech = `${NOTE}verified/technical.md`;
   for (const [what, file, re] of [['guide citation', tech, /\[Indicate subset used\]/], ['guide date', tech, /\[Date Accessed\]/], ['HMA licence gap', tech, /No licence name and no statement on commercial use or redistribution was found/], ['ECMWF gap', tech, /required attribution text/]]) if (!re.test(text(file))) fail(`${file}: ${what}`);
   const lines = routes.filter((r) => r.routeLine).length, pos = routes.flatMap((r) => r.waypoints).filter((w) => /^osm/.test(w.positionSource?.kind ?? '') || w.positionDerived?.osmId).length, wiki = routes.flatMap((r) => r.waypoints).filter((w) => w.positionSource?.kind === 'wikipedia');
@@ -277,7 +280,8 @@ function credits(g) {
       wording: 'part', status: 'The citation was read in the provider\u2019s guide. The stored line leaves out two items the guide asks for, and the licence was not found.',
       links: ['https://doi.org/10.5067/KXOVQ9L172S2', 'https://nsidc.org/data/hma_dem8m_mos/versions/1', 'https://nsidc.org/sites/default/files/hma_dem8m_mos-v001-userguide_1.pdf'] },
     { id: 'osm', name: 'OpenStreetMap', use: 'terrain', lines: [osm], licence: 'Open Database Licence (ODbL) 1.0. Share-alike.',
-      usedFor: `${pos} waypoint positions and the mapped line of ${lines} routes. In the Unreal viewer, also the outlines of glaciers.`,
+      usedFor: `${pos} waypoint positions and the mapped line of ${lines} routes. In the Unreal viewer, also the outlines of glaciers. How each line came about:`,
+      made: routes.filter((r) => r.routeLine).map((r) => ({ route: `${peakName(r.peakId)}, ${r.name.replace(/\s*\(.*\)\s*$/, '')}`, words: r.routeLine.made?.words ?? fail(`${r.id}: the mapped line does not say how it was drawn`) })),
       conditions: ['The credit must be shown with the data.', 'A database made from it and shared publicly must be offered under the same licence.', 'data/ROUTES-LICENCE-NOTE.md lists the fields that come from it.'],
       wording: 'unread', status: 'The project\u2019s notes do not record that the licence page was read.',
       links: ['https://www.openstreetmap.org/copyright', 'https://opendatacommons.org/licenses/odbl/1-0/'] },
@@ -295,7 +299,7 @@ function credits(g) {
       usedFor: 'Forecast model, reached through Open-Meteo.', conditions: ['None found.'], wording: 'unread', status: 'From search extracts only. No credit line was found.', links: WEATHER_NOTES.gfs },
     { id: 'icon', name: 'DWD ICON', use: 'weather', lines: [], licence: 'Not settled. The first research found two different descriptions of it, both by third parties.',
       usedFor: 'Forecast model, reached through Open-Meteo.', conditions: ['DWD states its terms on its own copyright page, which was not read.'], wording: 'unread', status: 'The tool\u2019s own licence notes have no entry for this model. No credit line was found.', links: [cut(`${NOTE}weather_sources.md`, 'https://opendata.dwd.de/README.txt')] },
-    { id: 'hdb', name: 'The Himalayan Database', use: 'history', lines: [cut(`${NOTE}statistics_and_safety_practice.md`, /must be credited to "([^"]+)"/)], licence: 'Not an open licence. Free to consult.',
+    { id: 'hdb', name: 'The Himalayan Database', use: 'history', lines: [`${cut(`${NOTE}statistics_and_safety_practice.md`, /must give credit to ([^,]+), with the copyright sign/)} \u00a9`], licence: 'Not an open licence. Free to consult.',
       usedFor: 'Expedition and member records behind cases, route histories and totals for the peaks in or on the border of Nepal.',
       conditions: ['Written consent is needed before extracts, reports or analyses are used.'], wording: 'unread', status: 'The terms come from a search extract of its guide. The guide itself was not read.', links: ['https://www.himalayandatabase.com/downloads/Himalayan%20Database%20Guide.pdf'] },
     { id: 'three', name: 'three.js', use: 'software', lines: [three], licence: 'MIT.', usedFor: 'Draws the terrain in this page.', conditions: ['The copyright and permission notice must go with every copy. It is in vendor/THREE-LICENSE.txt.'], wording: 'read', status: 'Read in the licence file that is stored with the program.', links: [] },
@@ -320,13 +324,15 @@ function credits(g) {
 }
 
 function conditions(count) {
-  const s8000 = cut(`${NOTE}route-history/annapurna-i.md`, /8000ers\.com carries the notice "([^"]+)"/);
+  const rule = /8000ers\.com states that nothing on the site may be copied, republished or used for training AI unless it has agreed in writing/;
+  cut(`${NOTE}route-history/annapurna-i.md`, rule); // the build stops when the notes no longer record the notice
   return [
-    { id: 'consent', head: 'Needs consent', who: 'The Himalayan Database', t: `Its guide, seen only as a search extract, asks for written consent before extracts, reports or analyses are used, and for a credit to \u201cThe Himalayan Database \u00a9\u201d. This tool cites ${count('Himalayan Database')} of its pages and quotes from them.` },
-    { id: 'permission', head: 'Asks for written permission', who: '8000ers.com', t: `The site carries the notice: \u201c${s8000}.\u201d This tool cites ${count('8000ers.com')} of its pages and shows single rows as evidence.` },
+    { id: 'consent', head: 'Needs consent', who: 'The Himalayan Database', t: `By its guide, seen only as a search extract, nobody may use its extracts, reports or analyses before it has agreed in writing, and it has to be credited by name with the copyright sign. This tool cites ${count('Himalayan Database')} of its pages. It does not quote them.` },
+    { id: 'permission', head: 'Asks for written permission', who: '8000ers.com', t: `The site states that nothing on it may be copied, republished or used for training AI unless it has agreed in writing. This tool cites ${count('8000ers.com')} of its pages. It does not show their rows or sentences.` },
     { id: 'noncommercial', head: 'Non-commercial only', who: 'The free Open-Meteo service', t: 'Any commercial use needs a paid plan or your own server. The data itself is under CC BY 4.0.' },
     { id: 'sharealike', head: 'Share-alike', who: 'OpenStreetMap, and text or coordinates from Wikipedia', t: 'A database made from OpenStreetMap data and shared publicly must be offered under the same licence. The route files mix it with other material.' },
-    { id: 'quotations', head: 'Short quotations', who: 'Journals, news sites, expedition companies and personal sites', t: 'Cases and route histories show short passages word for word, each with a link to its page. The copyright stays with the authors. The reuse terms of these sites are not recorded in the project\u2019s notes.' },
+    { id: 'ownwords', head: 'Not quoted', who: 'The American Alpine Journal, ExplorersWeb, the Himalayan Database, 8000ers.com and Alan Arnette\u2019s site', t: 'The project holds no quotations from these sites. Its entries are in our own words, with a link to each page and a note on what the page is used for.' },
+    { id: 'quotations', head: 'Short quotations', who: 'Wikipedia, PubMed and PubMed Central', t: 'Cases and route histories show short passages of these sites word for word, each with a link to its page. Wikipedia\u2019s text is under CC BY-SA 4.0. The copyright in the papers stays with their authors.' },
     { id: 'unreal', head: 'Licensed files', who: 'Surfaces used by the Unreal viewer', t: 'Megascans surfaces may be part of a finished project, but the source files may not be passed on. They are kept out of the repository.' },
     { id: 'unknown', head: 'Terms not found', who: 'NASA 8 m terrain and DWD ICON', t: 'No licence was found for the first, and no settled one for the second. Neither has been cleared for commercial use.' },
   ];
@@ -344,8 +350,14 @@ function properWords() {
       if (t === up) { const c = up.get(k) ?? new Map(); c.set(w, (c.get(w) ?? 0) + 1); up.set(k, c); } else lowr.set(k, (lowr.get(k) ?? 0) + 1);
     }
   }
+  // Titles name people the sentences do not: the lists of people give those words, a reviewed list the rest.
+  const always = new Map(REVIEWED.capitals.map((w) => [w.toLowerCase(), w])), extra = new Map();
+  const named = (v, k) => { if (Array.isArray(v)) v.forEach((x) => { if (k === 'people') { for (const w of String(isObj(x) ? x[0] ?? x.name ?? '' : x).split(/[^\p{L}\u2019']+/u)) if (/^\p{Lu}\p{Ll}/u.test(w) && w.length > 3) extra.set(w.toLowerCase(), extra.get(w.toLowerCase()) ?? w); } else named(x, k); }); else if (isObj(v)) for (const [kk, x] of Object.entries(v)) named(x, kk); };
+  for (const f of list('data/history')) if (f !== 'index.json') named(json(`data/history/${f}`), null);
   const proper = new Map();
   for (const [k, c] of up) { const all = [...c.values()].reduce((a, b) => a + b, 0), best = [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]; if (all > 3 * (lowr.get(k) ?? 0)) proper.set(k, best); }
+  for (const [k, w] of extra) if (!proper.has(k) && !lowr.has(k)) proper.set(k, w);
+  for (const [k, w] of always) proper.set(k, w);
   // A word that is nearly always written with a capital is a name of something, not an ordinary word.
   return { proper, plain: new Set([...lowr.keys()].filter((w) => !proper.has(w))) };
 }
@@ -373,6 +385,9 @@ function knownTitles() {
   set('https://www.alanarnette.com/everest/everestnorthroutes.php', 'Everest north routes');
   set('https://www.alanarnette.com/everest/everestsouthroutes.php', 'Everest south routes');
   set('https://www.qxmd.com/r/21962071', 'Moore & Semple 2011');
+  set('https://explorersweb.com/holecek-groh-bail-on-southeast-face-of-cho-oyu/', 'Holecek Groh bail on southeast face of Cho Oyu');
+  set('https://explorersweb.com/remembering-czech-alpinist-zdenek-hruby/', 'Remembering Czech alpinist Zdenek Hruby');
+  set('https://explorersweb.com/k2-going-up-john-snorri-and-jp-mohr-at-the-bottleneck/', 'K2 going up John Snorri and JP Mohr at the Bottleneck');
   set('https://www.openstreetmap.org/copyright', 'OpenStreetMap copyright and licence');
   set('https://opendatacommons.org/licenses/odbl/1-0/', 'Open Database Licence (ODbL) 1.0');
   for (const [u, t] of [['terms', 'Terms'], ['pricing', 'Pricing'], ['licence', 'Licence'], ['docs/ecmwf-api', 'ECMWF API documentation'], ['docs/gfs-api', 'GFS API documentation'], ['docs/dwd-api', 'DWD ICON API documentation']]) out.set(keyOf(`https://open-meteo.com/en/${u}`), t);

@@ -30,6 +30,11 @@ run('hazards and 3D view', async (browser) => {
     /Hazard areas from slope shape only\. Not an avalanche forecast\. Colour: type of ground\. Outline: how serious, not how likely\./.test(seenNow) && /Outline:\s*solid most serious,\s*dashed middle,\s*dotted least\./.test(seenNow) && /Cannot see crevasses, seracs, snowpack, cornices/.test(seenNow) && /Terrain/.test(seenNow) && /does not change daily/.test(seenNow) && /Conditions/.test(seenNow) && /No dated conditions are loaded\./.test(seenNow), seenNow.replace(/\s+/g, ' ').slice(0, 200));
   check('the overlay is described as geometry-only, not an avalanche forecast', /Geometry-only/i.test(side) && /not an avalanche forecast/i.test(side) && /Cannot see/i.test(side));
 
+  check('how far the listed hazards were checked is in view, in the words of the route file, and never more than that', /Partly checked/i.test(await page.locator('#view').innerText()) && !/Unverified at source/i.test(await page.locator('#view').innerText()));
+  await page.click('#view .hz-brief__head .iconbtn');
+  check('what was checked and what was not opens beside it', /the remaining hazard notes were not\. Severity 1 to 3 is an editorial reading/.test(await page.locator('#view .hz-sourced').innerText()) && /Listed in the route file as not checked \(\d+\)/.test(await page.locator('#view .hz-sourced').innerText()));
+  await page.click('#view .hz-brief__head .iconbtn');
+
   const base = await canvasPixels(page);
   check('hazards: terrain canvas is drawn', base && base.variance > 200);
 
@@ -177,10 +182,9 @@ run('hazards and 3D view', async (browser) => {
   await settle(page, 900);
   check('Scenario clock returns the sun to the scenario time', (await readouts(page)).sun === r0.sun && gridDiff(orbit, await canvasPixels(page)) < 0.05);
 
-  // ---- weather scenario buttons that only exist in the Unreal viewer ----
-  const offBtns = page.locator('#view .v3d-btn--off');
-  check('weather scenarios not built here are disabled and say where they live',
-    await offBtns.count() === 3 && await offBtns.first().isDisabled() && /Unreal viewer/.test(await offBtns.first().innerText()));
+  // ---- weather ----
+  check('the browser offers only the weather it draws, and says where the others are', (await page.locator('#view [data-weather]').evaluateAll((bs) => bs.map((b) => b.dataset.weather))).join() === 'clear'
+    && /Only clear weather is drawn here\. Valley cloud, jet-stream wind and storm are drawn by the Unreal viewer/.test(await page.locator('#view').evaluate((v) => v.textContent)));
 
   // ---- height under the cursor ----
   const box3 = await page.locator('#view canvas.tv__canvas').boundingBox();
@@ -263,7 +267,7 @@ run('hazards and 3D view', async (browser) => {
   }
   // ================= sections that were not checked: said in view, nothing opened =================
   for (const [peak, route, count, names] of [
-    ['k2', 'k2-abruzzi', 'Not checked: 3 of 6 sections. Estimated line: 2. Straight line between camps: 1. This does not mean there is no hazard.', /Not checked: Base Camp to Camp 1, Camp 2 to Camp 4\. The positions given for Base Camp and Camp 3 do not match the ground\./],
+    ['k2', 'k2-abruzzi', 'Not checked: 2 of 6 sections. Estimated line: 2. Straight line between camps: 1. This does not mean there is no hazard.', /Not checked: Camp 2 to Camp 4\. The position given for Camp 3 does not match the ground\./],
     ['makalu', 'makalu-nw-ridge', 'Not checked: 6 of 7 sections. Estimated line: 1. This does not mean there is no hazard.', /The positions of Advanced Base Camp, Camp 1, Camp 2, Camp 3 and Camp 4 have no source\./],
     ['dhaulagiri', 'dhaulagiri-ne-ridge', null, null],
   ]) {

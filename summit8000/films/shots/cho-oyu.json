@@ -1,5 +1,4 @@
 {
- "on_hold": "DO NOT RENDER: on hold since 30 December 2026 until its heights are confirmed from a source we may use. See drafts/cho-oyu-without-the-database.md",
  "id": "cho-oyu",
  "peak": "cho-oyu",
  "route": "cho-oyu-nw-ridge",
@@ -106,7 +105,7 @@
   {
    "t": 21,
    "km": 17.2,
-   "alt": 8850,
+   "alt": 8550,
    "hfov": {
     "16x9": 24,
     "9x16": 13.6
@@ -125,7 +124,7 @@
   {
    "t": 38,
    "km": 17,
-   "alt": 8950,
+   "alt": 8600,
    "hfov": {
     "16x9": 23.5,
     "9x16": 13.4

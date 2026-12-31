@@ -102,3 +102,20 @@ without `flight`, another peak or view, and less motion. Mock host options: `?fl
 `?late2=1` (the second host is not there until `comeBack()`).
 
 Two 3D hosts at once have only ever been run against mock hosts, never with two real Unreal viewers.
+Two hosts that do not list `level` can, about one time in fourteen, leave the globe's cover up after a peak is chosen; it says so and
+offers Live. One host, or hosts that list `level`, are not affected.
+
+`26-live-alerts.js` checks what an independent review of Live found: an emergency flag in a tracker file, "reached", somebody who has stopped, missing heights and feet, fixes later than the clock, two people of one name, and that a clean track raises nothing. It also checks the order of the alerts, a phone of 375x667 and of 390x844 with one to six alerts at once (every Dismiss is reached and pressed), words of an emergency in one line, lying still, another mountain, and that nothing reached is spoken of after a drop. Desk, phone and docked panels.
+`23-own-team.js` checks Live with the user's own team: people, oxygen (in litres and in bar), turnaround, log and clock entered in place
+of the sample, that nothing left out is filled in, what survives a reload, clearing with its Undo and its question,
+the expedition file, the phone, and a docked panel.
+
+`24-no-height.js` gives the page an Everest route whose Camps 1 and 2 have no height (the file is changed on its way to
+the browser, not in `data/`) and checks every tab for the words, the dashes, and that nothing is drawn or worked out.
+
+`25-forecast-honesty.js` checks what the page says where a forecast has nothing to say: hours without
+data, a model that falls silent, an old fetch, windows that are over, the sample limit, the sample sign,
+a turnaround on the next day and oxygen nobody entered; then the docked panels and two phone sizes. It
+answers the forecast request itself and also checks that good data brings no warning.
+
+`27-known-faults.js`: the warning about known faults in Live, Plan and Weather (app/known-faults.js): when it shows, that it cannot be closed, and that it is in view on a desk, on phones and in docked panels. It goes together with that file.

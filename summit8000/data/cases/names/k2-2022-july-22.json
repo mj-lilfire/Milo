@@ -10,7 +10,7 @@
       "teamId": "ke",
       "roleLabel": "An Afghan client of the Karakorum Expeditions team",
       "sourceUrl": "https://explorersweb.com/?p=65370",
-      "quote": "This past summer, Afghan climber Ali Akbar Sakhi died just below Camp 3 on K2."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p3",
@@ -19,7 +19,7 @@
       "teamId": "ke",
       "roleLabel": "A Karakorum Expeditions team member who had abandoned his push",
       "sourceUrl": "https://explorersweb.com/?p=65370",
-      "quote": "They were accompanying Michael Pfeiffer, who had decided not to continue with his summit push."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p4",
@@ -28,7 +28,7 @@
       "teamId": "ke",
       "roleLabel": "the outfitter's senior guide",
       "sourceUrl": "https://explorersweb.com/?p=65370",
-      "quote": "Arshad the most senior guide"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p5",
@@ -39,7 +39,7 @@
       "teamId": null,
       "roleLabel": "the client's widow",
       "sourceUrl": "https://explorersweb.com/?p=65370",
-      "quote": "Using Ali Akbar Sakhi’s old email address, his widow, Karima Sakhi, reached out."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p6",
@@ -48,7 +48,7 @@
       "teamId": "indep3",
       "roleLabel": "A Canadian member of the independent party, a doctor",
       "sourceUrl": "https://explorersweb.com/?p=65370",
-      "quote": "But Kiani’s climbing group included Dr. Richard Cartier. He checked Sakhi and confirmed that there was nothing to be done."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p7",
@@ -57,7 +57,7 @@
       "teamId": "indep3",
       "roleLabel": "the Australian of the independent party",
       "sourceUrl": "https://explorersweb.com/?p=70509",
-      "quote": "Matthew Eakin of Australia stood on the summit completely alone"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p8",
@@ -66,7 +66,7 @@
       "teamId": "indep3",
       "roleLabel": "his partner following some distance behind",
       "sourceUrl": "https://explorersweb.com/?p=70509",
-      "quote": "Justin Dube-Fahmy, following some distance behind, didn’t notice."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p9",
@@ -75,7 +75,7 @@
       "teamId": "pak2",
       "roleLabel": "A member of that group",
       "sourceUrl": "https://explorersweb.com/?p=65370",
-      "quote": "According to Kiani, Sirbaz Khan and Arshad […] took charge of moving the body down the mountain"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p10",
@@ -84,7 +84,7 @@
       "teamId": "pak2",
       "roleLabel": "a climber who filmed at 11:00",
       "sourceUrl": "https://explorersweb.com/?p=65370",
-      "quote": "Kiani recorded the video at 11 am, so she estimates that Khan probably met Sakhi around 10:30 am."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p11",
@@ -93,7 +93,7 @@
       "teamId": "elite",
       "roleLabel": "the Elite Exped no-O2 client",
       "sourceUrl": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-      "quote": "Troguet is the only client climbing without supplementary O2 on the Elite Exped team."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p12",
@@ -102,7 +102,7 @@
       "teamId": "dolma",
       "roleLabel": "a no-O2 client with two guides",
       "sourceUrl": "https://explorersweb.com/?p=63867",
-      "quote": "Tseng climbed with Nima Gyalzen Sherpa and Ningma Dorje Tamang, who as guides, did use bottled O2."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p13",
@@ -113,7 +113,7 @@
       "teamId": "dolma",
       "roleLabel": "two guides",
       "sourceUrl": "https://explorersweb.com/?p=63867",
-      "quote": "Tseng climbed with Nima Gyalzen Sherpa and Ningma Dorje Tamang, who as guides, did use bottled O2."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p14",
@@ -122,7 +122,7 @@
       "teamId": "dolma",
       "roleLabel": "two guides",
       "sourceUrl": "https://explorersweb.com/?p=63867",
-      "quote": "Tseng climbed with Nima Gyalzen Sherpa and Ningma Dorje Tamang, who as guides, did use bottled O2."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p15",
@@ -131,7 +131,7 @@
       "teamId": "8k",
       "roleLabel": "an 8K Expeditions record-seeking client",
       "sourceUrl": "https://explorersweb.com/summit-push-begins-on-k2/",
-      "quote": "8K Expeditions, whose clients include record-seeker Kristin Harila"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p16",
@@ -140,7 +140,7 @@
       "teamId": "ropefix",
       "roleLabel": "Five Sherpa guides of the rope-fixing team",
       "sourceUrl": "https://explorersweb.com/breaking-first-k2-summits/",
-      "quote": "Summiters are Pasdawa Sherpa and Chhiring Namgyal of 8K Expeditions, and Siddhi Ghising, Dorjee Gyelzen Sherpa, and Rinji Sherpa of Madison Mountaineering."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p17",
@@ -149,7 +149,7 @@
       "teamId": "ropefix",
       "roleLabel": "Five Sherpa guides of the rope-fixing team",
       "sourceUrl": "https://explorersweb.com/breaking-first-k2-summits/",
-      "quote": "Summiters are Pasdawa Sherpa and Chhiring Namgyal of 8K Expeditions, and Siddhi Ghising, Dorjee Gyelzen Sherpa, and Rinji Sherpa of Madison Mountaineering."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p18",
@@ -160,7 +160,7 @@
       "teamId": "ropefix",
       "roleLabel": "Five Sherpa guides of the rope-fixing team",
       "sourceUrl": "https://explorersweb.com/breaking-first-k2-summits/",
-      "quote": "Summiters are Pasdawa Sherpa and Chhiring Namgyal of 8K Expeditions, and Siddhi Ghising, Dorjee Gyelzen Sherpa, and Rinji Sherpa of Madison Mountaineering."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p19",
@@ -171,7 +171,7 @@
       "teamId": "ropefix",
       "roleLabel": "Five Sherpa guides of the rope-fixing team",
       "sourceUrl": "https://explorersweb.com/breaking-first-k2-summits/",
-      "quote": "Summiters are Pasdawa Sherpa and Chhiring Namgyal of 8K Expeditions, and Siddhi Ghising, Dorjee Gyelzen Sherpa, and Rinji Sherpa of Madison Mountaineering."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p20",
@@ -180,7 +180,7 @@
       "teamId": "ropefix",
       "roleLabel": "Five Sherpa guides of the rope-fixing team",
       "sourceUrl": "https://explorersweb.com/breaking-first-k2-summits/",
-      "quote": "Summiters are Pasdawa Sherpa and Chhiring Namgyal of 8K Expeditions, and Siddhi Ghising, Dorjee Gyelzen Sherpa, and Rinji Sherpa of Madison Mountaineering."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p21",
@@ -191,7 +191,7 @@
       "teamId": "imagine",
       "roleLabel": "The Imagine Nepal leader",
       "sourceUrl": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-      "quote": "Most expedition leaders on K2 are typically secretive about their summit plans. But Mingma G of Imagine Nepal has declared himself ready to wait for the other teams to finish"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p23",
@@ -200,7 +200,7 @@
       "teamId": null,
       "roleLabel": "a meteorologist",
       "sourceUrl": "https://explorersweb.com/summit-push-begins-on-k2/",
-      "quote": "Meteorologist Vitor Baia confirms good summit weather ahead, but no clear, long window."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p24",
@@ -209,7 +209,7 @@
       "teamId": null,
       "roleLabel": "An alpinist with three K2 attempts",
       "sourceUrl": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-      "quote": "Louis Rousseau told ExplorersWeb. Rousseau attempted K2 in 2007, 2009, and 2019."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p25",
@@ -218,7 +218,7 @@
       "teamId": null,
       "roleLabel": "One summiter",
       "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-      "quote": "Lina Quesada, a Spanish climber who summited K2 with the crowds on July 22, has published an account of her descent."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p26",
@@ -227,7 +227,7 @@
       "teamId": "ke",
       "roleLabel": "the first Pakistani woman to summit K2",
       "sourceUrl": "https://explorersweb.com/summit-tsunami-on-k2/",
-      "quote": "Samina Baig reached her dream summit and became the first Pakistani woman to stand atop of her country’s highest peak."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p27",
@@ -236,7 +236,7 @@
       "teamId": "late",
       "roleLabel": "an independent no-O2 climber of the second wave",
       "sourceUrl": "https://explorersweb.com/?p=64732",
-      "quote": "Flor Cuenca of Peru doesn’t make as many headlines as record-seekers or influencers. Yet she summited K2 on July 27 without supplementary O2 or Sherpa support"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p28",
@@ -245,7 +245,7 @@
       "teamId": "8k",
       "roleLabel": "an 8K Expeditions pair at 08:30",
       "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-      "quote": "8K Expeditions announced that Taiwanese climber Chan Chiao-yu and Dawa Nuppu Sherpa summited at 8:30 am local time."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p29",
@@ -254,7 +254,7 @@
       "teamId": "8k",
       "roleLabel": "an 8K Expeditions pair at 08:30",
       "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-      "quote": "8K Expeditions announced that Taiwanese climber Chan Chiao-yu and Dawa Nuppu Sherpa summited at 8:30 am local time."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p30",
@@ -263,7 +263,7 @@
       "teamId": "late",
       "roleLabel": "three Italian guides without oxygen",
       "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-      "quote": "Three Italian climbing guides, Francois Cazzanelli, Picco Pietro, and Jerome Perruquet, summited K2 this morning without O2."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p31",
@@ -274,7 +274,7 @@
       "teamId": "late",
       "roleLabel": "three Italian guides without oxygen",
       "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-      "quote": "Three Italian climbing guides, Francois Cazzanelli, Picco Pietro, and Jerome Perruquet, summited K2 this morning without O2."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p32",
@@ -283,7 +283,7 @@
       "teamId": "late",
       "roleLabel": "three Italian guides without oxygen",
       "sourceUrl": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-      "quote": "Three Italian climbing guides, Francois Cazzanelli, Picco Pietro, and Jerome Perruquet, summited K2 this morning without O2."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p33",
@@ -292,7 +292,7 @@
       "teamId": "late",
       "roleLabel": "A participant's report",
       "sourceUrl": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-      "quote": "In it, Gilbertson addresses some of these issues."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p34",
@@ -301,7 +301,7 @@
       "teamId": "sst",
       "roleLabel": "one client reported to have summited without supplementary oxygen",
       "sourceUrl": "https://explorersweb.com/?p=63867",
-      "quote": "He Jing of China, climbing with Seven Summit Treks, also summited without O2"
+      "usedFor": "the name and the role given here"
     }
   ],
   "timelineRefs": [

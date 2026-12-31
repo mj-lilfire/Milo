@@ -134,15 +134,15 @@
       "sources": [
         {
           "url": "https://explorersweb.com/karakoram-a-dangerous-mix-of-crowds-heat-and-spotty-communication/",
-          "quote": "no one is climbing the alternative Cesen route. With 400 permits issued for K2"
+          "usedFor": "the 400 permits, and nobody on the Cesen route"
         },
         {
           "url": "https://explorersweb.com/karakoram-a-dangerous-mix-of-crowds-heat-and-spotty-communication/",
-          "quote": "Continued high temperatures increase the hazards"
+          "usedFor": "the heat, which goes on and makes the dangers greater"
         },
         {
           "url": "https://explorersweb.com/karakoram-a-dangerous-mix-of-crowds-heat-and-spotty-communication/",
-          "quote": "Most climbers currently on K2 have returned to Base Camp after acclimatizing at Camp 2."
+          "usedFor": "most climbers back in Base Camp after acclimatisation at Camp 2"
         }
       ],
       "disputeAbout": [],
@@ -161,23 +161,23 @@
       },
       "teamPlaces": [],
       "kind": "weather",
-      "event": "Teams have been weather-bound in Base Camp for over a week. All outfitters say they are ready; ropes have not yet been fixed up the Bottleneck. Forecasts show heavy snow and high winds until Sunday 17 July, then three clear, very hot days.",
+      "event": "Teams have been weather-bound in Base Camp for over a week. All outfitters say they are ready; the Bottleneck has no rope yet. The forecast is for heavy snow and strong wind until Sunday 17 July, then three clear, very hot days.",
       "sources": [
         {
           "url": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-          "quote": "have had to wait in their tents for over a week because of bad weather"
+          "usedFor": "the wait of over a week in the tents because of the weather"
         },
         {
           "url": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-          "quote": "There are also plenty of ropes, which have not yet been fixed up the Bottleneck."
+          "usedFor": "rope at hand but not yet placed in the Bottleneck"
         },
         {
           "url": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-          "quote": "But forecasts show heavy snow and high winds on K2 until Sunday."
+          "usedFor": "the forecast of heavy snow and strong wind until Sunday"
         },
         {
           "url": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-          "quote": "Three days of clear but also very hot weather will follow."
+          "usedFor": "the forecast of three clear and very hot days after that"
         }
       ],
       "disputeAbout": [],
@@ -205,7 +205,7 @@
           "waypointId": "c1",
           "altM": null,
           "description": "Sent to Camp 1 on the first day of the push.",
-          "basis": "sent both its rope-fixing team and members to Camp 1 today"
+          "basisNote": "the rope fixers and members sent to Camp 1 that day"
         },
         {
           "teamId": "ropefix",
@@ -214,27 +214,27 @@
           "waypointId": "c1",
           "altM": null,
           "description": "Only the 8K Expeditions rope fixers are placed by this report; where the Madison Mountaineering fixers were is not stated.",
-          "basis": "sent both its rope-fixing team and members to Camp 1 today"
+          "basisNote": "the rope fixers and members sent to Camp 1 that day"
         }
       ],
       "kind": "movement",
-      "event": "Summit push begins. 8K Expeditions sends its rope-fixing Sherpa and its members to Camp 1. There are no fixed ropes beyond Camp 3 and no one has yet been above Camp 3. Date is approximate: the report says \"today\" and was published at 01:46 UTC on 18 July, but it also says the team will reach Camp 2 \"tomorrow\" and Camp 3 \"on Tuesday\" (19 July), which places \"today\" on Sunday 17 July.",
+      "event": "Summit push begins. 8K Expeditions sends its rope-fixing Sherpa and its members to Camp 1. Above Camp 3 there is no fixed rope, and nobody has been there yet. Date is approximate: the report speaks of the same day and was published at 01:46 UTC on 18 July, but it also has the team at Camp 2 a day later and at Camp 3 on the Tuesday (19 July), which points to Sunday 17 July.",
       "sources": [
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "sent both its rope-fixing team and members to Camp 1 today"
+          "usedFor": "the rope fixers and members sent to Camp 1 that day"
         },
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "There are no fixed ropes beyond Camp 3"
+          "usedFor": "no fixed rope above Camp 3"
         },
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "Also, no one has been above Camp 3 yet."
+          "usedFor": "nobody above Camp 3 up to then"
         },
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "They will move on to C2 tomorrow and C3 on Tuesday."
+          "usedFor": "the plan: C2 the next day and C3 on Tuesday"
         }
       ],
       "disputeAbout": [],
@@ -329,19 +329,19 @@
       "sources": [
         {
           "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-          "quote": "8K will provide two men and will coordinate the operation. Madison Mountaineering will contribute three guides, Seven Summit Treks two, and Pioneer Adventure one."
+          "usedFor": "the split of the work: two men and the co-ordination from 8K, three guides from Madison Mountaineering, two from Seven Summit Treks, one from Pioneer Adventure"
         },
         {
           "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-          "quote": "the fixing team will summit by July 21, one day later than the previous estimate. Also, clients will in the end have a Camp 4"
+          "usedFor": "the new plan: the fixers on top by 21 July, a day later than first thought, and a Camp 4 for clients after all"
         },
         {
           "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-          "quote": "According to plans, the clients will summit one day after the rope fixers"
+          "usedFor": "the clients' summit planned for the day after the fixers'"
         },
         {
           "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-          "quote": "No one from Elite Exped or Imagine Nepal will take part in the rope fixing"
+          "usedFor": "the two companies with nobody in the rope work, Elite Exped and Imagine Nepal"
         }
       ],
       "disputeAbout": [],
@@ -372,19 +372,19 @@
         }
       ],
       "kind": "decision",
-      "event": "The Imagine Nepal leader, who had said the team would wait until most climbers had finished, decides to join the window, setting off the day after the report with his Sherpa team and 10 clients although neither Sherpa nor members had been above Camp 2 (report published 01:46 UTC on 18 July). A second report published later on 18 July says the team has decided not to use the usual Camp 3 site because of avalanche danger and to place its camp somewhere safer, hoping to summit on 22 July.",
+      "event": "The Imagine Nepal leader, who had said the team would wait until most climbers had finished, decides to join the window, setting off the day after the report with 10 clients and his Sherpa team, although neither Sherpa nor members had been above Camp 2 (report published 01:46 UTC on 18 July). A second report published later on 18 July says the team has decided not to use the usual Camp 3 site, which is open to avalanches, and to place its camp somewhere safer, hoping to summit on 22 July.",
       "sources": [
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "He has changed his mind and will take advantage of the limited weather window to set off tomorrow with his Sherpa team and 10 clients."
+          "usedFor": "the leader's new decision: a start the next day with 10 clients and his Sherpa team, to use the short window"
         },
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "None of our Sherpas and members went above C2 and we were supposed to set up our C3 before [launching] summit push"
+          "usedFor": "the leader's statement that none of his team had been above C2, and that C3 was still to be set up"
         },
         {
           "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-          "quote": "They have decided to skip Camp 3 because of avalanche danger and will set up their Camp 3 on a safer place instead. They hope to summit on July 22."
+          "usedFor": "the choice of a safer place than the usual Camp 3, for fear of avalanches, and 22 July as the hoped-for summit day"
         }
       ],
       "disputeAbout": [],
@@ -412,7 +412,7 @@
           "waypointId": "c3",
           "altM": null,
           "description": "In Camp 3, one camp ahead of most climbers.",
-          "basis": "they are in Camp 3 and planning to fix up to Camp 4 tomorrow"
+          "basisNote": "the fixers in Camp 3, with rope to Camp 4 planned for the next day"
         },
         {
           "teamId": "madison",
@@ -421,23 +421,23 @@
           "waypointId": "c3",
           "altM": null,
           "description": "The three Sherpa guides the outfitter contributed to the rope-fixing team are in Camp 3. Where the rest of the team was is not stated (the report says only that most climbers gathered in Camp 2).",
-          "basis": "they are in Camp 3 and planning to fix up to Camp 4 tomorrow"
+          "basisNote": "the fixers in Camp 3, with rope to Camp 4 planned for the next day"
         }
       ],
       "kind": "movement",
-      "event": "Most climbers gather in Camp 2; the rope-fixing Sherpa are one camp ahead in Camp 3 and plan to fix to Camp 4 next day. Teams report great weather; snow conditions, avalanche risk and the state of the serac are described as uncertain.",
+      "event": "Most climbers gather in Camp 2; the rope-fixing Sherpa are one camp ahead in Camp 3 and plan to fix to Camp 4 next day. Teams report great weather; the snow, the avalanche risk and the serac are described as uncertain.",
       "sources": [
         {
           "url": "https://explorersweb.com/?p=63672",
-          "quote": "most climbers gathered in Camp 2 today, while the Sherpas fixing ropes along the standard Abruzzi Spur route are one camp ahead"
+          "usedFor": "most climbers in Camp 2 that day, and the fixers one camp higher on the Abruzzi Spur"
         },
         {
           "url": "https://explorersweb.com/?p=63672",
-          "quote": "they are in Camp 3 and planning to fix up to Camp 4 tomorrow"
+          "usedFor": "the fixers in Camp 3, with rope to Camp 4 planned for the next day"
         },
         {
           "url": "https://explorersweb.com/?p=63672",
-          "quote": "All teams report great weather, but snow conditions, avalanche risk, and the state of the Great Serac remain uncertain."
+          "usedFor": "very good weather by all reports, with the snow, the avalanche danger and the Great Serac still open questions"
         }
       ],
       "disputeAbout": [],
@@ -464,7 +464,7 @@
           "waypointId": null,
           "altM": 7000,
           "description": "Reached 7,000 m after 16 hours of climbing.",
-          "basis": "On July 19, they reached 7,000m after 16 hours of climbing."
+          "basisNote": "7,000 m on 19 July, after 16 hours"
         }
       ],
       "kind": "movement",
@@ -472,7 +472,7 @@
       "sources": [
         {
           "url": "https://explorersweb.com/canadian-climber-missing-on-k2/",
-          "quote": "On July 19, they reached 7,000m after 16 hours of climbing."
+          "usedFor": "7,000 m on 19 July, after 16 hours"
         }
       ],
       "disputeAbout": [],
@@ -499,23 +499,23 @@
           "waypointId": "c4",
           "altM": null,
           "description": "At Camp 4, preparing to leave for the summit.",
-          "basis": "the rope-fixing team has reached Camp 4"
+          "basisNote": "the fixers' arrival at Camp 4"
         }
       ],
       "kind": "movement",
-      "event": "The rope-fixing team fixes ropes to Camp 4 in stronger-than-expected winds and prepares to leave for the summit. About 100 people are reported between Camps 2 and 3.",
+      "event": "The rope-fixing team fixes ropes to Camp 4 in more wind than expected and prepares to leave for the summit. About 100 people are reported between Camps 2 and 3.",
       "sources": [
         {
           "url": "https://explorersweb.com/more-broad-peak-summits-k2-final-push-begins/",
-          "quote": "the Sherpas have fixed ropes to Camp 4, although in stronger-than-expected winds"
+          "usedFor": "rope as far as Camp 4, in more wind than expected"
         },
         {
           "url": "https://explorersweb.com/more-broad-peak-summits-k2-final-push-begins/",
-          "quote": "There are about 100 people between these two camps"
+          "usedFor": "about 100 people from one of these camps to the other"
         },
         {
           "url": "https://explorersweb.com/more-broad-peak-summits-k2-final-push-begins/",
-          "quote": "the rest of the climbers are in Camp 2 or Camp 3"
+          "usedFor": "the other climbers in Camp 2 or Camp 3"
         }
       ],
       "disputeAbout": [],
@@ -542,7 +542,7 @@
           "waypointId": null,
           "altM": null,
           "description": "Above Camp 2, waiting; no height given. Where the rest of the team was at 10:35 is not stated.",
-          "basis": "We are above Camp 2 and my climbing mate’s down suit has torn, we are waiting for him."
+          "basisNote": "the client's own words on video: above Camp 2, with a wait because his companion's down suit was torn"
         }
       ],
       "kind": "movement",
@@ -550,11 +550,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "We are above Camp 2 and my climbing mate’s down suit has torn, we are waiting for him."
+          "usedFor": "the client's own words on video: above Camp 2, with a wait because his companion's down suit was torn"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "on his cellphone at 10:35 am"
+          "usedFor": "the time of the video, 10:35 am"
         }
       ],
       "disputeAbout": [],
@@ -573,19 +573,19 @@
       },
       "teamPlaces": [],
       "kind": "weather",
-      "event": "Wind picks up around noon on the upper Abruzzi; a climber approaching Camp 3 describes it as very cold and windy, another as windy with strong gusts but not a blizzard.",
+      "event": "Wind picks up around noon on the upper Abruzzi; a climber approaching Camp 3 describes it as very cold and windy, another as windy with strong gusts, though no blizzard.",
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "the wind started around noon on July 20"
+          "usedFor": "the wind from about noon on 20 July"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "windy, with some strong gusts, but not a blizzard"
+          "usedFor": "a climber's description: wind with strong gusts, no blizzard"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "the weather had worsened as they were approaching Camp 3 on July 20, getting very cold and windy"
+          "usedFor": "worse weather on the way to Camp 3 on 20 July, very cold and windy"
         }
       ],
       "disputeAbout": [],
@@ -620,11 +620,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "I am with a porter who has never been here. That’s why he didn’t know the exact timing and we got stuck in a storm."
+          "usedFor": "the client's statement on video: his porter was new to the mountain and misjudged the time, and they were caught by a storm"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "At 8:30 pm,"
+          "usedFor": "the time of the second video, 8:30 pm"
         }
       ],
       "disputeAbout": [],
@@ -648,7 +648,7 @@
             "altM": 7050,
             "altRangeM": null,
             "description": "About 7,050 m: where the outfitter report puts the pair when it was dark and the client could no longer move.",
-            "basis": "As they were at approximately 7,050m, it was already dark"
+            "basisNote": "the place at nightfall, about 7,050 m"
           },
           {
             "role": null,
@@ -656,7 +656,7 @@
             "altM": 7150,
             "altRangeM": null,
             "description": "About 7,150 m: where the team member who found him next morning says he had spent the night out.",
-            "basis": "spending the night out at about 7,150m"
+            "basisNote": "the place of the night out, about 7,150 m"
           },
           {
             "role": null,
@@ -664,7 +664,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "150 m below Camp 3: the widow's account of where he was left.",
-            "basis": "He was left alone only 150m below Camp 3."
+            "basisNote": "the widow's account of the place, 150 m under Camp 3"
           }
         ]
       },
@@ -676,7 +676,7 @@
           "waypointId": null,
           "altM": null,
           "description": "The client stopped below Camp 3 (height given as about 7,050 m or about 7,150 m); his guide/porter went on alone to Camp 3; the rest of the team was in Camp 3.",
-          "basis": "As they were at approximately 7,050m, it was already dark"
+          "basisNote": "the place at nightfall, about 7,050 m"
         }
       ],
       "kind": "incident",
@@ -684,22 +684,22 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "As they were at approximately 7,050m, it was already dark and an extreme blizzard started raging on the mountain."
+          "usedFor": "the outfitter's report: about 7,050 m, dark by then, with the start of an extreme blizzard"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "The last climber never reached Camp 3. The weather conditions made it impossible to complete a proper search"
+          "usedFor": "the last climber did not come to Camp 3, and the weather prevented a proper search"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "guide headed to Camp 3 to get support"
+          "usedFor": "the guide went on to Camp 3 for help"
         }
       ],
       "disputeAbout": [
         "place",
         "event"
       ],
-      "disputeNote": "Place: the bivouac height is about 7,050 m in the outfitter report and about 7,150 m in a team member's account; the widow says 150 m below Camp 3. Event: the outfitter report and a team member describe an extreme blizzard that made a search impossible; other climbers describe strong gusts but not a blizzard, with winds down at Camp 3 altitude by 22:30."
+      "disputeNote": "Place: the bivouac height is about 7,050 m in the outfitter report and about 7,150 m in a team member's account; the widow says 150 m below Camp 3. Event: the outfitter report and a team member describe an extreme blizzard that made a search impossible; other climbers describe strong gusts, though no blizzard, with winds down at Camp 3 altitude by 22:30."
     },
     {
       "time": "2022-07-20T22:30",
@@ -718,7 +718,7 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "The meteorologists reported that the winds had abated at the altitude of Camp 3 by 10:30 pm that night."
+          "usedFor": "the meteorologists' report: less wind at the height of Camp 3 by 10:30 pm"
         }
       ],
       "disputeAbout": [],
@@ -741,11 +741,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "The view from K2 at 5:26 am on July 21 showed beautiful weather."
+          "usedFor": "the picture at 5:26 am on 21 July, with fine weather"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "The following morning and the next day were perfect, with sun and little wind."
+          "usedFor": "the good weather of that morning and of the next day, sunny with little wind"
         }
       ],
       "disputeAbout": [],
@@ -772,7 +772,7 @@
           "waypointId": null,
           "altM": 7150,
           "description": "Found at about 7,150 m by a team member descending from Camp 3 with two high-altitude porters; per the outfitter report other staff, its senior guide and the client's guide also came down to him. Most of the team resumed the climb from Camp 3.",
-          "basis": "still alive despite spending the night out at about 7,150m"
+          "basisNote": "the client alive after the night at about 7,150 m"
         }
       ],
       "kind": "rescue",
@@ -780,23 +780,23 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "still alive despite spending the night out at about 7,150m, exposed to extreme weather"
+          "usedFor": "the client alive after a night at about 7,150 m in extreme weather"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "In the morning, together with two HAPs, one a strong climber but with signs of altitude sickness, I started to descend."
+          "usedFor": "the team member's descent that morning with two high-altitude porters, one of whom seemed to have altitude sickness"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "We quickly gave him oxygen and he seemed in not so bad shape."
+          "usedFor": "the oxygen given to him, and the first impression that he was not so badly off"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "left Camp 3 at around 9 am and found"
+          "usedFor": "the start from Camp 3 at about 9 am"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "the other Shimshalis arrived 10 minutes ahead and gave [the client] water, cheese"
+          "usedFor": "the staff who came ten minutes earlier and gave him water and cheese"
         }
       ],
       "disputeAbout": [
@@ -823,7 +823,7 @@
             "altM": 7100,
             "altRangeM": null,
             "description": "About 7,100 m: estimate by a climber of the ascending Pakistani group.",
-            "basis": "He was at approximately 7,100m."
+            "basisNote": "the height by one climber, about 7,100 m"
           },
           {
             "role": null,
@@ -831,7 +831,7 @@
             "altM": 7000,
             "altRangeM": null,
             "description": "About 7,000 m: the outfitter report's height for the collapse. (A climber's account also gives 7,000 m as the height the body was later moved down to and secured.)",
-            "basis": "After a few meters climbing down, at approx 7000m,"
+            "basisNote": "the height by the outfitter's report, about 7,000 m, after a few metres of descent"
           },
           {
             "role": null,
@@ -839,7 +839,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Camp 3: the first report, on 22 July, which also dated the death to that day.",
-            "basis": "apparently died of high-altitude sickness at Camp 3"
+            "basisNote": "the first report: altitude sickness at Camp 3"
           }
         ]
       },
@@ -851,7 +851,7 @@
           "waypointId": null,
           "altM": null,
           "description": "On the fixed ropes below Camp 3 (about 7,100 m or about 7,000 m). The team member who had found him had gone ahead down; most of the team had gone on towards Camp 4.",
-          "basis": "After a few meters climbing down, at approx 7000m,"
+          "basisNote": "the height by the outfitter's report, about 7,000 m, after a few metres of descent"
         },
         {
           "teamId": "pak2",
@@ -860,27 +860,27 @@
           "waypointId": null,
           "altM": null,
           "description": "The lead climber of the pair and two companions arrived as the client collapsed; the second of the pair was about 30 minutes behind and filmed at 11:00; the doctor of their group then examined the client.",
-          "basis": "with his two companions arrived at the spot"
+          "basisNote": "the arrival of the climber with two companions"
         }
       ],
       "kind": "incident",
-      "event": "While being helped down, the Afghan client collapses on the rope and dies, as an ascending Pakistani group arrives; a doctor in that group confirms nothing can be done. A member of that group and the outfitter's senior guide then move the body down for over two hours to 7,000 m and secure it to a rock. The time is an estimate by a climber who filmed at 11:00.",
+      "event": "While being helped down, the Afghan client collapses on the rope and dies, as an ascending Pakistani group arrives; a doctor in that group confirms nothing can be done. A member of that group and the outfitter's senior guide then take more than two hours to move the body to 7,000 m and secure it to a rock. The time is an estimate by a climber who filmed at 11:00.",
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "He was at approximately 7,100m."
+          "usedFor": "the height by one climber, about 7,100 m"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "recorded the video at 11 am"
+          "usedFor": "the time of the video, 11 am"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "down for over two hours to 7,000m and secured his body to a rock"
+          "usedFor": "the body moved down to 7,000 m in more than two hours and made fast to a rock"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "After a few meters climbing down, at approx 7000m,"
+          "usedFor": "the height by the outfitter's report, about 7,000 m, after a few metres of descent"
         }
       ],
       "disputeAbout": [
@@ -888,7 +888,7 @@
         "place",
         "event"
       ],
-      "disputeNote": "Time: the first reports, on 22 July, said he died 'earlier today'; the later reconstruction and Wikipedia's list give 21 July, and the 10:30 hour is one climber's estimate. Place: about 7,100 m (that climber), about 7,000 m (outfitter report), or Camp 3 (first report). Event: the outfitter and a team member give altitude sickness and heart failure as the cause; the widow rejects that and points to hypothermia, exhaustion and neglect."
+      "disputeNote": "Time: the first reports, on 22 July, said he died earlier that day; the later reconstruction and Wikipedia's list give 21 July, and the 10:30 hour is one climber's estimate. Place: about 7,100 m (that climber), about 7,000 m (outfitter report), or Camp 3 (first report). Event: the outfitter and a team member give altitude sickness and heart failure as the cause; the widow rejects that and names neglect, exhaustion and hypothermia."
     },
     {
       "time": "2022-07-21",
@@ -911,7 +911,7 @@
           "waypointId": "bottleneck",
           "altM": null,
           "description": "Entered the Bottleneck late in the morning.",
-          "basis": "The rope-fixing team entered the infamous Bottleneck ate in the morning today"
+          "basisNote": "the fixers' entry into the Bottleneck late that morning"
         }
       ],
       "kind": "movement",
@@ -919,11 +919,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "The rope-fixing team entered the infamous Bottleneck ate in the morning today"
+          "usedFor": "the fixers' entry into the Bottleneck late that morning"
         },
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "High winds delayed the rope fixers this morning."
+          "usedFor": "the delay that morning by strong wind"
         }
       ],
       "disputeAbout": [],
@@ -950,19 +950,19 @@
           "waypointId": null,
           "altM": null,
           "description": "Exit of the traverse under the serac, above the Bottleneck (no waypoint in the route file).",
-          "basis": "only exited the exposed traverse under the Great Serac at around 5 pm"
+          "basisNote": "the end of the traverse under the Great Serac, only at about 5 pm"
         }
       ],
       "kind": "movement",
-      "event": "The rope-fixing team exits the exposed traverse under the serac at around 17:00. Only five Sherpa (three of Madison Mountaineering, two of 8K Expeditions) are doing the fixing, according to both companies.",
+      "event": "The rope-fixing team leaves the exposed traverse below the serac at around 17:00. Only five Sherpa (three of Madison Mountaineering, two of 8K Expeditions) are doing the fixing, according to both companies.",
       "sources": [
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "only exited the exposed traverse under the Great Serac at around 5 pm"
+          "usedFor": "the end of the traverse under the Great Serac, only at about 5 pm"
         },
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "it’s just our team [three Sherpas] and 8K Expeditions [two Sherpas] doing the work"
+          "usedFor": "the work done by three Sherpas of this team and two of 8K Expeditions alone"
         }
       ],
       "disputeAbout": [],
@@ -993,7 +993,7 @@
           "waypointId": "c4",
           "altM": 7800,
           "description": "Moved from Camp 3 to Camp 4 during the day. Where the rest of the team was is not stated.",
-          "basis": "moved today from Camp 3 to a (slightly lower than usual) Camp 4 at 7,800m"
+          "basisNote": "the move from Camp 3 to Camp 4 at 7,800 m, a little lower than in other years"
         },
         {
           "teamId": "furtenbach",
@@ -1002,7 +1002,7 @@
           "waypointId": "c4",
           "altM": null,
           "description": "Arrived at Camp 4 in the evening.",
-          "basis": "The Furtenbach Adventures team arrived at Camp 4 this evening."
+          "basisNote": "the team's arrival at Camp 4 that evening"
         },
         {
           "teamId": "madison",
@@ -1011,7 +1011,7 @@
           "waypointId": "c4",
           "altM": null,
           "description": "The rest of the team reached Camp 4; its three rope-fixing Sherpa were higher, on the summit route.",
-          "basis": "The rest of the Madison Mountaineering team also reached C4."
+          "basisNote": "the arrival of the others of the team at C4"
         },
         {
           "teamId": "dolma",
@@ -1020,7 +1020,7 @@
           "waypointId": "c4",
           "altM": null,
           "description": "In Camp 4 since 20 July.",
-          "basis": "has been in Camp 4 since yesterday"
+          "basisNote": "the client in Camp 4 since the day before"
         },
         {
           "teamId": "8k",
@@ -1029,27 +1029,27 @@
           "waypointId": "c4",
           "altM": null,
           "description": "Waiting in Camp 4 to leave for the summit that night; her two usual Sherpa were with the rope-fixing team. Where the other 8K Expeditions members were is not stated.",
-          "basis": "who is waiting in Camp 4 with the third member of her team"
+          "basisNote": "the client's wait in Camp 4, in a party of three"
         }
       ],
       "kind": "movement",
-      "event": "Teams move up to Camp 4 during the day: the Elite Exped no-O2 client moves from Camp 3 to Camp 4; the Furtenbach Adventures team arrives in the evening; the rest of Madison Mountaineering reaches Camp 4; a no-O2 client with two guides has been there since 20 July; an 8K Expeditions record-seeking client waits there to leave that night. Sources estimate up to 200 climbers in the push.",
+      "event": "Teams move up to Camp 4 during the day: the Elite Exped no-O2 client moves from Camp 3 to Camp 4; the Furtenbach Adventures team arrives in the evening; the rest of Madison Mountaineering reaches Camp 4; a no-O2 client with two guides has been there since 20 July; an 8K Expeditions record-seeking client waits there to leave that night. By the estimates of sources, up to 200 climbers were in the push.",
       "sources": [
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "moved today from Camp 3 to a (slightly lower than usual) Camp 4 at 7,800m"
+          "usedFor": "the move from Camp 3 to Camp 4 at 7,800 m, a little lower than in other years"
         },
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "The Furtenbach Adventures team arrived at Camp 4 this evening."
+          "usedFor": "the team's arrival at Camp 4 that evening"
         },
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "The rest of the Madison Mountaineering team also reached C4."
+          "usedFor": "the arrival of the others of the team at C4"
         },
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "Several sources estimate up to 200 climbers taking part in the current summit push."
+          "usedFor": "the estimate of up to 200 climbers in this push"
         }
       ],
       "disputeAbout": [],
@@ -1076,19 +1076,19 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "On the summit at 22:45.",
-          "basis": "five Sherpa guides reached the summit of K2 at 10:45 pm Pakistan time"
+          "basisNote": "the five Sherpas on the summit at 10:45 pm Pakistan time"
         }
       ],
       "kind": "outcome",
-      "event": "Five Sherpa guides of the rope-fixing team reach the summit at 22:45 after a long day in high winds and deep snow, completing the fixed line: the first K2 summits of the season.",
+      "event": "Five Sherpa guides of the rope-fixing team reach the summit at 22:45 after a long day in deep snow and strong wind, completing the fixed line: the first K2 summits of the season.",
       "sources": [
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "five Sherpa guides reached the summit of K2 at 10:45 pm Pakistan time"
+          "usedFor": "the five Sherpas on the summit at 10:45 pm Pakistan time"
         },
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "After a long day of fighting high winds and deep snow on the upper sections"
+          "usedFor": "the long day of strong wind and deep snow high up"
         }
       ],
       "disputeAbout": [],
@@ -1110,15 +1110,15 @@
             "altM": 8611,
             "altRangeM": null,
             "description": "Summit: the one temperature reading in the report.",
-            "basis": "it was only -17°C on the summit"
+            "basisNote": "the temperature on the summit, -17 °C"
           },
           {
             "role": null,
             "waypointId": null,
             "altM": null,
             "altRangeM": null,
-            "description": "Lower half of the mountain (no heights given): reported as warm. The remark that the wind had abated names no place.",
-            "basis": "It’s pretty warm on the lower half of the mountain"
+            "description": "The mountain's lower half (no heights given): reported as warm. The remark that the wind had abated names no place.",
+            "basisNote": "the warmth low on the mountain"
           }
         ]
       },
@@ -1128,15 +1128,15 @@
       "sources": [
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "Yesterday, some climbers were concerned about the wind. However, it abated"
+          "usedFor": "the wind that had worried some the day before, and that it had dropped"
         },
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "it was only -17°C on the summit"
+          "usedFor": "the temperature on the summit, -17 °C"
         },
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "conditions may get increasingly risky as temperatures rise later in the day"
+          "usedFor": "the warning that danger may grow with the warmth later in the day"
         }
       ],
       "disputeAbout": [],
@@ -1163,7 +1163,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "Summited between 02:30 and 04:00.",
-          "basis": "made the top of K2 between 2:30 and 4 am"
+          "basisNote": "the summit times, from 2:30 to 4 am"
         }
       ],
       "kind": "outcome",
@@ -1171,7 +1171,7 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=63867",
-          "quote": "made the top of K2 between 2:30 and 4 am"
+          "usedFor": "the summit times, from 2:30 to 4 am"
         }
       ],
       "disputeAbout": [],
@@ -1198,7 +1198,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "Summited at 03:00; the 15 summiters are spread over the night and morning.",
-          "basis": "Madison Mountaineering summited at 3 am Pakistan time."
+          "basisNote": "the summit time, 3 am Pakistan time"
         }
       ],
       "kind": "outcome",
@@ -1206,11 +1206,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=63867",
-          "quote": "Madison Mountaineering summited at 3 am Pakistan time."
+          "usedFor": "the summit time, 3 am Pakistan time"
         },
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "Out of the 15 members who reached the summit last night and this morning, only two were clients."
+          "usedFor": "two clients among the 15 on the summit in that night and morning"
         }
       ],
       "disputeAbout": [],
@@ -1235,7 +1235,7 @@
               "max": 8611
             },
             "description": "The line as a whole: between Camp 4 and the summit. (The range uses the 7,800 m reported for Camp 4 in this coverage and the summit height from the route file.)",
-            "basis": "roughly 150 people formed an Everest-style conga line between Camp 4 and the summit"
+            "basisNote": "the queue of about 150 people from Camp 4 to the summit"
           },
           {
             "role": null,
@@ -1243,7 +1243,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Near the Bottleneck, where a video shows clients and guides moving up early on 22 July.",
-            "basis": "as clients and their guides moved up near the Bottleneck"
+            "basisNote": "the move of clients and guides near the Bottleneck"
           },
           {
             "role": null,
@@ -1251,7 +1251,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "House's Chimney, lower on the route (no waypoint in the route file): waits were also reported there.",
-            "basis": "long waits at the Bottleneck and elsewhere on July 22, including House’s Chimney"
+            "basisNote": "the long waits on 22 July, at the Bottleneck and at House's Chimney"
           }
         ]
       },
@@ -1261,15 +1261,15 @@
       "sources": [
         {
           "url": "https://explorersweb.com/k2-is-beginning-to-look-a-lot-like-everest/",
-          "quote": "showing what the mountain looked like early on July 22, as clients and their guides moved up near the Bottleneck"
+          "usedFor": "the video from early on 22 July, with clients and guides on their way near the Bottleneck"
         },
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "On July 22, roughly 150 people formed an Everest-style conga line between Camp 4 and the summit."
+          "usedFor": "the queue of about 150 people from Camp 4 to the summit on 22 July"
         },
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "Traffic jams led to long waits at the Bottleneck and elsewhere on July 22, including House’s Chimney."
+          "usedFor": "the jams on 22 July, with long waits at House's Chimney and at the Bottleneck"
         }
       ],
       "disputeAbout": [],
@@ -1293,7 +1293,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "The traverse under the serac, above the Bottleneck (no waypoint in the route file).",
-            "basis": "when they were descending the traverse and Bottleneck"
+            "basisNote": "the team's way down by the traverse and the Bottleneck"
           },
           {
             "role": null,
@@ -1301,7 +1301,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "The Bottleneck, below the traverse.",
-            "basis": "when they were descending the traverse and Bottleneck"
+            "basisNote": "the team's way down by the traverse and the Bottleneck"
           }
         ]
       },
@@ -1313,15 +1313,15 @@
           "waypointId": "bottleneck",
           "altM": null,
           "description": "Descending the traverse and then the Bottleneck past the ascending line. The account names both sections and does not say in which the new rope was fixed; the item is drawn at the Bottleneck because the traverse has no waypoint.",
-          "basis": "when they were descending the traverse and Bottleneck"
+          "basisNote": "the team's way down by the traverse and the Bottleneck"
         }
       ],
       "kind": "decision",
-      "event": "Descending from its night/early-morning summits, the Madison Mountaineering team meets the many climbers coming up on the traverse and Bottleneck and fixes about 200 m of new rope to get down past them.",
+      "event": "Descending from its night/early-morning summits, the Madison Mountaineering team meets many climbers on their way up on the traverse and Bottleneck and fixes about 200 m of new rope to get down past them.",
       "sources": [
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "They had to fix about 200m of new rope because of the many climbers coming up"
+          "usedFor": "about 200 m of new rope, because so many were coming up"
         }
       ],
       "disputeAbout": [],
@@ -1348,7 +1348,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "On the summit at 07:30.",
-          "basis": "reached the summit at 7:30 am, her outfitter reported"
+          "basisNote": "the summit time by her outfitter, 7:30 am"
         }
       ],
       "kind": "outcome",
@@ -1356,7 +1356,7 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=63867",
-          "quote": "reached the summit at 7:30 am, her outfitter reported"
+          "usedFor": "the summit time by her outfitter, 7:30 am"
         }
       ],
       "disputeAbout": [],
@@ -1383,7 +1383,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "On the summit at about 10:45, then descending towards Camp 4.",
-          "basis": "tracker puts her on K2’s summit at around 10:45 am local time"
+          "basisNote": "the summit time by her tracker, about 10:45 am local time"
         }
       ],
       "kind": "outcome",
@@ -1391,15 +1391,15 @@
       "sources": [
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "tracker puts her on K2’s summit at around 10:45 am local time"
+          "usedFor": "the summit time by her tracker, about 10:45 am local time"
         },
         {
           "url": "https://explorersweb.com/?p=63867",
-          "quote": "who reached it at nearly 11 am, which is quite late"
+          "usedFor": "the summit time in the other report, close to 11 am, and that this is rather late"
         },
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "She hopes to stop for the night in Camp 3."
+          "usedFor": "her hope to sleep in Camp 3"
         }
       ],
       "disputeAbout": [],
@@ -1426,27 +1426,27 @@
           "waypointId": "c4",
           "altM": 7600,
           "description": "The July reports put all three at Lower Camp 4 (7,600 m). In the November account one Canadian turned around (where is not said), the second spent some hours in Camp 4, and where the Australian waited is not said.",
-          "basis": "reaching Lower Camp 4 at 7,600m"
+          "basisNote": "the place: Lower Camp 4, 7,600 m"
         }
       ],
       "kind": "movement",
-      "event": "According to the later (November 2022) account, the three-person independent party reaches Camp 3 on 21 July and proceeds to Camp 4 on 22 July. One Canadian turns around in cold, windy conditions; the second spends some hours in Camp 4 trying to warm up and then descends; the Australian waits for the crowds descending from the summit to pass before going up. Earlier reports date the party's high point differently (see disputed).",
+      "event": "According to the later (November 2022) account, the three-person independent party reaches Camp 3 on 21 July and proceeds to Camp 4 on 22 July. One Canadian turns back in cold and wind; the second spends some hours in Camp 4 trying to warm up and then descends; the Australian waits for the crowds descending from the summit to pass before going up. Earlier reports date the party's high point differently (see disputed).",
       "sources": [
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "On the following day, July 22, they proceeded to Camp 4"
+          "usedFor": "the move to Camp 4 on 22 July"
         },
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "eventually turned around in cold, windy conditions"
+          "usedFor": "the turn in the cold and wind"
         },
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "waited for the crowds coming down from the summit to pass, then he proceeded up himself"
+          "usedFor": "his wait until the crowd had come down, and his start after that"
         },
         {
           "url": "https://explorersweb.com/canadian-climber-missing-on-k2/",
-          "quote": "reaching Lower Camp 4 at 7,600m"
+          "usedFor": "the place: Lower Camp 4, 7,600 m"
         }
       ],
       "disputeAbout": [
@@ -1475,7 +1475,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Camp 3: the stopping point most descending teams were trying for (an aim, not a reported position), and where one no-O2 client was at last word.",
-            "basis": "Most descending teams are trying to reach at least Camp 3."
+            "basisNote": "the aim of most teams on the way down: Camp 3 or lower"
           },
           {
             "role": null,
@@ -1483,7 +1483,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Camp 2: the least one team planned to descend to that day (a plan, not a reported position).",
-            "basis": "team planned to descend at least as far as Camp 2 today"
+            "basisNote": "the team's plan to be at Camp 2 or lower that day"
           },
           {
             "role": null,
@@ -1491,7 +1491,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "The rappels on the descent (which ones is not said), where one summiter reports hours of waiting.",
-            "basis": "several hours waiting on the rappels, with falling stones"
+            "basisNote": "hours of waiting at the abseils, with stones falling"
           }
         ]
       },
@@ -1502,7 +1502,7 @@
           "part": null,
           "waypointId": null,
           "altM": null,
-          "description": "Planned to descend at least as far as Camp 2; where the team actually was that evening is not stated.",
+          "description": "Planned to go down to Camp 2 or lower; where the team actually was that evening is not stated.",
           "basis": null
         },
         {
@@ -1521,7 +1521,7 @@
           "waypointId": "c3",
           "altM": null,
           "description": "Within the span of this entry: in Camp 3 at last word in a report of 22 July; the report gives no hour.",
-          "basis": "At last word, she is now in Camp 3."
+          "basisNote": "the last news of her, in Camp 3"
         }
       ],
       "kind": "movement",
@@ -1529,19 +1529,19 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=63867",
-          "quote": "Most descending teams are trying to reach at least Camp 3."
+          "usedFor": "the aim of most teams on the way down: Camp 3 or lower"
         },
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "team planned to descend at least as far as Camp 2 today"
+          "usedFor": "the team's plan to be at Camp 2 or lower that day"
         },
         {
           "url": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-          "quote": "it took her two days to descend to Base Camp"
+          "usedFor": "her two days of descent to Base Camp"
         },
         {
           "url": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-          "quote": "several hours waiting on the rappels, with falling stones"
+          "usedFor": "hours of waiting at the abseils, with stones falling"
         }
       ],
       "disputeAbout": [],
@@ -1574,7 +1574,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "23 summiters listed for the day; times not given.",
-          "basis": "Imagine Nepal has listed 23 summiters, Madison Mountaineering 15, 8K Expeditions 11, Pioneer Adventure 10"
+          "basisNote": "the lists by team: Imagine Nepal 23, Madison Mountaineering 15, 8K Expeditions 11, Pioneer Adventure 10"
         },
         {
           "teamId": "madison",
@@ -1583,7 +1583,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "15 summiters listed, over the night and morning.",
-          "basis": "Imagine Nepal has listed 23 summiters, Madison Mountaineering 15, 8K Expeditions 11, Pioneer Adventure 10"
+          "basisNote": "the lists by team: Imagine Nepal 23, Madison Mountaineering 15, 8K Expeditions 11, Pioneer Adventure 10"
         },
         {
           "teamId": "8k",
@@ -1592,7 +1592,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "11 summiters listed for the day.",
-          "basis": "Imagine Nepal has listed 23 summiters, Madison Mountaineering 15, 8K Expeditions 11, Pioneer Adventure 10"
+          "basisNote": "the lists by team: Imagine Nepal 23, Madison Mountaineering 15, 8K Expeditions 11, Pioneer Adventure 10"
         },
         {
           "teamId": "pioneer",
@@ -1601,7 +1601,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "10 summiters listed for the day; times not given.",
-          "basis": "Imagine Nepal has listed 23 summiters, Madison Mountaineering 15, 8K Expeditions 11, Pioneer Adventure 10"
+          "basisNote": "the lists by team: Imagine Nepal 23, Madison Mountaineering 15, 8K Expeditions 11, Pioneer Adventure 10"
         },
         {
           "teamId": "ke",
@@ -1610,7 +1610,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "The all-Pakistani summit team of seven; the time is given only as the morning.",
-          "basis": "Pakastani team numbered seven"
+          "basisNote": "the size of the Pakistani team, seven"
         },
         {
           "teamId": "sst",
@@ -1619,7 +1619,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "11 summiters reported, with more expected; times not given.",
-          "basis": "Seven Summit Treks reports 11"
+          "basisNote": "the count of Seven Summit Treks, 11"
         },
         {
           "teamId": "furtenbach",
@@ -1628,7 +1628,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "The whole team reported on top during the day; times not given.",
-          "basis": "Furtenbach Adventures said 100% of the team was on top today."
+          "basisNote": "the whole Furtenbach Adventures team on the summit that day"
         }
       ],
       "kind": "outcome",
@@ -1636,11 +1636,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "Imagine Nepal has listed 23 summiters, Madison Mountaineering 15, 8K Expeditions 11, Pioneer Adventure 10"
+          "usedFor": "the lists by team: Imagine Nepal 23, Madison Mountaineering 15, 8K Expeditions 11, Pioneer Adventure 10"
         },
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "Furtenbach Adventures said 100% of the team was on top today."
+          "usedFor": "the whole Furtenbach Adventures team on the summit that day"
         },
         {
           "url": "https://en.wikipedia.org/wiki/K2",
@@ -1650,7 +1650,7 @@
       "disputeAbout": [
         "outcome"
       ],
-      "disputeNote": "The day's summit count: 145 in most later reports and Wikipedia; 'nearly 150' in one later article. The team figures in this entry are partial tallies reported during the day."
+      "disputeNote": "The day's summit count: 145 in most later reports and Wikipedia; almost 150 in one later article. The team figures in this entry are partial tallies reported during the day."
     },
     {
       "time": "2022-07-23",
@@ -1670,7 +1670,7 @@
             "altM": 8611,
             "altRangeM": null,
             "description": "Summit, alone, on 23 July (November account).",
-            "basis": "stood on the summit completely alone"
+            "basisNote": "his summit, with nobody else there"
           },
           {
             "role": null,
@@ -1678,7 +1678,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Descending past Camp 4, still in contact (November account).",
-            "basis": "as he down-climbed the Bottleneck past Camp 4"
+            "basisNote": "his descent through the Bottleneck and past Camp 4"
           },
           {
             "role": null,
@@ -1686,7 +1686,7 @@
             "altM": 6960,
             "altRangeM": null,
             "description": "Japanese Camp 3 at 6,960 m, the last contact (November account). This is not the route file's Camp 3 waypoint, which sits at 7,200-7,400 m.",
-            "basis": "His last contact took place at Japanese Camp 3 (6,960m)"
+            "basisNote": "the last contact, at Japanese Camp 3, 6,960 m"
           },
           {
             "role": null,
@@ -1694,7 +1694,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Between Camp 1 and Camp 2, descending with his partners (July reports, which have no summit).",
-            "basis": "also went missing between Camp 1 and 2"
+            "basisNote": "the place where he too was lost by this account, between Camps 1 and 2"
           }
         ]
       },
@@ -1706,7 +1706,7 @@
           "waypointId": null,
           "altM": null,
           "description": "Per the November account: summit, then down past Camp 4 to a last contact at Japanese Camp 3 (6,960 m); where he was lost is not known. The July reports instead have him lost between Camps 1 and 2. The two Canadians were descending low on the route (next entry).",
-          "basis": "His last contact took place at Japanese Camp 3 (6,960m)"
+          "basisNote": "the last contact, at Japanese Camp 3, 6,960 m"
         }
       ],
       "kind": "incident",
@@ -1714,11 +1714,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "stood on the summit completely alone"
+          "usedFor": "his summit, with nobody else there"
         },
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "His last contact took place at Japanese Camp 3 (6,960m), where he took a break and then resumed his descent."
+          "usedFor": "the last contact, at Japanese Camp 3 (6,960 m), before he went on down after a rest"
         }
       ],
       "disputeAbout": [
@@ -1746,7 +1746,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Between Camp 2 and Camp 1 (first report, 23 July).",
-            "basis": "they were descending from Camp 2 to Camp 1 when the accident occurred"
+            "basisNote": "the place of the accident by the first report: on the way from Camp 2 to Camp 1"
           },
           {
             "role": null,
@@ -1754,7 +1754,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "At some point below Camp 1 (November account).",
-            "basis": "fell at some point below Camp 1 on July 23"
+            "basisNote": "the place and day by the later account: below Camp 1, 23 July"
           }
         ]
       },
@@ -1766,7 +1766,7 @@
           "waypointId": null,
           "altM": null,
           "description": "The doctor fell either between Camps 2 and 1 or below Camp 1; his partner was following some distance behind and reached Base Camp. The Australian's position is covered in the previous entry.",
-          "basis": "fell at some point below Camp 1 on July 23"
+          "basisNote": "the place and day by the later account: below Camp 1, 23 July"
         }
       ],
       "kind": "incident",
@@ -1774,15 +1774,15 @@
       "sources": [
         {
           "url": "https://explorersweb.com/canadian-climber-missing-on-k2/",
-          "quote": "Today, they were descending from Camp 2 to Camp 1 when the accident occurred."
+          "usedFor": "the place and day by the first report: from Camp 2 to Camp 1, that day"
         },
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "fell at some point below Camp 1 on July 23"
+          "usedFor": "the place and day by the later account: below Camp 1, 23 July"
         },
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "He only raised the alarm back in Base Camp, when he discovered that his partner was not there."
+          "usedFor": "the alarm, given only in Base Camp, when the partner was not there"
         }
       ],
       "disputeAbout": [
@@ -1809,7 +1809,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Slightly above Advanced Base Camp: where the Australian's body was found (November account, 25 July).",
-            "basis": "body was found slightly above ABC on July 25"
+            "basisNote": "the place and day by the later account: a little above ABC, 25 July"
           },
           {
             "role": null,
@@ -1817,7 +1817,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Just below Camp 1: where both bodies were spotted (report of 26 July).",
-            "basis": "searchers spotted the two deceased mountaineers today, just below Camp 1"
+            "basisNote": "the place by the other report: just under Camp 1, that day"
           },
           {
             "role": null,
@@ -1825,7 +1825,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Advanced Base Camp for the Australian's remains (same 26 July report).",
-            "basis": "remains were at Advanced Base Camp"
+            "basisNote": "the place of his remains by this report, Advanced Base Camp"
           },
           {
             "role": null,
@@ -1833,7 +1833,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Japanese Camp 1 for the Canadian's body (same 26 July report); his remains were later buried near Advanced Base Camp.",
-            "basis": "was found at Japanese Camp 1"
+            "basisNote": "the place by this report, Japanese Camp 1"
           }
         ]
       },
@@ -1845,34 +1845,34 @@
           "waypointId": null,
           "altM": null,
           "description": "This entry places the remains of the two members who died, not the living party; where the surviving member was is not stated.",
-          "basis": "body was found slightly above ABC on July 25"
+          "basisNote": "the place and day by the later account: a little above ABC, 25 July"
         }
       ],
       "kind": "rescue",
-      "event": "The Australian climber's body is found slightly above Advanced Base Camp (25 July per the later account; a 26 July report says searchers spotted both bodies \"today\"). Just after the finders leave for help a small avalanche buries the body; two days of digging fail. The Canadian's remains are taken off the mountain and buried near Advanced Base Camp.",
+      "event": "The Australian climber's body is found slightly above Advanced Base Camp (25 July per the later account; a 26 July report says searchers spotted both bodies that day). Just after the finders leave for help a small avalanche buries the body; two days of digging fail. The Canadian's remains are brought down and laid to rest close to Advanced Base Camp.",
       "sources": [
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "body was found slightly above ABC on July 25"
+          "usedFor": "the place and day by the later account: a little above ABC, 25 July"
         },
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "a small avalanche struck and buried him"
+          "usedFor": "the small avalanche that covered him"
         },
         {
           "url": "https://explorersweb.com/two-missing-climbers-found-dead-on-k2/",
-          "quote": "searchers spotted the two deceased mountaineers today, just below Camp 1"
+          "usedFor": "the place by the other report: just under Camp 1, that day"
         },
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "remains were taken off the mountain and buried near Advanced Base Camp (ABC)"
+          "usedFor": "the burial near Advanced Base Camp"
         }
       ],
       "disputeAbout": [
         "time",
         "place"
       ],
-      "disputeNote": "Time: the Australian's body was found on 25 July in the November account; a 26 July report says both bodies were spotted 'today'. Place: slightly above Advanced Base Camp, against just below Camp 1 (with the Canadian at Japanese Camp 1 and the Australian at Advanced Base Camp)."
+      "disputeNote": "Time: the Australian's body was found on 25 July in the November account; a 26 July report says both bodies were spotted that day. Place: slightly above Advanced Base Camp, against just below Camp 1 (with the Canadian at Japanese Camp 1 and the Australian at Advanced Base Camp)."
     },
     {
       "time": "2022-07-28",
@@ -1897,7 +1897,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "Nine of the team summited on 28 July; time not given.",
-          "basis": "nine of their team (four clients and five Sherpas) summited K2"
+          "basisNote": "nine of the team on the summit, four clients and five Sherpas"
         },
         {
           "teamId": "8k",
@@ -1906,7 +1906,7 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "A client and a Sherpa summited at 08:30.",
-          "basis": "summited at 8:30 am local time"
+          "basisNote": "the summit time, 8:30 am local time"
         },
         {
           "teamId": "late",
@@ -1915,27 +1915,27 @@
           "waypointId": "summit",
           "altM": 8611,
           "description": "Several separate small parties summited; times not given. The quoted basis covers the independent pair only; the three guides are covered by the entry's other report, which says they summited that morning without oxygen.",
-          "basis": "They summited on July 28 in bad weather while breaking trail in fresh snow."
+          "basisNote": "the summit on 28 July, in bad weather and with new snow to break"
         }
       ],
       "kind": "outcome",
-      "event": "Second wave: further summits on 28 July, including nine of the Seven Summit Treks team (four clients and five Sherpa), an 8K Expeditions pair at 08:30, three Italian guides without oxygen, and independent no-O2 climbers who report summiting in bad weather while breaking trail in fresh snow (the same interview also gives 27 July as the summit date of one of them).",
+      "event": "Second wave: further summits on 28 July, including nine of the Seven Summit Treks team (four clients and five Sherpa), an 8K Expeditions pair at 08:30, three Italian guides without oxygen, and independent no-O2 climbers who report a summit in bad weather, with new snow to break (the same interview also gives 27 July as the summit date of one of them).",
       "sources": [
         {
           "url": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-          "quote": "nine of their team (four clients and five Sherpas) summited K2"
+          "usedFor": "nine of the team on the summit, four clients and five Sherpas"
         },
         {
           "url": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-          "quote": "summited at 8:30 am local time"
+          "usedFor": "the summit time, 8:30 am local time"
         },
         {
           "url": "https://explorersweb.com/?p=64732",
-          "quote": "They summited on July 28 in bad weather while breaking trail in fresh snow."
+          "usedFor": "the summit on 28 July, in bad weather and with new snow to break"
         },
         {
           "url": "https://explorersweb.com/?p=64732",
-          "quote": "she summited K2 on July 27 without supplementary O2 or Sherpa support"
+          "usedFor": "the other date for her in the same interview, 27 July, without oxygen or Sherpa support"
         }
       ],
       "disputeAbout": [
@@ -1949,19 +1949,19 @@
       "timelineIndex": 2,
       "decision": "Several teams launch the summit push as soon as the weather clears, with no ropes above Camp 3 and no one yet above Camp 3.",
       "informationAvailable": "A forecast of good summit weather with 21 July singled out and deterioration expected from 22-24 July; a meteorologist's view that little snow had fallen high up; prior warnings that fresh snow needs time to settle and that heat raises rock and ice fall risk.",
-      "alternativesInSources": "An alpinist with three K2 attempts advised waiting at least three days for the mountain to settle; the Imagine Nepal leader had earlier stated he would wait until other teams finished.",
+      "alternativesInSources": "An alpinist with three K2 attempts advised a wait of three days or more until the snow had settled; the Imagine Nepal leader had earlier stated he would wait until other teams finished.",
       "sources": [
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "Weather will be good, and July 21, in particular, could be a great summit day"
+          "usedFor": "the forecast of good weather, best on 21 July"
         },
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "It has not snowed much on the upper sections"
+          "usedFor": "the view that little snow had fallen high up"
         },
         {
           "url": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-          "quote": "you need to wait at least three days for the mountain to settle"
+          "usedFor": "the advice to give the mountain three days or more to settle"
         }
       ]
     },
@@ -1973,27 +1973,27 @@
       "sources": [
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "they will start for the top without either a Camp 4 or fixed ropes"
+          "usedFor": "the first plan: no Camp 4 and no fixed rope"
         },
         {
           "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-          "quote": "A fourth camp on K2 has proven essential for safety if conditions are hard."
+          "usedFor": "the view that a fourth camp is essential for safety on K2 in hard conditions"
         }
       ]
     },
     {
       "timelineIndex": 4,
-      "decision": "Imagine Nepal avoids the usual Camp 3 site because of avalanche danger and sites its camp elsewhere.",
-      "informationAvailable": "Forecasts the previous week showed heavy snow and high winds until 17 July (a meteorologist said afterwards that it had not snowed much on the upper sections); a pre-window report described the sections between Camp 3 and the Bottleneck as avalanche-prone.",
+      "decision": "Imagine Nepal avoids the usual Camp 3 site for its avalanche danger and puts its camp elsewhere.",
+      "informationAvailable": "Forecasts the previous week showed heavy snow and strong wind until 17 July (a meteorologist said afterwards that little snow had fallen high up); a pre-window report described the sections between Camp 3 and the Bottleneck as avalanche-prone.",
       "alternativesInSources": null,
       "sources": [
         {
           "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-          "quote": "They have decided to skip Camp 3 because of avalanche danger"
+          "usedFor": "the choice not to use Camp 3 because of avalanche danger"
         },
         {
           "url": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-          "quote": "especially on the avalanche-prone sections between Camp 3 and the Bottleneck"
+          "usedFor": "the parts open to avalanches, from Camp 3 to the Bottleneck"
         }
       ]
     },
@@ -2005,11 +2005,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "suggestion that they retreat to Camp 2"
+          "usedFor": "the guide's proposal to go back to Camp 2"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "had been slow during his rotations and had been coughing from the start of the expedition"
+          "usedFor": "the client's slow rotations, and his cough since the start"
         }
       ]
     },
@@ -2021,11 +2021,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "Sending anyone out in those conditions would undeniably put their lives at risk."
+          "usedFor": "the view that anybody sent out would have been in danger of their life"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "The entire Abruzzi Spur route was fixed, so there was no risk of getting lost, even in darkness and bad weather."
+          "usedFor": "the fixed rope on the whole Abruzzi Spur, by which nobody could have got lost even by night and in bad weather"
         }
       ]
     },
@@ -2037,11 +2037,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "That is a late hour to be under the looming serac."
+          "usedFor": "the late hour for a place under the serac"
         },
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "rope-fixing teams are increasingly used to climbing at odd hours, in order to have the route ready for their many clients"
+          "usedFor": "the odd hours at which fixers now climb, so that the route is ready for clients"
         }
       ]
     },
@@ -2053,15 +2053,15 @@
       "sources": [
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "It was very busy for our team when they were descending the traverse and Bottleneck."
+          "usedFor": "the crowd the team met on the way down by the traverse and the Bottleneck"
         },
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "Luckily, the U.S. outfitter has a lot of staff."
+          "usedFor": "the large staff of the outfitter, seen as good luck"
         },
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "They had to fix about 200m of new rope because of the many climbers coming up"
+          "usedFor": "about 200 m of new rope, because so many were coming up"
         }
       ]
     },
@@ -2073,76 +2073,76 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "waited for the crowds coming down from the summit to pass, then he proceeded up himself, eventually succeeding"
+          "usedFor": "his wait until the crowd had come down, his start, and his success"
         },
         {
           "url": "https://explorersweb.com/canadian-climber-missing-on-k2/",
-          "quote": "It is cold, [and] we are tired after these two long days"
+          "usedFor": "the party's own words: cold, and tired after two long days"
         },
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "it will get worse from July 24"
+          "usedFor": "the forecast of worse weather from 24 July"
         }
       ]
     }
   ],
   "weather": {
-    "summary": "Heavy snow and high winds kept teams in Base Camp for over a week until about Sunday 17 July, followed by clear and very hot weather. A meteorologist forecast good summit weather with 21 July the best day, high cloud from 22 July and worsening from 24 July; one outfitter expected low winds until 25 July. Wind rose around noon on 20 July and was strong at Camp 3 that evening (described by the outfitter of the client who died as an extreme blizzard, by another climber as gusty but not a blizzard), abating at Camp 3 altitude by 22:30; high winds delayed the rope-fixers on the morning of 21 July; 21 and 22 July were otherwise fine, with -17°C reported on the summit on 22 July and warm conditions on the lower mountain. Climbers who summited on 28 July reported bad weather and fresh snow.",
+    "summary": "Heavy snow and strong wind kept teams in Base Camp for over a week until about Sunday 17 July, followed by clear and very hot weather. A meteorologist forecast good summit weather with 21 July the best day, high cloud from 22 July and worsening from 24 July; one outfitter expected low winds until 25 July. Wind rose around noon on 20 July and was strong at Camp 3 that evening (described by the outfitter of the client who died as an extreme blizzard, by another climber as gusty but not a blizzard), abating at Camp 3 altitude by 22:30; strong wind held the rope-fixers up on the morning of 21 July; 21 and 22 July were otherwise fine, with -17°C reported on the summit on 22 July and warm conditions on the lower mountain. Climbers who summited on 28 July reported bad weather and fresh snow.",
     "sources": [
       {
         "url": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-        "quote": "Pakistan’s National Weather Forecasting Centre warns of “vigorous monsoon activity”"
+        "usedFor": "the warning of the Pakistani forecasting centre about strong monsoon activity"
       },
       {
         "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-        "quote": "From July 22 onward, high clouds may cause low visibility in the upper sections, and it will get worse from July 24."
+        "usedFor": "the forecast: high cloud and poor sight high up from 22 July, and worse from 24 July"
       },
       {
         "url": "https://explorersweb.com/?p=63672",
-        "quote": "They say that winds should remain low until July 25."
+        "usedFor": "the forecast of little wind until 25 July"
       },
       {
         "url": "https://explorersweb.com/?p=65370",
-        "quote": "The meteorologists reported that the winds had abated at the altitude of Camp 3 by 10:30 pm that night."
+        "usedFor": "the meteorologists' report: less wind at the height of Camp 3 by 10:30 pm"
       },
       {
         "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-        "quote": "it was only -17°C on the summit"
+        "usedFor": "the temperature on the summit, -17 °C"
       },
       {
         "url": "https://explorersweb.com/?p=64732",
-        "quote": "This year, the bigger teams summited and descended in good weather."
+        "usedFor": "the good weather the bigger teams had, up and down"
       }
     ]
   },
   "factorsCitedBySources": [
     {
-      "factor": "Described by sources behind the summit numbers: once the weather improved a Sherpa team quickly fixed the route to the summit while climbers gathered in Camp 4; the outfitter had changed its plan so that clients would have a fourth camp, which the source calls essential for safety in hard conditions.",
+      "factor": "Described by sources behind the summit numbers: once the weather improved a Sherpa team soon had rope in place to the summit while climbers gathered in Camp 4; the outfitter had changed its plan so that clients would have a fourth camp, which the source calls essential for safety in hard conditions.",
       "sources": [
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "When the weather improved, six Sherpas quickly fixed the route to the summit of K2. Meanwhile, climbers gathered in Camp 4 to start their own summit pushes."
+          "usedFor": "the quick work of six Sherpas once the weather was better, while climbers came together in Camp 4"
         },
         {
           "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-          "quote": "A fourth camp on K2 has proven essential for safety if conditions are hard."
+          "usedFor": "the view that a fourth camp is essential for safety on K2 in hard conditions"
         }
       ]
     },
     {
-      "factor": "Described by sources: the wind that concerned climbers on 21 July abated, a summiter called conditions on 22 July excellent, and a later participant account says the bigger teams summited and descended in good weather.",
+      "factor": "Described by sources: the wind that concerned climbers on 21 July abated, a summiter called conditions on 22 July excellent, and a later participant account says that the bigger teams had good weather for the summit and the descent.",
       "sources": [
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "Yesterday, some climbers were concerned about the wind. However, it abated"
+          "usedFor": "the wind that had worried some the day before, and that it had dropped"
         },
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "says that conditions are excellent"
+          "usedFor": "a summiter's word that conditions are excellent"
         },
         {
           "url": "https://explorersweb.com/?p=64732",
-          "quote": "This year, the bigger teams summited and descended in good weather."
+          "usedFor": "the good weather the bigger teams had, up and down"
         }
       ]
     },
@@ -2151,11 +2151,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-          "quote": "The ratio of paying climbers to staff (international mountain guides, Sherpas, and local support climbers) is as wide as on Everest, and in some cases even wider."
+          "usedFor": "the ratio of staff to paying climbers, as on Everest or higher"
         },
         {
           "url": "https://explorersweb.com/k2-is-beginning-to-look-a-lot-like-everest/",
-          "quote": "fixed ropes and abundant oxygen and Sherpa support have made 8,000m peaks easier"
+          "usedFor": "fixed rope, much oxygen and Sherpa support, which have made 8,000 m peaks easier"
         }
       ]
     },
@@ -2164,28 +2164,28 @@
       "sources": [
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "some say that it was only luck that this crowding didn’t trigger a tragedy"
+          "usedFor": "the view of some that luck alone prevented a disaster in the crowd"
         },
         {
           "url": "https://explorersweb.com/k2-fees-up-for-the-first-time-in-20-years-and-its-a-good-idea/",
-          "quote": "The result was about 150 people in a line under the Great Serac on July 22."
+          "usedFor": "the queue of about 150 people under the Great Serac on 22 July"
         },
         {
           "url": "https://explorersweb.com/k2-fees-up-for-the-first-time-in-20-years-and-its-a-good-idea/",
-          "quote": "Luckily, nothing fell."
+          "usedFor": "the luck that nothing came down"
         }
       ]
     },
     {
-      "factor": "Risk: one concentrated window. Teams that had planned Broad Peak first switched to K2 when the fixing team was about to summit and the window arrived, concentrating everyone on one day.",
+      "factor": "Risk: one concentrated window. Teams that had planned Broad Peak first switched to K2 when the fixers were close to the summit and the window came, concentrating everyone on one day.",
       "sources": [
         {
           "url": "https://explorersweb.com/k2-fees-up-for-the-first-time-in-20-years-and-its-a-good-idea/",
-          "quote": "the moment news broke that the K2 fixing team was about to summit and a good weather window approached, they changed plans and climbed K2"
+          "usedFor": "the change of plan to K2 when the fixers were about to be on top and the weather window was near"
         },
         {
           "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-          "quote": "collective enthusiasm overpowers individual caution"
+          "usedFor": "the view that the mood of a group is stronger than one person's caution"
         }
       ]
     },
@@ -2194,11 +2194,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "Despite promises and commitments from other teams to contribute manpower for rope fixing"
+          "usedFor": "the promised help with the ropes, which did not come"
         },
         {
           "url": "https://explorersweb.com/breaking-first-k2-summits/",
-          "quote": "That is a late hour to be under the looming serac."
+          "usedFor": "the late hour for a place under the serac"
         }
       ]
     },
@@ -2207,15 +2207,15 @@
       "sources": [
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "Big groups of incautious climbers dislodged rocks as they went up, right above other climbers. This happened especially between Camps 2 and 3."
+          "usedFor": "the stones that large groups set loose on climbers below, above all from Camp 2 to Camp 3"
         },
         {
           "url": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-          "quote": "several hours waiting on the rappels, with falling stones"
+          "usedFor": "hours of waiting at the abseils, with stones falling"
         },
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "The high temperatures might also increase the risk of rock or ice fall."
+          "usedFor": "the heat, which may bring more rockfall or icefall"
         }
       ]
     },
@@ -2224,28 +2224,28 @@
       "sources": [
         {
           "url": "https://explorersweb.com/summit-push-begins-on-k2/",
-          "quote": "there are a large number of people on the mountain, and not much space in either Camp 1 or Camp 2"
+          "usedFor": "the number of people against the little room in Camp 1 and Camp 2"
         },
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "The camp locations are so small that they can’t possibly sleep all climbers at the same time."
+          "usedFor": "the small camp sites, which cannot hold every climber for the night at once"
         }
       ]
     },
     {
-      "factor": "Risk: limited rescue capacity. Most clients are not skilled enough to help others, guides are committed to their own clients, and Pakistan has no official rescue service; helicopters are scarce.",
+      "factor": "Risk: limited rescue capacity. Most clients do not have the skill to help others, guides are committed to their own clients, and Pakistan has no official rescue service; helicopters are scarce.",
       "sources": [
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "Mainly, most clients are not skilled enough to help others."
+          "usedFor": "the view that most clients do not have the skill to help others"
         },
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "Pakistan could use an official rescue service"
+          "usedFor": "the call for an official rescue service in Pakistan"
         },
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "Ground teams are often not available."
+          "usedFor": "ground teams, which are often not to be had"
         }
       ]
     },
@@ -2254,15 +2254,15 @@
       "sources": [
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "had been slow during his rotations and had been coughing from the start of the expedition"
+          "usedFor": "the client's slow rotations, and his cough since the start"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "I am with a porter who has never been here."
+          "usedFor": "the client's words that his porter was new to the mountain"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "he was very close to Camp 3, where there were supplies, O2, and drugs such as dexamethasone that could have helped him survive"
+          "usedFor": "the short distance to Camp 3, with its supplies, oxygen and medicines, dexamethasone among them"
         }
       ]
     },
@@ -2271,15 +2271,15 @@
       "sources": [
         {
           "url": "https://explorersweb.com/canadian-climber-missing-on-k2/",
-          "quote": "It is cold, [and] we are tired after these two long days"
+          "usedFor": "the party's own words: cold, and tired after two long days"
         },
         {
           "url": "https://explorersweb.com/two-missing-climbers-found-dead-on-k2/",
-          "quote": "The cause of the fatal accident remains unclear."
+          "usedFor": "the cause, which is not clear"
         },
         {
           "url": "https://explorersweb.com/?p=70509",
-          "quote": "Possibly he fell after slipping or when a rock struck him."
+          "usedFor": "two possible causes: a slip, or a stone"
         }
       ]
     }
@@ -2290,11 +2290,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-          "quote": "you need to wait at least three days for the mountain to settle, because if the slope above C3 is loaded, it’s like Russian roulette"
+          "usedFor": "the advice to wait three days or more, because a loaded slope above C3 is like Russian roulette"
         },
         {
           "url": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-          "quote": "Amazing weather after…long waits in Base Camp can lead to crazy moves"
+          "usedFor": "the view that fine weather after a long wait can lead to rash decisions"
         }
       ]
     },
@@ -2303,7 +2303,7 @@
       "sources": [
         {
           "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-          "quote": "A fourth camp on K2 has proven essential for safety if conditions are hard."
+          "usedFor": "the view that a fourth camp is essential for safety on K2 in hard conditions"
         }
       ]
     },
@@ -2312,11 +2312,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "Cooperation can’t be taken for granted."
+          "usedFor": "the view that co-operation is no longer a matter of course"
         },
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "This was formally agreed upon by all the major expedition leaders at a meeting in K2 BC at the beginning of the season to cope with the unprecedented crowds on the mountain."
+          "usedFor": "the formal agreement of the leaders of the major expeditions, at Base Camp at the start of the season"
         }
       ]
     },
@@ -2325,24 +2325,24 @@
       "sources": [
         {
           "url": "https://explorersweb.com/new-summits-on-k2-broad-peak-and-gasherbrum-ii/",
-          "quote": "to be even riskier due to the heavy traffic"
+          "usedFor": "the view that heavy traffic makes the mountain even more dangerous"
         }
       ]
     },
     {
-      "lesson": "Pakistan could use an official rescue service, for local porters and climbers as well as paying clients; the editorial review says the era of climbers pitching in during emergencies is over because most clients are not skilled enough to help others and guides' primary responsibility is to their own clients.",
+      "lesson": "An official rescue service would be of use in Pakistan, for paying clients and also for the climbers and porters of the country; the editorial review says that the days when climbers helped in emergencies are over, because most clients do not have the skill and guides' primary responsibility is to their own clients.",
       "sources": [
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "Pakistan could use an official rescue service, not only for paying clients but also for local porters and climbers"
+          "usedFor": "the call for an official rescue service, which would serve porters and climbers of the country as well as clients"
         },
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "the era when a handful of climbers pitched in during emergencies on the mountain is over"
+          "usedFor": "the view that the days when a few climbers joined in to help are over"
         },
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "Their guides’ primary responsibility is toward them"
+          "usedFor": "the guides' first duty, to their own clients"
         }
       ]
     },
@@ -2351,11 +2351,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "Treat everyone, including those working for you, like human beings rather than disposable assets."
+          "usedFor": "the call to treat all people, staff too, as people"
         },
         {
           "url": "https://explorersweb.com/?p=65370",
-          "quote": "the company and the guide you choose really matter"
+          "usedFor": "the widow's point that the choice of company and guide matters"
         }
       ]
     },
@@ -2364,24 +2364,24 @@
       "sources": [
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "both “another form of trash” and a potential safety issue"
+          "usedFor": "old rope as litter and as a possible danger"
         },
         {
           "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-          "quote": "The key is not just cleaning. Mainly, it’s not littering."
+          "usedFor": "the view that not leaving litter matters more than cleaning up"
         }
       ]
     },
     {
-      "lesson": "Regulatory response for 2023: expedition size capped at 15 members and one permit per peak, described by the source as an attempt to avoid overcrowding on summit days.",
+      "lesson": "Regulatory response for 2023: expedition size capped at 15 members and one permit per peak, described by the source as a step against crowds on summit days.",
       "sources": [
         {
           "url": "https://explorersweb.com/k2-fees-up-for-the-first-time-in-20-years-and-its-a-good-idea/",
-          "quote": "The maximum number of expedition members is now limited to 15. This is a clear attempt to avoid overcrowding on summit days"
+          "usedFor": "the limit of 15 members, seen as a step against crowds on summit days"
         },
         {
           "url": "https://explorersweb.com/k2-fees-up-for-the-first-time-in-20-years-and-its-a-good-idea/",
-          "quote": "A permit shall be issued for one peak only."
+          "usedFor": "the rule of one peak for each permit"
         }
       ]
     }
@@ -2399,24 +2399,24 @@
             },
             {
               "url": "https://explorersweb.com/k2-is-beginning-to-look-a-lot-like-everest/",
-              "quote": "When 145 climbers summited K2 in a single record-breaking day last week"
+              "usedFor": "the count of 145 on the summit in one day, a record"
             },
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "along with some 145 other climbers that day"
+              "usedFor": "the count of about 145 others that day"
             }
           ]
         },
         {
-          "account": "Nearly 150 summiters (the same article gives roughly 150 people in the line between Camp 4 and the summit, which is a count of the queue, not of summits).",
+          "account": "Nearly 150 summiters (the same article gives about 150 people in the line between Camp 4 and the summit, which is a count of the queue, not of summits).",
           "sources": [
             {
               "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-              "quote": "nearly 150 other climbers who summited on that day"
+              "usedFor": "the count of almost 150 others on the summit that day"
             },
             {
               "url": "https://explorersweb.com/conflict-garbage-controversy-lessons-from-k2/",
-              "quote": "roughly 150 people formed an Everest-style conga line"
+              "usedFor": "the queue of about 150 people"
             }
           ]
         }
@@ -2430,7 +2430,7 @@
           "sources": [
             {
               "url": "https://explorersweb.com/breaking-first-k2-summits/",
-              "quote": "five Sherpa guides reached the summit of K2 at 10:45 pm Pakistan time"
+              "usedFor": "the five Sherpas on the summit at 10:45 pm Pakistan time"
             }
           ]
         },
@@ -2439,7 +2439,7 @@
           "sources": [
             {
               "url": "https://explorersweb.com/summit-tsunami-on-k2/",
-              "quote": "six Sherpas quickly fixed the route to the summit of K2"
+              "usedFor": "the count of six Sherpas in the rope work"
             }
           ]
         }
@@ -2449,15 +2449,15 @@
       "point": "Who fixed the ropes.",
       "versions": [
         {
-          "account": "Announced plan: Sherpa from four companies (8K, Madison Mountaineering, Seven Summit Treks, Pioneer Adventure), with one outfitter describing cooperation among expeditions as \"adorable\".",
+          "account": "Announced plan: Sherpa from four companies (8K, Madison Mountaineering, Seven Summit Treks, Pioneer Adventure), with one outfitter full of praise for the cooperation among expeditions.",
           "sources": [
             {
               "url": "https://explorersweb.com/k2-and-broad-peak-summit-plans/",
-              "quote": "Madison Mountaineering will contribute three guides, Seven Summit Treks two, and Pioneer Adventure one."
+              "usedFor": "the split: three guides from Madison Mountaineering, two from Seven Summit Treks, one from Pioneer Adventure"
             },
             {
               "url": "https://explorersweb.com/?p=63672",
-              "quote": "the “adorable” cooperation among expeditions"
+              "usedFor": "the outfitter's warm word for the co-operation of the expeditions"
             }
           ]
         },
@@ -2466,11 +2466,11 @@
           "sources": [
             {
               "url": "https://explorersweb.com/breaking-first-k2-summits/",
-              "quote": "No one else has any Sherpas on the fixing team."
+              "usedFor": "nobody else had a Sherpa in the fixing team"
             },
             {
               "url": "https://explorersweb.com/breaking-first-k2-summits/",
-              "quote": "Seven Summit Treks, unable to provide help, has offered to pay the summit bonus"
+              "usedFor": "the offer of Seven Summit Treks to pay the summit bonus, as it could not help"
             }
           ]
         }
@@ -2484,7 +2484,7 @@
           "sources": [
             {
               "url": "https://explorersweb.com/?p=63672",
-              "quote": "the summit is supposed to cloud over by July 22, and the weather will further worsen by July 24"
+              "usedFor": "the forecast: cloud on the summit by 22 July, and worse by 24 July"
             }
           ]
         },
@@ -2493,7 +2493,7 @@
           "sources": [
             {
               "url": "https://explorersweb.com/?p=63672",
-              "quote": "They say that winds should remain low until July 25."
+              "usedFor": "the forecast of little wind until 25 July"
             }
           ]
         }
@@ -2503,11 +2503,11 @@
       "point": "Date, place and cause of death of the Afghan client of Karakorum Expeditions.",
       "versions": [
         {
-          "account": "First reports (22 July): died \"today\" of high-altitude sickness at Camp 3.",
+          "account": "First reports (22 July): died that day at Camp 3 of altitude sickness.",
           "sources": [
             {
               "url": "https://explorersweb.com/?p=63867",
-              "quote": "apparently died of high-altitude sickness at Camp 3"
+              "usedFor": "the first report: altitude sickness at Camp 3"
             }
           ]
         },
@@ -2516,11 +2516,11 @@
           "sources": [
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "It was initially reported that he died on July 21 of a heart attack."
+              "usedFor": "the first report, of a heart attack on 21 July"
             },
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "Shortly after, he collapsed and died of heart failure."
+              "usedFor": "the cause by this account: a collapse, then heart failure"
             },
             {
               "url": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
@@ -2529,15 +2529,15 @@
           ]
         },
         {
-          "account": "His widow rejects the official cause and points to hypothermia, exhaustion and neglect, saying he was left alone 150 m below Camp 3 and no one looked for him for 12 hours.",
+          "account": "His widow rejects the official cause and names neglect, exhaustion and hypothermia, saying he was left alone 150 m below Camp 3 and no one looked for him for 12 hours.",
           "sources": [
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "Instead, she points to hypothermia, exhaustion, and neglect."
+              "usedFor": "the widow's view of the cause: hypothermia, exhaustion and neglect"
             },
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "He was left alone only 150m below Camp 3. No one helped him. No one went to look for him for 12 hours"
+              "usedFor": "the widow's account: alone 150 m under Camp 3, with no help and no search for 12 hours"
             }
           ]
         }
@@ -2551,24 +2551,24 @@
           "sources": [
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "an extreme blizzard started raging on the mountain"
+              "usedFor": "the outfitter's account of an extreme blizzard"
             },
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "The weather conditions were extreme and it was pitch black."
+              "usedFor": "the team member's account: extreme conditions, and complete darkness"
             }
           ]
         },
         {
-          "account": "Windy with strong gusts but not a blizzard; winds abated at Camp 3 altitude by 22:30 (other climbers).",
+          "account": "Windy with strong gusts, though no blizzard; winds abated at Camp 3 altitude by 22:30 (other climbers).",
           "sources": [
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "windy, with some strong gusts, but not a blizzard"
+              "usedFor": "a climber's description: wind with strong gusts, no blizzard"
             },
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "the storm didn’t last all night"
+              "usedFor": "the view that the storm did not go on all night"
             }
           ]
         }
@@ -2582,11 +2582,11 @@
           "sources": [
             {
               "url": "https://explorersweb.com/two-missing-climbers-found-dead-on-k2/",
-              "quote": "The day that they descended from Lower Camp 4, July 22, coincided with the arrival of a record number of climbers at the summit."
+              "usedFor": "the descent from Lower Camp 4 on 22 July, the same day as the record crowd on the summit"
             },
             {
               "url": "https://explorersweb.com/two-missing-climbers-found-dead-on-k2/",
-              "quote": "also went missing between Camp 1 and 2"
+              "usedFor": "the place where he too was lost by this account, between Camps 1 and 2"
             },
             {
               "url": "https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders",
@@ -2599,11 +2599,11 @@
           "sources": [
             {
               "url": "https://explorersweb.com/?p=70509",
-              "quote": "On July 23, 2022, one day after an unprecedented wave of 145 climbers jammed K2’s upper slopes"
+              "usedFor": "the date 23 July 2022, a day after the crowd of 145 climbers"
             },
             {
               "url": "https://explorersweb.com/?p=70509",
-              "quote": "It was during the descent that tragedy struck, in two separate accidents."
+              "usedFor": "two accidents, apart from each other, on the descent"
             }
           ]
         }
@@ -2613,15 +2613,15 @@
       "point": "Date the independent party reached its high point at Lower Camp 4 (7,600 m).",
       "versions": [
         {
-          "account": "22 July: the first report, published 23 July, says they climbed to Lower Camp 4 \"yesterday\"; the November account also has them going from Camp 3 to Camp 4 on 22 July.",
+          "account": "22 July: the first report, published 23 July, says they climbed to Lower Camp 4 the day before; the November account also has them going from Camp 3 to Camp 4 on 22 July.",
           "sources": [
             {
               "url": "https://explorersweb.com/canadian-climber-missing-on-k2/",
-              "quote": "Still, they decided to climb even higher yesterday, reaching Lower Camp 4 at 7,600m."
+              "usedFor": "the climb to Lower Camp 4, 7,600 m, the day before the report"
             },
             {
               "url": "https://explorersweb.com/?p=70509",
-              "quote": "On the following day, July 22, they proceeded to Camp 4"
+              "usedFor": "the move to Camp 4 on 22 July"
             }
           ]
         },
@@ -2630,15 +2630,15 @@
           "sources": [
             {
               "url": "https://explorersweb.com/two-missing-climbers-found-dead-on-k2/",
-              "quote": "The three had just spent two days acclimatizing on K2 and had reached Lower Camp 4 at 7,600m."
+              "usedFor": "the two days of acclimatisation, up to Lower Camp 4, 7,600 m"
             },
             {
               "url": "https://explorersweb.com/two-missing-climbers-found-dead-on-k2/",
-              "quote": "On July 21,"
+              "usedFor": "the date of the post, 21 July"
             },
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "On July 21, they were on their way to Camp 3 with a large group of climbers"
+              "usedFor": "the group's move to Camp 3 on 21 July"
             }
           ]
         }
@@ -2652,7 +2652,7 @@
           "sources": [
             {
               "url": "https://explorersweb.com/two-missing-climbers-found-dead-on-k2/",
-              "quote": "searchers spotted the two deceased mountaineers today, just below Camp 1"
+              "usedFor": "the place by the other report: just under Camp 1, that day"
             }
           ]
         },
@@ -2661,7 +2661,7 @@
           "sources": [
             {
               "url": "https://explorersweb.com/?p=70509",
-              "quote": "body was found slightly above ABC on July 25. He probably fell from below Camp 2."
+              "usedFor": "the find a little above ABC on 25 July, and the likely start of the fall below Camp 2"
             }
           ]
         }
@@ -2675,24 +2675,24 @@
           "sources": [
             {
               "url": "https://explorersweb.com/everyone-is-ready-for-k2-but-is-k2-ready-for-everyone/",
-              "quote": "Camp 3, on K2’s huge shoulder, has plenty of room"
+              "usedFor": "Camp 3 on the wide shoulder, with much room"
             },
             {
               "url": "https://explorersweb.com/?p=65370",
-              "quote": "The Shoulder, where Camp 3 sits"
+              "usedFor": "Camp 3 on the Shoulder"
             }
           ]
         },
         {
-          "account": "Camp 4 is reported at 7,800 m (\"slightly lower than usual\") and a Lower Camp 4 at 7,600 m, which matches the route file's Camp 4 on the Shoulder.",
+          "account": "Camp 4 is reported at 7,800 m (a little lower than in other years) and a Lower Camp 4 at 7,600 m, which matches the route file's Camp 4 on the Shoulder.",
           "sources": [
             {
               "url": "https://explorersweb.com/breaking-first-k2-summits/",
-              "quote": "(slightly lower than usual) Camp 4 at 7,800m"
+              "usedFor": "Camp 4 at 7,800 m, a little lower than in other years"
             },
             {
               "url": "https://explorersweb.com/canadian-climber-missing-on-k2/",
-              "quote": "Lower Camp 4 at 7,600m"
+              "usedFor": "Lower Camp 4 at 7,600 m"
             }
           ]
         }
@@ -2713,7 +2713,7 @@
     "Whether the forecast high cloud arrived on 22 July, and measured wind speeds for 20-22 July.",
     "The summit time of the all-Pakistani team (source says only the morning of 22 July).",
     "Any statement of a turnaround time set by any team for 22 July.",
-    "The calendar date of the first movement of the push (8K Expeditions to Camp 1): the source says only \"today\" in a report published 01:46 UTC on 18 July.",
+    "The calendar date of the first movement of the push (8K Expeditions to Camp 1): the source names only the day of the report, published 01:46 UTC on 18 July.",
     "An explicit source statement that any single factor caused the successful outcome of 22 July; the entries under factorsCitedBySources for the success are descriptions by the sources, not a stated analysis."
   ],
   "verification": {

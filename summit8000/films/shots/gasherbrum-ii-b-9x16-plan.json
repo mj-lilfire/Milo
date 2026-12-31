@@ -29,7 +29,11 @@
   "heights": {
    "c1": 6000
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "approx_side": 1,
+  "side": {
+   "summit": "above right"
+  }
  },
  "captions": [
   {
@@ -37,14 +41,15 @@
    "text": "8,035 METRES",
    "start": 1.0,
    "end": 5.2,
-   "y": "auto"
+   "y": 0.338,
+   "shade": "letters"
   },
   {
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
-   "text": "Dashed: approximate, not mapped.\nTop section not shown.\nNot for navigation.",
-   "y": 0.3289,
+   "text": "Solid: OpenStreetMap, coarse.\nDashed: approximate, not mapped.\nNot for navigation.",
+   "y": 0.2949,
    "size": 28,
    "with_line": true,
    "x": 0.5
@@ -54,8 +59,8 @@
    "start": 14.5,
    "end": 32.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.4796,
-   "x": 0.5
+   "y": 0.642,
+   "x": 0.3597
   },
   {
    "kind": "credit",

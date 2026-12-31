@@ -114,9 +114,9 @@ Checked against the project's own verified files, which quote the pages. The pag
 | Everest and K2 heights | `data/peaks.json` | Published heights |
 | Camp heights, Everest | `verified/everest.md` | C3 at 7,200 m is an editorial pick inside sources giving 7,162 to 7,470 m. Say "about" |
 | *The ice moves about a metre a day* | Wikipedia, Khumbu Icefall: "an estimated 0.9 to 1.2 m" a day | Supported |
-| *Hard ice at 40 to 50 degrees* | Two sources in `verified/everest.md`: "By steep, I mean 40 to 50 degrees" and "steep angle and hard ice" | Supported |
+| *Hard ice at 40 to 50 degrees* | Two sources in `verified/everest.md`: ExplorersWeb gives the slope as 40 to 50 degrees (https://explorersweb.com/everest-from-base-camp-to-summit/); Alan Arnette describes the ice as hard and the face as steep (https://www.alanarnette.com/everest/everestsouthroutes.php) | Supported |
 | *Hidden crevasses* in the Western Cwm | Route file, from the sources listed there | Supported |
-| *Most teams leave around midnight* | Sources say "before midnight", "around 11 pm" and "around midnight" | Change to *Teams leave late at night* |
+| *Most teams leave around midnight* | Alan Arnette has teams leaving before midnight (https://www.alanarnette.com/everest/everestsouthroutes.php), ExplorersWeb at about 11 pm (https://explorersweb.com/everest-from-base-camp-to-summit/), and Wikipedia says "around midnight" | Change to *Teams leave late at night* |
 | *First climbed 29 May 1953: Tenzing Norgay and Edmund Hillary* | 8000ers.com and Wikipedia, `route-history/everest.md` | Supported |
 | *This is the way most people climb it* | Alan Arnette, Himalayan Database figures to December 2026: 10,863 of 14,751 summits, about 74% | Supported |
 | 12 km, and 3.5 km up | Measured from the mapped line: 12.4 km without height; 8,849 minus 5,364 is 3,485 m | Calculated |
@@ -124,7 +124,7 @@ Checked against the project's own verified files, which quote the pages. The pag
 | K2 *The usual way up* | Wikipedia, K2: "The standard route of ascent, used by 75% of all climbers" | Supported |
 | K2 Camp 1, 6,050 m; *2,561 metres left* | Route file; 8,611 minus 6,050 | Say "about 2,500 metres" |
 | *30-metre rock chimney* | House's Chimney: "100 ft tall crack in a rock wall", Wikipedia and Alan Arnette | Supported |
-| *Steep black buttress* | Black Pyramid: "the technical crux", Alan Arnette | Supported |
+| *Steep black buttress* | Alan Arnette names the Black Pyramid as the hardest climbing on the route (https://www.alanarnette.com/2020/12/23/k2-winter-on-the-abruzzi/) | Supported |
 | *A gully under hanging ice* | The Bottleneck: climbers are "exposed to the seracs", Wikipedia | Supported |
 | K2 *First climbed 31 July 1954* | Wikipedia, `route-history/k2.md` | Supported |
 | *The open map ends here* | OpenStreetMap as fetched for `camp-positions/baltoro.json` on 30 December 2026 | True on that date. Check again before publishing |

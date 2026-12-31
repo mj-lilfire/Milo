@@ -28,15 +28,15 @@ run('GPX', async (browser) => {
     await selectRoute(page, 'k2', 'k2-abruzzi');
     await cameraStill(page);
     await openGpx(page);
-    check('GPX: what the file holds and leaves out is said', /The mapped line in 1 piece, and 3 placed waypoints.*Left out, no source: Camp 4, The Bottleneck\..*Not for navigation/s.test(await pane(page).innerText()), (await pane(page).innerText()).replace(/\s+/g, ' ').slice(0, 260));
+    check('GPX: what the file holds and leaves out is said', /The mapped line in 1 piece, and 4 placed waypoints.*Left out, no source: Camp 4, The Bottleneck\..*Not for navigation/s.test(await pane(page).innerText()), (await pane(page).innerText()).replace(/\s+/g, ' ').slice(0, 260));
     const save = async () => { const [d] = await Promise.all([page.waitForEvent('download'), page.click('[data-save="gpx"]')]); return [d.suggestedFilename(), fs.readFileSync(await d.path(), 'utf8')]; };
     const [name, plain] = await save();
     await page.click('.fly-share__pane:not([hidden]) .fly-share__route');
     const [, full] = await save();
     const xml = (t) => page.evaluate((x) => { const d = new DOMParser().parseFromString(x, 'application/xml'); return { bad: Boolean(d.querySelector('parsererror')), wpt: [...d.querySelectorAll('wpt > name')].map((n) => n.textContent), segs: d.querySelectorAll('trkseg').length, license: d.querySelector('license')?.textContent }; }, t);
     const a = await xml(plain), b = await xml(full);
-    check('GPX: the file saved is sound, with the licence, and no waypoint without a source', name === 'summit8000-k2-abruzzi.gpx' && !a.bad && a.segs === 1 && a.wpt.length === 3 && /Mapped route ends 80 m beyond Camp 1/.test(plain) && /opendatacommons/.test(a.license), JSON.stringify(a));
-    check('GPX: they are put in, marked, when asked for', !b.bad && b.wpt.length === 5 && b.wpt.filter((t) => / \(no source\)$/.test(t)).length === 2, JSON.stringify(b.wpt));
+    check('GPX: the file saved is sound, with the licence, and no waypoint without a source', name === 'summit8000-k2-abruzzi.gpx' && !a.bad && a.segs === 1 && a.wpt.length === 4 && /Mapped route ends 80 m beyond Camp 1/.test(plain) && /opendatacommons/.test(a.license), JSON.stringify(a));
+    check('GPX: they are put in, marked, when asked for', !b.bad && b.wpt.length === 6 && b.wpt.filter((t) => / \(no source\)$/.test(t)).length === 2, JSON.stringify(b.wpt));
     fs.writeFileSync(path.join(SHOTS, `21-${name}`), plain);
 
     const peak = await page.evaluate(() => { const p = window.__summit.store.get().peak; return { lat: p.lat, lon: p.lon }; });

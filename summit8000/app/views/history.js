@@ -41,9 +41,9 @@ function sourceNodes(ids) {
   for (const i of ids) {
     const [u, quote, about] = data.src[i], url = data.urls[u], t = H.sourceTitle(url);
     out.push(el('li', { class: 'hs-src' },
-      quote ? el('blockquote', { class: 'hs-src__quote' }, `\u201c${quote}\u201d`) : line('hs-src__about', 'No quotation was kept with this address.'),
+      quote ? el('blockquote', { class: 'hs-src__quote' }, `\u201c${quote}\u201d`) : line('hs-src__used', about ? `Used for: ${about}` : 'Used for this entry. The research has no note on the part it supports.'),
       el('a', { class: 'hs-src__link', href: url, target: '_blank', rel: 'noopener noreferrer' }, el('span', {}, t.site, t.page && `: ${t.page}`), el('span', { class: 'sr' }, ' (opens in a new tab)')),
-      about && line('hs-src__about', `Supports: ${about}`)));
+      quote && about && line('hs-src__about', `Supports: ${about}`)));
   }
   return out;
 }

@@ -18,7 +18,7 @@
       "lon": 86.605,
       "altM": {
         "min": 5650,
-        "max": 5750,
+        "max": 5700,
         "typical": 5700
       },
       "positionVerified": false,
@@ -45,8 +45,8 @@
       "lat": 28.104,
       "lon": 86.64,
       "altM": {
-        "min": 7071,
-        "max": 7200,
+        "min": 7000,
+        "max": 7100,
         "typical": 7100
       },
       "positionVerified": false,
@@ -59,9 +59,9 @@
       "lat": 28.099,
       "lon": 86.648,
       "altM": {
-        "min": 7350,
+        "min": 7450,
         "max": 7500,
-        "typical": 7400
+        "typical": 7450
       },
       "positionVerified": false,
       "positionStatus": "not-found"
@@ -70,15 +70,21 @@
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 28.0967465,
-      "lon": 86.659634,
+      "lat": 28.09417,
+      "lon": 86.66083,
       "altM": {
         "min": 8188,
         "max": 8188,
         "typical": 8188
       },
-      "positionVerified": true,
+      "positionVerified": false,
       "positionSource": {
+        "kind": "wikipedia-infobox",
+        "url": "https://en.wikipedia.org/wiki/Cho_Oyu",
+        "quote": "28°05′39″N 86°39′39″E",
+        "checkedOn": "2026-12-30"
+      },
+      "positionCrossCheck": {
         "kind": "osm-node",
         "osmId": "node/288180659",
         "url": "https://www.openstreetmap.org/node/288180659",
@@ -94,8 +100,12 @@
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
         "note": "Summit peak node (tag ele=8201). Cho Oyu has a wide summit plateau; the grid maximum (8153 m at 28.09694,86.66028) is about 65 m east of this node. osmTags is a subset of the tags on the object.",
-        "uncertaintyM": 150
-      }
+        "uncertaintyM": 150,
+        "lat": 28.0967465,
+        "lon": 86.659634,
+        "distanceM": 309
+      },
+      "positionCaveat": "Another source, OpenStreetMap, puts the summit 309 m away, so this position is not marked verified."
     }
   ],
   "sections": [
@@ -172,7 +182,7 @@
         {
           "type": "fall",
           "severity": 2,
-          "note": "Yellow Band: a limestone wall of about 30 m (100 ft) roughly one hour above Camp 3, climbed on fixed ropes (one team recorded 400 m of rope for it). Altitude is uncertain: it lies above Camp 3 (7,350-7,500 m) and one account gives 25,500 ft (about 7,770 m). It can be snow-covered, and queues form there in the cold before dawn"
+          "note": "Yellow Band: a limestone wall of about 30 m (100 ft) roughly one hour above Camp 3, climbed on fixed ropes (one team recorded 400 m of rope for it). Altitude is uncertain: it lies above Camp 3 (7,450-7,500 m) and one account gives 25,500 ft (about 7,770 m). It can be snow-covered, and queues form there in the cold before dawn"
         },
         {
           "type": "altitude",
@@ -189,12 +199,12 @@
     }
   ],
   "summitDay": {
-    "typicalStart": "about 00:00-02:00 (23:20 at the earliest) from Camp 2 at 7,100-7,200 m, which most teams used as the top camp in 2018-2025; 01:00-02:00 from Camp 3 when it is used. Times in the records are Nepal time. Camp 2 to summit took 4.2-8.6 h on oxygen (commonly 6-8.5 h)",
+    "typicalStart": "about 00:00-02:00 (23:20 at the earliest) from Camp 2, which most teams used as the top camp in 2018-2025; 01:00-02:00 from Camp 3 when it is used. Times in the records are Nepal time. Camp 2 to summit took 4.2-8.6 h on oxygen (commonly 6-8.5 h)",
     "hoursRoundTrip": null,
     "turnaround": "noon in one guided team's 1998 account (the climber turned at the plateau edge at about 26,600 ft to keep it); no current operator or CTMA cut-off was found, so the team must set and log its own"
   },
   "oxygen": {
-    "typicalUse": "Himalayan Database, autumn 2014-2025: 630 of 739 ascents used oxygen, 96 did not and 13 are unrecorded; in 2024-2025 it was 119 of 122 (counts of the Oxy column). Most guided teams start it at Camp 2 (7,100-7,200 m) and use it to the top and back to Camp 2; some members start at Camp 1 or about 6,700 m; older three-camp teams started at Camp 3. Since autumn 2024 the China-Tibet Mountaineering Association requires oxygen above 7,000 m and does not allow solo climbers"
+    "typicalUse": "Himalayan Database, autumn 2014-2025: 630 of 739 ascents used oxygen, 96 did not and 13 are unrecorded; in 2024-2025 it was 119 of 122 (counts of the Oxy column). Most guided teams start it at Camp 2 and use it to the top and back to Camp 2; some members start at Camp 1 or about 6,700 m; older three-camp teams started at Camp 3. Since autumn 2024 the China-Tibet Mountaineering Association requires oxygen above 7,000 m and does not allow solo climbers"
   },
   "sources": [
     "https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/",
@@ -211,6 +221,9 @@
     "https://www.himalayandatabase.com/scripts/peaksmtr.php (POST Peak_ID=CHOY, Pk_Year1=2014, Pk_Year2=2025, Season=3)",
     "https://explorersweb.com/teams-to-climb-cho-oyu-with-some-strict-rules/",
     "https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY143102014; CHOY143222014; CHOY163012016; CHOY163052016; CHOY163062016; CHOY183012018; CHOY183032018; CHOY193042019; CHOY233012023; CHOY243032024; CHOY243072024; CHOY253052025)",
+    "https://alpenglowexpeditions.com/blog/guide-the-northwest-ridge-on-cho-oyu",
+    "https://www.satoriadventuresnepal.com/trip/cho-oyu-expedition",
+    "https://himalayaking.com/blogs/cho-oyu-expedition-route-explained-base-camp-to-summit",
     "https://www.openstreetmap.org/copyright"
   ],
   "flags": [
@@ -221,16 +234,18 @@
     "summit-coords: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] the stored summit lat/lon (28.0942 N, 86.6608 E) matches the Wikipedia infobox (28°05′39″N 86°39′39″E), read 2026-12-29; that coordinate carries no citation there, so positionVerified stays false and it still needs checking against the terrain model",
     "access-2026 [read at source]: Tibet side closed to foreign teams for spring and autumn 2026 (ExplorersWeb, 24 Aug 2026, citing a Nepali outfitter; no official CTMA statement quoted). It was open in autumn 2023, 2024 and 2025. Status changes season by season and needs a dated check",
     "gap: no current operator or China-Tibet Mountaineering Association turnaround time was found for this route; summitDay.turnaround quotes one guided team's 1998 account only, and the turnaround must be set and logged by the team. The 1998 passage quoted does not say which clock its noon is on; the Himalayan Database records for this route that name a clock use Nepal time (UTC+05:45), 2 h 15 min behind the UTC+08:00 clock of this file",
-    "base-camp-altitude: the bc waypoint is what Himalayan Database records call Advanced Base Camp (5,650-5,750 m); the Chinese road-head base camp lies lower at 4,800-5,300 m and is not a waypoint",
+    "base-camp-altitude: the bc waypoint is what guiding companies call Advanced Base Camp (5,650-5,700 m); the Chinese road-head base camp lies lower at 4,800-5,300 m and is not a waypoint",
     "timing-basis: Camp 3 to summit 4.5-9 h comes from three Himalayan Database expedition records (2014, 2016); Base Camp to Camp 1 (3-6 h) and Camp 2 to Camp 3 (about 4 h) each come from one 1998 account; Camp 1 to Camp 2 is described only as most of a day",
     "fixed-rope: true on the summit section refers to the Yellow Band only; extent above it is not sourced. Camp 1 to Camp 2 was fixed in 2024 (Himalayan Database record read at source)",
-    "hazard-localisation: the Camp 1 to Camp 2 avalanche note says more than its sources in two places. The autumn 2024 report says the new snow may have buried ropes and that guides will likely have to re-fix some areas between Camp 1 and Camp 2; a burial was not confirmed. The autumn 2011 avalanche death (6,400 m in the deaths report) was in a tent at Camp 1 buried by avalanche or snow, by two Himalayan Database expedition records, so it was at the camp and not on the slopes above it",
+    "hazard-localisation: the Camp 1 to Camp 2 avalanche note says more than its sources in two places. The autumn 2024 report says the new snow may have buried ropes and that guides expect to put rope up again in places between Camp 1 and Camp 2; a burial was not confirmed. The autumn 2011 avalanche death (6,400 m in the deaths report) was in a tent at Camp 1 buried by avalanche or snow, by two Himalayan Database expedition records, so it was at the camp and not on the slopes above it",
     "described in the notes as the most straightforward and least hazardous standard route; that is a comparative description, not a statement that it is safe",
     "gap: Camp 1 to Camp 2 time (described only as most of a day), every hoursDown, summit-plateau length and the route of individual deaths are not sourced",
     "not-included: the Nepal-side SSW ridge (first summited June 2024, far more technical) has no sourced camp list and is not in this dataset",
-    "two-camp practice: most commercial teams in 2018-2025 placed two high camps and went to the summit from Camp 2 (7,100-7,200 m), skipping Camp 3; three-camp ascents still occur (2014, 2016, 2023). The Camp 3 stage in this file is optional, and summit-day figures are from Camp 2",
+    "two-camp practice: most commercial teams in 2018-2025 placed two high camps and went to the summit from Camp 2, skipping Camp 3; three-camp ascents still occur (2014, 2016, 2023). The Camp 3 stage in this file is optional, and summit-day figures are from Camp 2",
     "round-trip-basis: the only round trips read at source are Camp 2 to Camp 2, 11-13 h (three Himalayan Database expedition records, 2016, 2018 and 2024, on oxygen in good conditions; one was slowed by a sick member). No Camp 3 to summit to Camp 3 round trip was found. summitDay.hoursRoundTrip is left null: the field does not say which camp it starts from, and the simulator reads it as starting from the highest camp in this file, Camp 3",
-    "accident-pattern: Himalayan Database records 52 deaths on Cho Oyu on all routes to autumn 2025 (42 members, 10 hired) against 4,302 ascents; none after 29 April 2019. By cause: fall 15, AMS 11, other illness 10, avalanche 9, exhaustion 2, crevasse 2, unknown 2, falling rock or ice 1. Twelve of the 15 falls and 13 of all deaths were at 7,000 m and 7,500 m or above respectively; 10 died after summiting. Cause and altitude counts are computed from the Peak Deaths Report, which does not give the route"
+    "accident-pattern: Himalayan Database records 52 deaths on Cho Oyu on all routes to autumn 2025 (42 members, 10 hired) against 4,302 ascents; none after 29 April 2019. By cause: fall 15, AMS 11, other illness 10, avalanche 9, exhaustion 2, crevasse 2, unknown 2, falling rock or ice 1. Twelve of the 15 falls and 13 of all deaths were at 7,000 m and 7,500 m or above respectively; 10 died after summiting. Cause and altitude counts are computed from the Peak Deaths Report, which does not give the route",
+    "camp-heights-2026-12-30: heights from guiding companies' published plans, not measured: Advanced Base Camp 5,650-5,700 m, Camp 1 6,400 m, Camp 2 7,000-7,100 m, Camp 3 7,450-7,500 m. Alpenglow Expeditions, 1 May 2024 (https://alpenglowexpeditions.com/blog/guide-the-northwest-ridge-on-cho-oyu): Advanced Base Camp 5,650 m, Camp 1 6,400 m, Camp 2 7,000 m. Satori Adventures, undated (https://www.satoriadventuresnepal.com/trip/cho-oyu-expedition): 5,700, 6,400 and 7,100 m, and Camp 3 7,450 m in one place and 7,500 m in another. Himalaya King, undated (https://himalayaking.com/blogs/cho-oyu-expedition-route-explained-base-camp-to-summit): Camp 2 7,100 m, Camp 3 7,450 m; part of that page is copied from another mountain, so it is used only where another page says the same.",
+    "summit-marker: The marker stands at the point in the infobox of Wikipedia’s article (28°05′39″N 86°39′39″E). Everything was read on 30 December 2026. OpenStreetMap: node/288180659, 28.0967465, 86.659634. Wikipedia’s article: 28°05′39″N 86°39′39″E, 309 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°05′39″N 86°39′39″E, 309 m from OpenStreetMap’s point and 0 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/cho-oyu.json) the ground reads 8,147 m at OpenStreetMap’s point and 8,185 m at Wikipedia’s; the highest ground within 1 km reads 8,188 m, 364 m from the first and 59 m from the second. A terrain model’s highest point is evidence, not proof. In the ground built for the 3D viewer, which has 8 m readings here, the highest point is 60 m from Wikipedia’s point (measured there on 30 December 2026). The lat and lon of this peak are the centre of its terrain tile, 4 m from the marker, and say nothing about the summit."
   ],
   "verification": {
     "date": "2026-12-29",

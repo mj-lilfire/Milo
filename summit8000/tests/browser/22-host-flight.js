@@ -226,7 +226,7 @@ run('flight in a 3D host', async (browser) => {
       for (const w of [1120, 1180, 1200, 1216, 1240, 1280, 1320, 1360, 1440, 1520, 1600]) {
         await page.evaluate((x) => { const f = document.querySelector('iframe'); Object.assign(f.style, { width: `${x}px`, flex: 'none', maxWidth: 'none' }); f.parentElement.style.minWidth = `${x}px`; }, w); await settle(page, 80);
         const why = await app.evaluate(() => {
-          const box = (e) => e.getBoundingClientRect(), tabs = [...document.querySelectorAll('.topbar__tabwell a.topbar__tab')].filter((e) => box(e).width), bars = [...document.querySelectorAll('.topbar > .glass')].map(box), out = [];
+          const box = (e) => e.getBoundingClientRect(), tabs = [...document.querySelectorAll('.topbar__tabwell a.topbar__tab')].filter((e) => box(e).width), bars = [...document.querySelectorAll('.topbar > .glass:not(.alertbar)')].map(box), out = [];
           for (const t of tabs) { const g = document.createRange(); g.selectNodeContents(t.querySelector('span:last-child')); const a = g.getBoundingClientRect(), b = box(t); if (a.left < b.left + 3 || a.right > b.right - 3) out.push(t.textContent); if (b.width < 43.5) out.push(`${t.textContent} narrow`); }
           bars.forEach((b, i) => { if (b.right > innerWidth || (i && b.left < bars[i - 1].right)) out.push('bars meet'); });
           const chip = document.querySelector('#host-chip'), c = box(chip); if (!(c.width > 20) || chip.textContent !== '3D host connected') out.push('host note');

@@ -114,3 +114,18 @@ A camp more than 400 m from the mapped line (K2 Camp 2) appears only if named in
 Archivo and Anton, both SIL Open Font License 1.1 (licence files in `fonts/`), converted from the npm packages `@fontsource-variable/archivo` 6.0.1 and `@fontsource/anton` 6.0.1.
 
 The slow tests can be split: `PART=0/4` to `PART=3/4` in four processes together cover every film.
+
+Sources: put facts in our own words. No word-for-word quotations from websites in any file here. Do not read ExplorersWeb, alanarnette.com, the American Alpine Club or similar sites by script; see the creative director's rule of 30 December 2026.
+
+A `marks` entry in an approx file names a mapped pass. With `say` (for example "about 6,600 m") it is a described camp on our own dashed line: hollow ring, and the words shown as given.
+
+`note_without_dashes` in `films.json` makes a second plan, `ID-SHAPE-without-dashes-plan.json`: the same film with its dashed part and the words about it left out. Give `overlay.py` that file to switch.
+
+When to dash and when to leave a gap (creative director, 30 December 2026): dashed if the possible ways start and end at the same places and lie within 500 m of each other (a firm limit), with the true size of the doubt in the caption; otherwise a gap.
+
+Credits: "Route: © OpenStreetMap contributors" only where a solid line is drawn. Where everything is dashed: "Dashed route: our approximation, not mapped.", and OpenStreetMap is credited for the points it gave (`from_map` in films.json), or not at all if it gave none.
+
+Titles: at most 35 % of the letters may be hidden, and nothing by other mountains. `title_check.py` tests this with the distant ranges in the scene (`../terrain/ring`, out to 150 km), which the other checks here do not have. In practice the opening camera stands at or below the summit.
+Names: no name box may lie on the route line, change side or blink; tested for every film.
+
+No other summit above 8,000 m may be cut off by the edge of the picture while it stands within a third of the width of the subject (`title_check.py`, tested for every film). One that rises above the subject is named, small, while it stands clearly apart.

@@ -683,7 +683,8 @@ for (const file of routeFiles) {
     assert.equal(r.summitDay.arrival !== null, legs.every((l) => l.hours !== null));
     assert.equal(r.summitDay.turnaroundMarginMinutes !== null, r.summitDay.arrival !== null);
     for (const l of legs) assert.equal(l.hours === null, l.hoursSource === null);
-    assert.ok(r.summary.members[0].hoursAbove8000M.max > 0, 'a summit above 8,000 m is counted');
+    const high = r.summary.runningFiguresNote ? r.days.find((d) => d.isSummitDay).members[0].hoursAbove8000M.thisDay : r.summary.members[0].hoursAbove8000M;
+    assert.ok(high.max > 0, 'a summit above 8,000 m is counted');
     assert.equal(comparePlans(r, r).rows.length > 0, true);
   });
 }

@@ -91,8 +91,11 @@ def route(route_id, ter):
     f = os.path.join(HERE, "approx", route_id + ".json")          # where our ground is wrong at the top, the summit dot goes to the verified position instead
     if os.path.exists(f):
         A = json.load(open(f, encoding="utf-8")); q = A.get("summit_at")
+        if A.get("follow_map") and pieces:                         # the route goes on along another mapped route for a while (Lhotse shares Everest's line to the Yellow Band)
+            P = np.concatenate([p for p, _ in route(A["follow_map"]["route"], ter)[0]]); e = pieces[-1][0][-1]; to = np.array([float(v) for v in ter.local(*A["follow_map"]["to"])]); i, j = (int(np.hypot(*(P[:, :2] - v[:2]).T).argmin()) for v in (e, to)); assert j > i and np.hypot(*(P[i, :2] - e[:2])) < .03, route_id
+            Q = np.r_[pieces[-1][0], P[i + 1:j + 1]]; s0 = pieces[-1][1][0]; q_ = s0 + np.r_[0, np.cumsum(np.hypot(*np.diff(Q[:, :2], axis=0).T))]; pieces[-1] = (Q, q_); start = float(q_[-1])
         for m in A.get("marks", []):                               # named passes that OpenStreetMap does map: may be labelled, never as a camp
-            x, y = ter.local(m["lat"], m["lon"]); camps.append(dict(id=m["id"], name=m["name"], alt=None, estimated=False, p=np.array([float(x), float(y), float(ter.at(x, y))])))
+            x, y = ter.local(m["lat"], m["lon"]); camps.append(dict(id=m["id"], name=m["name"], alt=None, estimated=bool(m.get("say")), say=m.get("say"), p=np.array([float(x), float(y), float(ter.at(x, y))])))
         if q and not any(c["id"] == "summit" for c in camps):
             w = next(w for w in d["waypoints"] if w["id"] == "summit"); camps.append(dict(id="summit", name=w["name"], alt=(w.get("listedAltM") or {}).get("typical"), estimated=False, p=np.zeros(3)))
         for c in camps:
@@ -233,18 +236,19 @@ class Overlay:
                 c["alt"] = r["heights"][c["id"]]
                 if c["estimated"] and c["alt"] and self.pieces: L = np.concatenate([p for p, _ in self.pieces]); up = np.flatnonzero(L[:, 2] * 1000 >= c["alt"]); c["p"] = L[up[0]].copy() if len(up) else c["p"]     # an estimated camp sits where the line reaches that height
         if r and r.get("approximate"): q, self.total = approximate(r["id"], self.ter, self.total); self.pieces = self.pieces + q; self.sure = approximate.sure
-        self.u = min(self.W, self.H) / 1080.0; self.side = {}; self.drawn = []
+        self.u = min(self.W, self.H) / 1080.0; self.side = dict((plan.get("route") or {}).get("side", {})); self.drawn = []          # "side": -1 asks for a camp's label on the left
         if r and r.get("hidden") and not any(k["kind"] == "faint" and k["text"].replace("\n", " ") == FAINT for k in plan.get("captions", [])): raise ValueError(f"a plan that shows hidden parts needs a caption of kind 'faint' saying '{FAINT}'")
 
     def frame(self, i):
         t = i / self.fps; S = 2; W, H, u = self.W, self.H, self.u
         c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), W, H)
         c.t = t; im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn = []
-        r = self.plan.get("route"); q = self.plan.get("summit_label"); self.held = []
+        r = self.plan.get("route"); q = self.plan.get("summit_label"); self.held = []; self.extra = 0          # extra: neighbours' names, which do not use up one of the four places
+        for k in (self.plan.get("neighbours", []) if r else []): self._neighbour(d, c, k, t, S)          # first, so that every other label keeps off it
+        if q and r and r["start"] < t <= q["start"]: k_ = len(self.drawn), len(self.held); self._labels(ImageDraw.Draw(Image.new("RGBA", im.size)), c, 0, self.total, S, None, summit=q["text"]); del self.drawn[k_[0]:]; self.extra += len(self.held) - k_[1]          # the summit's name is still to come: keep its place free, so that nothing has to move for it
         if q and q["start"] < t < q["end"]: self._labels(d, c, fade(t, q["start"], q["end"], .5, .3), self.total, S, None, summit=q["text"])
         if r:
             a = fade(t, r["start"], r["end"]); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); f = f * f * (3 - 2 * f)
-            for q in self.plan.get("neighbours", []): self._neighbour(d, c, q, t, S)
             if a > 0: self._route(d, c, a, f * self.total, S)
         k = self.plan.get("title")
         if k and k["start"] < t < k["end"]: self._title(im, c, k, fade(t, k["start"], k["end"], k.get("reveal", 2.5), 1.3), i, S)
@@ -259,11 +263,14 @@ class Overlay:
         """(first, last) second at which a neighbour's name is up: once title and height have gone and its top is in the picture, until the route goes"""
         if not hasattr(self, "_nt"): self._nt = {}
         if q["name"] not in self._nt:
-            x, y = (float(v) for v in self.ter.local(q["lat"], q["lon"])); g = np.linspace(-.15, .15, 31); X, Y = np.meshgrid(x + g, y + g); Z = self.ter.at(X, Y); j = int(Z.argmax()); top = np.array([X.flat[j], Y.flat[j], Z.flat[j]]); T = []; x0, y0, x1, y1 = safe_box(self.W, self.H); r = self.plan["route"]
+            x, y = (float(v) for v in self.ter.local(q["lat"], q["lon"])); g = np.linspace(-.15, .15, 31); X, Y = np.meshgrid(x + g, y + g); Z = self.ter.at(X, Y); j = int(Z.argmax()); top = np.array([X.flat[j], Y.flat[j], Z.flat[j]]) if q.get("m") is None else np.array([x, y, q["m"] / 1000 - (x * x + y * y) / (2 * R_KM)]); T, runs = [], [];          # "m": a mountain outside the detailed square, at its published height, lowered by the curve of the Earth as in the PC scene
+            x0, y0, x1, y1 = safe_box(self.W, self.H); r = self.plan["route"]; own = next((k["p"] for k in self.camps if k["id"] == "summit"), None)
             for t in np.arange((self.plan.get("title") or {}).get("end", 0), r["end"], .25):
                 c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), self.W, self.H); u, v, ok = c.project(top + [0, 0, .012])
-                if ok[0] and .02 * self.W < u[0] < .98 * self.W and y0 + .03 * self.H < v[0] < y1 and c.visible(top, self.ter)[0]: T.append(float(t))
-            self._nt[q["name"]] = (top, T[0], r["end"]) if T else (top, 1e9, 1e9)
+                if ok[0] and .02 * self.W < u[0] < .98 * self.W and (.03 * self.H if q.get("passing") else y0 + .03 * self.H) < v[0] < y1 and c.visible(top, self.ter)[0]  and (own is None or abs(u[0] - c.project(own)[0][0]) > (.10 if T and not q.get("passing") else q.get("apart", .15) if self.W < self.H else .15) * self.W): T.append(float(t))          # not while it only peeps out beside the subject: the name would seem to be the subject's
+                elif T: runs.append(T); T = []
+            if not T and q.get("passing"): T = max(runs, key=len, default=[])          # "passing": named only while it stands clearly apart, then gone again
+            self._nt[q["name"]] = (top, T[0], r["end"] if T[-1] > r["end"] - .4 else T[-1]) if len(T) > (12 if q.get("passing") else 0) else (top, 1e9, 1e9)
         return self._nt[q["name"]]
 
     def _neighbour(self, d, c, q, t, S):
@@ -273,15 +280,17 @@ class Overlay:
         u, v, ok = c.project(top + [0, 0, .012]); x0, _y, x1, _z = [k * S for k in safe_box(self.W, self.H)]
         if not ok[0]: return
         f = font((23 if self.W > self.H else 28) * self.u * S, 500, 100); w = d.textlength(q["name"], font=f); m = 7 * self.u * S; x, y = u[0] * S, v[0] * S; mid = min(max(x, x0 + w / 2 + m), x1 - w / 2 - m); y1 = y - 12 * self.u * S; B = (mid - w / 2 - m, y1 - f.size - 2 * m, mid + w / 2 + m, y1)
-        self.held.append(B); self.drawn.append((q["name"], tuple(k / S for k in B))); d.rounded_rectangle(B, radius=6 * self.u * S, fill=(8, 10, 16, int(105 * a))); d.text((mid, (B[1] + B[3]) / 2), q["name"], font=f, fill=(255, 255, 255, int(205 * a)), anchor="mm")
+        if B[1] < _y: h_ = B[3] - B[1]; y1 = y + 16 * self.u * S + h_; B = (B[0], y1 - h_, B[2], y1)          # too near the top edge for a name above it: just under the summit, on its face
+        self.extra += 1; self.held.append(B); self.drawn.append((q["name"], tuple(k / S for k in B))); d.rounded_rectangle(B, radius=6 * self.u * S, fill=(8, 10, 16, int(105 * a))); d.text((mid, (B[1] + B[3]) / 2), q["name"], font=f, fill=(255, 255, 255, int(205 * a)), anchor="mm")
 
     def _even(self, n):
-        """distance along dashed piece n as seen on screen, in frame widths, at the moment the line is complete"""
+        """dash count along dashed piece n, by its length on screen at the moment the line is complete: whole number + .0 is where a dash starts.
+        It runs on from one piece to the next, so that a join never leaves a wider gap; only after a declared gap does it start afresh, with a dash"""
         if not hasattr(self, "_ev"):
-            r = self.plan["route"]; i = min(int((r["start"] + r["draw_seconds"]) * self.cam.get("fps", 24)), len(self.cam["frames"]) - 1); c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), 1000, 1000 * self.cam["height"] / self.cam["width"]); self._ev = {}; at = 0.
+            r = self.plan["route"]; i = min(int((r["start"] + r["draw_seconds"]) * self.cam.get("fps", 24)), len(self.cam["frames"]) - 1); c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), 1000, 1000 * self.cam["height"] / self.cam["width"]); self._ev = {}; at = 0.; was = None
             for m, (P, _) in enumerate(self.pieces):
                 if m < self.solid: continue
-                x, y, _f = c.project(P); q = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))] / 1000; self._ev[m] = q + at; at += q[-1]
+                x, y, _f = c.project(P); q = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))] / 1000 / (self.u / self.W) / (40 if self.sure[m - self.solid] == "weak" else 34); at = at if was is not None and np.hypot(*(P[0, :2] - was)) < .03 else np.ceil(at); self._ev[m] = q + at; at = self._ev[m][-1]; was = P[-1, :2]
         return self._ev[n]
 
     def _route(self, d, c, a, upto, S):
@@ -296,7 +305,8 @@ class Overlay:
                 if layer == -1: gone = ~self._vis(c, P, s)[k]; vis = (gone | np.r_[gone[1:], False] | np.r_[False, gone[:-1]]) & front     # one step into the visible part, so the two meet
                 if layer != -1 and seen: head = (x[-1] * S, y[-1] * S)
                 if dash:                                         # evenly spaced on screen as the line finishes drawing, then fixed to the ground so they never crawl
-                    weak = self.sure[n - self.solid] == "weak"; u = self._even(n)[k] / (self.u / self.W); vis = vis & ((u / (40 if weak else 34) % 1) < (.42 if weak else .6))     # least certain: shorter dashes, wider gaps
+                    weak = self.sure[n - self.solid] == "weak"; u = self._even(n)[k]; on = .42 if weak else .6          # least certain: shorter dashes, wider gaps
+                    j = np.arange(np.floor(u[0]), np.ceil(u[-1]) + 1); e = np.concatenate([j, j + on, j + on + 1e-4]); w_ = np.unique(np.concatenate([u, e[(e > u[0]) & (e < u[-1])]])); g = np.interp(w_, u, np.arange(len(u))); lo, hi = np.floor(g).astype(int), np.ceil(g).astype(int); vis = vis[lo] & vis[hi] & (w_ % 1 <= on + 5e-5); x, y, Q = np.interp(g, np.arange(len(u)), x), np.interp(g, np.arange(len(u)), y), w_     # every dash from its true start to its true end, however far apart the line's own points are
                 run = []
                 for q in range(len(Q) + 1):
                     if q < len(Q) and vis[q]: run.append((x[q] * S, y[q] * S)); continue
@@ -343,15 +353,17 @@ class Overlay:
         return self._ls
 
     def camp_start(self):
-        """with "climbing_order" in the plan: second from which each camp may be labelled. A higher camp waits up to 5 s for a lower one that is about to come into view"""
+        """with "climbing_order" in the plan: second from which each camp may be labelled. A higher camp waits up to 5 s for a lower one that is about to come into view. A place counts as in view once it stays so for two seconds: a name never blinks"""
         if not hasattr(self, "_cs"):
-            r = self.plan["route"]; x0, y0, x1, y1 = (v * 1000 / self.W for v in safe_box(self.W, self.H)); C = sorted((q for q in ((self._reached(c, self.total), c) for c in self.camps if c["id"] in (r.get("camps") or []) and c["id"] != "summit") if q[0] is not None), key=lambda q: q[0]); T = {}
+            r = self.plan["route"]; x0, y0, x1, y1 = (v * 1000 / self.W for v in safe_box(self.W, self.H)); C = sorted((q for q in ((self._reached(c, self.total), c) for c in self.camps if c["id"] in (r.get("camps") or []) and c["id"] != "summit") if q[0] is not None), key=lambda q: q[0]); T = {}; seen = {}
             for t in np.arange(r["start"], r["end"], .25):
                 c, up = self._at(t)
                 for s, cp in C:
-                    if cp["id"] in T or s > up: continue
+                    if s > up: continue
                     x, y, ok = c.project(cp["p"] + [0, 0, .012])
-                    if ok[0] and x0 < x[0] < x1 and y0 < y[0] < y1 and c.visible(cp["p"], self.ter)[0]: T[cp["id"]] = float(t)
+                    if ok[0] and x0 < x[0] < x1 and y0 < y[0] < y1 and c.visible(cp["p"], self.ter)[0]: seen.setdefault(cp["id"], []).append(float(t))
+            for k, L in seen.items():
+                last = max(L); T[k] = next((t for t in L if all(any(abs(q - t - e) < .01 for q in L) for e in np.arange(.25, min(2, last - t) + .01, .25))), L[0])
             O = [cp["id"] for _, cp in C if cp["id"] in T]
             for i, a in enumerate(O):
                 for b in O[:i]:
@@ -360,26 +372,33 @@ class Overlay:
         return self._cs
 
     def _approx_label(self, d, c, a, upto, S):
-        """No dashed line without its label: this is drawn by the overlay itself, not by the plan"""
-        x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; L = []; allp = []
+        """No dashed line without its label: this is drawn by the overlay itself, not by the plan. Its place is kept free from the start, but it appears only once the line has reached the spot it points to"""
+        x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; L = []; allp = []; far = []
         for n, (P, s) in enumerate(self.pieces):
             x, y, ok = c.project(P); v = (self._vis(c, P, s) | bool(self.plan["route"].get("hidden"))) & ok & (x * S > x0) & (x * S < x1) & (y * S > y0) & (y * S < y1); allp.append(np.c_[x, y][ok][::3] * S)
-            if n >= self.solid: L.append(np.c_[x, y][v] * S)
-        L = np.concatenate(L); allp = np.concatenate(allp); f = font((26 if self.W > self.H else 30) * self.u * S, 600, 100); lines = ["Approximate, not mapped"] if self.W > self.H else ["Approximate,", "not mapped"]; m = 10 * self.u * S
+            if n >= self.solid: L.append(np.c_[x, y][v] * S); far.append(s[v])
+        L = np.concatenate(L); far = np.concatenate(far); allp = np.concatenate(allp); f = font((26 if self.W > self.H else 30) * self.u * S, 600, 100); lines = ["Approximate, not mapped"] if self.W > self.H else ["Approximate,", "not mapped"]; m = 10 * self.u * S
         if not len(L): return
         w, lh = max(d.textlength(q, font=f) for q in lines), f.size * 1.25; h = lh * len(lines); best = None; g = L[len(L) // 2] if getattr(self, "_al", None) is None else None
         caps = [tuple(v * S for v in self._caption(Image.new("L", (1, 1)), k, 1, S, measure=True)) for k in self.plan.get("captions", []) if k["kind"] in ("note", "faint") and "x" in k and k["start"] < c.t < k["end"]] if hasattr(c, "t") else []     # whatever was drawn before, keep off these
-        for t in (.5, .35, .65, .2, .8):
-            px, py = L[int(t * (len(L) - 1))]
-            for sd in (-1, 1):
+        pin = getattr(self, "_pin", None)                             # once chosen, the label keeps to one place on the mountain, not to a share of the visible line, which jumps when a ridge hides a part
+        for t in ((-1,) if pin is not None else ()) + (.5, .35, .65, .2, .8):
+            at = int(np.abs(far - pin).argmin()) if t < 0 else int(t * (len(L) - 1)); px, py = L[at]
+            if t < 0 and abs(far[at] - pin) > .15: continue
+            for sd in ((-1, 1) if not self.plan["route"].get("approx_side") else (self.plan["route"]["approx_side"],)):          # "approx_side": 1 keeps it right of the line where the left will run out of room
                 for gap in (60, 110, 170, 240):
                     for dy in (0, -1.2, 1.2, -2.6, 2.6):
                         bx = px + sd * gap * self.u * S - (w if sd < 0 else 0); by = py + dy * h - h / 2; B = (bx - m, by - m, bx + w + m, by + h + m)
                         if B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1 or any(B[0] < q[2] and q[0] < B[2] and B[1] < q[3] and q[1] < B[3] for q in self.held): continue
-                        hit = ((allp[:, 0] > B[0]) & (allp[:, 0] < B[2]) & (allp[:, 1] > B[1]) & (allp[:, 1] < B[3])).sum(); last = getattr(self, "_al", (t, sd, gap, dy)); sc = 500 * any(B[0] < q[2] and q[0] < B[2] and B[1] < q[3] and q[1] < B[3] for q in caps) + 5 * hit + gap / 60 + abs(dy) * .4 + abs(t - .5) * 2 + (0 if last == (t, sd, gap, dy) else 3)
-                        if best is None or sc < best[0]: best = (sc, t, sd, gap, dy, B, px, py)
+                        hit = ((allp[:, 0] > B[0]) & (allp[:, 0] < B[2]) & (allp[:, 1] > B[1]) & (allp[:, 1] < B[3])).sum(); last = getattr(self, "_al", (t, sd, gap, dy)); sc = 500 * any(B[0] < q[2] and q[0] < B[2] and B[1] < q[3] and q[1] < B[3] for q in caps) + 5 * hit + gap / 60 + abs(dy) * .4 + (0 if t < 0 else abs(t - .5) * 2) + (0 if last[1:] == (sd, gap, dy) and (t < 0 or pin is None) else 14)
+                        if best is None or sc < best[0]: best = (sc, t, sd, gap, dy, B, px, py, at)
         if best is None: raise RuntimeError("no room for the 'Approximate, not mapped' label: change the camera")
-        _, *self._al, B, px, py = best; self._al = tuple(self._al); A = int(255 * a); self.held.append(B); self.approx_label = tuple(v / S for v in B); self.drawn.append(("approximate", self.approx_label))
+        _, *self._al, B, px, py, at = best; self._al = tuple(self._al); A = int(255 * a); self.held.append(B)
+        self._pin = pin if self._al[0] < 0 else float(far[at]); self.approx_at = self._pin          # distance along the line of the spot it points to
+        if upto < self.approx_at: return
+        if hasattr(c, "t") and upto < self.total:                 # half a second to appear, counted from the moment the line gets there
+            q = self.plan["route"]; k = self.approx_at / self.total; g = .5 - math.sin(math.asin(1 - 2 * k) / 3); w_ = min(max((c.t - q["start"] - g * q["draw_seconds"]) / .5, 0), 1); a *= w_; A = int(255 * a)
+        self.approx_label = tuple(v / S for v in B); self.drawn.append(("approximate", self.approx_label))
         d.rounded_rectangle(B, radius=8 * self.u * S, fill=(8, 10, 16, int(175 * a))); d.line([(px, py), (B[0] if self._al[1] > 0 else B[2], (B[1] + B[3]) / 2)], fill=(255, 255, 255, int(200 * a)), width=max(1, int(2.2 * self.u * S)))
         for n, q in enumerate(lines): d.text((B[0] + m, B[1] + m + lh * n), q, font=f, fill=(255, 214, 150, A), anchor="la")
 
@@ -407,6 +426,24 @@ class Overlay:
             if q[j] < .40 and (best is None or q[j] < best[0]): best = (q[j], s[j])
         return None if best is None else best[1]
 
+    def _ahead(self, cp, w, h, x_, y_):
+        """"steady" in the plan: the one place beside its marker (side, height step) where this name covers least of the line over the whole time it is up, never outside the safe area"""
+        self._spots = getattr(self, "_spots", {}); k = cp["id"]
+        if k not in self._spots:
+            r = self.plan["route"]; S = 2; x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; g, m = 46 * self.u * S, 10 * self.u * S; cost = {(sd, dy): 6 * n1 + 2 * n2 for n1, sd in enumerate((1, -1) if self.side.get(k, 1) == 1 else (-1, 1)) for n2, dy in enumerate((0, -.9, .9, -1.8, 1.8, -2.7))}; T = np.arange(max(r["start"], self.camp_start().get(k, r["start"]) if r.get("climbing_order") else r["start"]), r["end"], .5)
+            q = self.plan.get("summit_label"); top = next((z for z in self.camps if z["id"] == "summit"), None)
+            for t in T:
+                c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), self.W, self.H); x, y, ok = c.project(cp["p"] + [0, 0, .012]); x, y = x[0] * S, y[0] * S
+                if not (x0 < x < x1 and y0 < y < y1): continue
+                L = np.concatenate([np.c_[c.project(P[::2])[:2]] for P, _ in self.pieces]) * S; dots = [np.array(c.project(z["p"])[:2]).ravel() * S for z in self.camps if z["id"] != k and z["id"] in (r.get("camps") or []) + ["summit"]]
+                for (sd, dy) in cost:
+                    bx = x + g if sd == 1 else x - g - w; by = y - h * .62 + dy * h; B = (bx - m, by - m, bx + w + m, by + h + m); out = B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1
+                    cost[(sd, dy)] += (400 if out else 0) / len(T) * 4 + 6 * ((L[:, 0] > B[0]) & (L[:, 0] < B[2]) & (L[:, 1] > B[1]) & (L[:, 1] < B[3])).sum() / len(T) + 60 * any(B[0] - 2 * m < e[0] < B[2] + 2 * m and B[1] - 2 * m < e[1] < B[3] + 2 * m for e in dots) / len(T)
+            for (sd, dy) in cost:                                      # nor on a name that already has its place, the summit's above all
+                bx = x_ + g if sd == 1 else x_ - g - w; by = y_ - h * .62 + dy * h; cost[(sd, dy)] += 400 * any(bx - m < q[2] and q[0] < bx + w + m and by - m < q[3] and q[1] < by + h + m for q in self.held)
+            self._spots[k] = min(cost, key=cost.get)
+        return self._spots[k]
+
     def _labels(self, d, c, a, upto, S, rgb, summit=None):
         r = self.plan["route"]; want = r.get("camps"); x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]
         cand = []
@@ -422,31 +459,39 @@ class Overlay:
             if summit is None and r.get("climbing_order") and getattr(c, "t", 1e9) < self.camp_start().get(cp["id"], 0): continue
             x, y, ok = c.project(cp["p"] + [0, 0, .012])
             if ok[0] and x0 < x[0] * S < x1 and y0 < y[0] * S < y1 and c.visible(cp["p"], self.ter)[0]: cand.append((s, cp, x[0] * S, y[0] * S))
-        cand.sort(key=lambda q: q[0]); boxes = list(self.held); line = [[v * S for v in c.project(P[::4])[:2]] for P, _ in self.pieces]
+        cand.sort(key=lambda q: q[0]); boxes = list(self.held); line = [[v * S for v in c.project(P[::4])[:2]] for P, _ in self.pieces]; fine = [[v * S for v in c.project(P)[:2]] for P, _ in self.pieces] if {"above", "above right", "inside"} & {str(q) for q in self.side.values()} else []
         if cand: az, el, _ = horizon(c, self.ter, 400); hx, hy = direction_to_pixel(c, az, el); q = np.argsort(hx); hx, hy = hx[q] * S, hy[q] * S
         f1, f2 = font(33 * self.u * S, 700, 100), font(30 * self.u * S, 500, 100); m = 10 * self.u * S
 
-        for s, cp, x, y in cand[-max(1, min(MAX_LABELS["wide" if self.W > self.H else "tall"], r.get("max_labels", 9)) - len(self.held)):][::-1]:   # newest first: it wins the space
+        for s, cp, x, y in cand[-max(1, min(MAX_LABELS["wide" if self.W > self.H else "tall"] + (r.get("one_more", 0) if self.W > self.H else 0), r.get("max_labels", 9)) - len(self.held) + self.extra):][::-1]:   # newest first: it wins the space
             alt = f"{cp['alt']:,.0f} m" if cp["alt"] and (cp["id"] == "summit" or s <= self.mapped + 1e-6) else ""     # beside a dashed line: name only
-            if cp["estimated"]: alt = (alt + "  estimated").strip()
+            if cp.get("say"): alt = cp["say"]                       # a described camp on our own dashed line: "about", and a hollow ring
+            elif cp["estimated"]: alt = (alt + "  estimated").strip()
             w = max(d.textlength(cp["name"], font=f1), d.textlength(alt, font=f2)); h = (74 if alt else 46) * self.u * S; g = 46 * self.u * S     # one line when there is no height to show
-            order = [1, -1] if self.side.get(cp["id"], 1) == 1 else [-1, 1]
+            spot = self.side.get(cp["id"]); spot = spot if spot in ("above", "above right", "inside") else None; order = [0] if spot else [1, -1] if self.side.get(cp["id"], 1) == 1 else [-1, 1]
+            # for a point where the line turns back on itself. "above": over the marker and to its left, just clear of the line; "above right": the same to its right; "inside": to the right, where the two arms have opened wide enough
             best = None                                          # fewest covered points of the line, then nearest, then same side as before
             for n1, sd in enumerate(order):
                 for n2, dy in enumerate((0, -.9, .9, -1.8, 1.8, -2.7)):
                     bx = x + g if sd == 1 else x - g - w; by = y - h * .62 + dy * h
+                    if spot in ("above", "above right"):
+                        if n2: break
+                        bx = max(x - w + .3 * g, x0 + m) if spot == "above" else x + .8 * g; near = [ly[(lx > bx - 2 * m) & (lx < bx + w + 2 * m) & (ly > y - 6 * h) & (ly < y + h)] for lx, ly in fine]; by = min([y - .8 * g] + [q.min() - 2 * m for q in near if len(q)]) - m - h
+                    if spot == "inside":
+                        if n2: break
+                        bx = x + 3 * g; by = min(y - h * .5, y1 - h - m - 1)
                     B = (bx - m, by - m, bx + w + m, by + h + m)
                     if B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1: continue
                     if any(B[0] < o[2] and o[0] < B[2] and B[1] < o[3] and o[1] < B[3] for o in boxes): continue
                     hit = sum(int(((lx > B[0]) & (lx < B[2]) & (ly > B[1]) & (ly < B[3])).sum()) for lx, ly in line)
                     ys = np.interp(np.linspace(B[0], B[2], 9), hx, hy); rock = float(np.clip((B[3] - ys) / (B[3] - B[1]), 0, 1).mean())   # share of the box in front of mountains
-                    score = 3 * hit + 6 * n1 + 2 * n2 + 14 * rock
-                    if best is None or score < best[0]: best = (score, sd, bx, by, B)
+                    kept = self._ahead(cp, w, h, x, y) if r.get("steady") and summit is None else getattr(self, "_kept", {}).get(cp["id"]); score = 3 * hit + 6 * n1 + 2 * n2 + 14 * rock + (0 if kept is None or kept == (sd, dy) else 16 if not r.get("steady") else 60)          # a name keeps its side unless it would cover the line
+                    if best is None or score < best[0]: best = (score, sd, bx, by, B, dy)
             if best is None: continue
-            _, sd, bx, by, B = best
-            self.side[cp["id"]] = sd; boxes.append(B); self.held += [B] if summit is not None else []; self.drawn.append((cp["id"], tuple(v / S for v in B)))
+            _, sd, bx, by, B, dy = best; self._kept = getattr(self, "_kept", {}); self._kept[cp["id"]] = (sd, dy)
+            self.side[cp["id"]] = spot or sd; boxes.append(B); self.held += [B] if summit is not None else []; self.drawn.append((cp["id"], tuple(v / S for v in B)))
             A = int(255 * a); d.rounded_rectangle(B, radius=8 * self.u * S, fill=(8, 10, 16, int(165 * a)))
-            d.line([(x, y), (bx - m if sd == 1 else bx + w + m, by + h * .5)], fill=(255, 255, 255, int(190 * a)), width=max(1, int(2.2 * self.u * S)))
+            d.line([(x, y), ((x, by + h + m) if spot == "above" else (bx - m, by + h * .5)) if spot in ("above", "above right") else (bx - m if sd == 1 or spot else bx + w + m, by + h * .5)], fill=(255, 255, 255, int(190 * a)), width=max(1, int(2.2 * self.u * S)))
             q = 9 * self.u * S; ring = max(1, int(4 * self.u * S))
             if cp["estimated"]: d.ellipse([x - q, y - q, x + q, y + q], outline=(255, 255, 255, A), width=ring)
             else: d.ellipse([x - q, y - q, x + q, y + q], fill=(255, 255, 255, A), outline=(12, 16, 26, A), width=max(1, ring // 2))
@@ -500,7 +545,9 @@ class Overlay:
         self.boxes = getattr(self, "boxes", {}); self.boxes[kind] = tuple(v / S for v in (mid - w / 2 - p, y - f.size - p * .6, mid + w / 2 + p, y + (len(lines) - 1) * f.size * 1.4 + p))
         if measure: return self.boxes.pop(kind)
         ink = tuple(k["ink"]) if "ink" in k else (255, 250, 242) if kind == "height" else (255, 255, 255)
-        if kind == "height" and "ink" not in k:                  # a soft shade so white numbers read over snow
+        if kind == "height" and k.get("shade") == "letters":        # on sky or cloud: only a close shadow in the shape of the letters, never a patch
+            m = Image.new("L", im.size, 0); e = ImageDraw.Draw(m); tracked(e, (mid, y), lines[0], f, tr, int(190 * a), "m"); m = m.filter(ImageFilter.GaussianBlur(f.size / 12)); im.alpha_composite(Image.merge("RGBA", [Image.new("L", im.size, q) for q in (10, 14, 26)] + [m]))
+        elif kind == "height" and "ink" not in k:                  # a soft shade so white numbers read over snow
             m = Image.new("L", (im.width // 4, im.height // 4), 0); e = ImageDraw.Draw(m); e.rounded_rectangle([(mid - w / 2 - p) / 4, (y - f.size) / 4, (mid + w / 2 + p) / 4, (y + p * .5) / 4], radius=int(f.size / 8), fill=int(105 * a))
             m = m.filter(ImageFilter.GaussianBlur(f.size / 7)).resize(im.size, Image.BILINEAR); im.alpha_composite(Image.merge("RGBA", [Image.new("L", im.size, q) for q in (10, 14, 26)] + [m]))
         if kind != "height":

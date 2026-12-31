@@ -27,6 +27,9 @@
 .wx-licence__list dd { margin: 0; color: var(--text-2); }
 .wx-licence__actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .wx-note { font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+.wx-old, .wx-silent { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.45; padding-left: 10px; border-left: 3px solid var(--safety, #FFB347); color: var(--text-1); }
+.sheet .wx-old__why { display: none; } /* a phone keeps the warning; the convention is on wider windows and in the Live note */
+.wx-chart__fewer { margin-top: 8px; }
 .wx-notice { font-size: 13px; line-height: 1.45; padding-left: 10px; border-left: 3px solid var(--text-1); }
 .wx-error { font-size: 13px; line-height: 1.45; padding-left: 10px; border-left: 3px solid var(--alert); display: flex; flex-direction: column; gap: 4px; }
 .wx-error strong::before { content: "Error: "; color: var(--alert); }
@@ -70,7 +73,7 @@
 .wx-cell--under { background: var(--window); }
 .wx-cell--crosses { background: #FFD166; background-image: repeating-linear-gradient(90deg, transparent 0 4px, rgba(10, 13, 16, 0.22) 4px 5px); }
 .wx-cell--over { background: #FF8E73; background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgba(10, 13, 16, 0.22) 4px 5px); }
-.wx-cell--nodata { background: var(--glass-solid); border: 1px dashed var(--text-2); color: var(--text-2); }
+.wx-cell--nodata, .wx-cell--part { background: var(--glass-solid); border: 1px dashed var(--text-2); color: var(--text-2); }
 .wx-strip__row--axis { margin-top: -4px; }
 .wx-strip__tick { font-family: var(--font-mono); font-size: 12px; color: var(--text-2); height: 16px; white-space: nowrap; padding-left: 3px; }
 .wx-strip__tick.is-day { border-left: 1px solid var(--text-2); }
@@ -119,4 +122,4 @@ html[data-layout="phone"] .wx-strip__name, html[data-layout="side"] .wx-strip__n
 html[data-layout="phone"] .wx-strip__row--axis .wx-strip__name, html[data-layout="side"] .wx-strip__row--axis .wx-strip__name { display: none; }
 html[data-layout="phone"] .wx-cell, html[data-layout="side"] .wx-cell { font-size: 12px; }
 html[data-layout="phone"] .wx-top, html[data-layout="side"] .wx-top { padding: 10px 14px; }
-.sheet .wx-top .wx-source > span:not(.glass-label-safety) { display: none; } /* the label says it; the facts line below has the rest */
+.sheet .wx-top .wx-source > span:not(.glass-label-safety):not(.wx-source__live) { display: none; } /* the label says it; the facts line below has the rest */

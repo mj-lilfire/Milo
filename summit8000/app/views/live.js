@@ -3,12 +3,20 @@
 // scenario-clock scrubber. It shows facts, ranges and the user's own threshold; it never
 // states a verdict.
 
+import { faultNote } from '../known-faults.js';
 import {
   el, clear, fill, chip, sampleChip, barRow, bandChart, limitsDetails, waypointStatusList,
   fmtNum, fmtRange, fmtClock, fmtDate, fmtDayNear, fmtDuration, NO_VALUE, MINUS,
 } from '../ui.js';
 import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import * as L from './live-logic.js';
+import { limitOf, ownLimit, NO_LIMIT, SAMPLE_LIMIT, forecastAge, silentText, narrowText, fewerAt, shareAt, namesAt, fewModelsText, splitWindows, overText, rowAt, seriesGapText } from './wind-words.js';
+import { NO_HEIGHT } from '../../core/height.js';
+import * as tracking from '../../core/tracking.js';
+import { createOwnPanel, setByText, readingText, sumText } from './live-own.js';
+import { takeKept } from '../alertbar.js';
+import { raiseAlerts, raiseSos, raiseDrops, isSos, isDrop, isFit, isTop, isMention, isCalledOff, alertOrder, spanWords, flagShort, dropWords, dropFacts, afterWords, oneReadingWords, NOT_CAUGHT, NOBODY_SAID, LASTING_SAID, SMALL_FALLS, flagWords, flagSays, newestSays, endedWords, unreadWords, dismissAlert, restoreAlert, alertKey, aboutWords, openAlerts, misfitWords, offWords, beforeWords, SOS_WORDS, sectionWords, lastFitWords, CHECK_WORDS, ONE_SO_FAR, earlierGroup, dismissedGroup, withholds, earlierWords } from '../fit-alerts.js';
+import { emptyOwn, touched, withOwn, keepOwn, OWN_LIMITS, teamMix, missingForProjection, GAUGE_NOTE } from '../own-team.js';
 import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks } from './hazards-logic.js';
 import { hazardCoverage, coverageTextOfFields, hazardLines, hazardLineText } from '../../core/coverage.js';
 
@@ -27,6 +35,8 @@ function ensureCss() {
 }
 
 const heading = (text, ...extra) => el('h2', { class: 'eyebrow live__h' }, el('span', {}, text), ...extra);
+const storage = () => { try { return window.localStorage; } catch { return null; } };
+const enteredLabel = () => el('span', { class: 'live-entered' }, 'Entered by you');
 const sampleLabel = () => el('span', { class: 'glass-label-safety', title: 'Synthetic values for rehearsal and demonstration; not observations.' }, 'Sample data');
 // Minutes against the turnaround as words: 46..157 -> "46 to 157 before", -118..103 -> "118 after to 103 before".
 function marginText(min, max) {
@@ -51,6 +61,7 @@ function cautionRow(text, { button }) {
 function mount(container, ctx) {
   ensureCss();
   const { store, core } = ctx;
+  takeKept(store, storage()); // what another page has raised or dismissed since
   const st0 = store.get();
   const root = el('section', { class: 'live immersive', 'aria-label': 'Live operations' });
   container.append(root);
@@ -66,7 +77,7 @@ function mount(container, ctx) {
   const off = tz.utcOffsetMinutes;
   m.tz = tz;
   // Day and time; the month and year are added when the time is far from the scenario's own date.
-  const day = (t) => fmtDayNear(t, m.store.get().scenario.now, off);
+  const day = (t) => fmtDayNear(t, m.store.get().clockReal ? m.store.get().now : m.store.get().scenario.now, off);
   const when = (t) => `${day(t)} ${fmtClock(t, off)}`;
   m.when = when;
   // Clock time, with the day when it is not the scenario clock's day.
@@ -83,7 +94,10 @@ function mount(container, ctx) {
     ? el('p', { class: 'fine' }, 'Tracker import is not offered in docked panels: each panel is its own page and imported fixes would not reach the others. Use the overlay layout or the standalone page.')
     : buildImport();
   const sourceText = el('p', { class: 'fine' });
-  const teamSample = sampleLabel();
+  const teamSample = el('span', {}, sampleLabel());
+  const teamTitle = el('h2', { class: 'eyebrow' });
+  const ownBtn = el('button', { type: 'button', class: 'glass-button', 'aria-haspopup': 'dialog', onClick: () => m.ownPanel?.open('team', ownBtn) }, 'Team and turnaround');
+  const importBtn = el('button', { type: 'button', class: 'glass-button', onClick: () => openImport() }, 'Import tracker');
   const track = fold('Tracking, import and waypoints');
   track.button.className = 'iconbtn live__trackbtn';
   track.button.replaceChildren(icon('info'));
@@ -105,12 +119,22 @@ function mount(container, ctx) {
   track.region.querySelector('.wp-status').open = false; // the not-placed count is in its closed line
   const trackWell = el('div', { class: 'glass-well-thick live__well live__well--fold', hidden: true }, track.region);
   track.button.addEventListener('click', () => { trackWell.hidden = track.region.hidden; if (!trackWell.hidden) trackWell.scrollIntoView({ block: 'nearest' }); });
+  const faults = faultNote(store, { tracks: true });
+  m.unsub.push(faults.stop);
+  const alertFold = fold('How alerts are found', el('p', {}, core.tracking.DROP_NOTE), el('p', {}, `${NOT_CAUGHT} ${NOBODY_SAID}`), el('p', {}, core.tracking.STILL_NOTE), el('p', {}, 'Every limit is in the user guide, in one table.'));
+  alertFold.button.className = 'iconbtn'; alertFold.button.setAttribute('aria-label', 'How alerts are found, and what is not'); alertFold.button.title = 'How alerts are found, and what is not'; alertFold.button.replaceChildren(icon('info'));
+  // Said as soon as anybody is real: the sample team has no alerts.
+  const nobody = el('div', { class: 'live__nobodybox', hidden: true }, el('div', { class: 'live__nobody' }, el('p', { class: 'fine' }, LASTING_SAID), alertFold.button), alertFold.region);
+  m.nobody = nobody;
   const rail = el('aside', { class: 'live__rail', 'aria-label': 'Team' },
-    el('div', { class: 'glass-well-thick live__teamhead' }, el('h2', { class: 'eyebrow' }, `Team \u00b7 ${scenario.team.length} tracked`), teamSample, teamHead, track.button),
+    el('div', { class: 'glass-well-thick live__teamwrap' },
+      el('div', { class: 'live__teamhead' }, teamTitle, teamHead, teamSample, track.button),
+      !inPanel && el('div', { class: 'live__teamacts' }, ownBtn, importBtn)),
     el('div', { class: 'live__railscroll scroll' },
       el('div', { class: 'glass-well-thick live__teamwell' },
         el('div', { class: 'live-team__cols', 'aria-hidden': 'true' }, el('span', {}, 'Member'), el('span', {}, 'O\u2082 left'), el('span', {}, 'Height'), el('span', {}, 'Last fix')),
-        teamList),
+        teamList,
+        nobody),
       trackWell));
 
   // ----- map -----
@@ -135,10 +159,14 @@ function mount(container, ctx) {
   const addBtn = el('button', { type: 'button', class: 'glass-button-primary', onClick: () => openLogEntry() }, 'Add log entry');
   turnHead.append(turnCount, addBtn);
   const turnBox = el('div', { class: 'live__dyn' });
+  // An emergency flag from a tracker file: over the team, whole, until it is dismissed.
+  const sosBox = el('div', { class: 'live-sos', hidden: true });
+  rail.prepend(sosBox);
+  m.sosBox = sosBox;
   const fcBox = el('div', { class: 'live__dyn' });
   const logList = el('ol', { class: 'live-log', 'aria-label': 'Decision log entries' });
   const turnFold = fold('How this is worked out',
-    el('p', {}, `Margin is turnaround minus projected arrival. Projection is remaining planned hours, counted from the last fix position, at the pace core/plan derives from each member\u2019s progress (planned hours covered over the time taken, measured from the last fix at the start of the plan\u2019s first leg, or the first fix on the route, to the last fix; stops count as pace). A pace measured over less than half an hour, or outside 0.5 to 3 \u00d7 planned time, is not used: planned pace stands in and the member\u2019s line says why. The range is a tool convention, not a measured spread; it always includes arrival at planned pace, and its early end allows for movement since the last fix. No projection is given once a fix is stale (over ${core.tracking.DEFAULTS.staleAfterMinutes} min), off the route line, or lower than an earlier one.`),
+    el('p', {}, `Margin is turnaround minus projected arrival. Projection is remaining planned hours, counted from the last fix position, at the pace core/plan derives from each member\u2019s progress (planned hours covered over the time taken, measured from the last fix at the start of the plan\u2019s first leg, or the first fix on the route, to the last fix; stops count as pace). A pace measured over less than half an hour, or outside 0.5 to 3 \u00d7 planned time, is not used: planned pace stands in and the member\u2019s line says why. The range is a tool convention, not a measured spread; it always includes arrival at planned pace, and its early end allows for movement since the last fix. No projection is given once a fix is stale (over ${core.tracking.DEFAULTS.staleAfterMinutes} min), off the route line, at a height that does not fit the route, not moving for ${core.tracking.DEFAULTS.stoppedMinutes} min or more, or lower than an earlier one.`),
     limitsDetails('Projection and oxygen limits', core.plan.FLAGS));
   const fcFold = fold('How this is worked out',
     el('p', {}, 'Free-air values interpolated between pressure levels; ridge gusts can exceed them. Range is lowest to highest model. Wind chill uses the sea-level index, which overstates heat loss at altitude.'),
@@ -151,6 +179,10 @@ function mount(container, ctx) {
       cautionRow('Free-air values; ridge gusts can exceed them.', fcFold), fcFold.region));
   const panePro = buildProfessional();
   const paneLog = buildLog(logList);
+  // The turnaround is the user's to set; the real clock is offered once something here is the user's own.
+  const setTurnBtn = el('button', { type: 'button', class: 'glass-button', 'aria-haspopup': 'dialog', onClick: () => m.ownPanel?.open('turn', setTurnBtn) }, 'Set the turnaround');
+  const clockBtn = el('button', { type: 'button', class: 'glass-button', hidden: true, onClick: () => useRealClock(!m.store.get().clockReal) });
+  if (!inPanel) paneTurn.append(el('div', { class: 'glass-well-thick live__well live__own' }, el('div', { class: 'live__teamacts' }, setTurnBtn, clockBtn)));
   const tabs = segments([
     { id: 'turn', label: 'Turnaround', pane: paneTurn }, { id: 'forecast', label: 'Forecast', pane: paneForecast },
     { id: 'pro', label: 'Forecaster', pane: panePro }, { id: 'log', label: 'Log', pane: paneLog },
@@ -176,11 +208,12 @@ function mount(container, ctx) {
   const resetBtn = el('button', { type: 'button', class: 'glass-button', onClick: () => jumpClock(Date.parse(store.get().scenario.now)) }, 'Reset');
   resetBtn.setAttribute('aria-label', 'Reset clock');
   const bandChips = el('span', { class: 'live__chips' });
+  const limitWord = el('span', {}, 'Wind limit,');
   const thresholdInput = el('input', { id: 'live-threshold', type: 'number', min: '0', max: '300', step: '1', inputmode: 'numeric' });
   thresholdInput.addEventListener('change', () => {
     const v = Number(thresholdInput.value);
-    if (thresholdInput.value !== '' && Number.isFinite(v) && v >= 0) store.set({ thresholdKmh: v });
-    else thresholdInput.value = store.get().thresholdKmh ?? '';
+    if (thresholdInput.validity.badInput || v < 0) thresholdInput.value = store.get().thresholdKmh ?? '';
+    else store.set(ownLimit(thresholdInput.value === '' ? null : v)); // left empty: no limit, and it stays so
   });
   const slider = el('input', { id: 'live-clock', type: 'range', class: 'live-clock__range range', 'aria-label': 'Scenario clock' });
   slider.addEventListener('input', () => setClock(Number(slider.value)));
@@ -197,7 +230,7 @@ function mount(container, ctx) {
     plot,
     el('div', { class: 'live__bandfoot' }, el('p', { class: 'live__bandshort' }, bandAt, bandShort),
       el('div', { class: 'live__threshold' },
-        el('label', { for: 'live-threshold' }, 'Your limit,', el('span', { class: 'live__unit' }, 'km/h')), thresholdInput),
+        el('label', { for: 'live-threshold' }, limitWord, el('span', { class: 'live__unit' }, 'km/h')), thresholdInput),
       bandInfo),
     bandFoldRegion);
   const bandToggle = el('button', { type: 'button', class: 'iconbtn live__bandtoggle', 'aria-controls': 'live-band-more', onClick: () => { setWind(!windOpen); render(); frameMap(); } }, icon('up'));
@@ -220,10 +253,19 @@ function mount(container, ctx) {
   }
 
   const dockCol = el('div', { class: 'live__dock' });
-  const sheet = createSheet({ label: 'Live panels', onHeight: () => frameMap() });
+  const sheet = createSheet({ label: 'Live panels', onHeight: () => { placeHead(); frameMap(); } });
   root.append(mapHost, rail, side, dockCol, sheet.root);
-  Object.assign(m, { setWind, teamSample, rail, side, band, dockCol, sheet, tabs, hazardBox, hazardSay, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
+  Object.assign(m, { faults: faults.node, teamTitle, clockBtn, importBox, trackWell, track, setWind, teamSample, rail, side, band, dockCol, sheet, tabs, hazardBox, hazardSay, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, limitWord, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
   tabs.show('turn');
+  if (!inPanel) {
+    m.ownPanel = createOwnPanel({
+      root, route, tz,
+      get: () => { const st = store.get(); return { own: st.scenario.own ?? emptyOwn(), scenario: st.scenario }; },
+      set: (own) => setOwn(own),
+      clock: () => ({ ms: store.get().clockReal ? Date.now() : Date.parse(store.get().now), real: store.get().clockReal === true }),
+      routeName: (id) => { const r = ctx.allRoutes?.()[id]; return r ? `${store.get().peaks?.find((p) => p.id === r.peakId)?.name ?? r.peakId}, ${L.shortName(r.name)}` : null; },
+    });
+  }
 
   const mine = m; // releasing the context on unmount raises the same event
   // A lost WebGL context takes the picture with it; the browser may give it back.
@@ -236,12 +278,15 @@ function mount(container, ctx) {
     mapHost.append(el('p', { class: 'live__empty', role: 'status' }, `The terrain view could not start (${err?.message ?? err}). Team, forecast and log are still shown.`));
   }
 
+  const ageTimer = setInterval(() => { if (forecastAge(store.get().weatherSeries, Date.now())) schedule(); }, 60000); // a loaded forecast ages in real time
+  m.unsub.push(() => clearInterval(ageTimer));
   m.unsub.push(store.subscribe((st, prev) => {
     if (!m || !m.alive) return;
     if (st.route !== prev.route) return; // the shell remounts the view on a route change
+    if (st.showPerson && st.showPerson !== prev.showPerson) requestAnimationFrame(showAsked);
     if (st.layers !== prev.layers || ['hazardScene', 'hazardRefused', 'hazardClassesShown', 'hazardNotesByHost', 'scenePlacement', 'viewerPresent'].some((k) => st[k] !== prev[k])) renderLayers(st);
-    if (st.now !== prev.now || st.scenario !== prev.scenario || st.selectedMemberId !== prev.selectedMemberId
-      || st.weatherSeries !== prev.weatherSeries || st.thresholdKmh !== prev.thresholdKmh || st.layers !== prev.layers) schedule();
+    if (st.now !== prev.now || st.clockReal !== prev.clockReal || st.scenario !== prev.scenario || st.selectedMemberId !== prev.selectedMemberId
+      || st.weatherSeries !== prev.weatherSeries || st.thresholdKmh !== prev.thresholdKmh || st.thresholdIsSample !== prev.thresholdIsSample || st.layers !== prev.layers) schedule();
   }));
   if (typeof ResizeObserver === 'function') {
     // The chart is drawn at the container's pixel width so its labels keep their size.
@@ -268,6 +313,7 @@ function mount(container, ctx) {
   renderLayers(st0);
   render();
   frameMap();
+  requestAnimationFrame(showAsked);
 }
 
 // Puts the panels where the page layout wants them. They are the same nodes in every layout:
@@ -281,18 +327,30 @@ function arrange() {
   if (layout() === 'dock') {
     side.insertBefore(turnHead, side.children[1] ?? null);
     band.prepend(el('div', { class: 'live__docklayers' }, layerBar, hazardNote));
+    // Each docked panel is a page of its own: the alert stands whole in every one that has room for it.
+    ({ right: side, bottom: band }[document.documentElement.dataset.panel] ?? rail).prepend(m.sosBox, m.faults);
     root.append(rail, side, band);
   } else if (floating) {
     side.insertBefore(turnHead, side.children[1] ?? null);
     dockCol.append(hazardNote, layerBar, band);
     root.append(rail, side, dockCol);
+    rail.prepend(m.sosBox, m.faults);
     if (strip) root.append(strip);
   } else {
-    sheet.head.append(turnHead);
     sheet.body.append(rail, side, layerBar, hazardNote, band);
+    turnHead.remove();
+    placeHead();
     if (strip) sheet.over.append(strip);
     sheet.over.append(m.hazardSay);
   }
+}
+
+/** On a phone the turnaround stays over the panels. While an alert is open and the sheet is raised it goes under the team: the room is for reading and ending the alert. */
+function placeHead() {
+  if (!m?.sheet || !['phone', 'side'].includes(layout())) return;
+  const { sheet, faults, turnHead, rail } = m, under = layout() === 'phone' && sheet.height !== 'low' && (m.store.get().scenario.own?.alerts ?? []).some((a) => !a.dismissed);
+  if (under === (turnHead.parentNode === sheet.body) && turnHead.isConnected && faults.isConnected) return;
+  if (under) { sheet.body.prepend(faults); rail.after(turnHead); } else sheet.head.append(faults, turnHead);
 }
 
 // The opening camera is fitted to the part of the map the panels leave clear.
@@ -301,6 +359,185 @@ function frameMap() {
   const { rail, side, dockCol, sheet, strip } = m;
   if (layout() === 'desk') m.view.setFurniture?.([rail, side, dockCol, strip, document.getElementById('topbar')]);
   else if (sheet.height !== 'full' || layout() === 'side') m.view.setFurniture?.([sheet.root, strip, document.getElementById('topbar')]);
+}
+
+/** Keeps the user's entries and puts them in place of the sample. Returns an error text or null. */
+function setOwn(own, { mergeLog = false, dropLog = false, more = {} } = {}) {
+  const st = m.store.get();
+  const before = st.scenario.own?.clock === 'real';
+  const people = new Set(withOwn(st.scenario, own, st.route).team.map((x) => x.id));
+  const kept = keepOwn(storage(), st.route, own, { mergeLog, dropLog, people });
+  const scenario = withOwn(st.scenario, kept.own, st.route);
+  // Clearing the user's own team gives the sample's clock back with it.
+  const clock = before && kept.own.clock !== 'real' && !('now' in more) ? { clockReal: false, now: scenario.now } : !before && kept.own.clock === 'real' ? { clockReal: true, now: new Date().toISOString() } : {};
+  m.store.set({ scenario, ownError: null, sampleData: L.sampleParts(scenario, st.weatherSeries).any,
+    selectedMemberId: scenario.team.some((x) => x.id === st.selectedMemberId) ? st.selectedMemberId : null, ...clock, ...more });
+  return kept.error;
+}
+
+// ---------- positions that do not fit the route ----------
+
+const alertClock = (st) => { const wall = new Date().toISOString(); return { now: st.clockReal ? wall : st.now, real: st.clockReal === true, wall }; };
+
+/** Names, with the number on the map where two people have the same one. */
+function labelsOf(team) {
+  const n = new Map(), key = (t) => t.name.trim().toLowerCase();
+  for (const t of team) n.set(key(t), (n.get(key(t)) ?? 0) + 1);
+  return new Map(team.map((t) => [t.id, n.get(key(t)) > 1 ? `${t.name} (${t.number})` : t.name]));
+}
+
+/** Raises what is new at the clock, keeps it and logs it. */
+function watchFits(st) {
+  const own = st.scenario.own ?? emptyOwn();
+  const labels = labelsOf(st.scenario.team), people = st.scenario.team.map((t) => ({ id: t.id, name: labels.get(t.id) })), clock = alertClock(st);
+  const sos = raiseSos(own, { team: people, reportOf: (t) => st.scenario.trackerFiles?.[t.id] ?? null, clock, tz: m.tz, maxLog: OWN_LIMITS.log });
+  const drops = raiseDrops(sos, { team: people, dropsOf: (t) => { const f = st.scenario.fixes?.[t.id]; return f?.length && f[0]?.sample !== true ? L.dropsOf(f, Date.parse(clock.now)) : null; }, importedOf: (t) => st.scenario.trackerFiles?.[t.id]?.imported ?? '', newestOf: (t) => L.newestFix(st.scenario.fixes?.[t.id], Date.parse(clock.now)), clock, tz: m.tz, maxLog: OWN_LIMITS.log });
+  const next = raiseAlerts(drops, { team: people, fixesOf: (t) => st.scenario.fixes?.[t.id] ?? null, route: st.route, origin: L.originOf(st.peak), placement: placementNow(st), offRouteThresholdKm: L.OFF_ROUTE_KM, clock, tz: m.tz, maxLog: OWN_LIMITS.log });
+  if (next !== own) m.fitError = setOwn(next, { mergeLog: true });
+}
+
+// ---------- ending an alert, and bringing it back ----------
+//
+// Two presses, the second of which names the person. For a second after anything in the place has changed no
+// button there does anything, and a held key does nothing at all: a double click or a held Enter must not end
+// an alert nobody has read. The focus goes to the words, never to such a button.
+const QUIET_MS = 1000;
+
+/** Notes a change of what stands in a place ('sos' or 'fit'); its buttons wait. */
+function hush(place, key) {
+  m.quiet ??= {};
+  if (m.quiet[place]?.key === key) return;
+  m.quiet[place] = { key, at: performance.now() };
+  setTimeout(() => { for (const b of m?.root.querySelectorAll(`[data-quiet="${place}"]`) ?? []) b.toggleAttribute('data-waiting', isQuiet(place)); }, QUIET_MS + 20);
+}
+const isQuiet = (place) => performance.now() - (m.quiet?.[place]?.at ?? -Infinity) < QUIET_MS;
+const calmButton = (place, text, attrs, act) => el('button', { type: 'button', class: 'glass-button', 'data-quiet': place, 'data-waiting': isQuiet(place) ? '' : null, ...attrs,
+  onKeydown: (e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }, onClick: () => { if (!isQuiet(place)) act(); } }, text);
+
+function endAlert(key, name) {
+  const st = m.store.get();
+  m.asking = null;
+  m.undo = { key, name };
+  m.fitError = setOwn(dismissAlert(st.scenario.own ?? emptyOwn(), key, name, { clock: alertClock(st), tz: m.tz, maxLog: OWN_LIMITS.log }), { mergeLog: true });
+  render();
+  m.root.querySelector('[data-undo-words]')?.focus({ preventScroll: true });
+}
+function bringBack(key, name) {
+  const st = m.store.get();
+  m.undo = null;
+  m.fitError = setOwn(restoreAlert(st.scenario.own ?? emptyOwn(), key, name, { clock: alertClock(st), tz: m.tz, maxLog: OWN_LIMITS.log }), { mergeLog: true });
+  render();
+  [...m.root.querySelectorAll('[data-alert-h]')].find((n) => n.dataset.alertH === key)?.focus({ preventScroll: true });
+}
+const stampOf = (t) => `${m.when(t)} ${m.tz.label}`;
+/** "Dismiss", then the question that names the person and the signal. */
+function endButtons(place, a, name) {
+  const key = alertKey(a), kind = a.kind ?? 'fit';
+  if (m.asking !== key) return calmButton(place, 'Dismiss', { [`data-${kind}-dismiss`]: a.member, 'data-keep': `ask ${key}`, 'aria-label': `Dismiss ${aboutWords(a, name, stampOf)}` }, () => { m.asking = key; render(); [...m.root.querySelectorAll('[data-keep]')].find((n) => n.dataset.keep === `q ${key}`)?.focus({ preventScroll: true }); });
+  return el('div', { class: 'live-end', role: 'group', 'aria-label': 'Dismiss it?' }, el('p', { tabindex: -1, 'data-keep': `q ${key}`, 'data-end-question': '' }, el('strong', {}, `Dismiss ${aboutWords(a, name, stampOf)}?`)),
+    el('div', { class: 'live__teamacts' }, calmButton(place, 'Yes, dismiss it', { [`data-${kind}-yes`]: a.member, 'data-keep': `yes ${key}` }, () => endAlert(key, name)), calmButton(place, 'Keep it', { 'data-keep': `no ${key}` }, () => { m.asking = null; render(); [...m.root.querySelectorAll('[data-alert-h]')].find((n) => n.dataset.alertH === key)?.focus({ preventScroll: true }); })));
+}
+/** The last alert ended here, with the way back. */
+function undoLine() {
+  const kept = m.store.get().scenario.own?.alerts ?? [], a = m.undo && (dismissedGroup(kept, m.undo.key) ?? kept.find((x) => alertKey(x) === m.undo.key && x.dismissed));
+  return a ? el('div', { class: 'live-sos__undo glass-well-thick' }, el('p', { tabindex: -1, 'data-undo-words': '', 'data-keep': 'undo' }, `Dismissed: ${aboutWords(a, m.undo.name, stampOf)}.`), calmButton('sos', 'Bring it back', { 'data-undo': '', 'data-keep': 'undo button' }, () => bringBack(m.undo.key, m.undo.name))) : null;
+}
+/** Redraws a place and puts the focus back on what had it. */
+function keepFocus(box, draw) {
+  const was = box.contains(document.activeElement) ? document.activeElement.dataset.keep : null;
+  draw();
+  if (was) [...box.querySelectorAll('[data-keep]')].find((n) => n.dataset.keep === was)?.focus({ preventScroll: true });
+}
+
+/** The alert in the row of its person: the facts, what to do, what it may be, and the only way to end it. */
+function fitAlert(v, a) {
+  const when = (t) => `${m.when(t)} ${m.tz.label}`, age = (Date.parse(m.store.get().now) - Date.parse(a.fixTime)) / MIN_MS;
+  const same = v.misfit && v.progress.lastFixTime === a.fixTime;
+  const other = a.latest && a.latest.fixTime !== a.fixTime ? a.latest : null;
+  const latest = same ? null : !v.progress.hasFix ? null : v.misfit ? `The latest fix, ${when(v.progress.lastFixTime)}, does not fit either: ${offWords(v.misfit)}.`
+    : v.offRoute ? 'The latest fix is off the route line.' : v.progressUnavailable ? 'The latest fix is on a stretch where progress cannot be measured.' : v.byMapOnly ? 'The latest fix has no height, so it cannot be checked.' : v.alert && isDrop(v.alert) ? null : 'The latest fix fits the route again.';
+  return el('div', { class: 'live-member__fit', 'data-fit-alert': v.id },
+    el('p', { tabindex: -1, 'data-alert-h': alertKey(a), 'data-keep': `h ${alertKey(a)}` }, el('strong', {}, misfitWords(a)), ` ${CHECK_WORDS}${a.keys.length === 1 && v.progress.lastFixTime === a.fixTime ? ` ${ONE_SO_FAR}` : ''}`),
+    el('p', {}, `Fix: ${when(a.fixTime)}${age >= 0 ? `, ${L.fmtAge(age)} before the clock` : ', later than the clock'}. Height ${fmtNum(a.altM)} m. Section: ${sectionWords(a)}. ${lastFitWords(a, when)}`),
+    other && el('p', { 'data-fit-other': '' }, `This is the largest of ${a.keys.length} that do not fit. The latest of them: ${when(other.fixTime)}, height ${fmtNum(other.altM)} m, ${offWords(other)}.`),
+    latest && el('p', { 'data-fit-latest': '' }, latest),
+    (a.notLogged || m.fitError) && el('p', {}, [a.notLogged ? 'Not in the decision log: the log is full.' : null, m.fitError].filter(Boolean).join(' ')),
+    endButtons('fit', a, v.label));
+}
+
+/** What every alert ends with: whether it was kept and logged, and the buttons. */
+const alertEnd = (place, a, name) => [(a.notLogged || m.fitError) && el('p', { 'data-not-kept': '' }, [a.notLogged ? 'Not in the decision log: the log is full.' : null, m.fitError].filter(Boolean).join(' ')), endButtons(place, a, name)];
+/** The words of a drop: the size, the heights and times, and what the fixes after it show. No cause is known or named. */
+function dropLines(a, v, age = null) {
+  // The fixes that are loaded can say by now that it was the reading that was odd.
+  const now = v?.drops?.length ? v.drops.some((d) => d.kind === 'drop' && d.fromTime < a.toTime && a.fromTime < d.toTime) : null;
+  const odd = now === false && v.drops.some((d) => d.kind === 'odd-reading' && d.fromTime <= a.toTime && a.fromTime <= d.toTime);
+  return [el('p', { 'data-drop': '' }, el('strong', {}, `${dropFacts(a, stampOf)} ${afterWords(a, stampOf)}`), age),
+    odd && el('p', { 'data-drop-odd': '' }, 'Later readings came back up: with them it counts as an odd height reading.'),
+    a.before && el('p', { 'data-sos-before': '' }, beforeWords(a, stampOf, m.store.get().clockReal === true)),
+    el('p', {}, 'Check with the climber. This tool does not alert anyone.')];
+}
+
+/** Emergency flags, then drops with no movement after them, over the team, each by itself; then all messages that mention an emergency behind one button. */
+function renderSos(team, open) {
+  if (!open.some(isMention)) m.wordsOpen = null;
+  const nowMs = Date.parse(m.store.get().now), timeOf = (a) => (isDrop(a) ? a.toTime : a.time), t0 = (a) => (timeOf(a) === null ? Infinity : Date.parse(timeOf(a)));
+  // One of somebody who has been taken out of the team is still there until it is dismissed.
+  const list = open.filter((a) => isTop(a) || (isDrop(a) && !team.some((v) => v.id === a.member))).map((a) => { const v = team.find((q) => q.id === a.member) ?? null; return { a, v, name: v?.label ?? `${a.name || 'Somebody'} (no longer in the team)` }; })
+    .sort((p, q) => alertOrder(p.a, q.a));
+  // One alone stands open; several, or one beside something graver, open on a press.
+  const words = list.filter(({ a }) => isMention(a) && !isCalledOff(a)), wordsOpen = m.wordsOpen ?? list.length === 1;
+  if (m.asking && !m.asking.startsWith('fit') && !open.some((a) => alertKey(a) === m.asking || (a.old && m.asking === `earlier ${a.member} drops`))) m.asking = null;
+  const age = (a) => (timeOf(a) === null || t0(a) > nowMs ? '' : ` ${L.fmtAge((nowMs - Date.parse(a.lastTime ?? timeOf(a))) / MIN_MS)} before the clock.`);
+  // The ages move with the clock and are written in place. Anything else is a change of what stands there.
+  const key = JSON.stringify([list.map(({ a, v, name }) => [name, a, t0(a) > nowMs, isDrop(a) ? v?.drops : null]), m.asking, wordsOpen, m.undo?.key ?? null, m.fitError ?? null, (m.store.get().scenario.own?.alerts ?? []).filter((a) => a.dismissed).length]);
+  if (key === m.sosKey) { for (const n of m.sosBox.querySelectorAll('[data-age]')) { const one = list.find(({ a }) => alertKey(a) === n.dataset.age); if (one && n.textContent !== age(one.a)) n.textContent = age(one.a); } return; }
+  m.sosKey = key;
+  hush('sos', key);
+  const undo = undoLine(), head = (a, words) => el('h2', { class: 'live-sos__h', tabindex: -1, 'data-alert-h': alertKey(a), 'data-keep': `h ${alertKey(a)}` }, words), ages = (a) => el('span', { 'data-age': alertKey(a) }, age(a));
+  keepFocus(m.sosBox, () => {
+    m.sosBox.hidden = !list.length && !undo;
+    const one = ({ a, v, name }) => (isDrop(a)
+      ? el('section', { class: 'live-sos__one glass-well-thick', 'data-drop-alert': a.member, 'aria-label': `Drop: ${name}` }, head(a, `${name}: ${dropWords(a)}`), dropLines(a, v, ages(a)), alertEnd('sos', a, name))
+      : el('section', { class: 'live-sos__one glass-well-thick', 'data-sos-alert': a.member, 'aria-label': `Emergency: ${name}` }, head(a, isCalledOff(a) ? `${name}: \u201c${a.ended.words}\u201d in the tracker file` : `${name}: ${a.mention ? 'possible emergency' : a.said ? 'SOS' : 'emergency flag'} in the tracker file`),
+        el('p', { 'data-sos-flag': '' }, el('strong', {}, flagWords(a, stampOf, nowMs)), ages(a), ` ${flagSays(a)}`),
+        a.before && el('p', { 'data-sos-before': '' }, beforeWords(a, stampOf, m.store.get().clockReal === true)),
+        el('p', { 'data-sos-newest': '' }, newestSays(a, stampOf)),
+        a.ended && !isCalledOff(a) && el('p', { 'data-sos-ended': '' }, endedWords(a, stampOf)),
+        a.unread > 0 && el('p', {}, unreadWords(a.unread, a.entries)),
+        el('p', {}, `${SOS_WORDS} This tool does not alert anyone.`), alertEnd('sos', a, name)));
+    const flip = () => { m.wordsOpen = !wordsOpen; render(); };
+    fill(m.sosBox, undo, ...list.filter(({ a }) => !isMention(a)).map(one), !words.length ? null : words.length === 1 && wordsOpen ? one(words[0]) : el('section', { class: 'live-sos__words glass-well-thick', 'aria-label': 'Messages that mention an emergency' },
+      el('button', { type: 'button', class: 'foldbtn', 'aria-expanded': String(wordsOpen), 'aria-controls': 'live-sos-words', 'data-keep': 'words', 'data-words': String(words.length), onClick: flip }, el('span', {}, `${words.length === 1 ? 'Message that mentions' : 'Messages that mention'} an emergency (${words.length})`), icon('down', 16)),
+      el('div', { id: 'live-sos-words', class: 'fold', hidden: !wordsOpen }, words.map(one))), ...list.filter(({ a }) => isCalledOff(a)).map(one));
+  });
+}
+
+/** The bar at the top of the page asks for a person (app/alertbar.js): their alert, or their row, with the focus on it. */
+function showAsked() {
+  const ask = m?.store.get().showPerson;
+  if (!ask || ask.routeId !== m.store.get().route?.id) return;
+  const { store } = m;
+  store.set({ showPerson: null, selectedMemberId: store.get().scenario.team.some((t) => t.id === ask.member) ? ask.member : store.get().selectedMemberId });
+  if (layout() === 'phone') m.sheet.set('full', { animate: false });
+  if (ask.kind === 'mention') m.wordsOpen = true;
+  render();
+  const id = CSS.escape(ask.member), spot = (['sos', 'mention', 'over'].includes(ask.kind) && m.sosBox.querySelector(`[data-sos-alert="${id}"]`)) || (ask.kind === 'earlier' && m.root.querySelector(`[data-earlier-alert="${id}"]`)) || (ask.kind === 'drop' && m.root.querySelector(`[data-drop-alert="${id}"]`)) || (ask.kind === 'fit' && m.teamList.querySelector(`[data-fit-alert="${id}"]`)) || m.teamList.querySelector(`[data-member-id="${id}"]`);
+  spot?.scrollIntoView({ block: 'nearest' });
+  (spot?.querySelector('[data-alert-h]') ?? spot)?.focus({ preventScroll: true });
+}
+
+function useRealClock(on) {
+  const own = m.store.get().scenario.own ?? emptyOwn();
+  setOwn({ ...own, clock: on ? 'real' : 'scenario' });
+}
+
+/** Opens the tracker import, which stands under the team. */
+function openImport() {
+  if (m.track.region.hidden) m.track.button.click();
+  m.importBox.open = true;
+  m.importBox.scrollIntoView({ block: 'nearest' });
+  m.importBox.querySelector('select')?.focus({ preventScroll: true });
 }
 
 function openLogEntry() {
@@ -320,14 +557,21 @@ function schedule() {
 function setClock(ms) {
   if (!m || !Number.isFinite(ms)) return;
   const range = currentClockRange(m.store.get());
-  m.store.set({ now: new Date(L.clampClock(ms, range)).toISOString() });
+  moveClock(new Date(L.clampClock(ms, range)).toISOString());
+}
+
+// Moving the clock by hand leaves the real time: from then on it is the scenario clock again.
+function moveClock(now) {
+  const st = m.store.get();
+  if (st.clockReal) setOwn({ ...(st.scenario.own ?? emptyOwn()), clock: 'scenario' }, { more: { clockReal: false, now } });
+  else m.store.set({ now });
 }
 
 // A jump to a named instant (reset, first forecast step, last imported fix) is not held to the
 // slider's present range; the slider then re-centres on the new clock.
 function jumpClock(ms) {
   if (!m || !Number.isFinite(ms)) return;
-  m.store.set({ now: new Date(ms).toISOString() });
+  moveClock(new Date(ms).toISOString());
 }
 
 function currentClockRange(st) {
@@ -476,6 +720,7 @@ function bandsFor(st) {
   if (m.bands && m.bands.series === series) return m.bands;
   const places = L.forecastPlaces(st.route);
   const rows = places.map((p) => {
+    if (p.altM === null) return { place: p, band: null, noHeight: true };
     try { return { place: p, band: L.altitudeBand(series, p.altM) }; } catch (err) { return { place: p, band: null, error: err }; }
   });
   m.bands = { series, rows };
@@ -484,8 +729,9 @@ function bandsFor(st) {
 
 function render() {
   if (!m || !m.alive) return;
-  const st = m.store.get();
+  let st = m.store.get();
   if (!st.route || !st.scenario || !st.now) return;
+  try { watchFits(st); st = m.store.get(); } catch (err) { console.warn('Live view: the heights of the fixes could not be checked.', err); }
   const nowMs = Date.parse(st.now);
   let team = [];
   try {
@@ -495,23 +741,44 @@ function render() {
     fill(m.teamList, el('li', { class: 'live__empty', role: 'alert' }, `Team state could not be computed: ${err?.message ?? err}`));
   }
   const bands = bandsFor(st);
-  const rows = bands ? bands.rows.map((r) => ({ ...r, now: r.band ? L.forecastRow(r.band, nowMs) : null })) : [];
+  const rows = bands ? bands.rows.map((r) => ({ ...r, now: r.band ? rowAt(r.band, nowMs) : null })) : [];
 
-  if (team.length) renderTeam(st, team);
+  const open = openAlerts(st.scenario.own);
+  m.alerts = new Map(open.filter(isFit).map((a) => [a.member, a]));
+  m.rowDrops = open.filter((a) => isDrop(a) && !a.old && !isTop(a)); // with movement after them, or nothing known yet: in the person's row
+  m.sosOpen = new Set(open.filter(isSos).map((a) => a.member));
+  placeHead();
+  renderTeam(st, team);
+  renderSos(team, open);
   renderMarkers(st, team, rows[0]);
   renderTurnaround(st, team, nowMs);
   renderForecast(st, rows, nowMs);
   if (m.lastLog !== st.scenario.log) renderLog(st);
+  m.logStamp.textContent = st.clockReal ? 'Stamped with the real time. Kept in this browser.' : 'Stamped with the scenario clock, not the real time. Kept in this browser.';
   renderBand(st, rows[0], nowMs);
 }
 
 // ---------- team rail ----------
 
+const ageOf = (t) => L.fmtAge((Date.parse(m.store.get().now) - Date.parse(t)) / MIN_MS);
+const dayClock = (v, t) => (v.reached?.anyDay ? `${fmtDate(t, m.tz.utcOffsetMinutes)} ${fmtClock(t, m.tz.utcOffsetMinutes)}` : m.clockAt(t));
+/** Reached is said of a recent fix only. An older one is the last fix there, with its age and distance. */
+function reachedText(v, target) {
+  const r = v.reached, recent = Date.parse(m.store.get().now) - Date.parse(r.lastTime) <= tracking.DEFAULTS.staleAfterMinutes * MIN_MS;
+  const where = r.past ? 'past it' : `${Math.round(r.distanceM)} m from it on the map`;
+  return recent ? `Reached ${target} at ${dayClock(v, r.time)}. Last fix there ${dayClock(v, r.lastTime)}, ${ageOf(r.lastTime)} ago, ${where}.` : `Last fix near ${target}: ${dayClock(v, r.lastTime)}, ${ageOf(r.lastTime)} ago, ${where}.`;
+}
+const nearLine = (v, target) => `${L.nearText(v.near, target).replace(/^l/, 'L')}, at ${m.when(v.near.lastTime)} ${m.tz.label}, ${ageOf(v.near.lastTime)} ago.`;
+
 function paceText(v, target) {
   if (v.status === 'holding') return { text: 'Holding', tone: 'muted' };
+  if (v.status === 'down') return { text: 'Going down', tone: 'muted' };
   if (!v.progress.hasFix) return { text: 'no fix', tone: 'muted' };
-  if (v.reached) return { text: `reached ${target}`, tone: 'muted' };
-  if (v.noProjection) return { text: 'no projection', tone: 'muted' };
+  if (v.longStill && !(v.longStill.camp && v.projection?.ascentProjection)) return { text: L.longStillWords(v.longStill, m.clockAt, Date.parse(m.store.get().now)).replace(/^./, (c) => c.toLowerCase()), tone: 'muted' };
+  if (v.reached && v.stoppedSince) return { text: v.stoppedText, tone: 'muted' };
+  if (v.reached) return { text: reachedText(v, target).replace(/\.$/, ''), tone: 'muted' };
+  if (v.stoppedSince && v.noProjection?.code === 'stopped') return { text: `${v.stoppedSure ? 'not moving' : 'little or no movement'} since ${m.clockAt(v.stoppedSince)}`, tone: 'muted' };
+  if (v.noProjection) return { text: ['alarm', 'one-reading'].includes(v.noProjection.code) ? 'arrival not given' : 'no projection', tone: 'muted' };
   if (!v.projection) return { text: NO_VALUE, tone: 'muted' };
   if (!v.projection.ascentProjection) return { text: 'moving down-route', tone: 'muted' };
   const d = L.planDeltaText(v);
@@ -523,56 +790,97 @@ const figureCell = (key, label, value, missing) => el('span', { class: ['live-me
 
 function memberRow(st, v, off) {
   const selected = st.selectedMemberId === v.id;
-  const target = L.shortName(st.route.waypoints.find((w) => w.id === st.scenario.plan.targetWaypointId)?.name ?? 'target');
+  const target = L.shortName(st.route.waypoints.find((w) => w.id === (v.entered ? st.scenario.own?.push?.target : st.scenario.plan.targetWaypointId))?.name ?? 'target');
   const pace = paceText(v, target);
   // The number is a filled circle at a reported fix, hollow where the position is estimated.
-  const shape = v.tracker.inEmergency || v.offRoute || v.stale ? 'stale' : v.position?.estimated ? 'estimated' : v.position ? 'member' : 'none';
+  const shape = v.tracker.inEmergency || v.tracker.file?.flags.length || m.sosOpen?.has(v.id) || v.alarm || v.longStill || v.otherPlace || v.oneReading || v.offRoute || v.misfit || v.stale ? 'stale' : v.position?.estimated ? 'estimated' : v.position ? 'member' : 'none';
   const holding = v.status === 'holding';
-  const alt = Number.isFinite(v.altitudeM)
+  const alt = Number.isFinite(v.altitudeM) && v.heightInFix
     ? ` \u00b7 ${fmtNum(v.altitudeM)} m${v.altitudeNoiseM ? ` \u00b1${fmtNum(v.altitudeNoiseM)}` : ''}` : '';
   const ofr = v.oxygen?.usesOxygen ? v.oxygen.fractionRange : null;
-  const o2 = ofr ? `${fmtNum(ofr.low * 100)}\u2013${fmtNum(ofr.high * 100)}%` : null;
+  // With no number and size of bottles entered there is no share of a full supply, only litres.
+  const o2 = ofr ? `${fmtNum(ofr.low * 100)}\u2013${fmtNum(ofr.high * 100)}%` : v.oxygen?.figure ? fmtRange(v.oxygen.litresRemainingRange.low, v.oxygen.litresRemainingRange.high, 'L') : null;
   const ageText = (min) => (min < 90 ? `${Math.round(min)} min` : L.fmtAge(min));
   const head = el('button', {
     type: 'button', class: 'live-member__head', 'aria-pressed': String(selected), 'aria-expanded': String(selected), 'data-member-id': v.id,
     onClick: () => m.store.set({ selectedMemberId: selected ? null : v.id }),
   },
     el('span', { class: `live-member__num live-member__num--${shape}`, 'aria-hidden': 'true' }, v.number ?? ''),
-    el('span', { class: 'live-member__name' }, v.name),
+    el('span', { class: 'live-member__name' }, v.label),
     // One line: oxygen left, height and age of the last fix. The rest opens with the row.
     // Every row has all three figures: a missing one keeps its place, or the next would stand under its heading.
-    figureCell('o2', 'oxygen left ', o2, v.oxygen && !v.oxygen.usesOxygen ? 'none entered' : 'not known'),
+    figureCell('o2', 'oxygen left ', o2, v.oxygen && !v.oxygen.usesOxygen ? (v.entered ? 'climbs without' : 'none entered') : v.oxygen?.missing ?? 'not known'),
     v.progress.hasFix
-      ? [el('span', { class: 'live-member__cell live-member__cell--alt' }, el('span', { class: 'sr' }, 'height '), Number.isFinite(v.altitudeM) ? `${fmtNum(v.altitudeM)} m` : 'no height'),
+      ? [el('span', { class: 'live-member__cell live-member__cell--alt' }, el('span', { class: 'sr' }, 'height '), Number.isFinite(v.altitudeM) ? `${fmtNum(v.altitudeM)} m` : [el('span', { 'aria-hidden': 'true' }, '\u2013'), el('span', { class: 'sr' }, 'no height from tracker')]),
         el('span', { class: ['live-member__cell', 'live-member__cell--age', v.stale && 'is-stale'] }, el('span', { class: 'sr' }, 'last fix '), ageText(v.fixAgeMinutes), v.position?.estimated && el('span', { class: 'live-member__est' }, 'est.'))]
       : [figureCell('alt', 'height ', null, 'not known'), figureCell('age', 'last fix ', v.sampleWithheld ? null : 'No fix', 'sample position not shown')],
     v.sampleWithheld && !v.progress.hasFix && el('span', { class: 'live-member__held' }, 'Sample position not shown'),
     // Said on every row when the team is a mix; when every row is sample the heading says it once.
-    el('span', { class: ['live-member__src', m.allSample && 'sr'] }, v.sample ? sampleChip('Sample') : (v.progress.hasFix || v.fixSource) && chip('Imported', { title: 'Fixes parsed from the text or file you supplied.' })));
+    el('span', { class: ['live-member__src', (m.allSample || (m.allEntered && !v.progress.hasFix)) && 'sr'] }, v.sample ? sampleChip('Sample') : v.entered && enteredLabel(), !v.sample && (v.progress.hasFix || v.fixSource) && chip('Imported', { title: 'Fixes parsed from the text or file you supplied.' })));
 
   const how = []; // pace basis and the oxygen arithmetic, opened on a tap
-  const always = []; // shown whether or not the row is open: trouble with the fix, and what a feed does not say
+  // Shown whether or not the row is open: trouble with the fix, and what a feed does not say. The gravest first.
+  const always = { list: [], push(node, rank = 9) { this.list.push({ node, rank }); } }, RANK = { flag: 0, drop: 1, otherDrop: 2, still: 3, old: 3.5, words: 4, oneReading: 5, fit: 6, off: 7 };
+  const dropped = openAlerts(st.scenario.own).some((a) => a.member === v.id && isDrop(a) && withholds(a)); // nothing that comforts beside it
   const lines = [];
   const tr = v.tracker;
   if (tr.inEmergency) {
     always.push(el('p', { class: 'live-member__alert' },
       chip('Tracker reports emergency', { tone: 'alert', title: L.FLAG_FIELD_NOTE }),
-      el('span', {}, ` flag set since ${m.clockAt(tr.emergencySince)} in the feed. This tool does not alert anyone.`)));
+      el('span', {}, ` flag set since ${m.clockAt(tr.emergencySince)} in the feed. This tool does not alert anyone.`)), RANK.flag);
   } else if (tr.emergencyLastFlagged) {
-    lines.push(el('p', { class: 'live-member__fix' }, `Tracker emergency flag was set until ${m.clockAt(tr.emergencyLastFlagged)}; it is not set on the latest fix.`));
+    always.push(el('p', { class: 'live-member__alert' }, `Tracker emergency flag was set until ${m.clockAt(tr.emergencyLastFlagged)}. A later fix says it is off.`), RANK.flag);
   }
-  if (tr.noFlagNote) always.push(el('p', { class: 'live-member__fix', 'data-no-flag-note': '' }, tr.noFlagNote));
+  if (tr.file?.flags.length) {
+    // Said whether or not the clock has reached it, and after the alert has been dismissed.
+    const f = tr.file.flags.filter((q) => !q.mention).at(-1) ?? tr.file.flags.at(-1), n = tr.file.flags.length;
+    always.push(el('p', { class: 'live-member__alert', 'data-file-flag': '' }, `${flagWords(f, stampOf, Date.parse(st.now))}${n > 1 ? ` ${n - 1} more ${n === 2 ? 'signal' : 'signals'} in the file.` : ''}${m.sosOpen?.has(v.id) ? '' : ' Dismissed.'}`), f.mention ? RANK.words : RANK.flag);
+  } else if (m.sosOpen?.has(v.id)) always.push(el('p', { class: 'live-member__alert', 'data-file-flag': '' }, 'An emergency flag was in the tracker file loaded before. See the alert over the team.'), RANK.flag);
+  else if (tr.noFlagNote && !dropped) always.push(el('p', { class: 'live-member__fix', 'data-no-flag-note': '' }, tr.noFlagNote));
+  for (const a of (st.scenario.own?.alerts ?? []).filter((x) => x.member === v.id && x.dismissed).slice(-3)) {
+    lines.push(el('div', { class: 'live-member__fix live-member__back', 'data-dismissed': '' }, el('p', {}, `Dismissed: ${aboutWords(a, v.label, stampOf)}.`), el('button', { type: 'button', class: 'glass-button', 'data-keep': `back ${alertKey(a)}`, onClick: () => bringBack(alertKey(a), v.label) }, 'Bring it back')));
+  }
+  if (tr.unread > 0) always.push(el('p', { class: 'live-member__fix', 'data-unread': String(tr.unread) }, unreadWords(tr.unread, tr.entries)));
+  if (v.laterFixes) always.push(el('p', { class: 'live-member__fix', 'data-later': String(v.laterFixes.count) }, `${v.laterFixes.count} ${v.laterFixes.count === 1 ? 'fix is' : 'fixes are'} later than the clock and not used, the first at ${m.when(v.laterFixes.first)} ${m.tz.label}.`));
+  if (v.progress.hasFix && !v.heightInFix) always.push(el('p', { class: 'live-member__fix' }, 'No height from tracker.'));
+  if (v.stillSince && !v.stoppedSince && !v.longStill) always.push(el('p', { class: 'live-member__fix', 'data-still': '' }, `${v.stillSure ? 'No movement measured' : 'Little or no movement'} since ${m.clockAt(v.stillSince)} (${L.hoursMinutes((Date.parse(v.progress.lastFixTime) - Date.parse(v.stillSince)) / MIN_MS)}).`));
+  if (v.longStill) always.push(el('p', { class: 'live-member__alert', 'data-long-still': '' }, el('strong', {}, `${L.longStillWords(v.longStill, m.clockAt, Date.parse(st.now))}.`), v.longStill.camp ? ` At ${v.longStill.camp.name}.` : ' Check with the climber.'), RANK.still);
+  else if (v.stoppedSince) always.push(el('p', { class: 'live-member__alert', 'data-stopped': '' }, `${v.stoppedText.replace(/^./, (c) => c.toUpperCase())}.`), RANK.still);
   if (tr.message) {
     always.push(el('p', { class: 'live-member__msg' },
       el('span', { class: 'live-member__k' }, `Tracker message ${m.clockAt(tr.message.time)}: `),
       [tr.message.event, tr.message.text].filter(Boolean).join(' \u00b7 ')));
   }
+  for (const a of (m.rowDrops ?? []).filter((x) => x.member === v.id)) {
+    always.push(el('div', { class: 'live-member__fit', 'data-drop-alert': v.id }, el('p', { tabindex: -1, 'data-alert-h': alertKey(a), 'data-keep': `h ${alertKey(a)}` }, el('strong', {}, `${dropWords(a)}.`)), dropLines(a, v), alertEnd('fit', a, v.label)), RANK.otherDrop);
+  }
+  const topDrops = openAlerts(st.scenario.own).filter((a) => a.member === v.id && isDrop(a) && isTop(a));
+  if (topDrops.length) always.push(el('p', { class: 'live-member__alert' }, `${topDrops.map(dropWords).join('. ')}. See the alert over the team.`), RANK.drop);
+  if (v.oneReading) always.push(el('p', { class: 'live-member__alert', 'data-one-reading': '' }, el('strong', {}, oneReadingWords(v.oneReading)), ` ${dropFacts(v.oneReading, stampOf)} The next reading will show more.`), RANK.oneReading);
+  const group = earlierGroup(st.scenario.own?.alerts, v.id);
+  if (group) {
+    // Drops of more than a day ago after which they went on: one low box for all of them.
+    const open = m.earlier?.has(v.id) === true, id = `earlier-${v.id}`, flip = () => { m.earlier ??= new Set(); if (!m.earlier.delete(v.id)) m.earlier.add(v.id); render(); [...m.teamList.querySelectorAll('[data-keep]')].find((n) => n.dataset.keep === id)?.focus({ preventScroll: true }); };
+    always.push(el('div', { class: 'live-member__fit live-member__old', 'data-earlier-alert': v.id, 'data-earlier': String(group.drops.length) },
+      el('p', { tabindex: -1, 'data-alert-h': alertKey(group), 'data-keep': `h ${alertKey(group)}` }, el('strong', {}, `${earlierWords(group.drops, (t) => m.when(t).replace(/\s*\d\d:\d\d.*$/, ''))}.`), ' They moved within 2 hours after. The cause is not known. Check with the climber.'),
+      el('button', { type: 'button', class: 'foldbtn', 'aria-expanded': String(open), 'aria-controls': id, 'data-keep': id, 'data-earlier-list': '', onClick: flip }, el('span', {}, group.drops.length > 1 ? 'All of them' : 'Heights and times'), icon('down', 16)),
+      el('ul', { id, class: 'live-member__fix live-member__earlier', hidden: !open }, group.drops.map((d) => el('li', {}, `${dropWords(d)}. ${dropFacts(d, stampOf)} ${afterWords(d, stampOf)}`))),
+      alertEnd('fit', group, v.label)), RANK.old);
+  }
+  const odd = v.drops.filter((d) => d.kind === 'odd-reading'), odds = odd.reduce((n, d) => n + d.readings, 0), gap = v.drops.filter((d) => d.kind === 'gap').at(-1);
+  if (odds) { const d = odd.at(-1); always.push(el('p', { class: 'live-member__fix', 'data-odd': String(odds) }, `${odds === 1 ? 'One odd height reading' : `${odds} odd height readings, the latest`}: ${fmtNum(d.toM)} m at ${stampOf(d.toTime)}, ${fmtNum(Math.abs(d.dropM))} m ${d.dropM > 0 ? 'too low' : 'too high'} beside those before and after.`)); }
+  if (gap) always.push(el('p', { class: 'live-member__fix', 'data-gap': '' }, `Height ${fmtNum(gap.dropM)} m lower after ${L.hoursMinutes(gap.minutes)} without a height: ${dropFacts(gap, stampOf)}`));
+  const fit = m.alerts?.get(v.id);
+  if (fit) always.push(fitAlert(v, fit), RANK.fit);
+  else if (v.misfit) always.push(el('p', { class: 'live-member__alert' }, chip('Position does not fit the route', { tone: 'alert' }), el('span', {}, `${misfitWords(v.misfit).replace(/^.*?: /, '')} Alert dismissed.`)), RANK.fit);
+  if (v.heightOff) always.push(el('p', { class: 'live-member__fix', 'data-height-off': '' }, L.heightOffWords(v.heightOff)));
+  if (v.heightChange) always.push(el('p', { class: 'live-member__fix', 'data-height-jump': '' }, `Height changed by ${v.heightChange.changeM < 0 ? MINUS : '+'}${fmtNum(Math.abs(v.heightChange.changeM))} m in ${fmtNum(Math.max(1, Math.round(v.heightChange.minutes)))} min, ${m.clockAt(v.heightChange.fromTime)} to ${m.clockAt(v.heightChange.toTime)}.`));
   if (v.offRoute) {
     always.push(el('p', { class: 'live-member__alert' },
-      chip('Off the route line', { tone: 'alert', title: `More than ${v.offRouteThresholdKm} km from the mapped line, or from the straight line between waypoints where none is mapped; a tool convention.` })));
-  }
+      chip('Off the route line', { tone: 'alert', title: `More than ${v.offRouteThresholdKm} km from the mapped line, or from the straight line between waypoints where none is mapped; a tool convention.` }), el('span', { 'data-off-question': '' }, ` ${L.offRouteQuestion(v, st.peak, st.peaks) ?? ''}`)), RANK.off);
+  } else if (v.otherPlace) always.push(el('p', { class: 'live-member__alert', 'data-off-question': '' }, L.offRouteQuestion(v, st.peak, st.peaks)), RANK.off);
   lines.push(el('p', { class: `live-member__pace live-member__pace--${pace.tone}` }, pace.range ? `Median ${pace.text.replace('behind of', 'behind')}, ${pace.range}` : pace.text));
-  lines.push(el('p', { class: 'live-member__where' }, `${v.words}${v.status === 'holding' && v.note && !v.holdingAway && !v.offRoute ? ` \u00b7 ${v.note}` : ''}${alt}`));
+  lines.push(el('p', { class: 'live-member__where' }, `${v.words}${v.status === 'holding' && v.note && !v.holdingAway && !v.offRoute && !v.misfit ? ` \u00b7 ${v.note}` : ''}${alt}`));
   if (v.offRoute) {
     lines.push(el('p', { class: 'live-member__fix' },
       `The fix is more than ${v.offRouteThresholdKm} km (tool convention) from the route line, so no section, plan comparison or arrival projection is given. Check the coordinates and the selected route.`));
@@ -600,22 +908,28 @@ function memberRow(st, v, off) {
       fixBits.push(el('span', {}, `${fmtNum(v.crossTrackKm, 1)} km from the ${v.onMappedLine ? 'mapped route line' : 'straight line between waypoints'}`));
     }
   } else {
-    fixBits.push(el('span', {}, 'No valid fix at or before the clock'));
+    fixBits.push(el('span', {}, v.laterFixes || v.fixSource ? 'No fix at or before the clock. The imported track is not used until the clock reaches it.' : v.entered ? 'No fix. Import a tracker file to see a place and a height.' : st.scenario.realClock && v.sample ? 'The sample has no positions in real time.' : 'No valid fix at or before the clock'));
   }
   lines.push(el('p', { class: 'live-member__fix' }, fixBits));
 
   if (v.noProjection && !v.offRoute) {
-    lines.push(el('p', { class: 'live-member__eta' }, `No arrival projection: ${v.noProjection.text}.`));
+    lines.push(el('p', { class: 'live-member__eta' }, ['alarm', 'one-reading'].includes(v.noProjection.code) ? `Arrival not given: ${v.noProjection.text}.` : `No arrival projection: ${v.noProjection.text}.`));
+  }
+  if (v.lastArrival) {
+    lines.push(el('p', { class: 'live-member__eta', 'data-last-arrival': '' }, lastArrivalText(v)));
   }
   if (v.reached) {
-    lines.push(el('p', { class: 'live-member__eta' }, `Reached ${target} at ${m.clockAt(v.reached.time)} (first fix within ${Math.round(L.REACHED_TARGET_KM * 1000)} m of its listed position).`));
+    lines.push(el('p', { class: 'live-member__eta', 'data-reached': '' }, `${reachedText(v, target)} ${v.reached.anyDay ? 'No planned start is entered, so this may be from an earlier day.' : `Only fixes from the planned start on count; a fix there lies within ${Math.round(L.REACHED_TARGET_KM * 1000)} m on the map and ${L.REACHED_HEIGHT_M} m in height (tool convention).`}`));
+  } else if (v.near) {
+    lines.push(el('p', { class: 'live-member__eta', 'data-near': '' }, nearLine(v, target)));
   }
   const pr = v.projection;
   if (pr?.ascentProjection) {
     lines.push(el('p', { class: 'live-member__eta' },
       el('span', { class: 'live-member__k' }, `${target} arrival, projected `),
       el('span', { class: 'num' }, m.clockAt(pr.expected)),
-      el('span', { class: 'live-member__range' }, ` earliest ${m.clockAt(pr.earliest)} \u00b7 latest ${m.clockAt(pr.latest)}`)));
+      el('span', { class: 'live-member__range' }, ` earliest ${m.clockAt(pr.earliest)} \u00b7 latest ${m.clockAt(pr.latest)}`),
+      v.byMapOnly && el('span', {}, `, ${L.MAP_ONLY}`), v.heightOff && el('span', {}, `, ${L.IF_ON_ROUTE}`)));
     const u = pr.uncertainty;
     how.push(el('p', { class: 'live-member__fix', 'data-pace-source': u.paceSource },
       u.paceSource === 'derived-from-progress'
@@ -630,14 +944,22 @@ function memberRow(st, v, off) {
       : `${lead} No planned descent hours cover this stretch.`));
   }
 
-  if (v.oxygen?.usesOxygen) {
+  if (v.oxygen?.entered && v.oxygen.usesOxygen) {
+    const ox = v.oxygen;
+    if (ox.lastReading) lines.push(el('p', { class: 'live-member__fix' }, `Last oxygen reading: ${readingText(ox.lastReading)}, at ${m.clockAt(ox.lastReading.time)}. Entered by you in ${ox.lastReading.unit === 'bar' ? 'bar' : 'litres'}.`));
+    if (ox.laterReadings) lines.push(el('p', { class: 'live-member__fix' }, `${ox.laterReadings} reading${ox.laterReadings === 1 ? ' is' : 's are'} later than the clock and not used.`));
+    if (!ox.figure) lines.push(el('p', { class: 'live-member__fix' }, `What is left now is not worked out: ${ox.missing}.`));
+    else how.push(el('p', { class: 'live-member__fix' }, `Oxygen is counted from ${ox.basis === 'reading' ? 'that reading' : `full bottles turned on at ${m.clockAt(ox.basisTime)}`} at the ${fmtNum(ox.flowLpmClimb, 1)} L/min you entered.`));
+    if (ox.unit === 'bar' || ox.lastReading?.unit === 'bar') how.push(el('p', { class: 'live-member__fix' }, [sumText(ox), GAUGE_NOTE, 'The range then takes off 5 to 10 % of all the oxygen entered, as an unverified planning allowance for gas that cannot be used. It is not a measure of the cold. The time left is never longer than the plain sum gives.'].filter(Boolean).join(' ')));
+  }
+  if (v.oxygen?.usesOxygen && v.oxygen.figure !== false) {
     // Ranges from core/plan: low and high take 10 % and 5 % of the supply off the ideal arithmetic.
     const ox = v.oxygen;
     const lr = ox.litresRemainingRange;
     const hrs = ox.hoursRemainingRange.atClimbFlow;
     const mg = ox.planned?.litresMarginRange;
     const noteBits = [];
-    how.push(el('p', { class: 'live-member__fix' }, `Oxygen now: ${litresRange(lr.low, lr.high)} of ${fmtNum(ox.litresStart)} L (ideal arithmetic ${fmtNum(lr.ideal)} L).`));
+    how.push(el('p', { class: 'live-member__fix' }, `Oxygen now: ${litresRange(lr.low, lr.high)}${ox.litresStart ? ` of ${fmtNum(ox.litresStart)} L` : ''} (ideal arithmetic ${fmtNum(lr.ideal)} L).`));
     if (hrs) noteBits.push(`${fmtRange(hrs.low, hrs.high, 'h', 1)} at ${ox.flowLpmClimb} L/min`);
     if (ox.depletedAt) noteBits.push(`arithmetic reaches zero at ${fmtClock(ox.depletedAt, off)}`);
     const note = el('span', { class: 'bar-row__note', title: ox.uncertainty.rangeBasis }, `Oxygen left now${noteBits.length ? `: ${noteBits.join(' \u00b7 ')}` : ''}`,
@@ -646,19 +968,22 @@ function memberRow(st, v, off) {
       el('span', { class: 'live-member__margin' }, 'The low end is not a guaranteed floor.'),
       ox.sample && !v.sample && el('span', { class: 'live-member__margin' }, 'Oxygen flow log is still sample data'));
     const fr = ox.fractionRange;
-    const row = barRow({
+    const row = !fr ? el('div', { class: 'bar-row' }, el('span', { class: 'bar-row__label' }, 'O\u2082 '), el('span', { class: 'bar-row__value' }, litresRange(lr.low, lr.high))) : barRow({
       label: 'O\u2082', fraction: fr.high, valueText: `${fmtNum(fr.low * 100)}\u2013${fmtNum(fr.high * 100)} %`,
     });
     // The bar spans the range, not a level.
     const bar = row.querySelector('.bar-row__fill');
-    bar.style.marginLeft = `${(fr.low * 100).toFixed(1)}%`;
-    bar.style.width = `${Math.max(2, (fr.high - fr.low) * 100).toFixed(1)}%`;
+    if (bar && fr) {
+      bar.style.marginLeft = `${(fr.low * 100).toFixed(1)}%`;
+      bar.style.width = `${Math.max(2, (fr.high - fr.low) * 100).toFixed(1)}%`;
+    }
     row.append(note);
     lines.push(row);
   } else if (v.oxygen === null && v.status === 'climbing') {
-    lines.push(el('p', { class: 'live-member__fix' }, 'No oxygen configured in the plan'));
+    lines.push(el('p', { class: 'live-member__fix' }, v.entered ? 'No oxygen entered' : 'No oxygen configured in the plan'));
   }
 
+  if (tr.noFlagNote === L.NO_FLAG_NOTE && !dropped) how.push(el('p', { class: 'live-member__fix' }, L.NO_FLAG_WHY));
   if (how.length) {
     // The row is redrawn with the clock, so whether this is open is kept outside it.
     lines.push(el('button', { type: 'button', class: 'foldbtn', 'aria-expanded': String(Boolean(m.memberHow)), 'data-member-how': v.id,
@@ -667,26 +992,39 @@ function memberRow(st, v, off) {
     if (m.memberHow) lines.push(...how);
   }
   return el('li', { class: ['live-member', selected && 'is-selected', holding && 'live-member--holding'] }, head,
-    always.length ? el('div', { class: 'live-member__always' }, always) : null,
+    always.list.length ? el('div', { class: 'live-member__always' }, always.list.sort((a, b) => a.rank - b.rank).map((q) => q.node)) : null,
     selected && el('div', { class: 'live-member__body' }, lines));
 }
 
 function renderTeam(st, team) {
   const off = m.tz.utcOffsetMinutes;
-  const focused = m.teamList.contains(document.activeElement) ? document.activeElement.dataset.memberId : null;
+  const active = m.teamList.contains(document.activeElement) ? document.activeElement : null, focused = active?.dataset.memberId, onKeep = active?.dataset.keep;
+  if (m.asking?.startsWith('fit') && ![...m.alerts.values()].some((a) => alertKey(a) === m.asking)) m.asking = null;
+  hush('fit', JSON.stringify([[...m.alerts.values()].map((a) => [alertKey(a), a.fixTime, a.latest?.fixTime]), m.rowDrops.map((a) => [alertKey(a), a.toTime, a.after]), openAlerts(st.scenario.own).filter((a) => a.old).map(alertKey), m.asking]));
   m.allSample = team.every((v) => v.sample);
+  m.allEntered = team.length > 0 && team.every((v) => v.entered);
+  m.teamTitle.textContent = `Team \u00b7 ${team.length}`;
+  m.nobody.hidden = !team.some((v) => v.entered || (v.fixSource && !v.sample));
   fill(m.teamList, ...team.map((v) => memberRow(st, v, off)));
   if (focused) m.teamList.querySelector(`[data-member-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+  if (onKeep) [...m.teamList.querySelectorAll('[data-keep]')].find((n) => n.dataset.keep === onKeep)?.focus({ preventScroll: true });
 
   const ages = team.map((v) => v.fixAgeMinutes).filter((a) => Number.isFinite(a) && a >= 0);
-  m.teamSample.hidden = !m.allSample; // when only some are sample, each row says which it is
-  m.teamHead.textContent = ages.length ? '' : 'no fixes';
+  // When only some are sample the heading says it is a mix, and each row says which it is.
+  const mix = teamMix(st.scenario);
+  if (m.mixKey !== `${m.allSample}|${m.allEntered}`) { m.mixKey = `${m.allSample}|${m.allEntered}`; fill(m.teamSample, m.allSample ? sampleLabel() : m.allEntered ? enteredLabel() : null); }
+  m.teamHead.textContent = mix.entered && mix.sample ? `Mix: ${mix.entered} yours, ${mix.sample} sample` : !team.length ? 'nobody entered' : ages.length || mix.entered ? '' : 'no fixes';
+  if (m.importTeam !== st.scenario.team) {
+    m.importTeam = st.scenario.team;
+    const pick = m.importBox.querySelector?.('#live-imp-member');
+    if (pick) { const was = pick.value; fill(pick, st.scenario.team.map((t) => el('option', { value: t.id }, `${labelsOf(st.scenario.team).get(t.id)}${t.entered ? '' : ' (sample)'}`))); if (st.scenario.team.some((t) => t.id === was)) pick.value = was; }
+  }
   const sampleN = team.filter((v) => v.sample).length;
   const interval = st.scenario.tracking?.intervalMinutes;
   m.sourceText.textContent = [
-    sampleN === team.length ? `Sample tracker fixes${interval ? ` every ${interval} minutes` : ''}.`
+    mix.entered ? `${mix.entered} entered by you, ${mix.sample} sample. A position comes from an imported tracker file only.` : sampleN === team.length ? `Sample tracker fixes${interval ? ` every ${interval} minutes` : ''}.`
       : `${team.length - sampleN} member(s) on fixes you imported; ${sampleN} still on sample fixes.`,
-    'Only fixes at or before the scenario clock are used.',
+    `Only fixes at or before the ${st.clockReal ? 'real time' : 'scenario clock'} are used.`,
     `A marker later than its last fix is dead-reckoned and tagged est.; a fix older than ${m.core.tracking.DEFAULTS.staleAfterMinutes} min is marked stale and its marker stays at the last fix (tool convention).`,
   ].join(' ');
 }
@@ -707,51 +1045,89 @@ function renderMarkers(st, team, summitRow) {
   });
   const now = summitRow?.now;
   m.view.setWind?.(now?.wind && Number.isFinite(now.fromDeg)
-    ? { fromDeg: now.fromDeg, kmh: now.wind.median, rangeKmh: [now.wind.min, now.wind.max], label: `Summit wind${st.weatherSeries?.sample ? ' (sample)' : ''}` }
+    ? { fromDeg: now.fromDeg, kmh: now.wind.median, rangeKmh: [now.wind.min, now.wind.max], label: ['Summit wind for ' + fmtClock(now.stepMs, m.tz.utcOffsetMinutes), shareAt(st.weatherSeries, summitRow.place.altM, now.index)].filter(Boolean).join(', ') + (st.weatherSeries?.sample ? ' (sample)' : '') }
     : null);
 }
 
 // ---------- turnaround ----------
 
+const sameDay = (a, b, off) => fmtDate(a, off) === fmtDate(b, off);
+/** What was shown before the arrival became unknown, so that somebody late does not turn into nothing. */
+function lastArrivalText(v) {
+  const p = v.lastArrival.projection, r = p.marginMinutesRange;
+  return `At the fix of ${m.clockAt(v.lastArrival.time)} it was ${m.clockAt(p.earliest)}\u2013${m.clockAt(p.latest)}, ${marginText(r.min, r.max)} the turnaround, in minutes.`;
+}
+
 function renderTurnaround(st, team, nowMs) {
   const off = m.tz.utcOffsetMinutes;
-  const plan = st.scenario.plan;
-  const cd = L.turnaroundCountdown(plan, nowMs);
-  const target = L.shortName(st.route.waypoints.find((w) => w.id === plan.targetWaypointId)?.name ?? 'target');
-  const climbers = team.filter((v) => v.status === 'climbing' && v.progress.hasFix);
-  const tbody = climbers.map((v) => {
+  // Once anything of the team is the user's own, the sample's turnaround time is not shown or used.
+  const mine = touched(st.scenario.own), push = st.scenario.own?.push ?? null;
+  const plan = mine ? { sample: false, turnaroundTime: push?.turnaroundAt ?? null, targetWaypointId: push?.target ?? null } : st.scenario.plan;
+  const placeName = (id) => L.shortName(st.route.waypoints.find((w) => w.id === id)?.name ?? 'the target');
+  const cd = plan.turnaroundTime ? L.turnaroundCountdown(plan, nowMs) : null;
+  const target = placeName(plan.targetWaypointId);
+  const climbers = team.filter((v) => v.status === 'climbing');
+  let unknown = 0;
+  // Somebody with an open flag or drop, or not moving for hours, has a row whatever they are said to be doing.
+  const tbody = team.filter((v) => v.status === 'climbing' || (v.alert && !isMention(v.alert)) || v.longStill).map((v) => {
     const pr = v.projection;
     const rowClass = v.id === st.selectedMemberId ? 'is-selected' : null;
-    const plain = (text) => el('tr', { class: rowClass }, el('th', { scope: 'row' }, v.name), el('td', { colspan: '2', class: 'live-turn__na' }, text));
-    if (v.reached) return plain(`reached ${target} at ${m.clockAt(v.reached.time)}; no ascent projection`);
-    if (v.noProjection) return plain(`no projection: ${v.noProjection.text}`);
-    if (!pr) return plain('no projection');
-    if (!pr.ascentProjection) return plain('lower on the route than an earlier fix; no ascent projection');
+    const plain = (text) => el('tr', { class: rowClass }, el('th', { scope: 'row' }, v.label), el('td', { colspan: '2', class: 'live-turn__na' }, text));
+    // What is wrong comes first, whatever was reached.
+    const still = v.longStill ? `${L.longStillWords(v.longStill, m.clockAt, nowMs)}.` : v.stoppedSince ? `${v.stoppedText.replace(/^./, (c) => c.toUpperCase())}.` : null, reached = v.reached ? ` ${reachedText(v, target)}` : '';
+    if (v.alert) {
+      if (v.status === 'climbing') unknown++;
+      const a = v.alert, first = isDrop(a) ? `${dropWords(a)}, ${spanWords(m.clockAt(a.fromTime), m.clockAt(a.toTime))}. ${afterWords(a, m.clockAt)}` : isMention(a) && !isCalledOff(a) ? `A message mentions an emergency: ${flagShort(a, m.clockAt, nowMs)}` : flagShort(a, m.clockAt, nowMs);
+      return plain([el('strong', {}, first), `${still && !a.restSince && (v.longStill || a.after !== 'still') ? ` ${still}` : ''}${v.status === 'climbing' ? ' Arrival not given.' : ''}${reached}`]);
+    }
+    const given = v.longStill?.camp && pr?.ascentProjection; // a night at a camp: the arrival stands, with that said
+    if (still && !given && (v.longStill || v.reached)) {
+      if (v.status === 'climbing' && !v.reached) unknown++;
+      return plain([el('strong', {}, still), `${v.otherPlace ? ` ${L.offRouteQuestion(v, st.peak, st.peaks)}` : ''}${v.reached ? reached : v.status === 'climbing' ? ` Arrival not given.${v.lastArrival ? ` ${lastArrivalText(v)}` : ''}` : ''}`]);
+    }
+    if (v.reached) return plain(`${reachedText(v, target)} No ascent projection.`);
+    if (v.otherPlace) { unknown++; return plain([el('strong', {}, L.offRouteQuestion(v, st.peak, st.peaks)), ` Arrival not known. Last fix ${ageOf(v.progress.lastFixTime)} old.`]); }
+    if (!v.progress.hasFix || v.noProjection || !pr) {
+      unknown++;
+      if (v.noProjection?.code === 'one-reading') return plain(`arrival not given: ${v.noProjection.text}`);
+      return plain(`arrival not known: ${!v.progress.hasFix ? (v.sampleWithheld ? 'sample position not shown' : v.laterFixes ? 'no fix at or before the clock' : 'no fix') : v.noProjection?.text ?? 'no projection'}${v.progress.hasFix && v.noProjection?.code !== 'stale' && (v.noProjection?.code !== 'stopped' || v.stale) ? `. Last fix ${ageOf(v.progress.lastFixTime)} old` : ''}${v.lastArrival ? `. ${lastArrivalText(v)}` : ''}`);
+    }
+    if (!pr.ascentProjection) return plain(`lower on the route than an earlier fix, by the fix of ${m.clockAt(v.progress.lastFixTime)}, ${ageOf(v.progress.lastFixTime)} old; no ascent projection`);
     const r = pr.marginMinutesRange;
     return el('tr', { class: rowClass },
-      el('th', { scope: 'row' }, v.name),
-      el('td', {}, `${m.clockAt(pr.earliest)}\u2013${m.clockAt(pr.latest)}`, el('span', { class: 'live-cell__range' }, `median ${m.clockAt(pr.expected)}`)),
+      el('th', { scope: 'row' }, v.label, el('span', { class: 'live-cell__range live-turn__fix' }, `fix ${ageOf(v.progress.lastFixTime)} old`), given && el('span', { class: 'live-cell__range' }, `at ${v.longStill.camp.name}, ${still.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, '')}`)),
+      el('td', {}, `${m.clockAt(pr.earliest)}\u2013${m.clockAt(pr.latest)}`, el('span', { class: 'live-cell__range' }, `median ${m.clockAt(pr.expected)}`), v.byMapOnly && el('span', { class: 'live-cell__range' }, L.MAP_ONLY), v.heightOff && el('span', { class: 'live-cell__range', 'data-if-on-route': '' }, L.IF_ON_ROUTE)),
       el('td', { class: 'live-turn__margin' }, marginText(r.min, r.max),
         el('span', { class: 'live-cell__range' }, `median ${fmtNum(Math.abs(Math.round(pr.marginMinutes)))} ${pr.projectedAfterTurnaround ? 'after' : 'before'}`)));
   });
   // Days, not a five-digit hour count, when the clock is far from the plan date.
-  const farDays = Math.abs(cd.minutes) > 48 * 60 ? Math.abs(cd.minutes) / 1440 : null;
+  const farDays = cd && Math.abs(cd.minutes) > 48 * 60 ? Math.abs(cd.minutes) / 1440 : null;
   fill(m.turnCount,
-    el('h2', { class: 'eyebrow live-turn__eyebrow' }, 'Turnaround', el('span', { class: 'live-turn__by' }, ' \u00b7 set by leader'), plan.sample && sampleLabel()),
-    el('p', { class: 'live-turn__count' },
+    el('h2', { class: 'eyebrow live-turn__eyebrow' }, 'Turnaround', plan.sample ? sampleLabel() : plan.turnaroundTime && enteredLabel()),
+    !cd ? el('p', { class: 'live-turn__none' }, 'No turnaround time entered') : el('p', { class: 'live-turn__count' },
       el('span', { class: 'live-turn__big', title: 'hours and minutes' }, farDays ? fmtNum(farDays, farDays < 10 ? 1 : 0) : fmtDuration(Math.abs(cd.minutes))),
-      el('span', { class: 'live-turn__unit' }, farDays
-        ? `days ${cd.passed ? 'past' : 'until'} ${fmtDate(plan.turnaroundTime, off)} ${fmtClock(plan.turnaroundTime, off)} ${m.tz.label}; the scenario clock is not on the plan\u2019s date`
+      el('span', { class: ['live-turn__unit', farDays && 'is-far'] }, farDays
+        ? `days ${cd.passed ? 'past' : 'until'} ${fmtDate(plan.turnaroundTime, off)} ${fmtClock(plan.turnaroundTime, off)} ${m.tz.label}; the ${st.clockReal ? 'real time' : 'scenario clock'} is not on that date`
         : el('span', { class: 'live-turn__until' }, `${cd.passed ? 'past' : 'until'} ${fmtClock(plan.turnaroundTime, off)} ${m.tz.label}`),
+        !farDays && !sameDay(plan.turnaroundTime, nowMs, off) && el('span', { class: 'live-turn__day' }, fmtDate(plan.turnaroundTime, off).replace(/ \d{4}$/, '')),
         !farDays && el('span', { class: 'live-turn__utc' }, `${fmtClock(plan.turnaroundTime, 0)} UTC`))));
+  m.clockBtn.hidden = !st.clockReal && !mine && !Object.values(st.scenario.fixSources ?? {}).includes('user');
+  m.clockBtn.textContent = st.clockReal ? 'Go back to the scenario clock' : 'Use the time now';
+  const setBy = mine && push?.turnaroundAt ? [setByText(push, m.clockAt), push.place === 'anywhere' ? 'It applies wherever the team is.' : push.place ? `It applies at ${placeName(push.place)}.` : null].filter(Boolean).join(' ') : null;
+  const lacks = mine && team.some((v) => v.entered) ? missingForProjection(push) : null;
   fill(m.turnBox,
-    climbers.length
+    st.ownError && el('p', { class: 'fine', role: 'alert' }, st.ownError),
+    st.clockReal && el('p', { class: 'fine' }, el('strong', {}, 'The clock is the real time. '), st.weatherSeries?.sample ? 'The forecast is still the sample, for other dates.' : null),
+    setBy && el('p', { class: 'fine' }, setBy),
+    lacks && el('p', { class: 'fine' }, `No arrival times are worked out for your people: ${lacks}.`),
+    unknown > 0 && el('p', { class: 'fine live-turn__unknown', 'data-unknown': String(unknown) }, el('strong', {}, `Arrival not known for ${unknown} of ${climbers.length} climbing.`), unknown < climbers.length ? ' The times of the others say nothing about them.' : null),
+    tbody.length
       ? el('table', { class: 't live-turn__table' },
         el('caption', { class: 'sr' }, `Projected arrival at ${target} against the turnaround`),
         el('thead', {}, el('tr', {},
           el('th', { scope: 'col' }, 'Member'), el('th', { scope: 'col' }, 'Arrival, range'), el('th', { scope: 'col' }, 'Margin in min, range'))),
         el('tbody', {}, tbody))
-      : el('p', { class: 'fine' }, 'No climbing member has a position fix at or before the clock.'));
+      : el('p', { class: 'fine' }, 'Nobody in the team is marked as climbing.'));
 }
 
 // ---------- forecast now ----------
@@ -782,41 +1158,43 @@ function renderForecast(st, rows, nowMs) {
     fill(m.fcBox, head, el('p', { class: 'fine' }, 'No forecast series is loaded.'));
     return;
   }
-  const first = rows[0]?.now;
+  const first = rows.map((r) => r.now).find((n) => n?.index >= 0) ?? rows[0]?.now;
   const inRange = first && first.index >= 0;
+  const age = forecastAge(series, Date.now());
   const body = rows.map(({ place, now, error }) => el('tr', {},
-    el('th', { scope: 'row' }, place.name, el('span', { class: 'live-cell__range' }, `${fmtNum(place.altM)} m`)),
+    el('th', { scope: 'row' }, place.name, el('span', { class: 'live-cell__range' }, place.altM === null ? NO_VALUE : `${fmtNum(place.altM)} m`)),
     ...(now && now.wind
       ? [el('td', {}, fmtRange(now.wind.min, now.wind.max), el('span', { class: 'live-cell__range' }, fmtNum(now.wind.median))),
         now.temp ? cell(now.temp.median, now.temp.min, now.temp.max, degC) : el('td', {}, NO_VALUE),
         now.chill ? cell(now.chill.median, now.chill.min, now.chill.max, degC) : el('td', {}, NO_VALUE)]
-      : [el('td', { colspan: '3', class: 'live-turn__na' }, error ? 'not computable' : inRange ? 'outside the series\u2019 pressure levels' : 'no data at this time')])));
+      : [el('td', { colspan: '3', class: 'live-turn__na' }, place.altM === null ? NO_HEIGHT : error ? 'not computable' : 'No data')])));
   const models = first?.models ?? 0;
   fill(m.fcBox,
     head,
     el('table', { class: 't live-fc' },
       el('caption', { class: 'live__caption live__caption--long' }, inRange
-        ? `Forecast step ${fmtClock(first.stepMs, off)} ${m.tz.label} (${fmtClock(first.stepMs, 0)} UTC), nearest the clock. ${modelText(series, models)}. ${issueText(series)}`
-        : `The scenario clock (${m.when(nowMs)}) is outside the forecast series, ${m.when(series.timesMs[0])} to ${m.when(series.timesMs[series.timesMs.length - 1])} ${m.tz.label}`),
+        ? `Forecast step ${fmtClock(first.stepMs, off)} ${m.tz.label} (${fmtClock(first.stepMs, 0)} UTC), nearest the clock. ${modelText(series, models, namesAt(series, rows.find((r) => r.now === first).place.altM, first.index))}. ${issueText(series)}`
+        : first?.insideSeries ? `No data for ${m.when(nowMs)} ${m.tz.label}: the forecast has a gap there. ${issueText(series)}`
+        : `The ${st.clockReal ? 'time now' : 'scenario clock'} (${m.when(nowMs)}) is outside the forecast series, ${m.when(series.timesMs[0])} to ${m.when(series.timesMs[series.timesMs.length - 1])} ${m.tz.label}`),
       el('thead', {}, el('tr', {},
         el('th', { scope: 'col' }, 'Place, height'), el('th', { scope: 'col' }, 'Wind km/h'), el('th', { scope: 'col' }, 'Temp \u00b0C'), el('th', { scope: 'col' }, 'Chill \u00b0C'))),
       el('tbody', {}, body)),
     el('p', { class: 'fine' }, 'Range across models first, median under it.'),
+    inRange && fewerAt(series, rows.map((r) => r.place), first.index, `${fmtClock(first.stepMs, off)} ${m.tz.label}`).map((t) => el('p', { class: 'live__old', role: 'note' }, el('strong', {}, t))),
+    age?.warning && el('p', { class: 'live__old', role: 'note' }, el('strong', {}, age.warning), age.why && ` ${age.why}`),
     attributionLink(series) && el('p', { class: 'fine' }, attributionLink(series)));
 }
 
 const isSample = (series) => L.forecastProvenance(series).sample;
 // Which models a figure rests on, and when they were issued: said, or said to be missing.
-function modelText(series, n) {
+function modelText(series, n, names) {
   const count = `${n} model${n === 1 ? '' : 's'}`;
   if (isSample(series)) return `${count}, synthetic`;
-  const names = Object.keys(series.models ?? {});
   return names.length ? `${count}: ${names.join(', ')}` : count;
 }
 function issueText(series) {
   if (isSample(series)) return 'Sample series: it has no issue time.';
-  const at = Date.parse(series.meta?.fetchedAt ?? '');
-  return `The service gives no issue time${Number.isFinite(at) ? `; loaded ${m.when(at)} ${m.tz.label}` : ''}.`;
+  return `The service gives no issue time; ${forecastAge(series, Date.now())?.text ?? 'a replay, not a forecast'}.`;
 }
 
 // ---------- professional forecast ----------
@@ -848,8 +1226,8 @@ function buildProfessional() {
 function buildLog(logList) {
   const { store, core } = m;
   const status = el('p', { class: 'fine live-log__status', role: 'status' });
-  const author = el('input', { id: 'live-log-author', type: 'text', autocomplete: 'off', value: 'Expedition leader' });
-  const text = el('input', { id: 'live-log-text', type: 'text', autocomplete: 'off' });
+  const author = el('input', { id: 'live-log-author', type: 'text', maxlength: 80, autocomplete: 'off', value: 'Expedition leader' });
+  const text = el('input', { id: 'live-log-text', type: 'text', autocomplete: 'off', maxlength: 1000 });
   const form = el('form', { class: 'live-log__form', novalidate: true },
     el('div', { class: 'field' }, el('label', { for: 'live-log-text' }, 'New entry'), text),
     el('div', { class: 'field' }, el('label', { for: 'live-log-author' }, 'Author'), author),
@@ -866,7 +1244,7 @@ function buildLog(logList) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
-        status.textContent = `Exported ${st.scenario.log.length} entries as JSON (scenario-clock times in UTC with ${m.tz.label} display times; sample entries and the clock source are flagged in the file).`;
+        status.textContent = `Exported ${st.scenario.log.length} entries as JSON (times in UTC with ${m.tz.label} beside them; the clock of each entry and the sample entries are marked in the file).`;
       },
     }, 'Export log (JSON)'));
   form.addEventListener('submit', (e) => {
@@ -874,33 +1252,57 @@ function buildLog(logList) {
     const st = store.get();
     try {
       const log = L.appendUserLogEntry(st.scenario.log, {
-        time: st.now, author: author.value.trim(), text: text.value.trim(),
-        wallClockTime: new Date().toISOString(), clockIsSample: st.scenario.sample === true,
+        time: st.clockReal ? new Date().toISOString() : st.now, author: author.value.trim(), text: text.value.trim(),
+        wallClockTime: new Date().toISOString(), clockIsSample: st.scenario.sample === true, clockReal: st.clockReal === true,
       });
-      store.set({ scenario: { ...st.scenario, log } });
+      const own = st.scenario.own ?? emptyOwn();
+      if (own.log.length >= 2000) { status.textContent = 'Not added: the log is full. Export it and clear it first.'; return; }
+      const { seq, ...entry } = log.at(-1);
+      const err = setOwn({ ...own, log: [...own.log, entry] }, { mergeLog: true });
       text.value = '';
-      status.textContent = `Entry ${log.length} added at ${fmtClock(st.now, m.tz.utcOffsetMinutes)} ${m.tz.label} (scenario clock).`;
+      status.textContent = `Entry ${log.length} added at ${fmtClock(entry.time, m.tz.utcOffsetMinutes)} ${m.tz.label} (${st.clockReal ? 'real time' : 'scenario clock'}).${err ? ` ${err}` : ''}`;
     } catch (err) {
       status.textContent = /author/.test(err.message) ? 'Not added: enter an author.' : 'Not added: enter the entry text.';
       (/author/.test(err.message) ? author : text).focus();
     }
   });
-  const how = fold('How entries are kept', el('p', {}, 'Entries are stamped with the scenario clock, which is the sample scenario\u2019s clock and not the real time; the real time you typed an entry is kept beside it in the export. Entries are never edited or removed, and they stay with this route while the page is open.'));
+  // Clearing asks first, and names what goes.
+  const ask = el('div', { class: 'live-log__ask', hidden: true, role: 'group', 'aria-label': 'Clear the log' });
+  const clearBtn = el('button', { type: 'button', class: 'glass-button', hidden: true, onClick: () => {
+    const n = store.get().scenario.own?.log.length ?? 0;
+    const shut = (words) => { ask.hidden = true; status.textContent = words; (clearBtn.hidden ? text : clearBtn).focus({ preventScroll: true }); };
+    fill(ask, el('p', {}, `Clear ${n === 1 ? 'the 1 entry' : `the ${n} entries`} kept on this route, by you and by the tool? This cannot be undone. Export the log first if you want to keep it.`),
+      el('div', { class: 'live__teamacts' },
+        el('button', { type: 'button', class: 'glass-button', onClick: () => shut('The log is as it was.') }, 'Keep the log'),
+        el('button', { type: 'button', class: 'glass-button', 'data-log-clear': '', onClick: () => { const err = setOwn({ ...(store.get().scenario.own ?? emptyOwn()), log: [] }, { dropLog: true }); shut(`Your entries are cleared.${err ? ` ${err}` : ''}`); } }, `Clear ${n} ${n === 1 ? 'entry' : 'entries'}`)));
+    ask.hidden = false;
+    ask.querySelector('button').focus();
+  } }, 'Clear the log');
+  form.append(clearBtn);
+  m.logClear = clearBtn;
+  m.logStamp = el('p', { class: 'fine' });
+  m.logSample = el('span', {}, sampleLabel());
+  const how = fold('How entries are kept', el('p', {}, 'Your entries are kept in this browser, at this address, for this route. They are not sent anywhere. The scenario clock is not the real time; each entry says which of the two it was stamped with, and the real time you typed it is kept beside it in the export. Entries are never edited one by one.'));
   return el('section', { class: 'live__pane scroll', 'aria-label': 'Decision log' },
     el('div', { class: 'glass-well-thick live__well' },
-      heading('Decision log', store.get().scenario.sample === true && sampleLabel()), logList),
-    el('div', { class: 'glass-well-thick live__well' }, form, status,
-      el('p', { class: 'fine' }, 'Stamped with the scenario clock, not the real time.'), how.button, how.region));
+      heading('Decision log', m.logSample), logList),
+    el('div', { class: 'glass-well-thick live__well' }, form, ask, status, m.logStamp, how.button, how.region));
 }
 
 function renderLog(st) {
   const off = m.tz.utcOffsetMinutes;
   m.lastLog = st.scenario.log;
   m.tabs.setLabel('log', `Log \u00b7 ${st.scenario.log.length}`);
-  const entries = [...st.scenario.log].sort((a, b) => Date.parse(a.time) - Date.parse(b.time) || a.seq - b.seq);
-  fill(m.logList, ...(entries.length ? entries.map((e) => el('li', {},
+  const real = (e) => e.clockKind === 'real';
+  // Two clocks are two lists: a time of one says nothing about a time of the other.
+  const entries = [...st.scenario.log].sort((a, b) => Number(real(a)) - Number(real(b)) || Date.parse(a.time) - Date.parse(b.time) || a.seq - b.seq);
+  const kept = (e) => e.enteredBy === 'user' || e.enteredBy === 'tool';
+  m.logSample.hidden = entries.every(kept);
+  m.logClear.hidden = !entries.some(kept);
+  fill(m.logList, ...(entries.length ? entries.map((e) => el('li', { 'data-clock': real(e) ? 'real' : 'scenario' },
     el('time', { class: 'num', datetime: e.time, title: m.when(e.time) }, fmtClock(e.time, off)),
-    el('span', { class: 'live-log__text' }, e.text, el('span', { class: 'live-log__author' }, e.author, e.enteredBy === 'user' ? ' \u00b7 typed here' : ''))))
+    el('span', { class: 'live-log__text' }, e.text, el('span', { class: 'live-log__author' }, e.author,
+      kept(e) ? ` \u00b7 ${e.enteredBy === 'tool' ? 'Entered by the tool' : 'entered by you'} \u00b7 ${real(e) ? `real time, ${fmtDate(e.time, off)}` : 'scenario clock'}` : ' \u00b7 sample'))))
     : [el('li', { class: 'fine' }, 'No entries yet.')]));
   m.logList.scrollTop = m.logList.scrollHeight;
 }
@@ -915,18 +1317,21 @@ function renderBand(st, summit, nowMs) {
   if (chipNode) m.bandChips.append(chipNode);
   const credit = attributionLink(series);
   if (credit) m.bandChips.append(credit);
-  m.bandHead.textContent = series ? `Summit wind \u00b7 ${L.seriesSpanText(series.timesMs)}` : 'Summit wind \u00b7 no forecast loaded';
+  m.bandHead.textContent = series ? ['Summit wind', L.seriesSpanText(series.timesMs), summit?.band && seriesGapText(series.timesMs, summit.band.wind.count)].filter(Boolean).join(' \u00b7 ') : 'Summit wind \u00b7 no forecast loaded';
   const outside = Boolean(series?.timesMs?.length) && L.stepIndexAt(series.timesMs, nowMs) < 0;
   m.toSeriesBtn.hidden = !outside;
-  m.resetBtn.hidden = nowMs === Date.parse(st.scenario.now);
-  if (document.activeElement !== m.thresholdInput) m.thresholdInput.value = st.thresholdKmh ?? '';
+  m.resetBtn.hidden = st.clockReal || nowMs === Date.parse(st.scenario.now);
+  const limit = limitOf(st), age = forecastAge(series, Date.now());
+  if (document.activeElement !== m.thresholdInput) m.thresholdInput.value = limit.kmh ?? '';
+  m.limitWord.textContent = `${limit.kmh === null ? 'Wind limit' : limit.Whose},`;
 
   const range = currentClockRange(st);
   m.slider.min = String(range.minMs);
   m.slider.max = String(range.maxMs);
   m.slider.step = String(range.stepMs);
   if (Number(m.slider.value) !== nowMs) m.slider.value = String(nowMs);
-  const nowText = `${m.when(nowMs)} ${m.tz.label}`;
+  const nowText = `${m.when(nowMs)} ${m.tz.label}${st.clockReal ? ' \u00b7 time now' : ''}`;
+  m.slider.setAttribute('aria-label', st.clockReal ? 'Clock, at the real time. Moving it goes back to the scenario clock' : 'Scenario clock');
   m.slider.setAttribute('aria-valuetext', nowText);
   fill(m.clockOut, el('span', {}, nowText), el('span', { class: 'live-clock__utc' }, `${fmtClock(nowMs, 0)} UTC`));
   // Drawn over the chart while both cover the same hours; under it when they do not.
@@ -941,40 +1346,48 @@ function renderBand(st, summit, nowMs) {
     return;
   }
   const b = summit.band;
-  const thr = st.thresholdKmh;
+  const thr = limit.kmh;
   let win = { periods: [], result: null, leadMeasuredFrom: null };
-  try { win = L.windowPeriods(series, summit.place.altM, thr); } catch (err) { console.warn('Live view: candidate windows not computed.', err); }
+  try { win = L.windowPeriods(series, summit.place.altM, thr, { sample: limit.sample }); } catch (err) { console.warn('Live view: candidate windows not computed.', err); }
+  const { open: periods, over } = splitWindows(win.periods, nowMs), silent = silentText(win.result, (ms) => `${m.when(ms)} ${m.tz.label}`);
+  const narrow = narrowText(series, summit.place.altM, win.result, (ms) => `${m.when(ms)} ${m.tz.label}`);
+  const fewer = summit.now?.wind ? fewerAt(series, [summit.place], summit.now.index, `${fmtClock(summit.now.stepMs, off)} ${m.tz.label}`) : [];
+  const few = win.result?.windows.some((w) => w.minModels < 2) ? fewModelsText(1) : '';
   fill(m.chartBox, bandChart({
     timesMs: b.timesMs, median: b.wind.median, min: b.wind.min, max: b.wind.max,
-    threshold: Number.isFinite(thr) ? { value: thr, label: `your limit ${fmtNum(thr)} km/h` } : null,
-    nowMs, periods: win.periods, dayTicks: { utcOffsetMinutes: off }, unit: 'km/h', height: 46, tickGap: 18, width: Math.max(280, Math.round(m.chartBox.clientWidth) || 1140),
-    ariaLabel: `Summit wind over ${Math.round((b.timesMs[b.timesMs.length - 1] - b.timesMs[0]) / HOUR_MS)} hours: median line with the lowest-to-highest model band${Number.isFinite(thr) ? `, and your limit of ${fmtNum(thr)} km/h as a dashed line` : ''}.`,
+    threshold: Number.isFinite(thr) ? { value: thr, label: `${limit.whose.replace(/^the /, '')} ${fmtNum(thr)} km/h` } : null,
+    nowMs, periods, dayTicks: { utcOffsetMinutes: off }, unit: 'km/h', height: 46, tickGap: 18, width: Math.max(280, Math.round(m.chartBox.clientWidth) || 1140),
+    ariaLabel: `Summit wind over ${Math.round((b.timesMs[b.timesMs.length - 1] - b.timesMs[0]) / HOUR_MS)} hours: median line with the lowest-to-highest model band${Number.isFinite(thr) ? `, and ${limit.whose} of ${fmtNum(thr)} km/h as a dashed line` : ''}.`,
   }));
 
   const now = summit.now;
   const parts = [];
-  if (now?.wind) parts.push(`At the clock: summit wind median ${fmtNum(now.wind.median)} km/h, range ${fmtRange(now.wind.min, now.wind.max)} across ${now.models} model${now.models === 1 ? '' : 's'}.`);
-  else parts.push(`The scenario clock is outside the forecast series (${m.when(b.timesMs[0])} to ${m.when(b.timesMs[b.timesMs.length - 1])} ${m.tz.label}).`);
+  if (now?.wind) parts.push(`For ${m.when(now.stepMs)} ${m.tz.label}, the forecast step at the clock: summit wind median ${fmtNum(now.wind.median)} km/h, range ${fmtRange(now.wind.min, now.wind.max)} across ${now.models} model${now.models === 1 ? '' : 's'}.`, ...fewer);
+  else if (now?.insideSeries) parts.push(`No data for ${m.when(nowMs)} ${m.tz.label}: the forecast has a gap there.`);
+  else parts.push(`The ${st.clockReal ? 'time now' : 'scenario clock'} is outside the forecast series (${m.when(b.timesMs[0])} to ${m.when(b.timesMs[b.timesMs.length - 1])} ${m.tz.label}).`);
   if (win.result) {
-    const n = win.periods.length;
+    const n = periods.length;
     parts.push(n === 0
-      ? `No candidate window: no period where every model is at or below your ${fmtNum(thr)} km/h limit.`
-      : `${n} candidate window${n === 1 ? '' : 's'} (every model at or below your ${fmtNum(thr)} km/h limit): ${win.periods.slice(0, 3).map((p) => `${p.singleStep ? `${m.when(p.startMs)} (one forecast step)` : `${m.when(p.startMs)} to ${m.when(p.endMs)}`}, model agreement ${p.agreement ?? 'not rated'}`).join('; ')}${n > 3 ? '; more on the Weather tab' : ''}.`);
+      ? `No candidate window ahead: no period where every model is at or below ${limit.whose} of ${fmtNum(thr)} km/h.`
+      : `${n} candidate window${n === 1 ? '' : 's'} (every model at or below ${limit.whose} of ${fmtNum(thr)} km/h): ${periods.slice(0, 3).map((p) => `${p.singleStep ? `${m.when(p.startMs)} (one forecast step)` : `${m.when(p.startMs)} to ${m.when(p.endMs)}`}, model agreement ${p.agreement ?? 'not rated'}`).join('; ')}${n > 3 ? '; more on the Weather tab' : ''}.`);
     parts.push(`Model agreement is not confidence that a window will occur${win.leadMeasuredFrom ? `; lead time is counted from ${win.leadMeasuredFrom}, as on the Weather tab` : ''}.`);
-  } else {
-    parts.push('Enter your own wind limit to mark candidate windows; no authoritative threshold exists.');
-  }
+    parts.push(...silent, ...[few, overText(over.length), limit.sample && SAMPLE_LIMIT].filter(Boolean));
+  } else parts.push(NO_LIMIT);
+  parts.push(...narrow);
+  if (age) parts.push([`This forecast was ${age.text}.`, age.warning, age.why].filter(Boolean).join(' '));
   m.bandNote.textContent = `The band shows the spread between models, lowest to highest; the line is their median. ${parts.join(' ')}`;
   m.bandNow.textContent = now?.wind
-    ? `${fmtRange(now.wind.min, now.wind.max, 'km/h')} \u00b7 median ${fmtNum(now.wind.median)} \u00b7 ${fmtNum(summit.place.altM)} m` : 'No figure at the clock';
-  m.bandAt.textContent = `${modelText(series, now?.models ?? b.modelCount)}. `;
+    ? `${fmtRange(now.wind.min, now.wind.max, 'km/h')}, median ${fmtNum(now.wind.median)}, for ${fmtClock(now.stepMs, off)}${fewer.length ? ` \u00b7 ${shareAt(series, summit.place.altM, now.index)}` : ''}` : `No data for ${fmtClock(nowMs, off)}`;
+  m.bandAt.textContent = `Free-air wind at ${fmtNum(summit.place.altM)} m. ${modelText(series, now?.models || b.modelCount, namesAt(series, summit.place.altM, now?.wind ? now.index : -1))}.${age ? ` ${age.text[0].toUpperCase()}${age.text.slice(1)}.` : ''} `;
   // The short line under the chart. The whole of it opens with the information button.
-  const first = win.periods[0];
+  const first = periods[0];
   m.bandShort.textContent = [
     !now?.wind ? parts[0] : null,
-    !win.result ? 'Enter your own wind limit to mark candidate windows; no authoritative threshold exists.'
-      : !first ? `No candidate window: no period where every model is at or below your ${fmtNum(thr)} km/h limit.`
-        : `${win.periods.length} candidate window${win.periods.length === 1 ? '' : 's'}, ${m.when(first.startMs)} to ${m.when(first.endMs)}. Model agreement ${first.agreement ?? 'not rated'}, not confidence.`,
+    age?.warning, ...fewer,
+    !win.result ? NO_LIMIT.split('. ')[0] + '.' // the rest is in the note behind the information button
+      : !first ? `No candidate window ahead: no period where every model is at or below ${limit.whose} of ${fmtNum(thr)} km/h.`
+        : `${periods.length} candidate window${periods.length === 1 ? '' : 's'} under ${limit.whose}, ${m.when(first.startMs)} to ${m.when(first.endMs)}. Model agreement ${first.agreement ?? 'not rated'}, not confidence.`,
+    few, ...silent, ...narrow,
   ].filter(Boolean).join(' ');
 }
 
@@ -983,13 +1396,25 @@ function renderBand(st, summit, nowMs) {
 function buildImport() {
   const { store } = m;
   const scenario = store.get().scenario;
-  const member = el('select', { id: 'live-imp-member' }, scenario.team.map((t) => el('option', { value: t.id }, t.name)));
+  const member = el('select', { id: 'live-imp-member' }, scenario.team.map((t) => el('option', { value: t.id }, `${labelsOf(scenario.team).get(t.id)}${t.entered ? '' : ' (sample)'}`)));
   const text = el('textarea', { id: 'live-imp-text', rows: '3', spellcheck: 'false', placeholder: '<kml>\u2026 or {"type":"FeatureCollection"\u2026' });
   const file = el('input', { id: 'live-imp-file', type: 'file', accept: '.kml,.xml,.geojson,.json,application/vnd.google-earth.kml+xml,application/geo+json,application/json' });
   const url = el('input', { id: 'live-imp-url', type: 'url', inputmode: 'url', placeholder: 'https://\u2026', autocomplete: 'off' });
   const status = el('div', { class: 'live-import__status', role: 'status' });
   const say = (...nodes) => { fill(status, ...nodes.filter(Boolean)); };
-  const fail = (err) => say(el('p', { class: 'live-import__err' }, el('strong', {}, 'Not imported. '), err?.message ?? String(err)));
+  const flagNodes = (r, who, dropped = false) => (!r ? [] : [
+    ...r.flags.slice(-5).map((f) => el('p', { class: 'live-import__err', 'data-import-flag': '' }, el('strong', {}, flagWords(f, stampOf, Date.parse(store.get().now))), ` ${flagSays(f)}`)),
+    r.flags.length > 0 && el('p', {}, `${r.flags.length > 5 ? `${r.flags.length} signals are in the file; the last five are given here. ` : ''}It is at the top of Live for ${who} until it is dismissed. ${newestSays(r, (t) => `${m.when(t)} ${m.tz.label}`)}`),
+    !r.flags.length && !(r.clear && dropped) && el('p', { 'data-import-flag-state': r.clear ? 'clear' : 'unsaid' }, r.clear ? L.NO_FLAG_NOTE : L.NOT_SAID_NOTE),
+    r.unread > 0 && el('p', {}, unreadWords(r.unread, r.entries)),
+  ]);
+  const fail = (err) => say(el('p', { class: 'live-import__err' }, el('strong', {}, 'Not imported. '), err?.message ?? String(err)), ...(err?.report?.flags.length ? flagOnly(err.report) : []));
+  // Nothing could be imported, but the text holds an emergency flag: that is taken all the same.
+  function flagOnly(report) {
+    const st = store.get(), who = labelsOf(st.scenario.team).get(member.value) ?? 'this person';
+    store.set({ scenario: { ...st.scenario, trackerFiles: { ...(st.scenario.trackerFiles ?? {}), [member.value]: { ...report, imported: new Date().toISOString() } } } });
+    return flagNodes(report, who);
+  }
 
   file.addEventListener('change', async () => {
     const f = file.files?.[0];
@@ -1006,21 +1431,31 @@ function buildImport() {
   });
 
   const apply = (parsed, sourceName) => {
-    const st = store.get();
-    const who = st.scenario.team.find((t) => t.id === member.value);
-    const next = L.withImportedFixes(st.scenario, member.value, parsed.fixes);
+    const st = store.get(), to = member.value;
+    const who = { name: labelsOf(st.scenario.team).get(to) ?? to };
+    parsed.report = { ...parsed.report, imported: new Date().toISOString() }; // a dismissal holds for the file it was made on
+    // Heights that came without a unit and fit the ground only as feet are not used until the user has said which they are.
+    const pl = placementNow(st), origin = L.originOf(st.peak);
+    const feet = tracking.looksLikeFeet(parsed.fixes, (lat, lon) => { const q = tracking.toLocalKm(lat, lon, origin); return pl.groundAt?.(q.x, q.y) ?? null; });
+    const next = L.withImportedFixes(st.scenario, to, feet ? tracking.readHeightsAs(parsed.fixes, null) : parsed.fixes, parsed.report);
+    const answer = el('p', { role: 'status' });
+    const readAs = (unit) => { const now = store.get(); store.set({ scenario: L.withImportedFixes(now.scenario, to, tracking.readHeightsAs(parsed.fixes, unit), parsed.report) }); answer.textContent = unit === 'feet' ? 'Read as feet and turned into metres, as you said.' : 'Read as metres, as you said.'; };
     // The top-bar chip is one flag for the whole screen: it clears only when nothing shown is sample.
     const still = L.sampleParts(next, st.weatherSeries);
-    store.set({ scenario: next, sampleData: still.any, selectedMemberId: member.value });
+    store.set({ scenario: next, sampleData: still.any, selectedMemberId: to });
     const nowMs = Date.parse(store.get().now);
     const outside = nowMs < parsed.firstMs || nowMs > parsed.lastMs + 30 * MIN_MS;
     const stillBits = [still.plan && 'plan and oxygen', still.forecast && 'forecast', still.trackerMembers.length && `${still.trackerMembers.length} other tracker(s)`].filter(Boolean);
     say(
-      el('p', {}, el('strong', {}, `${parsed.timedCount} fixes imported for ${who?.name ?? member.value}`),
+      ...flagNodes(parsed.report, who.name, L.dropsOf(next.fixes[to], Date.parse(store.get().now)).some((d) => d.kind === 'drop')), // nothing that comforts beside a drop
+      el('p', {}, el('strong', {}, `${parsed.timedCount} fixes imported for ${who.name}`),
         ` from ${sourceName} (${parsed.format}), ${m.when(parsed.firstMs)} to ${m.when(parsed.lastMs)} ${m.tz.label}.`,
         parsed.untimedCount ? ` ${parsed.untimedCount} without a usable time are ignored.` : ''),
+      feet ? el('div', { class: 'live-import__feet', role: 'group', 'aria-label': 'Unit of the heights' },
+        el('p', {}, el('strong', {}, 'The heights look like feet. '), 'They have no unit, are all far above the ground as metres, and fit it as feet. No height is used until you say which they are.'),
+        el('div', { class: 'live__teamacts' }, el('button', { type: 'button', class: 'glass-button', 'data-feet': 'feet', onClick: () => readAs('feet') }, 'They are feet'), el('button', { type: 'button', class: 'glass-button', 'data-feet': 'metres', onClick: () => readAs('metres') }, 'They are metres')), answer) : null,
       stillBits.length ? el('p', {}, `Still sample data: ${stillBits.join(', ')}. The Sample data chip stays until none is shown.`) : null,
-      outside ? el('p', {}, 'The scenario clock is outside the imported track. ',
+      outside ? el('p', {}, 'The clock is outside the imported track. ',
         el('button', { type: 'button', class: 'glass-button', onClick: () => { jumpClock(parsed.lastMs); } }, 'Set clock to last imported fix')) : null,
       parsed.warnings.length ? el('details', { class: 'limits' },
         el('summary', {}, `${parsed.warnings.length} parser warning${parsed.warnings.length === 1 ? '' : 's'}`),
@@ -1063,6 +1498,7 @@ function buildImport() {
 
   return el('details', { class: 'limits live-import' },
     el('summary', {}, 'Import tracker data'),
+    el('p', { class: 'fine', 'data-import-limits': '' }, `${SMALL_FALLS} Words of an emergency are looked for in English only. This tool has not yet read a file from a real current tracker.`),
     form, status);
 }
 

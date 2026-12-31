@@ -143,10 +143,11 @@ run('references page', async (browser) => {
   await tab(page, 'reuse');
   const reuse = await words(page, '.hs-pane:not([hidden])');
   check('reuse: consent, non-commercial, share-alike, quotations, licensed files, and a legal review', full.conditions.every((c) => reuse.includes(c.head)) && /Get a legal review before/.test(reuse) && /not legal advice/.test(reuse));
+  check('reuse: the page says that five sites are not quoted', /holds no quotations from these sites/.test(reuse) && /in our own words, with a link/.test(reuse));
   await layoutOk(page, 'desk, reuse'); await contrastOk(page, 'desk, reuse');
   await tab(page, 'checks');
   const checks = await words(page, '.hs-pane:not([hidden])');
-  check('checks: the tallies of the data', [n(full.totals.read[0]), n(full.checks.cases.quotes), n(full.checks.cases.entries), n(full.checks.history.quotes)].every((t) => checks.includes(t)));
+  check('checks: the tallies of the data', [n(full.totals.read[0]), n(full.checks.cases.quotes), n(full.checks.cases.entries), n(full.checks.history.quotes), n(full.checks.history.noted)].every((t) => checks.includes(t)));
   await layoutOk(page, 'desk, checks'); await contrastOk(page, 'desk, checks');
   await tab(page, 'gaps');
   check('what could not be read is listed', await count(page, '.rf-gaplist li') === full.gaps.length);

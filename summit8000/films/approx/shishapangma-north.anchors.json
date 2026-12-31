@@ -32,19 +32,10 @@
    ]
   },
   {
-   "name": "snow basin above Camp 2",
-   "lat": 28.374341,
-   "lon": 85.76643,
-   "alt": [
-    6800,
-    7300
-   ],
-   "kind": "glacier",
-   "sure": "weak",
-   "basis": "Broad snow slopes rise to a wide basin. The guide puts Camp 2 at 6,800 m, below this point, and Camp 3 at 7,300 m. Nothing on the slopes fixes the line",
-   "sources": [
-    "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/"
-   ]
+   "name": "edge of the snow basin, Camp 2 height",
+   "lat": 28.371814,
+   "lon": 85.76296,
+   "gap_before": true
   },
   {
    "name": "saddle on the north ridge",
@@ -56,7 +47,7 @@
    ],
    "kind": "glacier",
    "sure": "fair",
-   "basis": "An unnamed mapped saddle where the basin meets the ridge",
+   "basis": "From the described height of Camp 2, 6,800 to 6,900 m, one wide snow basin leads gently to an unnamed mapped saddle where it meets the north ridge",
    "sources": [
     "OpenStreetMap node/3355624210",
     "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/"
@@ -68,7 +59,7 @@
    "lon": 85.7778761,
    "kind": "ridge",
    "sure": "fair",
-   "basis": "The classic route follows the long north ridge over the central summit. Saddle and central summit are both mapped, and one crest joins them",
+   "basis": "The 1964 line keeps to the north ridge and passes over the central summit. Saddle and central summit are both mapped, and one crest joins them",
    "sources": [
     "OpenStreetMap node/11779974068",
     "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/"
@@ -79,7 +70,7 @@
    "at": "summit",
    "kind": "ridge",
    "sure": "fair",
-   "basis": "A knife-edged ridge of about 250 m between the two mapped summits. The guide says a crossing lower down has become more popular with teams that want to reach the main summit",
+   "basis": "A knife-edged ridge of about 250 m between the two mapped summits. According to the guide, parties aiming for the true top now often cross lower down",
    "sources": [
     "ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/",
     "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/",
@@ -88,6 +79,7 @@
   }
  ],
  "left_out": [
+  "The snow slopes from about 6,000 to 6,880 m. Camp 1 is given at 6,350 m, and two shelves of that height, 1.2 km apart, both lead up to the basin. No source we may use says which one is used. A gap is left",
   "The listed positions of Camps 1 to 3 have no source and are not used"
  ],
  "summit_at": [

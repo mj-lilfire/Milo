@@ -45,6 +45,7 @@ function mount(host, ctx) {
   const poly = placement.placed;
   const summitWp = placement.waypoints.at(-1);
   const summit = summitWp?.placed ? summitWp : null;
+  const fromSummit = (x, y) => L.fromSummitText(x, y, core.routes.summitKm(peak));
   const notPlacedOptions = () => placement.notPlaced.map((w) => el('option', { value: `x:${w.id}`, disabled: true }, `${shortName(w.name)} \u00b7 not placed on the terrain`));
   const tz = scenario?.localTime ?? { utcOffsetMinutes: 0, label: 'UTC' };
   const elevPm = terrain?.elevUncertainty?.plusMinusM ?? null;
@@ -157,10 +158,10 @@ function mount(host, ctx) {
     const nowMs = Date.parse(store.get().now);
     state.dayStartMs = L.localDayStartMs(nowMs, tz.utcOffsetMinutes);
     const { presets, landmarks } = L.timePresets(state.dayStartMs, peak.lat, peak.lon);
-    state.presets = [...presets, { id: 'clock', label: 'Scenario clock', minutes: L.minutesOfLocalDay(nowMs, tz.utcOffsetMinutes), basis: 'the scenario clock in the top bar' }];
+    state.presets = [...presets, { id: 'clock', label: store.get().clockReal ? 'Time now' : 'Scenario clock', minutes: L.minutesOfLocalDay(nowMs, tz.utcOffsetMinutes), basis: store.get().clockReal ? 'the real time in the top bar' : 'the scenario clock in the top bar' }];
     state.landmarks = landmarks;
     if (state.followClock) state.minutes = L.minutesOfLocalDay(nowMs, tz.utcOffsetMinutes);
-    dateText.textContent = `${L.localDateText(state.dayStartMs, tz.utcOffsetMinutes)} \u00b7 scenario date`;
+    dateText.textContent = `${L.localDateText(state.dayStartMs, tz.utcOffsetMinutes)} \u00b7 ${store.get().clockReal ? 'today' : 'scenario date'}`;
     presetBtns.clear();
     fill(presetRow, ...state.presets.map((p) => {
       const b = option(p.label, p.minutes === null ? 'not this day' : L.clockFromMinutes(p.minutes),
@@ -205,8 +206,7 @@ function mount(host, ctx) {
     const cur = store.get().weatherScenario ?? 'clear';
     for (const [id, b] of weatherBtns) b.setAttribute('aria-pressed', String(id === cur && !store.get().cloudLook));
   };
-  const weatherRow = el('div', { class: 'opts' }, WEATHER.map((w) => {
-    if (!w.enabled && !embedded) return option(w.label, 'in the Unreal viewer', { class: 'v3d-btn v3d-btn--off', disabled: true, 'aria-pressed': null });
+  const weatherRow = el('div', { class: 'opts' }, WEATHER.filter((w) => w.enabled || embedded).map((w) => {
     const b = option(w.label, null, { class: 'v3d-btn', 'data-weather': w.id });
     if (embedded) b.addEventListener('click', () => store.set({ weatherScenario: w.id, cloudLook: null }));
     weatherBtns.set(w.id, b);
@@ -264,7 +264,7 @@ function mount(host, ctx) {
     el('div', { class: 'slide' }, el('label', { for: 'v3d-time' }, 'Local time'), timeOut, slider),
     sunTimes));
   const paneWeather = pane('Cloud and weather', cloud.box, well(null, el('h2', { class: 'fl-h' }, 'Weather scenario'), weatherRow,
-    el('p', { class: 'fine' }, embedded ? 'How the 3D host draws the sky. Illustrative, not a forecast.' : 'This preview draws clear weather only.')));
+    el('p', { class: 'fine' }, embedded ? 'How the 3D host draws the sky. Illustrative, not a forecast.' : 'Only clear weather is drawn here. Valley cloud, jet-stream wind and storm are drawn by the Unreal viewer in the combined app.')));
 
   // ---------- line of sight ----------
   const losBody = well('v3d-los__body', el('h2', { class: 'fl-h' }, 'Line of sight check'));
@@ -283,7 +283,7 @@ function mount(host, ctx) {
       const w = poly.find((p) => p.id === e.wp);
       return w ? { x: w.x, y: w.y, name: shortName(w.name), waypoint: w } : null;
     }
-    return { x: e.x, y: e.y, name: `picked point ${L.offsetText(e.x, e.y)} of the summit`, waypoint: null };
+    return { x: e.x, y: e.y, name: `picked point ${fromSummit(e.x, e.y)}`, waypoint: null };
   }
 
   function fillLosSelect(end) {
@@ -334,7 +334,7 @@ function mount(host, ctx) {
         label: `Terrain at ${tag}`,
         value: Number.isFinite(e) ? `${fmtNum(e)} m` : 'outside the model',
         note: Number.isFinite(e)
-          ? `range ${fmtRange(r.min, r.max)} m \u00b7 ${P.waypoint ? `route data lists ${altText(P.waypoint)}` : `${L.offsetText(P.x, P.y)} of the summit`}`
+          ? `range ${fmtRange(r.min, r.max)} m \u00b7 ${P.waypoint ? `route data lists ${altText(P.waypoint)}` : `${fromSummit(P.x, P.y)}`}`
             + (L.gapShareText(terrain, P.x, P.y) ? ` \u00b7 ${L.gapShareText(terrain, P.x, P.y)}` : words.heightNote ? ` \u00b7 ${words.heightNote}` : '')
           : null,
       });
@@ -505,7 +505,7 @@ function mount(host, ctx) {
   function showCursor(hit) {
     if (hit?.fromHost) {
       ro.cursor.value.textContent = `${fmtNum(hit.elevM)} m`;
-      ro.cursor.sub.textContent = `picked in the 3D host, ${L.offsetText(hit.xKm, hit.yKm)} of the summit; its height, no range`;
+      ro.cursor.sub.textContent = `picked in the 3D host, ${fromSummit(hit.xKm, hit.yKm)}; its height, no range`;
     } else if (embedded) {
       ro.cursor.value.textContent = NO_VALUE;
       ro.cursor.sub.textContent = 'click the terrain in the 3D host';

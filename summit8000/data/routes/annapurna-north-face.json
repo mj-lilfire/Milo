@@ -6,7 +6,7 @@
   "season": {
     "main": "spring (pre-monsoon)",
     "summitWindow": "April: commercial team summits fell between 6 and 28 April in 2021-2026 (2021: 16 Apr; 2022: 28 Apr; 2023: 15-17 Apr; 2024: 12-14 Apr; 2025: 6-7 Apr; 2026: 18-19 Apr). Small independent teams in 2016-2018 summited 30 April to 13 May. Usually the first 8000 m peak climbed in the spring season; teams reach base camp in the second half of March.",
-    "notes": "Line options on the face (French route, Dutch Rib and its variant, German route) are chosen each season by conditions; modern teams usually take the German route or the Dutch Rib. This record does not distinguish them."
+    "notes": "Line options on the face (French route, Dutch Rib and its variant, German route) are chosen each season by conditions; modern teams mostly go by the German route or the Dutch Rib. This record does not distinguish them."
   },
   "waypoints": [
     {
@@ -18,7 +18,7 @@
       "altM": {
         "min": 4000,
         "max": 4400,
-        "typical": 4200
+        "typical": 4000
       },
       "positionVerified": true,
       "positionCaveat": "Mapped as the trekking base camp; expedition tents may stand up to about 1 km away.",
@@ -44,17 +44,17 @@
       "id": "c1",
       "name": "Camp 1",
       "kind": "camp",
-      "lat": 28.634904,
-      "lon": 83.828546,
+      "lat": 28.643309,
+      "lon": 83.829132,
       "altM": {
         "min": 5000,
         "max": 5200,
-        "typical": 5100
+        "typical": 5000
       },
       "positionVerified": false,
       "positionDerived": {
-        "method": "Point on OSM way/1236051881 (walked uphill from the base camp area, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 5100 m. Uncertainty is half the along-line length (1382 m) of the continuous stretch around that point whose terrain lies inside the listed range 5000-5200 m; stretch ends [[28.643312, 83.829128], [28.633013, 83.826891]].",
-        "uncertaintyM": 1121,
+        "method": "Point on OSM way/1236051881 (walked uphill, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 5000 m (tools/derive_positions.mjs). Uncertainty is the distance along the line to the far end of the continuous stretch around that point (1380 m long) whose terrain lies inside the listed range 5000-5200 m; stretch ends [[28.643309,83.829132],[28.633028,83.826895]].",
+        "uncertaintyM": 1380,
         "uncertaintyKind": "along the mapped line only; sideways error is not known",
         "basis": "OpenStreetMap way/1236051881 (highway=path, source=Strava Heatmap; version 1, 2024-01-01T14:15:54Z). A mapped line, not a mapped camp.",
         "osmId": "way/1236051881",
@@ -62,24 +62,24 @@
         "osmTimestamp": "2024-01-01T14:15:54Z",
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
-        "note": "Derived, not sourced. The way is an unnamed highway=path traced from the Strava heatmap, with no tag calling it a climbing route; that it is the north-face route line is my inference from where it goes (from Pancha Kunda up the North Annapurna Glacier side to a dead end at about 5915 m, ground only climbers reach). No camp is mapped on it. The height fits by construction, so the height is no check on this position. Vertical error of the grid on steep ground adds to the along-line uncertainty. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as derived. Line identity is an inference, not a tag: way/1236051881 is an unnamed highway=path, source=Strava Heatmap. Support found: it passes 130 m from the mapped base camp node and its upper part runs along the mapped North Annapurna Glacier (way/347899490) to a dead end at 5915 m about 2.5 km north of the summit. Uncertainty raised from 691 to 1121 m: the point sits near the upper end of the in-range stretch (266 m from the 5200 m end, 1121 m along the line from the 5000 m end), so half the stretch length understated it. The stretch below the point is a plateau at 5059-5097 m about 1 km long; the camp could be anywhere on it."
+        "note": "Derived, not sourced. The way is an unnamed highway=path traced from the Strava heatmap, with no tag calling it a climbing route; that it is the north-face route line is my inference from where it goes (from Pancha Kunda up the North Annapurna Glacier side to a dead end at about 5915 m, ground only climbers reach). No camp is mapped on it. The height fits by construction, so the height is no check on this position. Vertical error of the grid on steep ground adds to the along-line uncertainty. Worked out again on 2026-12-30, when the listed typical altitude went from 5100 m to 5000 m: the point was at 28.634904, 83.828546 before. The tool gives the earlier points again to within 5 m. The new point has not been checked by a second reader; the line and its tags were (see the camp-positions research notes). From here the ground is a plateau for about 1 km; the camp could be anywhere on it."
       }
     },
     {
       "id": "c2",
       "name": "Camp 2",
       "kind": "camp",
-      "lat": 28.627963,
-      "lon": 83.825962,
+      "lat": 28.62392,
+      "lon": 83.825599,
       "altM": {
         "min": 5400,
         "max": 5700,
-        "typical": 5500
+        "typical": 5700
       },
       "positionVerified": false,
       "positionDerived": {
-        "method": "Point on OSM way/1236051881 (walked uphill from the base camp area, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 5500 m. Uncertainty is half the along-line length (661 m) of the continuous stretch around that point whose terrain lies inside the listed range 5400-5700 m; stretch ends [[28.629849, 83.826231], [28.624002, 83.825626]].",
-        "uncertaintyM": 455,
+        "method": "Point on OSM way/1236051881 (walked uphill, sampled every 10 m) where GLO-30 terrain first reaches the listed typical altitude 5700 m (tools/derive_positions.mjs). Uncertainty is the distance along the line to the far end of the continuous stretch around that point (680 m long) whose terrain lies inside the listed range 5400-5700 m; stretch ends [[28.629933,83.826243],[28.62392,83.825599]].",
+        "uncertaintyM": 680,
         "uncertaintyKind": "along the mapped line only; sideways error is not known",
         "basis": "OpenStreetMap way/1236051881 (highway=path, source=Strava Heatmap; version 1, 2024-01-01T14:15:54Z). A mapped line, not a mapped camp.",
         "osmId": "way/1236051881",
@@ -87,7 +87,7 @@
         "osmTimestamp": "2024-01-01T14:15:54Z",
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
-        "note": "Derived, not sourced. The way is an unnamed highway=path traced from the Strava heatmap, with no tag calling it a climbing route; that it is the north-face route line is my inference from where it goes (from Pancha Kunda up the North Annapurna Glacier side to a dead end at about 5915 m, ground only climbers reach). No camp is mapped on it. The height fits by construction, so the height is no check on this position. Vertical error of the grid on steep ground adds to the along-line uncertainty. Independent check: Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Kept as derived, with the same untagged-line caveat as Camp 1. Uncertainty raised from 331 to 455 m (distance along the line from the point to the far end of the in-range stretch; the near end is 216 m away). The point lies on a 560 m straight segment between two digitised nodes, so sideways error of the line is unknown there."
+        "note": "Derived, not sourced. The way is an unnamed highway=path traced from the Strava heatmap, with no tag calling it a climbing route; that it is the north-face route line is my inference from where it goes (from Pancha Kunda up the North Annapurna Glacier side to a dead end at about 5915 m, ground only climbers reach). No camp is mapped on it. The height fits by construction, so the height is no check on this position. Vertical error of the grid on steep ground adds to the along-line uncertainty. Worked out again on 2026-12-30, when the listed typical altitude went from 5500 m to 5700 m: the point was at 28.627963, 83.825962 before. The tool gives the earlier points again to within 5 m. The new point has not been checked by a second reader; the line and its tags were (see the camp-positions research notes)."
       }
     },
     {
@@ -108,15 +108,15 @@
       "id": "summit",
       "name": "Summit",
       "kind": "summit",
-      "lat": 28.5961,
-      "lon": 83.8203,
+      "lat": 28.5958063,
+      "lon": 83.8199199,
       "altM": {
         "min": 8091,
         "max": 8091,
         "typical": 8091
       },
       "positionVerified": true,
-      "positionCrossCheck": {
+      "positionSource": {
         "kind": "osm-node",
         "osmId": "node/289923681",
         "url": "https://www.openstreetmap.org/node/289923681",
@@ -148,12 +148,9 @@
         "quote": "This is Annapurna's Main summit according to recent discussion. https://explorersweb.com/annapurna-shishapangma-trackers/",
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
-        "lat": 28.5958063,
-        "lon": 83.8199199,
-        "distanceM": 49,
-        "note": "Research status \"sourced-but-inconsistent\". The route position was already marked verified and is kept; this object is recorded as a cross-check only. Checker: object re-read in the cached OSM response; id, tags, version, timestamp and coordinates match exactly; terrain height recomputed with an independent reader and agrees. Status sourced-but-inconsistent confirmed (terrain 7906 m, 185 m under the listed 8091 m). The highest grid value within 1.6 km (7956 m) is at Annapurna Middle Peak, 686 m east, not here; the grid is no help in choosing between the tops."
+        "note": "OSM natural=peak node Annapurna I, ele=8091, with a mapper’s note that it is the main summit. The 30 m terrain model reads about 7,906 m here, 185 m under the listed height: it is low on this summit, which is not evidence of a wrong position."
       },
-      "positionConflict": "The route position (read on a checked page) and OpenStreetMap node/289923681 (natural=peak, ele=8091), 49 m away, agree. The 30 m terrain model reads about 7,893 m at the route position and 7,906 m at the node against the listed 8,091 m. The terrain model is simply low on this summit (its own record gives 197 m under the surveyed height at the listed position); this is not evidence of a wrong position. Position kept."
+      "positionCaveat": "OpenStreetMap and Wikipedia’s list of highest mountains agree within 45 m. The highest ground in our terrain model within 1 km is 680 m from the marker, 84 m from Annapurna Middle Peak, a different top. A terrain model is evidence, not proof. Our terrain reads about 200 m low on this summit."
     }
   ],
   "sections": [
@@ -203,7 +200,7 @@
         {
           "type": "avalanche",
           "severity": 3,
-          "note": "Most dangerous zone (Camp 2 to Camp 3): the route crosses the bottom of a couloir that funnels avalanches from seracs above. On 7 April 2025 at about noon an avalanche at about 5,600 m between Camp 2 and Camp 3 killed two hired staff who were carrying oxygen"
+          "note": "Most dangerous zone (Camp 2 to Camp 3): the route crosses the foot of a couloir down which avalanches come from seracs above. On 7 April 2025 at about noon an avalanche at about 5,600 m between Camp 2 and Camp 3 killed two hired staff who were carrying oxygen"
         },
         {
           "type": "serac",
@@ -244,7 +241,7 @@
         {
           "type": "avalanche",
           "severity": 2,
-          "note": "A 1979 expedition leader judged there is probably no really safe route on the mountain (whole-mountain remark after an avalanche killed three members in camp on the Dutch Rib)"
+          "note": "A 1979 expedition leader thought that the mountain probably has no truly safe route (whole-mountain remark after an avalanche killed three members in camp on the Dutch Rib)"
         },
         {
           "type": "cold",
@@ -300,17 +297,19 @@
     "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 5 waypoints: 1 sourced, 1 sourced but inconsistent with the listed altitude, 2 derived on a mapped line, 1 not found (1 of these already marked verified and kept where they were, with the mapped object recorded as a cross-check). Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL).",
     "unverified-at-source: only the values covered by \"verification\" were read on fetched pages (2026-12-29). Everything listed in verification.stillUnverified remains unchecked, including summitDay.typicalStart and the season note on which line modern teams take",
     "severity-editorial: hazard severity 1-3 is an editorial ordinal encoding of qualitative source wording, not a sourced or measured value; this includes the hazards added on 2026-12-29",
-    "summit-coords: 28.5961 N, 83.8203 E matches Wikipedia (28 35 46 N, 83 49 13 E, no citation given there). 8000ers.com gives 28 35 45 N, 83 49 15 E, about 60 m away. The summit is a ridge with several tops, so snap to the highest terrain cell before use.",
+    "summit-coords: [superseded 2026-12-30: describes the position before that date and rests on pages that are no longer used; see summit-marker] 28.5961 N, 83.8203 E matches Wikipedia (28 35 46 N, 83 49 13 E, no citation given there). 8000ers.com gives 28 35 45 N, 83 49 15 E, about 60 m away. The summit is a ridge with several tops, so snap to the highest terrain cell before use.",
     "camp-3-not-a-waypoint: Camp 3 sits at 6,200-6,600 m (6,400 m typical) in Himalayan Database records but is not yet a waypoint, because no page gives a position for it and none may be invented; the c2-to-high-camp section therefore spans Camp 2 to Camp 4 and should later be split into c2-to-c3, c3-to-c4 and c4-to-summit. In spring 2025 the agencies placed no Camp 4 and summit pushes started from Camp 3, about 1,700 m below the top (two no-oxygen climbers placed a private Camp 4 at 6,970 m). In 2026 four camps were used again: oxygen users started from Camp 3, no-oxygen climbers from Camp 4 at 6,750-6,900 m.",
-    "c2-altitude: Camp 2 is 5,400-5,700 m in Himalayan Database records for 2010-2026 (5,500 m most often) and 5,640 m on the 1978 Dutch Rib expedition. The 6,200 m operator figure was not found on any primary page; 6,200 m is a bivouac or Camp 3 altitude.",
+    "c2-altitude: Camp 2 is 5,400-5,700 m in Himalayan Database records for 2010-2026 (5,500 m most often) and 5,640 m on the 1978 Dutch Rib expedition. The 6,200 m operator figure was not found on any primary page; 6,200 m is a bivouac or Camp 3 altitude. The typical figure is now the guide’s 5,700 m (see camp-heights-2026-12-30).",
     "summit-day-length: the earlier 9-13 h round-trip range was withdrawn (hoursRoundTrip is null) because Himalayan Database records contradict it. Recorded pushes from Camp 4 took about 8 to 17.5 h to the summit and about 11.5 to 29 h for the round trip (the longest ended in frostbite and an airlift); pushes from Camp 3 are longer still. These are individual cases, not a sourced typical range.",
     "true-summit: research published via 8000ers.com found the true summit of Annapurna I was often missed",
-    "fixed-rope: fixed ropes line the route along its entire length in recent commercial seasons, and the upper sections are fixed just ahead of the summit push, so rope above Camp 3 may not be in place early in the season; gaps high up were reported in 2025 and 2026. Camp-to-camp ascent times are not sourced",
+    "fixed-rope: in recent commercial seasons the route has rope from bottom to top, and the upper sections are fixed just ahead of the summit push, so rope above Camp 3 may not be in place early in the season; gaps high up were reported in 2025 and 2026. Camp-to-camp ascent times are not sourced",
     "typical-start-unverified: summitDay.typicalStart (midnight; summit between 7 and 10 am) comes from an operator page that could not be read. Himalayan Database records show Camp 4 departures from 7:30 pm to 6 am and Camp 3 departures from 4 pm to midnight, with summit times from 03:30 to 20:00",
     "fatality-measures: through Spring 2026 the Himalayan Database lists 75 deaths (55 members, 20 hired) and 613 summit successes (354 members, 259 hired) on Annapurna I, i.e. 12.2 deaths per 100 ascents. Member death rate per member above base camp is 3.67% for 1950-2024 (55 of 1,497). The often-quoted 31.9% is the deaths-to-ascents ratio for 1950 to March 2012 (61 of 191) and 13.42% is the same ratio through 2025 (75 of 559). 39 of the 75 deaths were avalanches. Never show these measures without their label and date.",
-    "camp-1-often-skipped: Camp 1 is typically used only on the first rotation; most climbers go base camp to Camp 2 direct afterwards, including on the summit push",
+    "camp-1-often-skipped: Camp 1 is mostly used on the first rotation alone; most climbers go base camp to Camp 2 direct afterwards, including on the summit push",
     "helicopter-dependence: camps are resupplied by helicopter and airlifts from Camp 3 and Camp 4 are common, including by climbers avoiding a second passage of the Camp 3 to Camp 2 avalanche zone; this changes descent risk and should be modelled as an operator choice, not assumed",
-    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "camp-heights-2026-12-30: typical heights now come from the guide (https://explorersweb.com/annapurna-a-climbers-guide/): Base Camp 4,000 m (was 4,200), Camp 1 5,000 m (was 5,100), Camp 2 5,700 m (was 5,500). The earlier figures and the other ends of these ranges (Base Camp 4,400 m, Camp 1 5,200 m, Camp 2 5,400 m) and both ends of the high camp's rest only on Himalayan Database expedition records. Ranges are unchanged. The points of Camp 1 and Camp 2 on the mapped line were worked out again. Camp 2 stands lower in some years: the avalanche of 7 April 2025, at about 5,600 m, was above it.",
+    "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/289923681). Everything was read on 30 December 2026. OpenStreetMap: node/289923681, 28.5958063, 83.8199199. Wikipedia’s article: 28°35′46″N 83°49′13″E, 49 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 28°35′44″N 83°49′13″E, 45 m from OpenStreetMap’s point and 61 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. OpenStreetMap and the list are within 60 m and the terrain does not speak against them, so the position is marked verified; they may not be independent, and neither is a survey. In the terrain file the page loads (annapurna-i.json) the ground reads 7,906 m at OpenStreetMap’s point and 7,894 m at Wikipedia’s; the highest ground within 1 km reads 7,958 m, 680 m from the first and 643 m from the second, and 84 m from Annapurna Middle Peak, a different top. A terrain model’s highest point is evidence, not proof. OpenStreetMap’s point carries a mapper’s note that it is the main summit. Annapurna Middle Peak is mapped as a separate point. The lat and lon of this peak are the centre of its terrain tile, 49 m from the marker, and say nothing about the summit."
   ],
   "verification": {
     "date": "2026-12-29",
@@ -324,7 +323,7 @@
       "summitDay.typicalStart and hoursRoundTrip: proposed ranges were contradicted by other records and not applied",
       "Oxygen flow rates and bottle counts",
       "Total metres of fixed rope on the modern route",
-      "season.notes claim that modern teams usually take the German route or the Dutch Rib",
+      "season.notes claim that modern teams mostly go by the German route or the Dutch Rib",
       "Cited Alan Arnette post of 7 April 2025 and the AAJ 1979 article were not readable",
       "peregrinetreks.com figures (Camp 2 at 6,200 m, summit 7-10 am): host not reachable",
       "Hazard severity values 1-3 are editorial, including the new hazards",
@@ -339,6 +338,27 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Unnamed path, not tagged as a climbing route; identification with the north-face route is an inference. Only the part east of 83.78 E is given (the way continues west down the Miristi Khola approach, outside the boxes fetched). Covers base camp area to about 5915 m only; nothing mapped from there to the summit.",
+    "made": {
+      "words": "The line is a path on OpenStreetMap, drawn from a heatmap of walkers’ tracks, not surveyed; it has no name or purpose there, so calling it this route is our reading of where it runs.",
+      "short": "From walkers’ tracks; taken to be this route.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 37,
+          "kind": "heatmap",
+          "flying": "An unnamed path, drawn from a heatmap of walkers’ tracks; taken to be this route.",
+          "ways": [
+            {
+              "osmId": "way/1236051881",
+              "tags": {
+                "highway": "path",
+                "source": "Strava Heatmap"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "points": [
       [28.6409626, 83.7809604],
       [28.6421632, 83.7834442],

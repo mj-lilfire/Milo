@@ -13,6 +13,21 @@ import * as F from './plan-files-logic.js';
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const when = (iso) => (iso ? `${L.fmtDateText(iso.slice(0, 10))}, ${iso.slice(11, 16)} UTC` : 'at a time the file does not say');
 
+/** A box with the text of a file, and a button that copies it. */
+export function copyBox(text, where = '\u201cLoad plans from a file\u201d where you want the plans') {
+  const area = el('textarea', { class: 'pl-file__text', readonly: true, rows: 5, spellcheck: 'false', 'aria-label': 'Text of the file' });
+  area.value = text;
+  area.addEventListener('focus', () => area.select());
+  const said = el('p', { class: 'fine', role: 'status' });
+  const copy = el('button', { type: 'button', class: 'glass-button', onClick: async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch { area.focus(); area.select(); try { ok = document.execCommand('copy'); } catch { /* said below */ } }
+    said.textContent = ok ? `Copied. Paste it into a text file, or into ${where}.` : 'Copying is blocked in this view. The text is selected: press Ctrl+C, or Cmd+C, or press and hold it.';
+    if (!ok) { area.focus(); area.select(); }
+  } }, 'Copy the text');
+  return el('div', { class: 'pl-file__copy' }, area, copy, said);
+}
+
 /**
  * createPlanFiles({ root, routes, peakOf, openRoute, canKeep, kept, getLimit, apply })
  *   routes: { id: route }; openRoute: the id of the route on screen; canKeep: this browser keeps plans of other routes
@@ -49,21 +64,6 @@ export function createPlanFiles({ root, routes, peakOf, openRoute, canKeep, kept
     others(false);
     fill(body);
     from?.focus({ preventScroll: true });
-  }
-
-  /** A box with the text of a file, and a button that copies it. */
-  function copyBox(text) {
-    const area = el('textarea', { class: 'pl-file__text', readonly: true, rows: 5, spellcheck: 'false', 'aria-label': 'Text of the file' });
-    area.value = text;
-    area.addEventListener('focus', () => area.select());
-    const said = el('p', { class: 'fine', role: 'status' });
-    const copy = el('button', { type: 'button', class: 'glass-button', onClick: async () => {
-      let ok = false;
-      try { await navigator.clipboard.writeText(text); ok = true; } catch { area.focus(); area.select(); try { ok = document.execCommand('copy'); } catch { /* said below */ } }
-      said.textContent = ok ? 'Copied. Paste it into a text file, or into \u201cLoad plans from a file\u201d where you want the plans.' : 'Copying is blocked in this view. The text is selected: press Ctrl+C, or Cmd+C, or press and hold it.';
-      if (!ok) { area.focus(); area.select(); }
-    } }, 'Copy the text');
-    return el('div', { class: 'pl-file__copy' }, area, copy, said);
   }
 
   // ---------- save ----------

@@ -59,7 +59,7 @@ run('review fixes', async (browser) => {
     const shut = await page.locator('.live-member').first().innerText();
     check('a closed row still says the fix is stale', /Stale/i.test(shut), shut.replace(/\s+/g, ' '));
     check('a stale member has no ahead/behind figure', !/(ahead of|behind) plan/.test(lead5) && /no projection/.test(lead5));
-    check('the turnaround table gives no margin for stale members', turn5.length === 3 && turn5.every((r) => /no projection: the last fix is/.test(r) && !/(before|after)\b/.test(r)), turn5[0]);
+    check('the turnaround table gives no margin for stale members', turn5.length === 3 && turn5.every((r) => /arrival not known: the last fix is/.test(r) && !/median/.test(r)), turn5[0]);
 
     // ---- Reset after a remount returns to the scenario time ----
     await goView(page, 'weather');
@@ -130,8 +130,8 @@ run('review fixes', async (browser) => {
     const off = await row(page, 'climber-a');
     check('a fix 12 km from the route is called off the route line in text', /Off the route line/i.test(off) && /by 1\d\.\d km/.test(off), off.slice(0, 160));
     check('an off-route member gets no section name, plan comparison or arrival projection',
-      !/Icefall|Western Cwm|Lhotse/.test(off) && !/(ahead of|behind) plan/.test(off) && !/arrival, projected/.test(off) && !/Left after projected climb/.test(off));
-    check('the turnaround table gives no margin for an off-route member', (await turnRows(page)).some((r) => /Climber A no projection: the last fix is 1\d\.\d km from the route line/.test(r)));
+      !/Icefall|Western Cwm|Lhotse/.test(off.replace(/Nearer to .*? than to Everest/, '')) && !/(ahead of|behind) plan/.test(off) && !/arrival, projected/.test(off) && !/Left after projected climb/.test(off));
+    check('the turnaround table gives no margin for an off-route member', (await turnRows(page)).some((r) => /Climber A 1\d\.\d km off the route line: is this the right mountain\?.* Arrival not known\./.test(r)));
     await importFor(page, 'climber-a', kml(fix('2027-05-20T01:00:00Z', 86.9279, 27.983, 8500)));
     const swapped = await row(page, 'climber-a');
     check('swapped latitude and longitude are not shown as a place on the route', /Off the route line by [\d,]+ km/.test(swapped) && !/arrival, projected/.test(swapped), swapped.slice(0, 120));
@@ -165,8 +165,8 @@ run('review fixes', async (browser) => {
       texts.push(await row(page, 'lead'));
     }
     check('on the summit and on the way down there is no projected summit arrival',
-      texts.every((t) => /Reached Summit at 06:25/.test(t) && !/arrival, projected/.test(t) && !/(ahead of|behind) plan/.test(t)), texts[1].slice(0, 200));
-    check('the turnaround table says the summit was reached and gives no margin', (await turnRows(page)).some((r) => /Lead guide reached Summit at 06:25; no ascent projection/.test(r)));
+      texts.every((t, i) => (i < 2 ? /Reached Summit at 06:25/ : /Last fix near Summit: 06:25, 61 min ago/).test(t) && !/arrival, projected/.test(t) && !/(ahead of|behind) plan/.test(t)), texts[1].slice(0, 200));
+    check('the turnaround table says the summit was reached and gives no margin', (await turnRows(page)).some((r) => /Lead guide Last fix near Summit: 06:25, 61 min ago, 0 m from it on the map\. No ascent projection/.test(r)));
     await page.getByRole('button', { name: 'Reset clock' }).click();
 
     // ---- decision log export ----
@@ -178,7 +178,7 @@ run('review fixes', async (browser) => {
     const mine = doc.entries.at(-1);
     check('the exported log says its times are the sample scenario clock', doc.clockSource === 'scenario (sample)' && /not the real time/.test(doc.clockNote));
     check('each exported entry is flagged sample or not, and a typed entry keeps the real time',
-      doc.entries.slice(0, -1).every((e) => e.sample === true) && mine.sample === false && mine.text === 'Real entry by me'
+      doc.entries.slice(0, -1).every((e) => e.sample === (e.enteredBy !== 'tool')) && mine.sample === false && mine.text === 'Real entry by me'
       && Math.abs(Date.parse(mine.wallClockTime) - Date.now()) < 120000 && mine.time.startsWith('2027-05-2'));
     check('the Decision log heading carries the Sample data chip', /Decision log\s*Sample data/i.test(await page.locator('.live__side').innerText()));
 
@@ -217,7 +217,10 @@ run('review fixes', async (browser) => {
     await page.getByRole('button', { name: 'Load live forecast' }).click();
     await page.locator('#view .wx-licence').getByRole('button', { name: /Request forecast for Everest/ }).click();
     await page.waitForFunction(() => window.__summit.store.get().weatherSeries?.sample !== true);
-    const input = page.getByLabel('Your wind threshold (km/h)');
+    // The windows of the fixture ended before the scenario clock, so they are only offered with the clock inside it.
+    const clock0 = await store(page, () => window.__summit.store.get().now);
+    await store(page, () => { const st = window.__summit.store; st.set({ now: new Date(st.get().weatherSeries.timesMs[0]).toISOString() }); });
+    const input = page.getByLabel(/wind limit \(km\/h\)$/);
     await input.fill('200');
     await input.press('Tab');
     await settle(page, 400);
@@ -227,6 +230,9 @@ run('review fixes', async (browser) => {
     await goView(page, 'live');
     await settle(page, 600);
     await openWind(page);
+    const noteIn = await words(page, '.live__bandnote');
+    await page.evaluate((t) => window.__summit.store.set({ now: t }), clock0);
+    await settle(page, 400);
     const band = await page.locator('.live__band').innerText();
     const head = await page.locator('.live__band').innerText();
     const note = await words(page, '.live__bandnote');
@@ -234,8 +240,8 @@ run('review fixes', async (browser) => {
     check('Live: no literal "false" appears after a non-sample forecast is loaded', !/\bfalse\b/.test(await page.locator('#view').innerText()), head.replace(/\n/g, ' '));
     check('Live: the wind heading gives the real span of the loaded series', /Summit wind . 23 hours/i.test(head) && !/5 days/i.test(head), head.replace(/\n/g, ' '));
     check('Live: the wind band and Forecast now both say where the series came from',
-      /Loaded forecast . unverified shape/i.test(head) && /Loaded forecast . unverified shape/i.test(await page.locator('.live__side').innerText()) && !/Sample data/i.test(head));
-    const liveLevels = [...note.matchAll(/model agreement (low|moderate|higher)/g)].map((m) => m[1]);
+      /Loaded forecast/i.test(head) && /Loaded forecast/i.test(await page.locator('.live__side').innerText()) && !/unverified shape/i.test(head) && !/Sample data/i.test(head));
+    const liveLevels = [...noteIn.matchAll(/model agreement (low|moderate|higher)/g)].map((m) => m[1]);
     check('Live and Weather give the same candidate windows and agreement level for the same series',
       wxLevels.length >= 1 && liveLevels.join(',') === wxLevels.slice(0, 3).join(','), `weather ${wxLevels.join(',')} | live ${liveLevels.join(',')}`);
 
@@ -245,7 +251,7 @@ run('review fixes', async (browser) => {
     await btn.click();
     await settle(page, 400);
     const st = await store(page, () => { const s = window.__summit.store.get(); return { now: Date.parse(s.now), t0: s.weatherSeries.timesMs[0], min: Number(document.getElementById('live-clock').min), max: Number(document.getElementById('live-clock').max) }; });
-    check('the clock moves to the first forecast step and Forecast now has data', st.now === st.t0 && /Forecast step/.test(await page.locator('.live-fc').innerText()) && !/no data at this time/.test(await page.locator('.live-fc').innerText()));
+    check('the clock moves to the first forecast step and Forecast now has data', st.now === st.t0 && /Forecast step/.test(await page.locator('.live-fc').innerText()) && !/No data/.test(await page.locator('.live-fc').innerText()));
     check('the slider then covers the forecast series, not a year', st.max - st.min <= 24 * 3600000 && await btn.isHidden(), `${((st.max - st.min) / 3600000).toFixed(0)} h`);
     check('the clock shows its date with month and year once away from the scenario date',
       /20\d\d/.test(await page.locator('.live-clock__out').innerText()) && /20\d\d/.test(await page.locator('#clock').innerText()), await page.locator('#clock').innerText());
@@ -348,8 +354,22 @@ run('review fixes', async (browser) => {
     await settle(page, 600);
     const k2 = await seen();
     check('K2 / Live: the unopened caption says the line is mapped and gives sourced, unverified and not placed counts; Camp 3 is not drawn; nothing straight is drawn',
-      !k2.open && /Route mapped, \u00a9 OpenStreetMap/.test(k2.shown) && /Positions 3 sourced, 2 unverified, 2 not placed/.test(k2.shown) && /Route line mapped in OpenStreetMap/.test(k2.caption) && /Waypoint positions: 3 sourced \u00b7 2 unverified \(dashed ring\) \u00b7 2 not placed/.test(k2.caption) && k2.ring
-        && k2.marks.c4 === 'unverified' && !('c3' in k2.marks) && !('bc' in k2.marks) && k2.line === 'mapped' && k2.links === '0' && k2.labels.length === 0, JSON.stringify(k2.marks));
+      !k2.open && /Route mapped, \u00a9 OpenStreetMap/.test(k2.shown) && /Positions 4 sourced, 2 unverified, 1 not placed/.test(k2.shown) && /Route line mapped in OpenStreetMap/.test(k2.caption) && /Waypoint positions: 4 sourced \u00b7 2 unverified \(dashed ring\) \u00b7 1 not placed/.test(k2.caption) && k2.ring
+        && k2.marks.c4 === 'unverified' && !('c3' in k2.marks) && k2.marks.bc === 'sourced' && k2.line === 'mapped' && k2.links === '0' && k2.labels.length === 0, JSON.stringify(k2.marks));
+    await selectRoute(page, 'gasherbrum-i', 'gasherbrum-i-japanese-couloir');
+    await settle(page, 600);
+    const g1 = await seen(), low = /Terrain model is low at the summit: 8,012 m, listed 8,080 m/;
+    check('Gasherbrum I / Live: the caption says in view that the terrain model is low at the summit, with both heights, and the list says why it is drawn',
+      low.test(g1.shown) && low.test(g1.caption) && g1.list.some((t) => /^Summit .*position sourced .*; drawn from its cited position although the terrain model is low at this point \(terrain 8,012 m, listed 8,068\u20138,080 m\)/.test(t)), g1.list.at(-1));
+    await selectRoute(page, 'broad-peak', 'broad-peak-west-face');
+    for (const view of ['live', 'hazards', 'view3d']) {
+      await goView(page, view);
+      await settle(page, 600);
+      const said = await page.evaluate(() => { const e = document.querySelector('#view .tv-wp[data-wp="summit"]'); return { label: e.textContent, name: e.getAttribute('aria-label'), page: document.querySelector('#view').textContent }; });
+      const words = 'Sources disagree on which top is the main summit: two points 405 m apart.';
+      check(`Broad Peak / ${view}: the summit\u2019s label, its name and the page say that the sources disagree`, /one of two points, 405 m apart/.test(said.label) && said.name.includes(words) && said.page.includes(words.slice(0, -1)), said.name);
+    }
+    await goView(page, 'live');
     await selectRoute(page, 'makalu', 'makalu-nw-ridge');
     for (const view of ['live', 'hazards', 'view3d', 'replay']) {
       await goView(page, view);
@@ -358,10 +378,8 @@ run('review fixes', async (browser) => {
       const mk = await seen();
       check(`Makalu / ${view}: the summit is drawn, no line is drawn, and the words say there is no mapped line`,
         'summit' in mk.marks && mk.line === 'none' && mk.links === '0' && /No mapped line for this route/.test(await page.locator('#view').innerText()), JSON.stringify(mk.marks));
-      if (view === 'live') {
-        check('Makalu / Live: the caption says in view that the terrain model is low at the summit, with both heights, and the list says why it is drawn',
-          /Terrain model is low at the summit: 8,243 m, listed 8,485 m/.test(mk.shown) && /Terrain model is low at the summit: 8,243 m, listed 8,485 m/.test(mk.caption) && mk.list.some((t) => /^Summit .*position sourced .*; drawn from its cited position although the terrain model is low at this point \(terrain 8,243 m, listed 8,485 m\)/.test(t)), mk.list.at(-1));
-      }
+      if (view === 'live') check('Makalu / Live: the list names the page the summit was read on and how far away the other source puts it',
+        !/Terrain model is low/.test(mk.shown) && mk.list.some((t) => /^Summit .*position sourced\. Source: the page en\.wikipedia\.org\/wiki\/Makalu.*OpenStreetMap, puts the summit 196 m away, so this position is not marked verified/.test(t)), mk.list.at(-1));
     }
     await goView(page, 'plan');
     await page.locator('button', { hasText: /^Simulate this plan/ }).first().click();

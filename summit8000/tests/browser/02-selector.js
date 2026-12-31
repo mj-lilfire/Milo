@@ -62,7 +62,7 @@ run('peak and route selector', async (browser) => {
           let withheld = 0;
           for (const id of ids) { await memberRow(page, id); withheld += await page.locator('#view .live-member [data-withheld]').count(); }
           check(`${tag} / live: five team members, and a turnaround table or the reason there is none`,
-            await page.locator('#view .live-member__head').count() === 5 && (rows >= 1 || (withheld >= 3 && /No climbing member has a position fix/.test(info.text))), `${rows} rows, ${withheld} withheld`);
+            await page.locator('#view .live-member__head').count() === 5 && (rows >= 1 || (withheld >= 3 && /arrival not known: sample position not shown/.test(info.text))), `${rows} rows, ${withheld} withheld`);
         }
         if (view === 'hazards') {
           const rows = await page.locator('#view .hz-table tbody tr[data-section]').count();

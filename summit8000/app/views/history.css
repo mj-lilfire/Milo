@@ -55,7 +55,7 @@ html[data-layout="phone"] .hs-gapsbelow { display: block; padding-top: 28px; }
 .hist .hs-src__link { color: var(--text-2); }
 .hist .hs-src__link:hover { color: var(--text-1); }
 .hs-src__site { font-size: 13.5px; line-height: 28px; }
-.hs-src__about { font-size: 12.5px; color: var(--text-2); padding-bottom: 8px; }
+.hs-src__about, .hs-src__used { font-size: 12.5px; color: var(--text-2); padding-bottom: 8px; }
 .hs-named { font-size: 12.5px; color: var(--text-2); padding: 6px 0 10px; }
 
 /* ---------- firsts ---------- */
@@ -205,10 +205,10 @@ html[data-layout="phone"] .hs-gapsbelow { display: block; padding-top: 28px; }
 
 html:not([data-layout="desk"]) .hist__body, html:not([data-layout="desk"]) .hist.has-detail .hist__body { grid-template-columns: minmax(0, 1fr); }
 html:not([data-layout="desk"]) .hs-side { display: none; }
-html[data-layout="side"] .hist__body { left: 12px; right: 12px; top: 84px; bottom: 12px; }
+html[data-layout="side"] .hist__body { left: 12px; right: 12px; top: calc(84px + var(--alert-h)); bottom: 12px; }
 html[data-layout="side"] .hist.has-detail .hist__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 html[data-layout="side"] .hist.has-detail .hs-selects { grid-template-columns: 1fr 1fr; }
-html[data-layout="phone"] .hist__body { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); top: calc(70px + var(--safe-t)); bottom: calc(80px + var(--safe-b)); }
+html[data-layout="phone"] .hist__body { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); top: calc(70px + var(--alert-h) + var(--safe-t)); bottom: calc(80px + var(--safe-b)); }
 html[data-layout="phone"] .hist .glass { padding: 8px; gap: 6px; }
 /* The open route takes the place of the lists. */
 html[data-layout="phone"] .hist.has-detail .hs-main { display: none; }

@@ -26,7 +26,11 @@
   "hidden": {
    "strength": 0.35
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "approx_side": 1,
+  "side": {
+   "ne-col": "above"
+  }
  },
  "captions": [
   {
@@ -34,7 +38,10 @@
    "text": "8,167 METRES",
    "start": 2.6,
    "end": 7.0,
-   "y": "auto"
+   "y": 0.408,
+   "x": 0.831,
+   "align": "left",
+   "size": 21
   },
   {
    "kind": "note",
@@ -56,7 +63,7 @@
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail, smoothing of the snow surface, and cloud are illustrative. Summit shape from 30 m data.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nDashed route: our approximation, not mapped. Summit and other points: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail, smoothing of the snow surface, and cloud are illustrative. Summit shape from 30 m data.",
    "start": 32.949999999999996,
    "end": 36.6
   }

@@ -1,0 +1,84 @@
+{
+ "peak": "annapurna-i",
+ "title": {
+  "text": "ANNAPURNA",
+  "start": 0.2,
+  "end": 5.5,
+  "reveal": 1.2,
+  "width": 0.76,
+  "foot": 0.413,
+  "light": "day",
+  "plume": true
+ },
+ "summit_label": {
+  "text": "Annapurna I",
+  "start": 23.0,
+  "end": 40.4
+ },
+ "route": {
+  "id": "annapurna-north-face",
+  "start": 16.5,
+  "draw_seconds": 6.5,
+  "end": 36.9,
+  "camps": [
+   "c1",
+   "c2"
+  ],
+  "hidden": {
+   "strength": 0.35
+  },
+  "heights": {
+   "c1": 5000,
+   "c2": 5700
+  },
+  "climbing_order": true,
+  "side": {
+   "summit": "above"
+  }
+ },
+ "captions": [
+  {
+   "kind": "height",
+   "text": "8,091 METRES",
+   "start": 1.0,
+   "end": 5.2,
+   "y": "auto"
+  },
+  {
+   "kind": "note",
+   "start": 16.5,
+   "end": 36.699999999999996,
+   "text": "Solid: OpenStreetMap, our match.\nUpper route not shown:\nposition not certain.\nNot for navigation.",
+   "y": 0.5807,
+   "size": 28,
+   "with_line": true,
+   "x": 0.6391
+  },
+  {
+   "kind": "faint",
+   "start": 16.5,
+   "end": 36.699999999999996,
+   "text": "Faint line: behind the mountain",
+   "y": 0.5464,
+   "x": 0.5
+  },
+  {
+   "kind": "credit",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors.\n3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
+   "start": 36.949999999999996,
+   "end": 40.6,
+   "y": 0.5539
+  }
+ ],
+ "neighbours": [
+  {
+   "name": "Manaslu",
+   "lat": 28.5499829,
+   "lon": 84.5597284,
+   "m": 8163,
+   "passing": true,
+   "source": "data/peaks.json: position from OpenStreetMap, 8,163 m",
+   "apart": 0.34
+  }
+ ]
+}

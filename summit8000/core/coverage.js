@@ -2,7 +2,7 @@
 // core/routes.js routePlacement and says it in words. Every output that uses hazard results
 // (core/hazard.js) shows these words: ground without a mark must not read as ground without hazard.
 
-import { gapMappedStretches, routeLines, sampledLineText } from './routes.js';
+import { gapMappedStretches, routeLines, sampledLineText, OFF_LINE_KM } from './routes.js';
 
 export const NOT_NO_HAZARD = 'This does not mean there is no hazard.';
 export const SECTION_TEXT_MAX = 120; // what the Unreal viewer reads of one entry (S8KEmbedHazards.h)
@@ -17,18 +17,21 @@ const short = (name) => String(name ?? '').replace(/\s*\(.*\)\s*$/, '');
 const inText = (name) => short(name).replace(/^The /, 'the ');
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0]);
+const noHeight = (w) => w.noHeight === true;
 const unsourced = (w) => w.mark === 'unverified';
 
-// Why positions cannot be relied on, true for each waypoint: it has no source, or its source does
-// not fit the ground, or it lies outside the terrain model.
+// Why positions cannot be relied on, true for each waypoint: it has no height to check it by, or it has
+// no source, or its source does not fit the ground, or it lies outside the terrain model.
 function why(waypoints) {
   const say = (test, of, one, many) => {
     const n = waypoints.filter(test).map((w) => inText(w.name));
     return n.length ? [`the position${n.length > 1 ? 's' : ''} ${of} ${list(n)} ${n.length > 1 ? many : one}`] : [];
   };
+  const bare = waypoints.filter(noHeight).map((w) => inText(w.name));
   return [
+    ...(bare.length ? [`no height is given for ${list(bare)}`] : []),
     ...say(unsourced, 'of', 'has no source', 'have no source'),
-    ...say((w) => !unsourced(w) && !w.placed, 'given for', 'does not match the ground', 'do not match the ground'),
+    ...say((w) => !unsourced(w) && !noHeight(w) && !w.placed, 'given for', 'does not match the ground', 'do not match the ground'),
     ...say((w) => !unsourced(w) && w.placed && w.outsideTerrain, 'of', 'is outside the terrain model', 'are outside the terrain model'),
   ];
 }
@@ -87,7 +90,12 @@ export function hazardCoverage(placement, { peakName = 'this peak' } = {}) {
     const blame = [...new Set(mine.flatMap((q) => q.blame))];
     const reasons = !placement.checked ? [noTerrain] : why(blame);
     const more = group === 'notChecked' ? parts.map((q) => `Only the mapped line ${q.where} is checked there (${q.lengthKm.toFixed(1)} km).`)
-      : group === 'estimated' ? mine.filter((q) => q.mapped).map((q) => `${q.label} follows the mapped line up to a position that has no source.`) : [];
+      : group === 'estimated' ? mine.filter((q) => q.mapped).map((q) => {
+        // A line that ends well short of that position is followed for part of the way only.
+        const km = Math.max(0, ...q.blame.map((w) => (legs[q.index].straightJoins ?? []).find((j) => j.id === w.id)?.km ?? 0));
+        return km > OFF_LINE_KM ? `${q.label} follows the mapped line for part of the way, then a straight line of ${km.toFixed(1)} km to a position that has no source.`
+          : `${q.label} follows the mapped line up to a position that has no source.`;
+      }) : [];
     lines.push({ group, text: [`${title}: ${names.join(', ')}.`, ...reasons.map((t) => `${cap(t)}.`), ...more].join(' ') });
   }
   const reasons = placement.checked ? why([...new Set(sections.flatMap((q) => q.blame))]) : [noTerrain];
@@ -99,7 +107,7 @@ export function hazardCoverage(placement, { peakName = 'this peak' } = {}) {
 
 function sectionText(q) {
   const note = q.part ? 'only its mapped line is checked' : why(q.blame).map((t) => t.replace(/^the /, '')).join('; ');
-  const tries = note ? [`${q.label} (${note})`, `${q.label} (${q.blame.some(unsourced) ? 'a position has no source' : 'a position does not match the ground'})`] : [];
+  const tries = note ? [`${q.label} (${note})`, `${q.label} (${q.blame.some(noHeight) ? 'a camp has no height given' : q.blame.some(unsourced) ? 'a position has no source' : 'a position does not match the ground'})`] : [];
   return tries.find((t) => t.length <= SECTION_TEXT_MAX) ?? q.label.slice(0, SECTION_TEXT_MAX);
 }
 

@@ -98,6 +98,7 @@ export const STATUS_WORDS = Object.freeze({ sourced: 'position sourced', derived
  * the placed waypoints it passes and what is said where it starts and stops. [] when the route has no mapped line.
  *   points: the stored vertices; cum: km along them; lengthKm
  *   passes: [{ id, name, kind, mark, status, altMinM, altMaxM, sKm, offKm }]
+ *   made: [{ fromKm, toKm, kind, flying }]: how each stretch was drawn
  *   startText, endText: in words, for the screen and the video
  */
 export function followParts(placement) {
@@ -120,19 +121,21 @@ export function followParts(placement) {
       return best;
     };
     const near = placement.placed.map((w) => ({ w, ...nearest(w) }));
-    const passes = near.filter(({ offKm, sKm }) => {
-      // Nearest to the very end of the line means the line stops before it: it is not passed.
+    const passes = near.filter(({ w, offKm, sKm }) => {
+      // Nearest to the very end of the line means the line stops before it: it is not passed. Nor is the
+      // end of a line said to be at a place whose position nobody could source.
       const atEnd = sKm < 1e-6 || sKm > lengthKm - 1e-6;
+      if (atEnd && w.mark === 'unverified') return false;
       return offKm <= (atEnd ? FLY.sayOffKm : FLY.passKm);
     }).map(({ w, offKm, sKm }) => ({
       id: w.id, name: shortName(w.name), kind: w.kind, mark: w.mark, status: STATUS_WORDS[w.mark] ?? STATUS_WORDS.unverified,
       altMinM: w.altMinM, altMaxM: w.altMaxM, sKm, offKm,
     })).sort((a, b) => a.sKm - b.sKm);
 
-    // Where this piece starts and stops, against the nearest placed waypoint.
+    // Where this piece starts and stops, against the nearest placed waypoint that has a source.
     const tip = (p, s) => {
       let best = null;
-      for (const q of near) { const d = Math.hypot(q.w.x - p.x, q.w.y - p.y); if (!best || d < best.d) best = { d, w: q.w, s: q.sKm, off: q.offKm }; }
+      for (const q of near) { if (q.w.mark === 'unverified') continue; const d = Math.hypot(q.w.x - p.x, q.w.y - p.y); if (!best || d < best.d) best = { d, w: q.w, s: q.sKm, off: q.offKm }; }
       if (!best) return { at: 'away from any placed camp', name: null };
       const name = best.w === top ? 'the summit' : shortName(best.w.name);
       if (best.d < 0.05) return { at: `at ${name}`, name };
@@ -151,7 +154,10 @@ export function followParts(placement) {
     const over = next ? tip(next, 0).name : null, apart = next ? metres(Math.hypot(next.x - points.at(-1).x, next.y - points.at(-1).y)) : null;
     const gap = !next ? null : hi.name && over && hi.name !== over ? `Route line has a gap: nothing is mapped between ${hi.name} and ${over}.`
       : `Route line has a gap${hi.name ? ` near ${hi.name}` : ''}: two mapped pieces, ${apart} apart, are not joined.`;
-    return { index, count: m.pieces.length, startAt: lo.at, endAt: hi.at, gap, points, cum, lengthKm, passes, startText, endText, reachesSummit: Boolean(summit), last };
+    // How each stretch of this piece was drawn, in km along it.
+    const made = (m.made?.stretches ?? []).filter((q) => q.to > pc.from && q.from < pc.to)
+      .map((q) => ({ fromKm: cum[Math.max(q.from, pc.from) - pc.from], toKm: cum[Math.min(q.to, pc.to) - pc.from], kind: q.kind, flying: q.flying }));
+    return { made, index, count: m.pieces.length, startAt: lo.at, endAt: hi.at, gap, points, cum, lengthKm, passes, startText, endText, reachesSummit: Boolean(summit), last };
   });
 }
 
@@ -170,9 +176,13 @@ export function routeNotes(placement, { dashed = false } = {}) {
     for (const p of parts) if (p.gap) out.push(p.gap);
     if (!end.reachesSummit) out.push(`${end.endAt.startsWith('at ') ? `Mapped route to ${end.endAt.slice(3)} only.` : `Mapped route ends ${end.endAt}.`} Upper route not shown.`);
   }
+  if (placement?.dispute) out.push(placement.dispute);
   if (dashed) out.push('Dashed: approximate, not mapped.');
   return out;
 }
+
+/** What is said of how the line was drawn at s km along it: { kind, flying }, or null. */
+export const madeAt = (path, sKm) => (path?.made ?? []).find((q) => sKm <= q.toKm) ?? path?.made?.at(-1) ?? null;
 
 /** Point on a part's line at s km along it, straight between stored vertices, as it is drawn. */
 export function pointAlong(part, sKm) {
@@ -259,7 +269,7 @@ export function followPath(part, terrain, { closer = 1 } = {}) {
   const stops = [{ u: 0, text: part.startText }, ...part.passes.filter((p) => p.sKm > 0.05 && p.sKm < L - 0.05).map((p) => ({ u: p.sKm / L, passId: p.id, text: p.name })), { u: 1, text: part.endText }];
   return {
     kind: 'follow', closed: false, seconds: Math.round(clamp(L * FLY.secondsPerKm, FLY.minSeconds, FLY.maxSeconds)), lengthKm: L, part,
-    passes: part.passes, startText: part.startText, endText: part.endText, stops, lift: -0.22, samples: n,
+    made: part.made, passes: part.passes, startText: part.startText, endText: part.endText, stops, lift: -0.22, samples: n,
     at: (u) => ({ ...track(clamp(u, 0, 1) * (n - 1)), sKm: clamp(u, 0, 1) * L }),
   };
 }

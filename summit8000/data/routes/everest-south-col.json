@@ -5,7 +5,7 @@
   "season": {
     "main": "spring (pre-monsoon)",
     "summitWindow": "mid to late May, when the jet stream moves north; in 2026 about 80% of summits fell between 17 and 26 May",
-    "notes": "Expeditions run from about two months down to as little as two weeks with pre-acclimatisation; the average spring expedition is about 37 days. The climbing permit length was cut from 75 to 55 days in the 2025 rule changes. Camp 1 is rarely used as a sleeping camp now. An autumn window is stated by one source as November; not corroborated."
+    "notes": "Expeditions run from about two months to only two weeks for pre-acclimatised parties; the average spring expedition is about 37 days. The climbing permit length was cut from 75 to 55 days in the 2025 rule changes. Camp 1 is rarely used as a sleeping camp now. An autumn window is stated by one source as November; not corroborated."
   },
   "utcOffsetMinutes": 345,
   "waypoints": [
@@ -115,7 +115,7 @@
       "altM": {
         "min": 7162,
         "max": 7470,
-        "typical": 7200
+        "typical": 7162
       },
       "positionVerified": true,
       "positionSource": {
@@ -311,7 +311,7 @@
         "max": 8848.86,
         "typical": 8848.86
       },
-      "positionVerified": true,
+      "positionVerified": false,
       "positionSource": {
         "kind": "osm-node",
         "osmId": "node/164979149",
@@ -452,7 +452,8 @@
         "checkedOn": "2026-12-30",
         "attribution": "© OpenStreetMap contributors (ODbL)",
         "note": "Moved 31 m from the current position. Node is 0 m from the mapped route line (12393 m along it from its start). Independent check: Cited node re-read in the cached OSM response: exists, lat/lon, tags, version and timestamp identical to the file. Terrain height recomputed with an independent reader agrees to 0.1 m."
-      }
+      },
+      "positionCaveat": "OpenStreetMap and Wikipedia’s article agree within 31 m. Wikipedia’s list of highest mountains writes no figure of its own here, so this position is not marked verified."
     }
   ],
   "sections": [
@@ -552,7 +553,7 @@
         {
           "type": "crowding",
           "severity": 2,
-          "note": "Jams at the Yellow Band when several teams go for the summit on the same day"
+          "note": "Jams at the Yellow Band when several teams have the same summit day"
         }
       ],
       "hoursUp": {
@@ -680,7 +681,7 @@
     "turnaround": "operator practice, commonly cited as about 2 pm (the '2 pm rule'); not an official rule and it varies by team and conditions"
   },
   "oxygen": {
-    "typicalUse": "Historically started above C3; since about 2015 flow rates of 4 to 8 L/min have become standard, starting as low as Camp 2. About 98.5% of summiteers use supplemental oxygen. Lower example flows (0.5-1 L/min sleeping, 2-3 L/min climbing) are operator figures not verified at source."
+    "typicalUse": "Historically started above C3; since about 2015 4 to 8 L/min has become normal, for some from Camp 2 up. About 98.5% of summiteers use supplemental oxygen. Lower example flows (0.5-1 L/min sleeping, 2-3 L/min climbing) are operator figures not verified at source."
   },
   "sources": [
     "https://www.alanarnette.com/everest/everestsouthroutes.php",
@@ -708,9 +709,8 @@
     "notes": "research_notes/8000m peaks simulator research foundation/verified/everest.md",
     "stillUnverified": [
       "South-side turnaround time (the '2 pm rule'): not stated on any fetched page; its cited sources are on hosts this session cannot reach",
-      "South Camp 3 typical 7,200 m and north Camp 2 typical 7,700 m: editorial picks inside sourced ranges, on no fetched page",
       "Oxygen flow examples 0.5-1 L/min sleeping and 2-3+ L/min climbing (operator pages not reachable); Arnette gives 4-8 L/min as current standard",
-      "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] Coordinates with no fetched source: south Camp 1, Camp 2, Camp 3, Balcony, South Summit; north Interim Camp, ABC, Camp 2, Camp 3, First, Second and Third Steps. ABC is only described ('northwestern side moraine of the East Rongbuk Glacier, under the slopes of Changtse')",
+      "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] Coordinates with no fetched source: south Camp 1, Camp 2, Camp 3, Balcony, South Summit; north Interim Camp, ABC, Camp 2, Camp 3, First, Second and Third Steps. ABC is only described (on the moraine at the north-west side of the East Rongbuk Glacier, below Changtse)",
       "[superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] All Wikipedia coordinates proposed (summit, both base camps, South Col, Hillary Step) are arc-second or index-level values, not surveyed camp positions; positionVerified and coordsVerified should stay false until checked against the terrain model. No sets-verified change is proposed",
       "Per-section descent times (hoursDown) on both routes: only aggregate return times are published",
       "South Summit to Hillary Step and Hillary Step to summit hours rest on one route list plus one climber's 2011 timings; indicative only",
@@ -724,20 +724,22 @@
   },
   "flags": [
     "positions-2026-12-30: waypoint positions were re-researched and independently checked on 2026-12-30. Of 9 waypoints: 9 sourced, 0 sourced but inconsistent with the listed altitude, 0 derived on a mapped line, 0 not found. Each waypoint says which in positionSource, positionDerived, positionConflict, positionCrossCheck or positionStatus. \"Sourced\" means a citable mapped object or page, not a survey. A waypoint with positionStatus \"not-found\" keeps its earlier general-knowledge position. This flag replaces the earlier positions-approximate flag. Flags written before this date that say how a position was chosen or that positionVerified stays false (summit-coords, terrain-fit, terrain-mismatch, bc-position, shared-nodes, and the coordinate items under verification) describe the position before this date; a summit-coords flag still describes the peak position in peaks.json, which is not moved. Positions and lines from OpenStreetMap: © OpenStreetMap contributors (ODbL). A review later the same day set positionVerified false on the south Base Camp: still sourced, but the independent check did not call the position verified (see positionCaveat).",
-    "unverified-at-source: partly resolved on 2026-12-29. Altitude ranges, section times, fixed-rope values, season, oxygen and the reworded hazard notes were read on fetched pages and independently re-checked (see verification); the turnaround text, the Camp 3 typical altitude, remaining hazard notes and everything listed in verification.stillUnverified were not",
+    "unverified-at-source: partly resolved on 2026-12-29. Altitude ranges, section times, fixed-rope values, season, oxygen and the reworded hazard notes were read on fetched pages and independently re-checked (see verification); the turnaround text, remaining hazard notes and everything listed in verification.stillUnverified were not",
     "severity-editorial: hazard severity 1-3 is an ordinal encoding of the qualitative wording in the research notes, not a sourced or measured value",
     "summit-coords: [superseded 2026-12-30: describes positions before that date; see positions-2026-12-30 and each waypoint’s positionSource] 27.98833 N, 86.92528 E as given by Wikipedia Mount Everest (27 59 18 N, 86 55 31 E), an arc-second value read on the page; not a surveyed position, so positionVerified stays false",
     "season-2026 [partly verified, Arnette season summary 2 Jun 2026]: an ice block near the top of the Icefall stopped route work for almost two weeks; a way past it was found on 26 April 2026 (2025: route fixed by 10 April). The rope team summited 13 May and the Icefall ladders were removed on 29 May. The 19-day and 28-29 April figures come from a page that could not be fetched (unverified). Icefall geometry changes every season.",
     "gap: South Summit to Hillary Step hoursUp stays null: the proposed 0.75-1 h did not pass the independent check (the source table adds a 15-minute Cornice Traverse; other readings give 1 to 2 h). Hillary Step to summit (20-30 min) rests on two single reported timings, indicative only",
     "gap: fixed-rope extent sourced only from Base Camp to the South Col; fixedRope is null on the four sections above the South Col (not sourced, not unroped)",
-    "c3-altitude-spread: Camp 3 quoted between 7,162 m and 7,470 m depending on source and season; the typical 7,200 m is an editorial pick inside that range, on no fetched page",
+    "c3-altitude-spread: Camp 3 quoted between 7,162 m and 7,470 m depending on source and season; the typical 7,162 m is the lower of the two and the one the route page gives",
     "altitude-spread: where sources disagree the waypoint altM carries the lowest and highest values read (base camp 5,334-5,400 m, Camp 1 5,943-6,100 m, Balcony 8,382-8,430 m, Hillary Step 8,770-8,790 m); typical is one of the read values, not an average",
     "gap: turnaround text (the 2 pm rule) is not stated on any fetched page; its cited sources could not be reached",
     "sources-not-reached: alpineascents.com, alpineinstitute.com, mountainproject.com, nepaltrekkingroutes.com and kathmandupost.com pages in sources could not be fetched; nothing taken from them was re-read",
     "regulation-nepal [read 29 Dec 2026]: spring Everest royalty US$15,000 per climber since September 2025; a February 2025 amendment requires at least one guide per two climbers on 8,000 m peaks (enforcement reported as inconsistent) and cut permit length from 75 to 55 days; solo climbing is not permitted. The requirement of a prior 7,000 m ascent in Nepal is NOT law: the Tourism Bill passed the National Assembly on 9 February 2026 but House of Representatives passage and authentication were not recorded as of 22 December 2026.",
     "c4-altitude-spread: South Col quoted from 7,906 m to 8,016 m; the previously stored 7,925 m matches Arnette's Geneva Spur line (26,000 ft / 7,924 m), not his South Col line (26,201 ft / 7,986 m). South Summit is 8,690 m in Arnette and 8,750 m in Wikipedia.",
     "descent-times: only aggregate descent times are sourced (summit to South Col 3-7 h, South Col to C2 3 h, C2 to Base Camp 4 h); per-section hoursDown stay null. The descent is described as having the highest incident rate.",
-    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "camp-heights-2026-12-30: Camp 3 typical changed from 7,200 m, which no page read gives, to 7,162 m (https://www.alanarnette.com/everest/everestsouthroutes.php). The range 7,162-7,470 m is unchanged.",
+    "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/164979149). Everything was read on 30 December 2026. OpenStreetMap: node/164979149, 27.9880614, 86.92521. Wikipedia’s article: 27°59′18″N 86°55′31″E, 31 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains takes its figure from Wikidata and does not write it on the page. The position is not marked verified: that needs OpenStreetMap and the list no more than 60 m apart, the marker there, and terrain that does not speak against it. In the terrain file the page loads (hma/everest.json) the ground reads 8,837 m at OpenStreetMap’s point and 8,831 m at Wikipedia’s; the highest ground within 1 km reads 8,839 m, 9 m from the first and 35 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 31 m from the marker, and say nothing about the summit."
   ],
   "routeLine": {
     "source": "OpenStreetMap route relation 17822898 \"Everest South Col\" (v11, 2026-11-08T19:36:47Z)",
@@ -752,6 +754,68 @@
     "attribution": "© OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright",
     "checkedOn": "2026-12-30",
     "note": "Base camp to summit, 611 points, contiguous. Ways tagged highway=path, note \"No 'path'. Main route according to Strava heatmap 2022-2023.\" The camp nodes are not members of the relation; they are matched by name.",
+    "made": {
+      "words": "The line is on OpenStreetMap, drawn from a heatmap of walkers’ tracks, not surveyed.",
+      "short": "Line from walkers’ tracks, not surveyed.",
+      "stretches": [
+        {
+          "from": 0,
+          "to": 610,
+          "kind": "heatmap",
+          "flying": "Drawn from a heatmap of walkers’ tracks, not surveyed.",
+          "ways": [
+            {
+              "osmId": "way/1274622141",
+              "tags": {
+                "highway": "path",
+                "sac_scale": "difficult_alpine_hiking",
+                "source": "strava"
+              }
+            },
+            {
+              "osmId": "way/1380301536",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "gravel"
+              }
+            },
+            {
+              "osmId": "way/1576804925",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "ice"
+              }
+            },
+            {
+              "osmId": "way/1576804926",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "ice"
+              }
+            },
+            {
+              "osmId": "way/518618562",
+              "tags": {
+                "access": "permit",
+                "highway": "path",
+                "note": "No 'path'. Main route according to Strava heatmap 2022-2023.",
+                "sac_scale": "difficult_alpine_hiking",
+                "surface": "ice"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "points": [
       [28.0025843, 86.8552975],
       [28.0025607, 86.8555333],

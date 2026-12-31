@@ -16,7 +16,7 @@ const windows = (page) => page.evaluate(() => ({
 }));
 const tab = (page, id) => page.click(`#view [data-seg="${id}"]`);
 const setThreshold = async (page, v) => {
-  const input = page.getByLabel('Your wind threshold (km/h)');
+  const input = page.getByLabel(/^(Your|Sample) wind limit \(km\/h\)$|^Wind limit \(km\/h\)$/);
   await input.fill(String(v));
   await input.press('Tab');
   await settle(page, 300);
@@ -41,7 +41,7 @@ run('weather view', async (browser) => {
   check('sample threshold 50 km/h gives one candidate window', w50.items.length === 1 && /1 candidate window/.test(w50.text), w50.items[0]?.slice(0, 120));
   check('each window states its model agreement and that agreement is not confidence',
     /agreement/i.test(w50.items[0] ?? '') && /not confidence/i.test(w50.text));
-  check('the threshold is described as the user\u2019s own figure', /your own figure/i.test(w50.text) && /No authoritative threshold/i.test(w50.text));
+  check('the limit is set by the user, and the first one is called a sample value', /Set by you and your forecaster/.test(w50.text) && /No authoritative limit/i.test(w50.text) && /50 km\/h shown is a sample value, not yours/.test(w50.text));
   check('models, issue time and height are always in view, here as synthetic and with no issue time', /Synthetic models: .*no issue time \(sample\).*free-air wind at 8,849/s.test(await page.locator('#view .wx-facts').innerText()));
   check('a candidate window is said in view not to be advice to climb', /It is not advice to climb/.test(w50.text));
   check('the series is labelled Sample data', /sample data/i.test(await page.locator('#view .wx-source').innerText()));
@@ -55,7 +55,7 @@ run('weather view', async (browser) => {
   const w90 = await windows(page);
   check('threshold 90 km/h changes the candidate windows', w90.items.length >= 1 && w90.items.join('|') !== w50.items.join('|'), `${w90.items.length} window(s): ${w90.items[0]?.slice(0, 100)}`);
   const strip90 = await page.locator('#view .wx-strip__cells').first().getAttribute('aria-label');
-  await setThreshold(page, 50);
+  await setThreshold(page, 50); // the person's own from here on
   const strip50 = await page.locator('#view .wx-strip__cells').first().getAttribute('aria-label');
   check('the model agreement strip follows the threshold and reads in words', strip50 !== strip90 && /at or below/.test(strip50), strip50);
   check('back at 50 km/h the first result returns', (await windows(page)).items.join('|') === w50.items.join('|'));
@@ -127,7 +127,7 @@ run('weather view', async (browser) => {
   const msg = await page.locator('#view .wx-loadmsg').innerText();
   check('a live series names its models and says the service gives no issue time', /^Models: .*issue time not given by the service.*free-air wind at 8,849/s.test(await page.locator('#view .wx-facts').innerText()));
   check('a successful response replaces the series and is labelled as an Open-Meteo response', /Open-Meteo response/.test(src) && /loaded/.test(msg), src.replace(/\n/g, ' ').slice(0, 140));
-  check('the loaded forecast is flagged as unverified in shape', /unverified/.test(msg));
+  check('the message says how far the reading of the answers was checked, and what was not yet seen', /checked once against a real answer, 31 Dec 2026; missing hours in a real answer not yet seen/.test(msg) && !/unverified/.test(msg), msg);
   check('the request went to the forecast host with the peak\u2019s coordinates', requests === 4
     && /latitude=27\.98/.test(await page.evaluate(() => window.__summit.store.get().weatherSeries.meta?.url ?? '')));
   check('the top-bar Sample data chip stays: plan, team and clock are still sample', await page.locator('#sample-chip').isVisible() && /still sample/i.test(src));

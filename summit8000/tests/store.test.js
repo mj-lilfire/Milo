@@ -93,7 +93,7 @@ test('routePatch keeps the user threshold and restores a route\'s log, fixes, cl
   assert.equal(st.restoredSession, false);
   // The user works on Everest: own limit, a log entry, a later clock, a loaded forecast.
   const liveSeries = { id: 'live' };
-  st = { ...st, thresholdKmh: 35, now: '2027-05-20T02:05:00.000Z', scenario: { ...st.scenario, log: ['s1', 'mine'] }, weatherSeries: liveSeries, sampleData: true };
+  st = { ...st, thresholdKmh: 35, thresholdIsSample: false, now: '2027-05-20T02:05:00.000Z', scenario: { ...st.scenario, log: ['s1', 'mine'] }, weatherSeries: liveSeries, sampleData: true };
   assert.deepEqual(routeSessionOf(st).scenario.log, ['s1', 'mine']);
 
   st = open(st, k2);

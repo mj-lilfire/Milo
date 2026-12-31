@@ -67,8 +67,8 @@ test('where the line stops or breaks is said in words, from the data', () => {
   const texts = (id) => F.followParts(of(id).placement).map((p) => p.endText);
   assert.deepEqual(texts('everest-south-col'), ['The mapped line ends at the summit.']);
   assert.match(texts('k2-abruzzi')[0], /^The mapped line ends 80 m \w+ Camp 1\. Nothing is mapped above that\.$/);
-  assert.match(texts('lhotse-west-face')[0], /^The mapped line ends at Camp 3\. Nothing is mapped above that\.$/);
-  assert.match(texts('annapurna-north-face')[0], /ends 1,080 m beyond Camp 2/);
+  assert.match(texts('lhotse-west-face')[0], /^The mapped line ends 580 m beyond Camp 3\. Nothing is mapped above that\.$/);
+  assert.match(texts('annapurna-north-face')[0], /ends 650 m beyond Camp 2/);
   const [first, second] = texts('everest-north-col');
   assert.match(first, /breaks here.*120 m away, and nothing is drawn or flown between them/);
   assert.equal(second, 'The mapped line ends at the summit.');
@@ -86,7 +86,7 @@ test('camps are named as passed only near the line, with how their position stan
     assert.equal(p.status, F.STATUS_WORDS[w.mark]);
   }
   const k2 = F.followParts(of('k2-abruzzi').placement)[0].passes.map((p) => p.name);
-  assert.deepEqual(k2, ['Camp 1'], 'camps above the end of the line are not passed');
+  assert.deepEqual(k2, ['Base Camp', 'Camp 1'], 'camps above the end of the line are not passed');
   assert.match(F.followParts(of('manaslu-ne-face').placement)[0].passes.find((p) => p.name === 'Camp 2').status, /derived/);
   const passes = F.followParts(of('everest-south-col').placement)[0].passes, c2 = passes.find((p) => p.name === 'Camp 2');
   assert.equal(F.passingAt(passes, c2.sKm)?.name, 'Camp 2');
@@ -250,15 +250,15 @@ test('all 15 routes: a picture with the route says how far the mapped line goes,
     'everest-north-col': ['Route line has a gap near Interim Camp: two mapped pieces, 120 m apart, are not joined.'],
     'k2-abruzzi': ['Mapped route ends 80 m beyond Camp 1. Upper route not shown.'],
     'kangchenjunga-sw-face': none,
-    'lhotse-west-face': [start, 'Mapped route to Camp 3 only. Upper route not shown.'],
+    'lhotse-west-face': [start, 'Mapped route ends 580 m beyond Camp 3. Upper route not shown.'],
     'makalu-nw-ridge': none, 'cho-oyu-nw-ridge': none, 'dhaulagiri-ne-ridge': none,
     'manaslu-ne-face': [],
     'nanga-parbat-kinshofer': none,
-    'annapurna-north-face': ['Mapped route ends 1,080 m beyond Camp 2. Upper route not shown.'],
+    'annapurna-north-face': ['Mapped route ends 650 m beyond Camp 2. Upper route not shown.'],
     'gasherbrum-i-japanese-couloir': ['Mapped route ends 200 m beyond Camp 1. Upper route not shown.'],
-    'broad-peak-west-face': ['Route line starts 210 m from Base Camp.', 'Mapped route ends 80 m short of Col between the Central and Main summits. Upper route not shown.'],
+    'broad-peak-west-face': ['Route line starts 210 m from Base Camp.', 'Mapped route ends 420 m beyond Camp 4 / summit camp. Upper route not shown.', 'Sources disagree on which top is the main summit: two points 405 m apart.'],
     'gasherbrum-ii-sw-ridge': ['Mapped route ends 200 m beyond Camp 1. Upper route not shown.'],
-    'shishapangma-north': none,
+    'shishapangma-north': [...none, 'Sources disagree on where the main summit is: three points up to 381 m apart.'],
   });
   for (const { id, peak, route, terrain, placement } of all) {
     // The same, worked out again from the stored line: whether it reaches the summit, in how many pieces.

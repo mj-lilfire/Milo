@@ -34,29 +34,33 @@
    "text": "8,126 METRES",
    "start": 2.6,
    "end": 7.0,
-   "y": "auto"
+   "y": 0.408,
+   "x": 0.831,
+   "align": "left",
+   "size": 21,
+   "shade": "letters"
   },
   {
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
-   "text": "Dashed: approximate, not mapped. Least certain in the gullies and near the summit. Not for navigation.",
-   "y": 0.0871,
+   "text": "Dashed: approximate, not mapped. In the gullies and near the summit\nthe real way may be some 450 m to one side. Not for navigation.",
+   "y": 0.9003,
    "size": 22,
    "with_line": true,
-   "x": 0.5
+   "x": 0.3923
   },
   {
    "kind": "faint",
    "start": 14.5,
    "end": 32.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.9288,
+   "y": 0.8425,
    "x": 0.5
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nDashed route: our approximation, not mapped. Summit and Base Camp positions: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
    "start": 32.949999999999996,
    "end": 36.6
   }

@@ -46,7 +46,7 @@
       "altM": {
         "min": 6000,
         "max": 6400,
-        "typical": 6220
+        "typical": 6400
       },
       "positionVerified": false,
       "positionStatus": "not-found"
@@ -60,7 +60,7 @@
       "altM": {
         "min": 6800,
         "max": 7200,
-        "typical": 6850
+        "typical": 6800
       },
       "positionVerified": false,
       "positionStatus": "not-found"
@@ -74,7 +74,7 @@
       "altM": {
         "min": 7200,
         "max": 7600,
-        "typical": 7350
+        "typical": 7400
       },
       "positionVerified": false,
       "positionStatus": "not-found"
@@ -109,7 +109,8 @@
         "attribution": "© OpenStreetMap contributors (ODbL)",
         "note": "Main summit peak node. The grid maximum (8564 m per terrain meta) lies about 30 m from this node; the 30 m DEM smooths the summit, hence the shortfall against 8586 m. osmTags is a subset of the tags on the object.",
         "uncertaintyM": 60
-      }
+      },
+      "positionCaveat": "OpenStreetMap and Wikipedia’s list of highest mountains agree within 35 m. Other figures differ: Wikipedia’s article 98 m away, a table in the same Wikipedia article 71 m away."
     }
   ],
   "sections": [
@@ -275,7 +276,9 @@
     "access: the Sikkim (India) side has been closed to climbing since 2000; in June 2025 a Sikkim politician called for the ban to cover the Nepal routes as well (reported as unlikely to succeed).",
     "fixed-rope-reliability: rope to the summit is often late or incomplete. In 2022 new rope reached only 8,400 m with old rope above; in 2024 it stopped at 7,500-7,700 m until a June push; in May 2026 fixing halted at 8,200 m in wind.",
     "totals (Himalayan Database Online, data through the Spring-Summer 2026 update, main peak, all routes): 204 expeditions, 136 successful; 741 ascents (449 member, 292 hired); 54 deaths (37 member, 17 hired). The earlier research-notes figure of 682 summits came from a third-party mirror and does not match.",
-    "utcOffsetMinutes: standard civil time for the country of the route's base camp"
+    "utcOffsetMinutes: standard civil time for the country of the route's base camp",
+    "camp-heights-2026-12-30: typical heights now come from the guide (https://explorersweb.com/kangchenjunga-a-climbers-guide/): Camp 2 6,400 m (was 6,220), Camp 3 6,800 m (was 6,850), Camp 4 7,400 m (was 7,350). The earlier figures and the lower ends of Base Camp (5,200 m), Camp 2 (6,000 m) and Camp 4 (7,200 m) and the upper end of Camp 1 (6,240 m) rest only on Himalayan Database expedition records. Ranges are unchanged.",
+    "summit-marker: The marker stands at the summit mapped in OpenStreetMap (node/4462458037). Everything was read on 30 December 2026. OpenStreetMap: node/4462458037, 27.7030109, 88.1474775. Wikipedia’s article: 27°42′09″N 88°08′48″E, 98 m from OpenStreetMap’s point. Wikipedia’s list of highest mountains: 27°42′12″N 88°08′51″E, 35 m from OpenStreetMap’s point and 123 m from the article’s. The list says that its coordinates were set by comparing topographical maps with satellite images and SRTM terrain maps. A table in the same Wikipedia article: 27°42′10.8″N 88°08′53.52″E, 71 m from OpenStreetMap’s point and 161 m from the article’s. OpenStreetMap and the list are within 60 m and the terrain does not speak against them, so the position is marked verified; they may not be independent, and neither is a survey. In the terrain file the page loads (kangchenjunga.json) the ground reads 8,552 m at OpenStreetMap’s point and 8,483 m at Wikipedia’s; the highest ground within 1 km reads 8,560 m, 10 m from the first and 91 m from the second. A terrain model’s highest point is evidence, not proof. The lat and lon of this peak are the centre of its terrain tile, 98 m from the marker, and say nothing about the summit."
   ],
   "verification": {
     "date": "2026-12-29",

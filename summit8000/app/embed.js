@@ -102,6 +102,10 @@ export function createApplyShared({ dataset, selectRoute }) {
   };
 }
 
+// A summit the sources disagree on says so in its name: the host's label shows nothing else.
+const hostName = (w) => (w.disputeShort ? `${w.name.replace(/\s*\(.*\)\s*$/, '')} (${w.disputeShort})` : w.name);
+const needsNoCheck = (w) => w.positionVerified || (w.kind === 'summit' && w.sourcing === 'sourced');
+
 /**
  * `route` message for the selected route, in local kilometres. Only what is on the page's own
  * terrain is sent (core/routes.js routePlacement):
@@ -118,16 +122,17 @@ export function createApplyShared({ dataset, selectRoute }) {
  *     off the ground, and those whose position nobody could source ("position has no source"), even
  *     where the page itself draws them as a dashed ring.
  * terrain (optional) gives the mapped line its heights and decides what is placed. Without a
- * placement checked against terrain only verified waypoints and the mapped line are sent, and
+ * placement checked against terrain only verified waypoints, the cited summit (which is placed on
+ * any terrain) and the mapped line are sent, and
  * placementChecked is false.
  */
 export function routeScene(route, peak, { placement = null, terrain = null } = {}) {
   if (!route || !peak) return { routeId: null, polyline: [], waypoints: [] };
   const pl = placement ?? routePlacement(route, peak, terrain);
   const checked = pl.checked === true;
-  const lowest = Math.min(...pl.waypoints.map((w) => w.altMinM));
+  const lowest = Math.min(...pl.waypoints.map((w) => w.altMinM).filter(isNum));
   const ground = (p) => { const g = terrain ? terrain.elevationAt(p.x, p.y) : NaN; return isNum(g) ? g : (isNum(p.altM) ? p.altM : lowest); };
-  const sent = pl.waypoints.filter((w) => (checked ? w.placed && w.sourcing !== 'unverified' : w.positionVerified));
+  const sent = pl.waypoints.filter((w) => (checked ? w.placed && w.sourcing !== 'unverified' : needsNoCheck(w)));
   const lines = pl.lines.filter((l) => checked || l.kind === 'mapped')
     .map((l) => ({ kind: l.kind, points: l.points.map((p) => [round(p.x, 4), round(p.y, 4), Math.round(ground(p))]) }));
   // Longest by distance, not by point count.
@@ -138,7 +143,7 @@ export function routeScene(route, peak, { placement = null, terrain = null } = {
     routeId: route.id, peakId: peak.id, name: route.name,
     polyline: mapped ? mapped.points : [],
     waypoints: sent.map((p) => ({
-      id: p.id, name: p.name, kind: p.kind, positionKm: [round(p.x, 4), round(p.y, 4)], altM: Math.round(p.altM),
+      id: p.id, name: hostName(p), kind: p.kind, positionKm: [round(p.x, 4), round(p.y, 4)], altM: Math.round(p.altM),
       position: p.positionVerified ? 'verified' : p.sourcing === 'derived' ? 'derived' : 'unverified',
       placed: true, positionVerified: p.positionVerified, placement: p.sourcing,
     })),
@@ -149,7 +154,7 @@ export function routeScene(route, peak, { placement = null, terrain = null } = {
     ...(pl.usesOsm ? { attribution: `${OSM_CREDIT} (ODbL)` } : {}),
     placementChecked: checked,
     notPlaced: notSent.map((w) => ({
-      id: w.id, name: w.name, kind: w.kind, altM: Math.round(w.altM),
+      id: w.id, name: hostName(w), kind: w.kind, altM: isNum(w.altM) ? Math.round(w.altM) : null, // null: no height given
       reason: [w.sourcing === 'unverified' && 'position has no source',
         !w.placed ? w.reason : w.sourcing !== 'unverified' && 'not sent: this page could not check its position against the terrain'].filter(Boolean).join('; ').slice(0, 300),
     })),
@@ -167,7 +172,7 @@ export function markersScene(team, { now, selectedMemberId = null } = {}) {
   for (const m of team ?? []) {
     if (!m.position || !isNum(m.position.xKm) || !isNum(m.position.yKm) || !isNum(m.position.altM)) continue;
     markers.push({
-      id: m.id, label: String(m.name ?? m.id).slice(0, 64),
+      id: m.id, label: String(m.label ?? m.name ?? m.id).slice(0, 64),
       positionKm: [round(m.position.xKm, 4), round(m.position.yKm, 4)], altM: Math.round(m.position.altM),
       estimated: m.position.estimated === true || m.position.restsOnUnverified === true,
       sample: m.sample === true, // the scripted sample team; false for imported fixes
@@ -178,8 +183,9 @@ export function markersScene(team, { now, selectedMemberId = null } = {}) {
   }
   // Members with no marker because their sample position rested on a waypoint that is not
   // placed on the terrain, or because the fix lies on a stretch with no placed line.
-  const notShown = (team ?? []).filter((m) => m.sampleWithheld && !m.position).map((m) => ({
-    id: m.id, label: String(m.name ?? m.id).slice(0, 64), reason: String(m.sampleWithheld.text).slice(0, 300),
+  const notShown = (team ?? []).filter((m) => (m.sampleWithheld && !m.position) || (m.position && !isNum(m.position.altM))).map((m) => ({
+    id: m.id, label: String(m.name ?? m.id).slice(0, 64), // A marker needs a height, and none is made up for it.
+    reason: m.sampleWithheld && !m.position ? String(m.sampleWithheld.text).slice(0, 300) : 'No height from tracker, so the position is not shown here.',
   })).slice(0, LIMITS.markers);
   return { time: typeof now === 'string' ? now : new Date(now).toISOString(), markers, ...(notShown.length ? { notShown } : {}) };
 }
@@ -520,7 +526,7 @@ export function createEmbeddedView(container, { terrain = null, route = null, pe
     if (!route || !peak) return [];
     const sp = store.get().scenePlacement;
     const pl = sp && sp.routeId === route.id ? sp : routePlacement(route, peak, terrain);
-    return pl.checked ? pl.placed : pl.waypoints.filter((w) => w.positionVerified);
+    return pl.checked ? pl.placed : pl.waypoints.filter(needsNoCheck);
   };
   const pickListeners = new Set();
   let standing = null; // the camera value last set by "stand here", while the store still holds it

@@ -20,8 +20,7 @@
   "draw_seconds": 6.5,
   "end": 32.9,
   "camps": [
-   "c1",
-   "g-la"
+   "c1"
   ],
   "approximate": true,
   "hidden": {
@@ -38,17 +37,20 @@
    "text": "8,080 METRES",
    "start": 2.6,
    "end": 7.0,
-   "y": "auto"
+   "y": 0.408,
+   "x": 0.831,
+   "align": "left",
+   "size": 21
   },
   {
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
-   "text": "Dashed: approximate, not mapped. Least certain above the glacier. Not for navigation.",
-   "y": 0.7777,
+   "text": "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Least certain above the glacier. Not for navigation.",
+   "y": 0.1087,
    "size": 22,
    "with_line": true,
-   "x": 0.6069
+   "x": 0.5
   },
   {
    "kind": "faint",

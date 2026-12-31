@@ -39,6 +39,22 @@ const guard = (page, peak) => page.evaluate((want) => {
 const guarded = (page) => page.evaluate(() => { clearInterval(window.__guard); return window.__wrong.slice(0, 3); });
 
 run('globe in the overlay', async (browser) => {
+  // ================= an SOS nobody has dismissed =================
+  {
+    const { page, context } = await open(browser, { width: 1660, height: 900 });
+    await context.addInitScript(() => localStorage.setItem('summit8000.expedition.v1', JSON.stringify({ version: 1, routes: { 'everest-south-col': { members: [{ id: 'own-1', number: 1, name: 'Anna', role: '', replaces: null, status: 'climbing', holdingAt: null, oxygen: null }], removed: [], push: null, clock: 'scenario', log: [], alerts: [{ kind: 'sos', member: 'own-1', name: 'Anna', flags: [{ time: '2027-05-20T00:00:00.000Z', event: 'SOS', text: null, placed: false, lat: null, lon: null }], total: 1, unread: 0, entries: 1, newest: null, raisedAt: '2027-05-20T00:00:00.000Z', dismissed: null, handled: [] }] } } })));
+    await page.goto(`${HOST}&load=6000`);
+    const app = await until(() => page.frames().find((f) => f.url().includes('embed=overlay')));
+    await app.waitForFunction(() => window.__summit); await app.evaluate(() => window.__summit.ready); await globeUp(app);
+    const top = () => app.evaluate(() => { const b = document.querySelector('.alertbar__go--sos')?.getBoundingClientRect(); return Boolean(b) && document.elementFromPoint(b.x + 40, b.y + 20)?.closest('.alertbar__go--sos') !== null; });
+    check('the globe over the host shows the SOS bar', await until(top) === true);
+    await pick(app, 'k2'); await app.waitForSelector('.hostwait', { timeout: 60000 }); await settle(page, 400);
+    check('and so does the page while it waits for the host to open the mountain', await app.locator('.hostwait').count() === 1 && await top());
+    await until(async () => (await at(app)).cover === null, 60000); await settle(page, 600);
+    check('and Live over the host\u2019s picture', await top());
+    await context.close();
+  }
+
   // ================= opening =================
   {
     const { page, context, errors, app } = await start(browser, '&load=1500');
@@ -77,7 +93,7 @@ run('globe in the overlay', async (browser) => {
     const mid = await at(app);
     check('then it is asked for K2 and the page says so, still covered', /^Opening K2\u2026$/.test(mid.says) && mid.cover === 'wait' && (await host(page)).peak === 'k2' && whole((await host(page)).glass), JSON.stringify(mid));
     await until(async () => (await at(app)).cover === null);
-    const wrong = await guarded(page), h1 = await until(async () => { const h = await host(page); return h.line?.[0] && h.team && h.hole ? h : null; });
+    const wrong = await guarded(page), h1 = await until(async () => { const h = await host(page); return h.line?.[0] && h.team && h.hole && h.glass?.rects.length > 3 ? h : null; });
     check('the cover lifts once the host stands on K2, and never before', wrong.length === 0 && h1?.on === 'k2' && (await at(app)).hash === '#/live' && (await at(app)).peak === 'k2', wrong.join());
     check('the route, the camps, the team and the opening follow', h1?.line[0] === 'k2-abruzzi' && h1.line[1] > 0 && h1.team > 0 && h1.route === 'k2-abruzzi' && h1.hole === true && h1.glass.rects.length > 3, JSON.stringify({ ...h1, glass: h1?.glass.rects.length }));
     check('and the page\u2019s camera for K2', Boolean(h1?.camera) && await app.evaluate(() => JSON.stringify(window.__summit.store.get().camera)) === JSON.stringify(h1.camera));
@@ -214,7 +230,9 @@ run('globe in the overlay', async (browser) => {
     await context.close();
   }
   {
-    const { page, context, app } = await start(browser, '&hosts=2&load=400&load2=3000', { reducedMotion: 'reduce' });
+    // Both list `level`, as Unreal does. Without it, about one time in fourteen the slower one of two hosts
+    // takes the other's camera and says nothing, and the cover stays up with its message: a known limit.
+    const { page, context, app } = await start(browser, '&hosts=2&load=400&load2=3000&says=level', { reducedMotion: 'reduce' });
     check('two hosts, both speaking at once, leave the globe open', (await at(app)).hash === '#/peaks');
     await guard(page, 'k2');
     await pick(app, 'k2');

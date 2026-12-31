@@ -101,7 +101,7 @@ run('embedded layouts', async (browser) => {
 
     // ---- scene data from one page only ----
     check('panels: the route reaches the host with its polyline and waypoints',
-      m0 && m0.route.routeId === 'everest-south-col' && m0.route.peakId === 'everest' && m0.route.waypoints.length === 9 && m0.route.waypoints.at(-1).kind === 'summit' && m0.route.waypoints.every((w) => w.placed === true && w.placement === 'sourced' && w.positionVerified === (w.id !== 'bc'))
+      m0 && m0.route.routeId === 'everest-south-col' && m0.route.peakId === 'everest' && m0.route.waypoints.length === 9 && m0.route.waypoints.at(-1).kind === 'summit' && m0.route.waypoints.every((w) => w.placed === true && w.placement === 'sourced' && w.positionVerified === !['bc', 'summit'].includes(w.id))
         && m0.route.linePlaced === true && m0.route.polyline.length > 500 && m0.route.basis === 'Mapped route line, \u00a9 OpenStreetMap contributors (ODbL)', `${m0?.route?.polyline?.length} points`);
     check('panels: the five team markers reach the host with a clock time', m0 && m0.markers.markers.length === 5 && /^2027-05-/.test(m0.markers.time) && m0.markers.markers.every((k) => typeof k.estimated === 'boolean' && k.sample === true), JSON.stringify(m0?.markers?.markers?.[0]));
     check('panels: shared state reaches the host (peak, route, clock, layers, camera, sun)',
@@ -176,7 +176,7 @@ run('embedded layouts', async (browser) => {
     // Each peak shown is on a finer file: one grid and one fill mask, fetched once each, by the scene page alone.
     const files = binsOf().map((b) => b.url.replace(/^.*\/terrain\//, '')).sort();
     check('panels: only the scene page loads terrain, the two peaks\u2019 grids and fill masks once each, and nothing more for the layer', binsOf().every((b) => b.from === 'left') && JSON.stringify(files) === JSON.stringify(['hma/everest.bin', 'hma/everest.fill.bin', 'hma/k2.bin', 'hma/k2.fill.bin']), files.join(','));
-    check('panels: K2\u2019s sections that were not checked are named in the band, and the host gets the same counts', m3.hazardCells.counts === '6,3,2,1' && await until(async () => /Not checked: 3 of 6 sections\. Estimated line: 2\. Straight line between camps: 1\. This does not mean there is no hazard\./.test(await panels.bottom.locator('.live__hazard-note').innerText())), m3.hazardCells.counts);
+    check('panels: K2\u2019s sections that were not checked are named in the band, and the host gets the same counts', m3.hazardCells.counts === '6,2,2,1' && await until(async () => /Not checked: 2 of 6 sections\. Estimated line: 2\. Straight line between camps: 1\. This does not mean there is no hazard\./.test(await panels.bottom.locator('.live__hazard-note').innerText())), m3.hazardCells.counts);
     check('panels: the band says how many cells the scene page sent, with no word of failure', await until(async () => / cells sent to the 3D host/.test(await panels.bottom.locator('.live__hazard-note').innerText())) && !/could not be shown|not shown yet/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
     check('panels: the band says what the layer is and what it cannot see', /from slope shape only\. Not an avalanche forecast\. Colour: type of ground\. Outline: how serious, not how likely\. Outline: solid most serious/.test(await panels.bottom.locator('.live__hazard-note').innerText()) && /cannot see/.test(await panels.bottom.locator('.live__hazard-note').innerText()));
     await panels.bottom.locator('.live__layers').getByRole('button', { name: 'Hazards' }).click();
@@ -381,6 +381,25 @@ run('embedded layouts', async (browser) => {
     check('the panel-style menu offers Clear when the host blurs', await app.locator('[data-reader="clear"]').isVisible());
     await app.press('#reader-btn', 'Escape');
     await fits('menu closed again', (r) => r.rects === wide.rects);
+    // The alert bar: an SOS, and somebody the host is not sent because the tracker gives no height.
+    const before = await st(app, () => { const s = window.__summit.store.get(); window.__was = s.scenario; return s.scenario.team.length; });
+    await app.evaluate(async () => {
+      const O = await import('/summit8000/app/own-team.js'), L = await import('/summit8000/app/views/live-logic.js'), store = window.__summit.store, s = store.get(), c4 = s.route.waypoints.find((w) => w.id === 'c4'), t = new Date(Date.parse(s.now) - 60000).toISOString();
+      const own = O.checkOwn({ removed: [], push: null, log: [], members: [{ id: 'own-1', number: 9, name: 'Anna', role: '', replaces: null, status: 'climbing', holdingAt: null, oxygen: null }], alerts: [{ kind: 'sos', member: 'own-1', name: 'Anna', flags: [{ time: t, event: 'SOS', text: null, placed: false, lat: null, lon: null }], total: 1, unread: 0, entries: 2, newest: null, raisedAt: t, dismissed: null, handled: [] }] }, s.route);
+      store.set({ scenario: L.withImportedFixes(O.withOwn(s.scenario, own, s.route), 'own-1', [{ time: t, lat: c4.lat, lon: c4.lon, elevM: null }]) });
+    });
+    check('alert bar: the SOS, and who is not drawn and why, said by the page', await until(() => app.evaluate(() => /Anna Emergency flag.*1 person not drawn: tracker gives no height\. Anna/s.test(document.getElementById('alertbar').innerText.replace(/\s+/g, ' ')))), await app.locator('#alertbar').innerText().catch(() => ''));
+    check('alert bar: the host has everybody but the one with no height', await until(async () => { const q = await page.evaluate(() => window.__mockHost.model.markers); return q.markers.length === before && q.notShown?.[0]?.label === 'Anna'; }));
+    for (const reader of ['clear', 'tinted', 'solid']) {
+      await app.click('#reader-btn'); await app.locator(`[data-reader="${reader}"]`).click(); await app.press('#reader-btn', 'Escape');
+      const r = await fits(`alert bar, ${reader}`, (q) => q.shells === 7);
+      check(`alert bar, ${reader}: it is one of the rectangles, for the host to blur and leave the clicks to`, await page.evaluate((b) => window.__mockHost.model.glassRects.rects.some((q) => q.blur && Math.abs(q.x - b.x) < 1.5 && Math.abs(q.y - b.y) < 1.5 && Math.abs(q.width - b.w) < 1.5), await st(app, () => { const b = document.getElementById('alertbar').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width }; })), `${r.rects}`);
+    }
+    await app.click('#reader-btn'); await app.locator('[data-reader="clear"]').click(); await app.press('#reader-btn', 'Escape');
+    await page.screenshot({ path: path.join(FINAL, 'mock-host-alert.png') });
+    await app.evaluate(() => { window.__summit.store.set({ scenario: window.__was }); localStorage.removeItem('summit8000.expedition.v1'); });
+    await until(() => app.locator('#alertbar').isHidden());
+    await fits('the bar gone again', (r) => r.rects === wide.rects);
     await app.click('.live__bandtoggle');
     await fits('wind panel opened');
     await app.click('.live__bandtoggle');

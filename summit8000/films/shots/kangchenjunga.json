@@ -15,19 +15,19 @@
  "test_still_seconds": 26,
  "cloud": "Towering cumulus to the south and east, lit cream on one side and slate on the other; a bank of cloud filling the Yalung valley below 5,000 m. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
  "light": "Heavy pre-monsoon light: a warm shaft of afternoon sun from the west on the southwest face, with the Great Shelf shining and the rest dimmed.",
- "sun_stands_for": "2025-05-16T16:50 local time, moving on to 17:20 by the end",
+ "sun_stands_for": "2025-05-16T17:05 local time, moving on to 17:35 by the end",
  "least_lead": -0.03,
  "why_least_lead": "Kangchenjunga's west, central and south summits stand within 100 m of the main one; all are Kangchenjunga",
  "sun": [
   {
    "t": 0,
-   "azimuth": 281.15,
-   "height": 21.42
+   "azimuth": 282.65,
+   "height": 18.17
   },
   {
    "t": 36,
-   "azimuth": 284.16,
-   "height": 14.94
+   "azimuth": 285.71,
+   "height": 11.73
   }
  ],
  "cloud_layers": [
@@ -38,9 +38,10 @@
    "inner": 7,
    "outer": 30,
    "base": 5200,
-   "top": 8500,
+   "top": 9100,
    "amount": 0.8,
-   "density": 1
+   "density": 1,
+   "top_9x16": 9900
   },
   {
    "name": "front",
@@ -67,7 +68,7 @@
   {
    "t": 0,
    "km": 17.8,
-   "alt": 9100,
+   "alt": 8200,
    "hfov": {
     "16x9": 16,
     "9x16": 9.4
@@ -86,7 +87,7 @@
   {
    "t": 8.5,
    "km": 17.8,
-   "alt": 9150,
+   "alt": 8250,
    "hfov": {
     "16x9": 16,
     "9x16": 9.4

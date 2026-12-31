@@ -31,7 +31,12 @@
    "c1": 7020,
    "c3": 8300
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "steady": true,
+  "side": {
+   "c3": 1,
+   "c1": "above"
+  }
  },
  "captions": [
   {
@@ -45,11 +50,11 @@
    "kind": "note",
    "start": 14.5,
    "end": 34.699999999999996,
-   "text": "A 118 m gap in the map\nis left open.\nNot for navigation.",
-   "y": 0.465,
+   "text": "Solid: from OpenStreetMap.\nA 118 m gap is left open.\nNot for navigation.",
+   "y": 0.2694,
    "size": 28,
    "with_line": true,
-   "x": 0.7336
+   "x": 0.5
   },
   {
    "kind": "faint",

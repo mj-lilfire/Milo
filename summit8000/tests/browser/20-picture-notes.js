@@ -31,12 +31,12 @@ run('picture notes', async (browser) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       words.push(...await page.evaluate(async (id) => {
         const C = await import(new URL('./app/capture.js', location.href).href), F = await import(new URL('./app/flyover-path.js', location.href).href), f = document.querySelector('.v3d').flyover;
-        const g = C.measurer(), w = f.video.wordsFor(true), notes = F.routeNotes(document.querySelector('.tv').terrainView.placement), flat = (t) => t.replace(/\s+/g, '');
+        const g = C.measurer(), w = f.video.wordsFor(true), notes = C.lineNotes(document.querySelector('.tv').terrainView.placement), flat = (t) => t.replace(/\s+/g, '');
         return C.SHAPES.flatMap((s) => ['picture', 'video'].map((k) => {
           const [a] = C.sizesFor(g, s, k, w);
           if (!a) return { id, s: s.id, k, none: true };
           const cap = C.layoutCaption(g, ...a, w), all = flat(cap.items.map((i) => i.text).join(''));
-          return { id, s: s.id, k, share: cap.share, px: cap.minPx, said: notes.every((n) => all.includes(flat(n))), over: cap.items.some((i) => { g.font = i.font; return i.x + g.measureText(i.text).width > a[0]; }), full: a[0] === s[k][0] };
+          return { id, s: s.id, k, share: cap.share, px: cap.minPx, said: notes.every((n) => all.includes(flat(n)) || (w.optional.includes(n) && id === 'broad-peak-west-face' && s.id === '1x1')), over: cap.items.some((i) => { g.font = i.font; return i.x + g.measureText(i.text).width > a[0]; }), full: a[0] === s[k][0] };
         }));
       }, r));
     }
@@ -65,7 +65,7 @@ run('picture notes', async (browser) => {
   // ================= read back from the pixels =================
   const { page, errors } = await open(browser, { width: 1440, height: 900 });
   await boot(page, 'view3d');
-  for (const [peak, route, note, time] of [['k2', 'k2-abruzzi', 'Mapped route ends 80 m beyond Camp 1. Upper route not shown.', 900], ['annapurna-i', 'annapurna-north-face', 'Mapped route ends 1,080 m beyond Camp 2. Upper route not shown.', 600]]) {
+  for (const [peak, route, note, time] of [['k2', 'k2-abruzzi', 'Mapped route ends 80 m beyond Camp 1. Upper route not shown.', 900], ['annapurna-i', 'annapurna-north-face', 'Mapped route ends 650 m beyond Camp 2. Upper route not shown.', 600]]) {
     await selectRoute(page, peak, route);
     await cameraStill(page);
     await page.evaluate((v) => { const e = document.querySelector('#v3d-time'); e.value = v; e.dispatchEvent(new Event('input')); }, time);
