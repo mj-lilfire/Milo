@@ -24,24 +24,41 @@ def check(c0,p,T,summit,sec,W):
 # the part of a letter that tells it from another one: left, top, right, bottom as shares of its box, and how much of that part may be hidden. L without its foot is an I, E an F, R a P, G a C, U two bars
 TELLS = {"L": (.34, .78, 1, 1, .3), "E": (.34, .78, 1, 1, .3), "R": (.5, .6, 1, 1, .45), "Q": (.5, .72, 1, 1, .4), "G": (.5, .48, 1, 1, .45), "U": (.22, .8, .78, 1, .5), "B": (.2, .55, 1, 1, .5), "D": (.2, .78, 1, 1, .6), "J": (0, .7, .7, 1, .4)}
 
+def letters(k, masks, W, H):
+    """for each letter of title k: (letter with its place in the word, [is it misread in each mask]). A mask is a W x H picture of the hidden pixels. Misread = its telling part is hidden, or more than half of it"""
+    st = o.TITLE[k.get("style") or o.LETTERING]; tr = k.get("tracking", st["tr"]); f = o.font(400, file=st["file"]); w = [f.getlength(q) for q in k["text"]]; tot = sum(w) + tr * 400 * (len(w) - 1); s = k["width"] * W / tot; F = o.font(400 * s, file=st["file"]); x = k.get("x", .5) * W - k["width"] * W / 2; out = []
+    for n, (c, a) in enumerate(zip(k["text"], w)):
+        im = Image.new("L", (W, H)); ImageDraw.Draw(im).text((x, k["foot"] * H), c, font=F, fill=255, anchor="ls"); x += (a + tr * 400) * s; yy, xx = np.nonzero(np.asarray(im) > 127)
+        if not len(yy): continue
+        z = np.zeros(len(yy), bool)
+        if c in TELLS: q = TELLS[c]; x0, y0, dx, dy = xx.min(), yy.min(), np.ptp(xx) + 1, np.ptp(yy) + 1; z = (xx >= x0 + q[0] * dx) & (xx <= x0 + q[2] * dx) & (yy >= y0 + q[1] * dy) & (yy <= y0 + q[3] * dy)
+        out.append((f"{c}{n + 1}", [bool(h[yy, xx].mean() > .5 or (z.any() and h[yy[z], xx[z]].mean() > TELLS[c][4])) for h in masks]))
+    return out
+
 def misread(k, hidden, W, H):
     """letters of title k that the hidden pixels (a W x H picture of True and False) turn into another letter, or hide more than half: [letter with its place in the word]"""
-    st = o.TITLE[k.get("style") or o.LETTERING]; tr = k.get("tracking", st["tr"]); f = o.font(400, file=st["file"]); w = [f.getlength(q) for q in k["text"]]; tot = sum(w) + tr * 400 * (len(w) - 1); s = k["width"] * W / tot; F = o.font(400 * s, file=st["file"]); x = k.get("x", .5) * W - k["width"] * W / 2; bad = []
-    for n, (c, a) in enumerate(zip(k["text"], w)):
-        im = Image.new("L", (W, H)); ImageDraw.Draw(im).text((x, k["foot"] * H), c, font=F, fill=255, anchor="ls"); m = np.asarray(im) > 127; x += (a + tr * 400) * s; yy, xx = np.nonzero(m)
-        if not len(yy): continue
-        if hidden[yy, xx].mean() > .5: bad.append(f"{c}{n + 1}"); continue
-        if c in TELLS: q = TELLS[c]; x0, y0, dx, dy = xx.min(), yy.min(), np.ptp(xx) + 1, np.ptp(yy) + 1; z = (xx >= x0 + q[0] * dx) & (xx <= x0 + q[2] * dx) & (yy >= y0 + q[1] * dy) & (yy <= y0 + q[3] * dy); (bad.append(f"{c}{n + 1}") if z.any() and hidden[yy[z], xx[z]].mean() > q[4] else None)
-    return bad
+    return [n for n, b in letters(k, [hidden], W, H) if b[0]]
 
-def film_misread(n, W={"16x9": 640, "9x16": 360}):
-    """letters of a film's title that read as another letter at some moment while it stands clear"""
+def ground(c0, T, times, w, h):
+    """what the ground covers of the picture at these seconds: [w x h picture of True and False]"""
+    out = []
+    for t in times:
+        c = o.Camera(c0["frames"][int(t * 24)], c0.get("space", "local"), w, h); az, far = first(c, T); x, y = np.meshgrid(np.arange(w) + .5, np.arange(h) + .5); v = c.fw + ((x - w / 2) / c.f)[..., None] * c.rt + ((h / 2 - y) / c.f)[..., None] * c.up; a = (np.arctan2(v[..., 1], v[..., 0]) - az[0] + math.pi) % (2 * math.pi) - math.pi
+        out.append(far[np.clip(np.round(a / (az[1] - az[0])).astype(int), 0, len(az) - 1), -1] > np.arctan2(v[..., 2], np.hypot(v[..., 0], v[..., 1])))
+    return out
+
+def clear_times(k):
+    """seconds at which the title stands fully drawn, every half second up to the start of its fade; the last three are its last clear second"""
+    end = k["end"] - 1.3; return [end - q for q in np.arange(0, end - k["start"] - k["reveal"] + .01, .5)][::-1]
+
+def wrong(k, masks, W, H):
+    """letters misread for more than half of the time the title stands, or in its last clear second. In a moving picture a letter may be covered for a moment"""
+    return [n for n, b in letters(k, masks, W, H) if np.mean(b) > .5 or np.mean(b[-3:]) > .5 or b[-1]]
+
+def film_misread(n, W={"16x9": 640, "9x16": 360}, shapes=("16x9", "9x16")):
+    """{shape: letters of a film's title that read wrongly, see wrong()}"""
     s = json.load(open(os.path.join(o.HERE, "shots", n + ".json"), encoding="utf-8")); T = Wide(s["peak"]); out = {}
-    for sh in ("16x9", "9x16"):
-        c0, _ = m.build(s, sh); p = json.load(open(os.path.join(o.HERE, "shots", f"{n}-{sh}-plan.json"), encoding="utf-8")); w, h = W[sh], round(W[sh] * c0["height"] / c0["width"]); B = []
-        for t in np.linspace(p["title"]["start"] + 1.5, p["title"]["end"] - 1, 4):
-            c = o.Camera(c0["frames"][int(t * 24)], c0.get("space", "local"), w, h); az, far = first(c, T); x, y = np.meshgrid(np.arange(w) + .5, np.arange(h) + .5); v = c.fw + ((x - w / 2) / c.f)[..., None] * c.rt + ((h / 2 - y) / c.f)[..., None] * c.up; a = (np.arctan2(v[..., 1], v[..., 0]) - az[0] + math.pi) % (2 * math.pi) - math.pi; B.append(misread(p["title"], far[np.clip(np.round(a / (az[1] - az[0])).astype(int), 0, len(az) - 1), -1] > np.arctan2(v[..., 2], np.hypot(v[..., 0], v[..., 1])), w, h))
-        out[sh] = sorted({q for b in B for q in b})
+    for sh in shapes: c0, _ = m.build(s, sh); k = json.load(open(os.path.join(o.HERE, "shots", f"{n}-{sh}-plan.json"), encoding="utf-8"))["title"]; w, h = W[sh], round(W[sh] * c0["height"] / c0["width"]); out[sh] = wrong(k, ground(c0, T, clear_times(k), w, h), w, h)
     return out
 
 def film(n, W={"16x9": 640, "9x16": 360}):

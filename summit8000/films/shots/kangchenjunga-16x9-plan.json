@@ -6,8 +6,9 @@
   "end": 7.5,
   "reveal": 2.5,
   "width": 0.6,
-  "foot": 0.408,
-  "light": "day"
+  "light": "day",
+  "x": 0.51,
+  "foot": 0.398
  },
  "summit_label": {
   "text": "Kangchenjunga",
@@ -32,8 +33,8 @@
    "text": "8,586 METRES",
    "start": 2.6,
    "end": 7.0,
-   "y": 0.408,
-   "x": 0.831,
+   "y": 0.398,
+   "x": 0.841,
    "align": "left",
    "size": 21,
    "shade": "letters"
