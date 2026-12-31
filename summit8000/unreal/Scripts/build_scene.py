@@ -169,7 +169,7 @@ float edge = 0.5 + (snowSD - 0.5) + edgeShift;
 // Thin ribs stand clear of the snow on steep faces, more of them near the mapped edge, few far inside a snowfield;
 // narrow gullies hold snow within about 40 m outside the mapped edge. Both are below what the satellite resolves.
 float inside = saturate((snowSD - 0.5) / 0.32), outside = saturate((0.5 - snowSD) / 0.16);
-float bareRib = steepR * smoothstep(lerp(0.60, 0.80, inside), lerp(0.66, 0.85, inside), ribN + 0.10*(nTiny-0.47) + 0.16*(nLarge-0.47));
+float bareRib = steepR * smoothstep(lerp(0.60, 0.80, inside), lerp(0.66, 0.85, inside), ribN - 0.06*pw + 0.10*(nTiny-0.47) + 0.16*(nLarge-0.47));      // fewer bare spots in snowfields where the finer ground is
 float snowGul = steepR * (1.0 - outside) * step(snowSD, 0.5) * smoothstep(0.40, 0.33, ribN + 0.10*(nTiny-0.47)) * smoothstep(S8K_SNOWLINE - 200.0, S8K_SNOWLINE + 300.0, alt);
 float snow = smoothstep(0.5 - S8K_EDGE, 0.5 + S8K_EDGE, edge);
 snow = max(snow * (1.0 - bareRib), snowGul);
@@ -194,7 +194,7 @@ snowCol *= lerp(0.88, 1.0, saturate(S8K::fbm(pm/35.0, 3)*1.9-0.4));           //
 snowCol *= lerp(float3(0.93,0.96,1.0), float3(1.0,1.0,1.0), smoothstep(0.20,0.45,cavF));   // blue in hollows and runnels
 float slab = smoothstep(0.50,0.62,S8K::fbm(pm/160.0,3)*1.9-0.4) * saturate(0.3+N.x);       // wind slab on lee (east) slopes
 snowCol *= lerp(1.0, 0.94, slab);
-snowCol *= lerp(1.0, 0.86, cliff * smoothstep(0.40,0.62,runnel*1.9-0.4));                 // avalanche runnels on steep faces
+snowCol *= lerp(1.0, lerp(0.86, 0.94, pw), cliff * smoothstep(0.40,0.62,runnel*1.9-0.4));                 // avalanche runnels on steep faces
 snowCol = lerp(snowCol, snowCol * float3(0.80,0.78,0.74), smoothstep(0.62,0.80,nMid) * smoothstep(6500.0,5400.0,alt) * 0.5);  // dirty bands low down
 snowCol = lerp(snowCol, float3(0.50,0.66,0.74), ice * 0.4 * max(gl, 0.25));
 #if S8K_GLACIER
@@ -225,7 +225,7 @@ float3 sg;
   sg -= dot(sg,N)*N;
 }
 N = normalize(N - steepR * lerp(0.85, 0.42, snow) * ribG);                 // illustrative rib relief, lighting only
-WorldN = normalize(N - snow * 1.0 * sg);
+WorldN = normalize(N - snow * lerp(1.0, 0.40, pw) * sg);          // the finer ground has runnels of its own
 float3 Nsnow = WorldN;
 #if S8K_MEGASCANS
 {
@@ -249,7 +249,7 @@ float3 Nsnow = WorldN;
   float3 detail = clamp(hue * clamp(lum / 0.16, 0.45, 1.9), 0.3, 2.2);                  // contrast around 1.0
   float rockAmt = 1.0 - saturate(snow + dust);
   col = lerp(col, col * detail, 0.85 * rockAmt);
-  WorldN = normalize(Nsnow + rockAmt * 1.9 * rn + snow * 0.35 * sn);
+  WorldN = normalize(Nsnow + rockAmt * 1.9 * rn + snow * lerp(0.35, 0.60, pw) * sn);
   rough = saturate(rough + rockAmt * (0.5 - lum) * 0.25);
 }
 #endif
