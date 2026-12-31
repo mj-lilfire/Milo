@@ -327,14 +327,14 @@ def geology_hlsl(log):
          "float nearPeak = smoothstep(9000.0, 5500.0, length(pm.xy));   // sourced units belong to this massif, not the whole square",
          "// base: %s" % g["base"]["name"],
          "float3 rock = lerp(%s, %s, smoothstep(0.30,0.72,strata));" % (v(g["base"]["dark"]), v(g["base"]["light"])),
-         "rock = lerp(rock, %s, smoothstep(0.68,0.78,thin) * 0.30);" % v(g["base"]["light"])]
+         "rock = lerp(rock, %s, smoothstep(0.68,0.78,thin) * lerp(0.30, 0.12, pw));" % v(g["base"]["light"])]
     sh = g.get("sheets") or {}
     def sheets():
         if not sh.get("present"):
             return []
         lim = "" if sh.get("belowM", 0) >= summit - 5 else " * smoothstep(%.1f,%.1f,bedZ)" % (sh["belowM"] + 250.0, sh["belowM"] - 150.0)
         return ["// pale sheets: %s" % sh.get("rock", ""),
-                "float sheetM = smoothstep(0.60,0.68,S8K::fbm(float3(pm.x/2200.0, pm.y/2200.0, bedTex/90.0), 4));",
+                "float sheetM = smoothstep(0.60,0.68,S8K::fbm(float3(pm.x/2200.0, pm.y/2200.0, bedTex/90.0), 4)) * lerp(1.0, 0.45*smoothstep(0.42, 0.58, 0.5*S8K::fbm(float3(pm.xy/60.0, pm.z/20.0), 4) + 0.5*S8K::fbm(pm/22.0, 3)), pw);   // on the finer ground thin and broken: the rock is known, its place is not",
                 "rock = lerp(rock, %s * lerp(0.85,1.10,thin), sheetM * %.2f%s);" % (v(sh["colour"]), min(float(sh.get("strength", 0.5)), 1.0) * 0.85, lim)]
     L += sheets()
     for i, b in enumerate(g["bands"]):
