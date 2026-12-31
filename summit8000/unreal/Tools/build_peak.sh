@@ -39,7 +39,12 @@ python Tools/smooth_snow.py "$PEAK" >>"$LOG" 2>&1 || say "FAILED smooth_snow"
 python Tools/fine_maps.py "$PEAK" >>"$LOG" 2>&1 || say "FAILED fine_maps"
 if [ -z "$S8K_NO_ICEFALL" ]; then python Tools/ice_features.py >>"$LOG" 2>&1 || say "FAILED ice_features"; else rm -f "Generated/${PEAK}_4033_sunk.f32"; fi
 
-editor() {   # one-shot editor script; result text is in Saved/S8K/<name>.txt
+editor() {   # one step; if Unreal stopped before the script began (memory short, or its own cache not ready), once more after a minute; then stop, never build on an old step
+  editor_once "$1"; [ -f "Saved/S8K/$1.txt" ] && return
+  say "$1: Unreal stopped before it began; trying once more"; sleep 60; editor_once "$1"; [ -f "Saved/S8K/$1.txt" ] && return
+  say "STOPPED: $1 did not run"; exit 1
+}
+editor_once() {   # one-shot editor script; result text is in Saved/S8K/<name>.txt
   rm -f "Saved/S8K/$1.txt"
   "$UE" "$ROOT/Summit8000.uproject" -ExecutePythonScript="$ROOT/Scripts/$1.py" -unattended -nosplash -RenderOffscreen >/dev/null 2>&1 &
   local pid=$! done_for=0
