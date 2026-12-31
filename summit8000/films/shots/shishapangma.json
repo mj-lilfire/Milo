@@ -15,17 +15,17 @@
  "test_still_seconds": 26,
  "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
  "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
- "sun_stands_for": "2025-09-28T18:35 local time, moving on to 19:05 by the end",
+ "sun_stands_for": "2025-09-28T18:47 local time, moving on to 19:17 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 256.53,
-   "height": 19.08
+   "azimuth": 258.14,
+   "height": 16.5
   },
   {
    "t": 40,
-   "azimuth": 260.46,
-   "height": 12.61
+   "azimuth": 261.96,
+   "height": 10.0
   }
  ],
  "cloud_layers": [

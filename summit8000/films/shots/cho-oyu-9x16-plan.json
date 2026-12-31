@@ -43,7 +43,7 @@
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors.\nDashed line: our approximation. 3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nDashed route: our approximation, not mapped.\n3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
    "start": 34.949999999999996,
    "end": 38.6,
    "y": 0.5539
