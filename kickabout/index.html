@@ -22,6 +22,8 @@ button.go{background:#ffe45c;color:#14301f}
 button.opt{background:#0d2b1d;text-align:left;display:flex;justify-content:space-between;align-items:center}
 button.opt b{color:#ffe45c}
 button:active{transform:translateY(1px);filter:brightness(1.15)}
+#pickTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#pickTabs button{margin:0;min-height:40px;font-size:15px;padding:6px}#pickTabs button.sel{background:#ffe45c;color:#14301f}
+#lgPick button span{font-weight:600;font-size:14px}
 .tabs{display:flex;gap:8px}.tabs button.sel{background:#ffe45c;color:#14301f}
 #grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;margin-top:10px;padding-right:2px}
 #grid button{margin:0;min-height:44px;font-size:15px;text-align:left;background:#0d2b1d;padding:6px 10px}
@@ -82,7 +84,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
   </div>
   <div id="scrPick" class="hidden">
     <h2 id="pickTitle">Pick your team</h2>
-    <div class="tabs"><button id="tClub">Clubs</button><button id="tNation">Countries</button></div>
+    <div id="pickTabs"></div>
     <div id="grid"></div>
     <button id="bPickBack">Back</button>
   </div>
@@ -96,8 +98,14 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
     <button class="opt" id="pGfx"><span>Graphics</span><b></b></button>
     <button id="bEndGame">End game</button>
   </div>
+  <div id="scrLeagues" class="hidden">
+    <h2>Pick a league</h2>
+    <div class="sub">Each league keeps its own season.</div>
+    <div id="lgPick"></div>
+    <button id="bLgsBack">Back</button>
+  </div>
   <div id="scrLeague" class="hidden">
-    <h2 id="lgTitle">League season</h2>
+    <h2 id="lgTitle">League</h2>
     <div class="sub" id="lgSub"></div>
     <div id="lgTable"></div>
     <button class="go" id="bLgPlay">Play next match</button>
@@ -191,10 +199,71 @@ var TEAMS=[
  {name:"Morocco",s:"MAR",g:"nation",c:"#c1272d",c2:"#0b6b3a",a:"#f1f1f1"},
  {name:"Nigeria",s:"NGA",g:"nation",c:"#1a8f4c",c2:"#ffffff",a:"#f1f1f1"},
  {name:"South Korea",s:"KOR",g:"nation",c:"#d0102a",c2:"#111111",a:"#f1f1f1"},
- {name:"Australia",s:"AUS",g:"nation",c:"#f6c400",c2:"#0b5c3b",a:"#0b5c3b"}
+ {name:"Australia",s:"AUS",g:"nation",c:"#f6c400",c2:"#0b5c3b",a:"#0b5c3b"},
+ // appended, never inserted: saved seasons and trophies refer to teams by their position here
+ {name:"Real Madrid",s:"RMA",g:"esp",c:"#f7f7f7",c2:"#febe10",a:"#1b2a5c"},
+ {name:"Barcelona",s:"BAR",g:"esp",c:"#a50044",c2:"#004d98",a:"#f2c230"},
+ {name:"Atlético Madrid",s:"ATM",g:"esp",c:"#cb3524",c2:"#ffffff",a:"#1b2a4a"},
+ {name:"Athletic Club",s:"ATH",g:"esp",c:"#ee2523",c2:"#ffffff",a:"#1b2a4a"},
+ {name:"Villarreal",s:"VIL",g:"esp",c:"#ffe014",c2:"#005187",a:"#1b2a4a"},
+ {name:"Real Betis",s:"BET",g:"esp",c:"#0bb363",c2:"#ffffff",a:"#1b1b1b"},
+ {name:"Real Sociedad",s:"RSO",g:"esp",c:"#0067b1",c2:"#ffffff",a:"#1b1b1b"},
+ {name:"Sevilla",s:"SEV",g:"esp",c:"#f5f5f5",c2:"#d4021d",a:"#d4021d"},
+ {name:"Valencia",s:"VAL",g:"esp",c:"#f5f5f5",c2:"#111111",a:"#ee7d00"},
+ {name:"Celta Vigo",s:"CEL",g:"esp",c:"#8ac3ee",c2:"#ffffff",a:"#1b1b1b"},
+ {name:"Girona",s:"GIR",g:"esp",c:"#cd2534",c2:"#ffffff",a:"#1b2a5c"},
+ {name:"Osasuna",s:"OSA",g:"esp",c:"#d91a21",c2:"#0a346f",a:"#1b1b1b"},
+ {name:"Bayern Munich",s:"FCB",g:"ger",c:"#dc052d",c2:"#ffffff",a:"#1b1b1b"},
+ {name:"Dortmund",s:"BVB",g:"ger",c:"#fde100",c2:"#111111",a:"#111111"},
+ {name:"Leverkusen",s:"LEV",g:"ger",c:"#e32221",c2:"#111111",a:"#f5f5f5"},
+ {name:"RB Leipzig",s:"RBL",g:"ger",c:"#f5f5f5",c2:"#dd0741",a:"#1b2a5c"},
+ {name:"Frankfurt",s:"SGE",g:"ger",c:"#1b1b1b",c2:"#e1000f",a:"#f5f5f5"},
+ {name:"Stuttgart",s:"VFB",g:"ger",c:"#f5f5f5",c2:"#e32219",a:"#e32219"},
+ {name:"Freiburg",s:"SCF",g:"ger",c:"#e1000f",c2:"#111111",a:"#f5f5f5"},
+ {name:"Wolfsburg",s:"WOB",g:"ger",c:"#65b32e",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Mönchengladbach",s:"BMG",g:"ger",c:"#f5f5f5",c2:"#111111",a:"#1a7a3c"},
+ {name:"Werder Bremen",s:"SVW",g:"ger",c:"#1d9053",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Mainz",s:"MAI",g:"ger",c:"#ed1c24",c2:"#ffffff",a:"#1b2a4a"},
+ {name:"Hamburg",s:"HSV",g:"ger",c:"#f5f5f5",c2:"#005ca9",a:"#005ca9"},
+ {name:"Inter",s:"INT",g:"ita",c:"#0068a8",c2:"#111111",a:"#f5f5f5"},
+ {name:"Napoli",s:"NAP",g:"ita",c:"#12a0d7",c2:"#ffffff",a:"#1b2a4a"},
+ {name:"AC Milan",s:"MIL",g:"ita",c:"#c8102e",c2:"#111111",a:"#f5f5f5"},
+ {name:"Juventus",s:"JUV",g:"ita",c:"#f5f5f5",c2:"#111111",a:"#f3a6c0"},
+ {name:"Roma",s:"ROM",g:"ita",c:"#8e1f2f",c2:"#f0bc42",a:"#f5f5f5"},
+ {name:"Atalanta",s:"ATA",g:"ita",c:"#1e71b8",c2:"#111111",a:"#f5f5f5"},
+ {name:"Lazio",s:"LAZ",g:"ita",c:"#87d8f7",c2:"#ffffff",a:"#1b2a4a"},
+ {name:"Bologna",s:"BOL",g:"ita",c:"#a21c26",c2:"#1a2f48",a:"#f5f5f5"},
+ {name:"Fiorentina",s:"FIO",g:"ita",c:"#5b2b82",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Como",s:"COM",g:"ita",c:"#1d5fb4",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Torino",s:"TOR",g:"ita",c:"#8a1e03",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Genoa",s:"GEN",g:"ita",c:"#ae1919",c2:"#1b2a5c",a:"#f5f5f5"},
+ {name:"Paris SG",s:"PSG",g:"fra",c:"#0a2a5c",c2:"#e30613",a:"#f5f5f5"},
+ {name:"Marseille",s:"OMA",g:"fra",c:"#f5f5f5",c2:"#2faee0",a:"#1b2a4a"},
+ {name:"Monaco",s:"ASM",g:"fra",c:"#e51b22",c2:"#ffffff",a:"#111111"},
+ {name:"Lille",s:"LIL",g:"fra",c:"#e01e13",c2:"#1b2a5c",a:"#f5f5f5"},
+ {name:"Lens",s:"RCL",g:"fra",c:"#ffe400",c2:"#e2001a",a:"#1b1b1b"},
+ {name:"Lyon",s:"LYO",g:"fra",c:"#f5f5f5",c2:"#da0812",a:"#1b2a5c"},
+ {name:"Nice",s:"NIC",g:"fra",c:"#d20a11",c2:"#111111",a:"#f5f5f5"},
+ {name:"Rennes",s:"REN",g:"fra",c:"#e13327",c2:"#111111",a:"#f5f5f5"},
+ {name:"Strasbourg",s:"STR",g:"fra",c:"#009fe3",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Toulouse",s:"TFC",g:"fra",c:"#5f3b8e",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Nantes",s:"NAN",g:"fra",c:"#fcd405",c2:"#00893c",a:"#1b7a3c"},
+ {name:"Brest",s:"BRS",g:"fra",c:"#ed1c24",c2:"#ffffff",a:"#1b2a4a"},
+ {name:"Colombia",s:"COL",g:"nation",c:"#fcd116",c2:"#1b3a8a",a:"#1b2a5c"},
+ {name:"Uruguay",s:"URU",g:"nation",c:"#6cb4e4",c2:"#111111",a:"#f5f5f5"},
+ {name:"Senegal",s:"SEN",g:"nation",c:"#f5f5f5",c2:"#1a8f4c",a:"#1a8f4c"},
+ {name:"Egypt",s:"EGY",g:"nation",c:"#c8102e",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Ghana",s:"GHA",g:"nation",c:"#f5f5f5",c2:"#111111",a:"#fcd116"},
+ {name:"Canada",s:"CAN",g:"nation",c:"#d0102a",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Switzerland",s:"SUI",g:"nation",c:"#d52b1e",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Denmark",s:"DEN",g:"nation",c:"#c60c30",c2:"#ffffff",a:"#f5f5f5"},
+ {name:"Sweden",s:"SWE",g:"nation",c:"#fecc02",c2:"#005293",a:"#005293"},
+ {name:"Turkey",s:"TUR",g:"nation",c:"#e30a17",c2:"#ffffff",a:"#f5f5f5"}
 ];
+var LEAGUES=[{g:"club",name:"Premier League",the:"the ",tab:"England"},{g:"esp",name:"La Liga",the:"",tab:"Spain"},{g:"ger",name:"Bundesliga",the:"the ",tab:"Germany"},{g:"ita",name:"Serie A",the:"",tab:"Italy"},{g:"fra",name:"Ligue 1",the:"",tab:"France"}];
+function leagueOf(g){for(var i=0;i<LEAGUES.length;i++)if(LEAGUES[i].g===g)return LEAGUES[i];return null}
 // keeper, two defenders, midfielder, striker. Names only, from memory of the 2025/26 squads.
-var SQUADS={"ARS":["Raya","Saliba","Gabriel","Rice","Saka"],"AVL":["Martínez","Konsa","Cash","Tielemans","Watkins"],"BOU":["Petrović","Senesi","Truffert","Adams","Evanilson"],"BRE":["Kelleher","Collins","Van den Berg","Damsgaard","Thiago"],"BHA":["Verbruggen","Dunk","Van Hecke","Baleba","Welbeck"],"BUR":["Dúbravka","Estève","Walker","Cullen","Flemming"],"CHE":["Sánchez","Chalobah","Cucurella","Caicedo","Palmer"],"CRY":["Henderson","Lacroix","Muñoz","Wharton","Mateta"],"EVE":["Pickford","Tarkowski","Branthwaite","Dewsbury-Hall","Ndiaye"],"FUL":["Leno","Andersen","Robinson","Iwobi","Jiménez"],"LEE":["Perri","Rodon","Struijk","Ampadu","Calvert-Lewin"],"LIV":["Alisson","Van Dijk","Konaté","Szoboszlai","Isak"],"MCI":["Donnarumma","Dias","Gvardiol","Foden","Haaland"],"MUN":["Lammens","De Ligt","Yoro","Fernandes","Mbeumo"],"NEW":["Pope","Botman","Burn","Guimarães","Woltemade"],"NFO":["Sels","Milenković","Murillo","Gibbs-White","Wood"],"SUN":["Roefs","Ballard","Mukiele","Xhaka","Isidor"],"TOT":["Vicario","Romero","Van de Ven","Kudus","Solanke"],"WHU":["Areola","Kilman","Wan-Bissaka","Souček","Bowen"],"WOL":["Sá","Agbadou","Toti","João Gomes","Hwang"],"ENG":["Pickford","Stones","Guéhi","Bellingham","Kane"],"SCO":["Gunn","Robertson","Tierney","McTominay","Adams"],"WAL":["Ward","Davies","Rodon","Wilson","Johnson"],"IRL":["Kelleher","Collins","O'Shea","Cullen","Parrott"],"FRA":["Maignan","Saliba","Koundé","Tchouaméni","Mbappé"],"ESP":["Simón","Cubarsí","Cucurella","Pedri","Yamal"],"GER":["Baumann","Rüdiger","Kimmich","Wirtz","Havertz"],"ITA":["Donnarumma","Bastoni","Dimarco","Barella","Retegui"],"POR":["Costa","Dias","Mendes","Fernandes","Ronaldo"],"NED":["Verbruggen","Van Dijk","Dumfries","De Jong","Gakpo"],"BEL":["Courtois","Theate","Castagne","De Bruyne","Lukaku"],"CRO":["Livaković","Gvardiol","Stanišić","Modrić","Kramarić"],"NOR":["Nyland","Ajer","Ryerson","Ødegaard","Haaland"],"BRA":["Alisson","Marquinhos","Gabriel","Guimarães","Vinícius Jr"],"ARG":["Martínez","Romero","Otamendi","Mac Allister","Messi"],"USA":["Turner","Richards","Robinson","McKennie","Pulisic"],"MEX":["Malagón","Montes","Vásquez","Álvarez","Jiménez"],"JPN":["Suzuki","Itakura","Tomiyasu","Endo","Mitoma"],"MAR":["Bounou","Hakimi","Aguerd","Amrabat","Díaz"],"NGA":["Nwabali","Bassey","Aina","Ndidi","Osimhen"],"KOR":["Jo","Kim Min-jae","Seol","Lee Kang-in","Son"],"AUS":["Ryan","Souttar","Behich","Irvine","Duke"]};
+var SQUADS={"ARS":["Raya","Saliba","Gabriel","Rice","Saka"],"AVL":["Martínez","Konsa","Cash","Tielemans","Watkins"],"BOU":["Petrović","Senesi","Truffert","Adams","Evanilson"],"BRE":["Kelleher","Collins","Van den Berg","Damsgaard","Thiago"],"BHA":["Verbruggen","Dunk","Van Hecke","Baleba","Welbeck"],"BUR":["Dúbravka","Estève","Walker","Cullen","Flemming"],"CHE":["Sánchez","Chalobah","Cucurella","Caicedo","Palmer"],"CRY":["Henderson","Lacroix","Muñoz","Wharton","Mateta"],"EVE":["Pickford","Tarkowski","Branthwaite","Dewsbury-Hall","Ndiaye"],"FUL":["Leno","Andersen","Robinson","Iwobi","Jiménez"],"LEE":["Perri","Rodon","Struijk","Ampadu","Calvert-Lewin"],"LIV":["Alisson","Van Dijk","Konaté","Szoboszlai","Isak"],"MCI":["Donnarumma","Dias","Gvardiol","Foden","Haaland"],"MUN":["Lammens","De Ligt","Yoro","Fernandes","Mbeumo"],"NEW":["Pope","Botman","Burn","Guimarães","Woltemade"],"NFO":["Sels","Milenković","Murillo","Gibbs-White","Wood"],"SUN":["Roefs","Ballard","Mukiele","Xhaka","Isidor"],"TOT":["Vicario","Romero","Van de Ven","Kudus","Solanke"],"WHU":["Areola","Kilman","Wan-Bissaka","Souček","Bowen"],"WOL":["Sá","Agbadou","Toti","João Gomes","Hwang"],"ENG":["Pickford","Stones","Guéhi","Bellingham","Kane"],"SCO":["Gunn","Robertson","Tierney","McTominay","Adams"],"WAL":["Ward","Davies","Rodon","Wilson","Johnson"],"IRL":["Kelleher","Collins","O'Shea","Cullen","Parrott"],"FRA":["Maignan","Saliba","Koundé","Tchouaméni","Mbappé"],"ESP":["Simón","Cubarsí","Cucurella","Pedri","Yamal"],"GER":["Baumann","Rüdiger","Kimmich","Wirtz","Havertz"],"ITA":["Donnarumma","Bastoni","Dimarco","Barella","Retegui"],"POR":["Costa","Dias","Mendes","Fernandes","Ronaldo"],"NED":["Verbruggen","Van Dijk","Dumfries","De Jong","Gakpo"],"BEL":["Courtois","Theate","Castagne","De Bruyne","Lukaku"],"CRO":["Livaković","Gvardiol","Stanišić","Modrić","Kramarić"],"NOR":["Nyland","Ajer","Ryerson","Ødegaard","Haaland"],"BRA":["Alisson","Marquinhos","Gabriel","Guimarães","Vinícius Jr"],"ARG":["Martínez","Romero","Otamendi","Mac Allister","Messi"],"USA":["Turner","Richards","Robinson","McKennie","Pulisic"],"MEX":["Malagón","Montes","Vásquez","Álvarez","Jiménez"],"JPN":["Suzuki","Itakura","Tomiyasu","Endo","Mitoma"],"MAR":["Bounou","Hakimi","Aguerd","Amrabat","Díaz"],"NGA":["Nwabali","Bassey","Aina","Ndidi","Osimhen"],"KOR":["Jo","Kim Min-jae","Seol","Lee Kang-in","Son"],"AUS":["Ryan","Souttar","Behich","Irvine","Duke"],"RMA":["Courtois","Militão","Carreras","Bellingham","Mbappé"],"BAR":["Joan García","Cubarsí","Koundé","Pedri","Lewandowski"],"ATM":["Oblak","Giménez","Hancko","Barrios","Álvarez"],"ATH":["Simón","Vivian","Paredes","Sancet","Iñaki Williams"],"VIL":["Luiz Júnior","Foyth","Veiga","Parejo","Mikautadze"],"BET":["Valles","Bartra","Natan","Isco","Cucho Hernández"],"RSO":["Remiro","Zubeldia","Ćaleta-Car","Soler","Oyarzabal"],"SEV":["Vlachodimos","Azpilicueta","Carmona","Gudelj","Romero"],"VAL":["Agirrezabala","Tárrega","Gayà","Pepelu","Duro"],"CEL":["Radu","Starfelt","Mingueza","Moriba","Iglesias"],"GIR":["Gazzaniga","Blind","Vitor Reis","Martín","Vanat"],"OSA":["Herrera","Catena","Boyomo","Oroz","Budimir"],"FCB":["Neuer","Upamecano","Tah","Kimmich","Kane"],"BVB":["Kobel","Schlotterbeck","Anton","Nmecha","Guirassy"],"LEV":["Flekken","Tapsoba","Quansah","García","Schick"],"RBL":["Gulácsi","Orbán","Lukeba","Schlager","Rômulo"],"SGE":["Zetterer","Koch","Theate","Larsson","Burkardt"],"VFB":["Nübel","Chabot","Mittelstädt","Stiller","Undav"],"SCF":["Atubolu","Ginter","Lienhart","Eggestein","Höler"],"WOB":["Grabara","Koulierakis","Vavro","Arnold","Amoura"],"BMG":["Nicolas","Elvedi","Scally","Reitz","Tabaković"],"SVW":["Backhaus","Friedl","Pieper","Lynen","Boniface"],"MAI":["Zentner","Hanche-Olsen","da Costa","Amiri","Weiper"],"HSV":["Heuer Fernandes","Vušković","Muheim","Remberg","Königsdörffer"],"INT":["Sommer","Bastoni","Akanji","Barella","Martínez"],"NAP":["Milinković-Savić","Rrahmani","Buongiorno","McTominay","Højlund"],"MIL":["Maignan","Tomori","Gabbia","Modrić","Leão"],"JUV":["Di Gregorio","Bremer","Kelly","Locatelli","Vlahović"],"ROM":["Svilar","Mancini","Ndicka","Koné","Dovbyk"],"ATA":["Carnesecchi","Hien","Djimsiti","Éderson","Scamacca"],"LAZ":["Provedel","Romagnoli","Gila","Rovella","Dia"],"BOL":["Skorupski","Lucumí","Miranda","Ferguson","Castro"],"FIO":["De Gea","Ranieri","Comuzzo","Fagioli","Kean"],"COM":["Butez","Ramón","Kempf","Perrone","Morata"],"TOR":["Israel","Coco","Maripán","Ilić","Zapata"],"GEN":["Leali","Vásquez","Østigård","Frendrup","Colombo"],"PSG":["Chevalier","Marquinhos","Pacho","Vitinha","Dembélé"],"OMA":["Rulli","Balerdi","Aguerd","Højbjerg","Aubameyang"],"ASM":["Köhn","Kehrer","Vanderson","Zakaria","Balogun"],"LIL":["Özer","Mandi","Ngoy","André","Giroud"],"RCL":["Risser","Gradit","Sarr","Thomasson","Édouard"],"LYO":["Greif","Niakhaté","Mata","Tolisso","Satriano"],"NIC":["Diouf","Clauss","Dante","Boudaoui","Moffi"],"REN":["Samba","Rouault","Jacquet","Rongier","Lepaul"],"STR":["Penders","Doukouré","Chilwell","Barco","Emegha"],"TFC":["Restes","Cresswell","Nicolaisen","Cásseres","Magri"],"NAN":["Lopes","Awaziem","Cozza","Lepenant","Mohamed"],"BRS":["Coudert","Chardonnet","Lala","Magnetti","Ajorque"],"COL":["Vargas","Sánchez","Lucumí","Rodríguez","Suárez"],"URU":["Rochet","Giménez","Araújo","Valverde","Núñez"],"SEN":["Mendy","Koulibaly","Niakhaté","Gueye","Jackson"],"EGY":["El Shenawy","Abdelmonem","Hany","Attia","Salah"],"GHA":["Ati-Zigi","Salisu","Mensah","Partey","Semenyo"],"CAN":["Crépeau","Bombito","Davies","Eustáquio","David"],"SUI":["Kobel","Akanji","Elvedi","Xhaka","Embolo"],"DEN":["Schmeichel","Christensen","Andersen","Højbjerg","Højlund"],"SWE":["Johansson","Lindelöf","Hien","Ayari","Gyökeres"],"TUR":["Çakır","Demiral","Kadıoğlu","Çalhanoğlu","Aktürkoğlu"]};
 var PLACES=[   // pitches around the world; g is the kind of ground
  {city:"London",name:"Lantern Stadium",g:1,lon:-.1,lat:51.5},
  {city:"Oslo",name:"Fjord Park",g:0,lon:10.7,lat:59.9},
@@ -235,7 +304,7 @@ var S=null,P=null,mode="menu";   // mode: menu | solo
 var match={ground:0,len:240,teams:[0,1],diff:1};
 
 // on the big pitch: one more defender, two more midfielders and one more forward
-var EXTRA={"ARS":["Timber","Ødegaard","Zubimendi","Gyökeres"],"AVL":["Pau Torres","McGinn","Rogers","Buendía"],"BOU":["Hill","Christie","Tavernier","Kluivert"],"BRE":["Pinnock","Janelt","Henderson","Schade"],"BHA":["Veltman","Gómez","Minteh","Mitoma"],"BUR":["Tuanzebe","Laurent","Ugochukwu","Foster"],"CHE":["James","Fernández","Neto","João Pedro"],"CRY":["Richards","Hughes","Sarr","Pino"],"EVE":["Mykolenko","Gueye","Grealish","Beto"],"FUL":["Bassey","Berge","Wilson","Muniz"],"LEE":["Bijol","Stach","Longstaff","Nmecha"],"LIV":["Kerkez","Mac Allister","Wirtz","Ekitike"],"MCI":["Aké","Rodri","Bernardo Silva","Doku"],"MUN":["Shaw","Mainoo","Amad","Cunha"],"NEW":["Trippier","Tonali","Joelinton","Gordon"],"NFO":["Williams","Anderson","Hudson-Odoi","Igor Jesus"],"SUN":["Alderete","Sadiki","Le Fée","Mayenda"],"TOT":["Porro","Bentancur","Maddison","Richarlison"],"WHU":["Mavropanos","Fernandes","Summerville","Wilson"],"WOL":["Mosquera","André","Bellegarde","Arias"],"ENG":["James","Rice","Saka","Foden"],"SCO":["Hickey","McGinn","Gilmour","Dykes"],"WAL":["Williams","Ampadu","James","Moore"],"IRL":["Doherty","Knight","Molumby","Ferguson"],"FRA":["Hernández","Rabiot","Olise","Dembélé"],"ESP":["Le Normand","Rodri","Olmo","Williams"],"GER":["Tah","Musiala","Goretzka","Woltemade"],"ITA":["Calafiori","Tonali","Frattesi","Kean"],"POR":["Cancelo","Vitinha","Bernardo Silva","Leão"],"NED":["Aké","Reijnders","Simons","Depay"],"BEL":["Faes","Tielemans","Onana","Doku"],"CRO":["Šutalo","Kovačić","Sučić","Perišić"],"NOR":["Østigård","Berge","Nusa","Sørloth"],"BRA":["Militão","Casemiro","Paquetá","Raphinha"],"ARG":["Molina","De Paul","Fernández","Álvarez"],"USA":["Dest","Adams","Reyna","Balogun"],"MEX":["Sánchez","Chávez","Vega","Giménez"],"JPN":["Ito","Morita","Kubo","Ueda"],"MAR":["Mazraoui","Ounahi","El Khannouss","En-Nesyri"],"NGA":["Troost-Ekong","Iwobi","Lookman","Boniface"],"KOR":["Kim Young-gwon","Lee Jae-sung","Hwang In-beom","Hwang Hee-chan"],"AUS":["Burgess","McGree","Metcalfe","Goodwin"]};
+var EXTRA={"ARS":["Timber","Ødegaard","Zubimendi","Gyökeres"],"AVL":["Pau Torres","McGinn","Rogers","Buendía"],"BOU":["Hill","Christie","Tavernier","Kluivert"],"BRE":["Pinnock","Janelt","Henderson","Schade"],"BHA":["Veltman","Gómez","Minteh","Mitoma"],"BUR":["Tuanzebe","Laurent","Ugochukwu","Foster"],"CHE":["James","Fernández","Neto","João Pedro"],"CRY":["Richards","Hughes","Sarr","Pino"],"EVE":["Mykolenko","Gueye","Grealish","Beto"],"FUL":["Bassey","Berge","Wilson","Muniz"],"LEE":["Bijol","Stach","Longstaff","Nmecha"],"LIV":["Kerkez","Mac Allister","Wirtz","Ekitike"],"MCI":["Aké","Rodri","Bernardo Silva","Doku"],"MUN":["Shaw","Mainoo","Amad","Cunha"],"NEW":["Trippier","Tonali","Joelinton","Gordon"],"NFO":["Williams","Anderson","Hudson-Odoi","Igor Jesus"],"SUN":["Alderete","Sadiki","Le Fée","Mayenda"],"TOT":["Porro","Bentancur","Maddison","Richarlison"],"WHU":["Mavropanos","Fernandes","Summerville","Wilson"],"WOL":["Mosquera","André","Bellegarde","Arias"],"ENG":["James","Rice","Saka","Foden"],"SCO":["Hickey","McGinn","Gilmour","Dykes"],"WAL":["Williams","Ampadu","James","Moore"],"IRL":["Doherty","Knight","Molumby","Ferguson"],"FRA":["Hernández","Rabiot","Olise","Dembélé"],"ESP":["Le Normand","Rodri","Olmo","Williams"],"GER":["Tah","Musiala","Goretzka","Woltemade"],"ITA":["Calafiori","Tonali","Frattesi","Kean"],"POR":["Cancelo","Vitinha","Bernardo Silva","Leão"],"NED":["Aké","Reijnders","Simons","Depay"],"BEL":["Faes","Tielemans","Onana","Doku"],"CRO":["Šutalo","Kovačić","Sučić","Perišić"],"NOR":["Østigård","Berge","Nusa","Sørloth"],"BRA":["Militão","Casemiro","Paquetá","Raphinha"],"ARG":["Molina","De Paul","Fernández","Álvarez"],"USA":["Dest","Adams","Reyna","Balogun"],"MEX":["Sánchez","Chávez","Vega","Giménez"],"JPN":["Ito","Morita","Kubo","Ueda"],"MAR":["Mazraoui","Ounahi","El Khannouss","En-Nesyri"],"NGA":["Troost-Ekong","Iwobi","Lookman","Boniface"],"KOR":["Kim Young-gwon","Lee Jae-sung","Hwang In-beom","Hwang Hee-chan"],"AUS":["Burgess","McGree","Metcalfe","Goodwin"],"RMA":["Rüdiger","Valverde","Tchouaméni","Vinícius Jr"],"BAR":["Balde","De Jong","Raphinha","Yamal"],"ATM":["Le Normand","Koke","Baena","Sørloth"],"ATH":["Yuri","Jauregizar","Ruiz de Galarreta","Nico Williams"],"VIL":["Cardona","Comesaña","Pépé","Moreno"],"BET":["Bellerín","Fornals","Lo Celso","Antony"],"RSO":["Gómez","Turrientes","Méndez","Kubo"],"SEV":["Marcão","Agoumé","Sow","Vargas"],"VAL":["Diakhaby","Guerra","Rioja","Danjuma"],"CEL":["Alonso","Sotelo","Swedberg","Aspas"],"GIR":["Francés","Witsel","Ounahi","Tsygankov"],"OSA":["Bretones","Torró","Moncayola","Muñoz"],"FCB":["Laimer","Goretzka","Olise","Díaz"],"BVB":["Ryerson","Sabitzer","Brandt","Adeyemi"],"LEV":["Grimaldo","Andrich","Hofmann","Tillman"],"RBL":["Raum","Seiwald","Baumgartner","Nusa"],"SGE":["Kristensen","Skhiri","Götze","Doan"],"VFB":["Hendriks","Karazor","Führich","Demirović"],"SCF":["Günter","Osterhage","Manzambi","Grifo"],"WOB":["Fischer","Svanberg","Majer","Wimmer"],"BMG":["Ullrich","Engelhardt","Stöger","Honorat"],"SVW":["Sugawara","Stage","Schmid","Njinmah"],"MAI":["Bell","Sano","Lee","Nebel"],"HSV":["Elfadli","Capaldo","Vieira","Dompé"],"INT":["Dimarco","Çalhanoğlu","Dumfries","Thuram"],"NAP":["Di Lorenzo","Lobotka","De Bruyne","Neres"],"MIL":["Pavlović","Rabiot","Fofana","Pulisic"],"JUV":["Cambiaso","Thuram","McKennie","Yıldız"],"ROM":["Wesley","Cristante","Pellegrini","Dybala"],"ATA":["Kolašinac","De Roon","Pašalić","De Ketelaere"],"LAZ":["Marušić","Cataldi","Bašić","Zaccagni"],"BOL":["Heggem","Freuler","Orsolini","Bernardeschi"],"FIO":["Gosens","Mandragora","Guðmundsson","Piccoli"],"COM":["Valle","Da Cunha","Paz","Douvikas"],"TOR":["Ismajli","Casadei","Vlašić","Simeone"],"GEN":["Martín","Malinovskyi","Stanciu","Vitinha"],"PSG":["Hakimi","Neves","Doué","Kvaratskhelia"],"OMA":["Pavard","O'Riley","Gouiri","Greenwood"],"ASM":["Dier","Camara","Golovin","Akliouche"],"LIL":["Meunier","Bentaleb","Haraldsson","Igamane"],"RCL":["Udol","Sangaré","Thauvin","Saïd"],"LYO":["Tagliafico","Morton","Šulc","Fofana"],"NIC":["Bard","Vanhoutte","Diop","Cho"],"REN":["Merlin","Camara","Blas","Embolo"],"STR":["Høgsberg","Enciso","Moreira","Panichelli"],"TFC":["Sidibé","Sauer","Dønnum","Gboho"],"NAN":["Amian","Kwon","Kaba","Abline"],"BRS":["Locko","Chotard","Del Castillo","Doumbia"],"COL":["Muñoz","Lerma","Arias","Díaz"],"URU":["Olivera","Ugarte","De Arrascaeta","Pellistri"],"SEN":["Diatta","Camara","Sarr","Mané"],"EGY":["Ibrahim","Fathy","Zizo","Marmoush"],"GHA":["Djiku","Sulemana","Kudus","Ayew"],"CAN":["Johnston","Koné","Buchanan","Larin"],"SUI":["Rodríguez","Freuler","Vargas","Ndoye"],"DEN":["Maehle","Hjulmand","Damsgaard","Isaksen"],"SWE":["Gudmundsson","Bergvall","Elanga","Isak"],"TUR":["Bardakcı","Kökçü","Güler","Yıldız"]};
 function pname(p){var s=TEAMS[match.teams[p.team]].s,a=SQUADS[s],e=EXTRA[s];return NT===9?[a[0],a[1],a[2],e[0],a[3],e[1],e[2],e[3],a[4]][p.role]:a[p.role]}
 function homeOf(p,arr){var a=(NT===9?(arr===KICK?KICK9:HOME9):arr)[p.role],x=p.gk?45:a[0]*W,y=a[1]*H;if(p.team){x=W-x;y=H-y}return[x,y]}
 
@@ -1196,7 +1265,7 @@ function use3D(){return!!G3&&cfg.gfx===0}
   try{load("../vendor/three-0.160.1.module.min.js").then(function(T){try{G3=init3D(T)}catch(e){G3=null;if(window.console)console.warn("3D unavailable",e)}refreshOpts()},function(){refreshOpts()})}catch(e){}
 })();
 // ------------------------------------------------------------ screens
-function show(id){["scrMain","scrPick","scrPause","scrLeague","scrCup","scrTrophy","scrGallery","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+function show(id){["scrMain","scrPick","scrPause","scrLeagues","scrLeague","scrCup","scrTrophy","scrGallery","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
 function toMenu(screen){paused=false;mode="menu";$("menu").classList.remove("hidden");$("quit").classList.add("hidden");$("touch").classList.add("hidden");show(screen||"scrMain")}
 function beginMatch(){
   setPitch(cfg.big);
@@ -1213,19 +1282,20 @@ var pickFor="team",pickTab="club";
 function swatch(c){var s=document.createElement("span");s.className="sw";s.style.background=c;return s}
 function fillGrid(){
   var g=$("grid"),cur=cfg[pickFor];g.textContent="";
-  $("tClub").classList.toggle("sel",pickTab==="club");$("tNation").classList.toggle("sel",pickTab==="nation");
+  var tb=$("pickTabs");tb.textContent="";
+  LEAGUES.concat([{g:"nation",tab:"Countries"}]).forEach(function(l){var b=document.createElement("button");b.textContent=l.tab;if(l.g===pickTab)b.className="sel";b.onclick=function(){pickTab=l.g;fillGrid()};tb.appendChild(b)});
   function add(idx,label,col){var b=document.createElement("button");if(col)b.appendChild(swatch(col));b.appendChild(document.createTextNode(label));
-    if(idx===cur)b.classList.add("sel");b.onclick=function(){cfg[pickFor]=idx;refreshOpts();show("scrMain")};g.appendChild(b)}
+    if(idx===cur)b.classList.add("sel");b.onclick=function(){cfg[pickFor]=idx;if(cfg.opp===cfg.team)cfg.opp=-1;refreshOpts();var then=pickThen;pickThen=null;show("scrMain");if(then)then()};g.appendChild(b)}
   if(pickFor==="opp")add(-1,"Surprise me");
   TEAMS.forEach(function(t,i){if(t.g===pickTab&&!(pickFor==="opp"&&i===cfg.team))add(i,t.name,t.c)});
   g.scrollTop=0;
 }
-function openPick(what){pickFor=what;var cur=cfg[what]>=0?cfg[what]:cfg.team;pickTab=TEAMS[cur].g;
+var pickThen=null;                                     // what to do once a team is picked, when a league or cup asked for one
+function pickIn(g,title,then){openPick("team");pickTab=g;fillGrid();$("pickTitle").textContent=title;pickThen=then}
+function openPick(what){pickFor=what;pickThen=null;var cur=cfg[what]>=0?cfg[what]:cfg.team;pickTab=TEAMS[cur].g;
   $("pickTitle").textContent=what==="team"?"Pick your team":"Who do you play?";fillGrid();show("scrPick")}
 $("oTeam").onclick=function(){openPick("team")};
 $("oOpp").onclick=function(){openPick("opp")};
-$("tClub").onclick=function(){pickTab="club";fillGrid()};
-$("tNation").onclick=function(){pickTab="nation";fillGrid()};
 $("bPickBack").onclick=function(){show("scrMain")};
 $("oGround").onclick=function(){openMap()};
 $("oLen").onclick=function(){cfg.len=(cfg.len+1)%LENS.length;refreshOpts()};
@@ -1237,22 +1307,24 @@ $("bSolo").onclick=function(){
   if(other<0||other===cfg.team){var pool=[];TEAMS.forEach(function(t,i){if(t.g===TEAMS[cfg.team].g&&i!==cfg.team)pool.push(i)});other=pool[Math.floor(Math.random()*pool.length)]}
   match={ground:cfg.ground,len:LENS[cfg.len]*60,teams:[cfg.team,other],diff:cfg.diff};beginMatch()};
 
-// ------------------------------------------------------------ league season: 20 clubs, everyone plays everyone once
-var LG=null,RATING={ARS:5,MCI:5,LIV:5,CHE:4,NEW:4,AVL:4,TOT:4,MUN:4,CRY:3,BHA:3,NFO:3,BOU:3,BRE:3,FUL:3,EVE:3,WHU:3,WOL:2,LEE:2,SUN:2,BUR:2},ROUNDS=19;
-try{LG=JSON.parse(localStorage.getItem("kickaboutLeague")||"null")}catch(e){}
-if(LG&&!(LG.ids&&LG.ids.length===20&&LG.tab&&TEAMS[LG.team]&&TEAMS[LG.team].g==="club"))LG=null;
-function lgSave(){try{localStorage.setItem("kickaboutLeague",JSON.stringify(LG))}catch(e){}}
+// ------------------------------------------------------------ league season: everyone in the league plays everyone once
+var LG=null,RATING={ARS:5,MCI:5,LIV:5,CHE:4,NEW:4,AVL:4,TOT:4,MUN:4,CRY:3,BHA:3,NFO:3,BOU:3,BRE:3,FUL:3,EVE:3,WHU:3,WOL:2,LEE:2,SUN:2,BUR:2,"RMA":5,"BAR":5,"ATM":4,"ATH":4,"VIL":4,"BET":4,"RSO":3,"SEV":3,"VAL":3,"CEL":3,"GIR":2,"OSA":2,"FCB":5,"BVB":4,"LEV":4,"RBL":4,"SGE":4,"VFB":3,"SCF":3,"WOB":3,"BMG":3,"SVW":3,"MAI":2,"HSV":2,"INT":5,"NAP":5,"MIL":4,"JUV":4,"ROM":4,"ATA":4,"LAZ":3,"BOL":3,"FIO":3,"COM":3,"TOR":2,"GEN":2,"PSG":5,"OMA":4,"ASM":4,"LIL":4,"RCL":4,"LYO":3,"NIC":3,"REN":3,"STR":3,"TFC":2,"NAN":2,"BRS":2},LGS={};
+function lgOk(L,g){return L&&Array.isArray(L.ids)&&L.ids.length>3&&L.ids.length%2===0&&L.tab&&L.ids.indexOf(L.team)>=0&&L.ids.every(function(i){return TEAMS[i]&&TEAMS[i].g===g&&L.tab[i]})}
+try{LGS=JSON.parse(localStorage.getItem("kickaboutLeagues")||"null")||{club:JSON.parse(localStorage.getItem("kickaboutLeague")||"null")}}catch(e){}      // the older save held one English season
+LEAGUES.forEach(function(l){if(!lgOk(LGS[l.g],l.g))delete LGS[l.g]});
+function lgSave(){try{localStorage.setItem("kickaboutLeagues",JSON.stringify(LGS))}catch(e){}}
+function rounds(){return LG.ids.length-1}
 function lgNew(){
-  var ids=[];TEAMS.forEach(function(t,i){if(t.g==="club")ids.push(i)});
+  var g=TEAMS[cfg.team].g,ids=[];TEAMS.forEach(function(t,i){if(t.g===g)ids.push(i)});
   for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=ids[i];ids[i]=ids[j];ids[j]=x}
-  LG={team:cfg.team,ids:ids,round:0,tab:{},last:null};ids.forEach(function(i){LG.tab[i]={p:0,w:0,d:0,l:0,gf:0,ga:0}});lgSave();
+  LG=LGS[g]={team:cfg.team,ids:ids,round:0,tab:{},last:null};ids.forEach(function(i){LG.tab[i]={p:0,w:0,d:0,l:0,gf:0,ga:0}});lgSave();
 }
-function lgRound(r){var rot=[LG.ids[0]],m=[],i;for(i=0;i<19;i++)rot.push(LG.ids[1+(i+r)%19]);for(i=0;i<10;i++)m.push([rot[i],rot[19-i]]);return m}
-function lgOpp(){var m=lgRound(LG.round);for(var i=0;i<10;i++){if(m[i][0]===LG.team)return m[i][1];if(m[i][1]===LG.team)return m[i][0]}return-1}
+function lgRound(r){var n=rounds(),rot=[LG.ids[0]],m=[],i;for(i=0;i<n;i++)rot.push(LG.ids[1+(i+r)%n]);for(i=0;i<(n+1)/2;i++)m.push([rot[i],rot[n-i]]);return m}
+function lgOpp(){var m=lgRound(LG.round);for(var i=0;i<m.length;i++){if(m[i][0]===LG.team)return m[i][1];if(m[i][1]===LG.team)return m[i][0]}return-1}
 function lgRec(a,b,ga,gb){var A=LG.tab[a],B=LG.tab[b];A.p++;B.p++;A.gf+=ga;A.ga+=gb;B.gf+=gb;B.ga+=ga;if(ga>gb){A.w++;B.l++}else if(ga<gb){B.w++;A.l++}else{A.d++;B.d++}}
 function pois(l){var L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 function lgFinish(mine,theirs){                       // record your result and make up the other nine
-  if(!LG||LG.round>=ROUNDS)return;var opp=match.teams[1];
+  if(!LG||LG.round>=rounds())return;var opp=match.teams[1];
   lgRound(LG.round).forEach(function(m){
     if(m[0]===LG.team||m[1]===LG.team)return;
     var d=RATING[TEAMS[m[0]].s]-RATING[TEAMS[m[1]].s];lgRec(m[0],m[1],pois(clamp(1.35+.3*d,.3,3.4)),pois(clamp(1.35-.3*d,.3,3.4)))});
@@ -1261,7 +1333,7 @@ function lgFinish(mine,theirs){                       // record your result and 
 function lgSorted(){return LG.ids.slice().sort(function(a,b){var A=LG.tab[a],B=LG.tab[b];
   return(B.w*3+B.d)-(A.w*3+A.d)||(B.gf-B.ga)-(A.gf-A.ga)||B.gf-A.gf||(TEAMS[a].name<TEAMS[b].name?-1:1)})}
 function lgShow(){
-  var order=lgSorted(),pos=order.indexOf(LG.team)+1,done=LG.round>=ROUNDS,t=document.createElement("table"),h=t.insertRow(),ord=["th","st","nd","rd"];
+  var order=lgSorted(),pos=order.indexOf(LG.team)+1,done=LG.round>=rounds(),t=document.createElement("table"),h=t.insertRow(),ord=["th","st","nd","rd"];
   function nth(n){return n+(n%100>10&&n%100<14?"th":ord[n%10]||"th")}
   ["","Team","P","W","D","L","GD","Pts"].forEach(function(x){var c=document.createElement("th");c.textContent=x;h.appendChild(c)});
   order.forEach(function(id,i){var s=LG.tab[id],r=t.insertRow(),gd=s.gf-s.ga;if(id===LG.team)r.className="me";
@@ -1269,31 +1341,39 @@ function lgShow(){
   $("lgTable").textContent="";$("lgTable").appendChild(t);
   var last=LG.last?"Last match: "+TEAMS[LG.team].name+" "+LG.last.a+" - "+LG.last.b+" "+TEAMS[LG.last.opp].name+". ":"";
   if(done){$("lgTitle").textContent=pos===1?"Champions!":"Season over";$("lgSub").textContent=last+(pos===1?TEAMS[LG.team].name+" won the league!":TEAMS[LG.team].name+" finished "+nth(pos)+".")}
-  else{$("lgTitle").textContent="League season";$("lgSub").textContent=last+"Match "+(LG.round+1)+" of "+ROUNDS+"."+(LG.round?" You are "+nth(pos)+".":"")}
+  else{$("lgTitle").textContent=leagueOf(TEAMS[LG.team].g).name;$("lgSub").textContent=last+"Match "+(LG.round+1)+" of "+rounds()+"."+(LG.round?" You are "+nth(pos)+".":"")}
   $("bLgPlay").classList.toggle("hidden",done);if(!done)$("bLgPlay").textContent="Play "+TEAMS[LG.team].name+" v "+TEAMS[lgOpp()].name;
   $("bLgNew").textContent="Start a new season";lgSure=false;
   mode="menu";paused=false;$("menu").classList.remove("hidden");$("quit").classList.add("hidden");$("touch").classList.add("hidden");show("scrLeague");
   var me=t.querySelector("tr.me");if(me&&me.scrollIntoView)me.scrollIntoView({block:"center"});
 }
 var lgSure=false;
-$("bLeague").onclick=function(){
-  audioOn();
-  if(!LG){if(TEAMS[cfg.team].g!=="club"){openPick("team");pickTab="club";fillGrid();$("pickTitle").textContent="Pick a club for the league";return}lgNew()}
-  lgShow();
-};
+function lgOpen(g,fresh){                              // carry on with this league's season, or start one with a club from it
+  LG=LGS[g];if(LG&&!fresh){lgShow();return}
+  if(TEAMS[cfg.team].g===g){lgNew();lgShow();return}
+  pickIn(g,"Pick a club for "+leagueOf(g).the+leagueOf(g).name,function(){var t=TEAMS[cfg.team].g;if(!leagueOf(t))lgList();else lgOpen(t,fresh&&t===g)});
+}
+function lgList(){
+  var box=$("lgPick");box.textContent="";
+  LEAGUES.forEach(function(l){var b=document.createElement("button"),s=document.createElement("b"),d=document.createElement("span"),L=LG=LGS[l.g];b.className="opt";
+    d.textContent=l.name+" \u00b7 "+l.tab;s.textContent=!L?"New season":L.round>=rounds()?"Finished "+(lgSorted()[0]===L.team?"\u2605":""):TEAMS[L.team].name+" "+(L.round+1)+"/"+rounds();
+    b.appendChild(d);b.appendChild(s);b.onclick=function(){lgOpen(l.g)};box.appendChild(b)});
+  LG=null;show("scrLeagues");
+}
+$("bLeague").onclick=function(){audioOn();lgList()};
+$("bLgsBack").onclick=function(){show("scrMain")};
 $("bLgPlay").onclick=function(){mode="solo";match={ground:cfg.ground,len:LENS[cfg.len]*60,teams:[LG.team,lgOpp()],diff:cfg.diff,league:true,draws:true};beginMatch()};
 $("bLgNew").onclick=function(){
-  if(!lgSure&&LG.round>0&&LG.round<ROUNDS){lgSure=true;$("bLgNew").textContent="Tap again to wipe this season";return}
-  if(TEAMS[cfg.team].g!=="club"){LG=null;lgSave();openPick("team");pickTab="club";fillGrid();$("pickTitle").textContent="Pick a club for the league";return}
-  lgNew();lgShow();
+  if(!lgSure&&LG.round>0&&LG.round<rounds()){lgSure=true;$("bLgNew").textContent="Tap again to wipe this season";return}
+  lgOpen(TEAMS[LG.team].g,true);
 };
-$("bLgBack").onclick=function(){toMenu("scrMain")};
+$("bLgBack").onclick=function(){toMenu("scrMain");lgList()};
 $("bTable").onclick=function(){if(trNew)trShow();else if(match.cup)cupShow();else lgShow()};
 $("bMenu").onclick=function(){toMenu("scrMain")};
 $("bAgain").onclick=function(){mode="solo";beginMatch()};
 
 // ------------------------------------------------------------ Nations Cup: 16 countries, four groups, then knock-out
-var CUP=null,NRATE={BRA:5,ARG:5,FRA:5,ESP:5,ENG:5,GER:4,POR:4,NED:4,ITA:4,BEL:4,CRO:4,MAR:3,NOR:3,USA:3,MEX:3,JPN:3,NGA:3,KOR:3,SCO:2,WAL:2,IRL:2,AUS:2};
+var CUP=null,NRATE={BRA:5,ARG:5,FRA:5,ESP:5,ENG:5,GER:4,POR:4,NED:4,ITA:4,BEL:4,CRO:4,MAR:3,NOR:3,USA:3,MEX:3,JPN:3,NGA:3,KOR:3,SCO:2,WAL:2,IRL:2,AUS:2,"COL":4,"URU":4,"SEN":4,"EGY":3,"GHA":3,"CAN":3,"SUI":3,"DEN":3,"SWE":3,"TUR":3};
 var GFIX=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]],KONAME={8:"Quarter-finals",4:"Semi-finals",2:"Final"};
 try{CUP=JSON.parse(localStorage.getItem("kickaboutCup")||"null")}catch(e){}
 if(CUP&&!(CUP.groups&&CUP.groups.length===4&&CUP.tab&&TEAMS[CUP.team]&&TEAMS[CUP.team].g==="nation"))CUP=null;
@@ -1360,7 +1440,7 @@ function cupShow(){
   body.scrollTop=0;if(focus&&CUP.stage==="group"&&focus.scrollIntoView)focus.scrollIntoView({block:"center"});
 }
 var cupSure=false;
-function cupNeedsCountry(){if(TEAMS[cfg.team].g==="nation")return false;openPick("team");pickTab="nation";fillGrid();$("pickTitle").textContent="Pick a country for the cup";return true}
+function cupNeedsCountry(){if(TEAMS[cfg.team].g==="nation")return false;pickIn("nation","Pick a country for the cup",function(){if(TEAMS[cfg.team].g==="nation"){cupNew();cupShow()}});return true}
 $("bCup").onclick=function(){audioOn();if(!CUP){if(cupNeedsCountry())return;cupNew()}cupShow()};
 $("bCupPlay").onclick=function(){mode="solo";match={ground:cfg.ground,len:LENS[cfg.len]*60,teams:[CUP.team,cupOpp()],diff:cfg.diff,cup:true,draws:CUP.stage==="group"};beginMatch()};
 $("bCupNew").onclick=function(){
@@ -1451,7 +1531,7 @@ function trSave(){try{localStorage.setItem("kickaboutTrophies",JSON.stringify(TR
 function trAdd(k,team){var t={k:k,team:team,diff:cfg.diff,when:Date.now()};TRO.push(t);trSave();return t}
 function trCheck(){                                    // one trophy for each cup or league you have won
   if(CUP&&CUP.stage==="done"&&CUP.champ===CUP.team&&!CUP.tro){CUP.tro=1;trNew=trAdd("cup",CUP.team);cupSave()}
-  if(LG&&LG.round>=ROUNDS&&lgSorted()[0]===LG.team&&!LG.tro){LG.tro=1;trNew=trAdd("league",LG.team);lgSave()}
+  var cur=LG;LEAGUES.forEach(function(l){LG=LGS[l.g];if(LG&&LG.round>=rounds()&&lgSorted()[0]===LG.team&&!LG.tro){LG.tro=1;trNew=trAdd("league",LG.team);lgSave()}});LG=cur;
 }
 var trN=0;
 function trSvg(k,team){                                // cup: a gold star on a twisted stem; league: a silver two-handled cup. Ribbons in team colours
@@ -1462,18 +1542,18 @@ function trSvg(k,team){                                // cup: a gold star on a 
   return '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="340" viewBox="0 0 120 170" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="'+g[1]+'"/><stop offset=".35" stop-color="'+g[0]+'"/><stop offset="1" stop-color="'+g[2]+'"/></linearGradient></defs>'
     +top+'<path d="M48 92l-14 34 9-3 5 8 10-36z" fill="'+T.c+'" stroke="#0a2317"/><path d="M72 92l14 34-9-3-5 8-10-36z" fill="'+T.c2+'" stroke="#0a2317"/><rect x="36" y="130" width="48" height="12" rx="3" fill="url(#'+id+')" stroke="'+g[2]+'"/><rect x="28" y="142" width="64" height="22" rx="4" fill="#3b2415" stroke="#1d110a"/><rect x="42" y="148" width="36" height="10" rx="2" fill="'+g[1]+'"/></svg>';
 }
-function trName(k){return k==="cup"?"Nations Cup":"League title"}
+function trName(k,team){var l=TEAMS[team]&&leagueOf(TEAMS[team].g);return k==="cup"?"Nations Cup":l?l.name:"League title"}
 function trShow(){
   var t=trNew;trNew=null;if(!t)return;
   mode="menu";paused=false;$("menu").classList.remove("hidden");$("quit").classList.add("hidden");$("touch").classList.add("hidden");
-  $("trBig").innerHTML=trSvg(t.k,t.team);$("trSub").textContent=TEAMS[t.team].name+" won the "+(t.k==="cup"?"Nations Cup":"league")+" on "+DIFFS[t.diff].name+"! It's in your gallery now.";
+  $("trBig").innerHTML=trSvg(t.k,t.team);$("trSub").textContent=TEAMS[t.team].name+" won "+(t.k==="cup"?"the ":(leagueOf(TEAMS[t.team].g)||{the:"the "}).the)+trName(t.k,t.team)+" on "+DIFFS[t.diff].name+"! It's in your gallery now.";
   $("bTrOn").onclick=function(){if(t.k==="cup")cupShow();else lgShow()};show("scrTrophy");
 }
 function galShow(){
   var g=$("galGrid"),n=TRO.length;g.textContent="";
   function card(k,team,title,lines,none){var d=document.createElement("div");d.className="tro"+(none?" none":"");d.innerHTML=trSvg(k,team);
     var b=document.createElement("b");b.textContent=title;d.appendChild(b);lines.forEach(function(x){var s=document.createElement("div");s.textContent=x;d.appendChild(s)});g.appendChild(d)}
-  for(var i=n-1;i>=0;i--){var t=TRO[i];card(t.k,t.team,TEAMS[t.team].name,[trName(t.k),(DIFFS[t.diff]||DIFFS[1]).name,new Date(t.when).toLocaleDateString("en-GB")])}
+  for(var i=n-1;i>=0;i--){var t=TRO[i];card(t.k,t.team,TEAMS[t.team].name,[trName(t.k,t.team),(DIFFS[t.diff]||DIFFS[1]).name,new Date(t.when).toLocaleDateString("en-GB")])}
   ["cup","league"].forEach(function(k){if(!TRO.some(function(t){return t.k===k}))card(k,-1,trName(k),["Not won yet"],true)});
   $("galSub").textContent=n?"You have won "+n+(n===1?" trophy.":" trophies."):"Win the Nations Cup or finish top of the league to get a trophy.";
   g.scrollTop=0;show("scrGallery");
