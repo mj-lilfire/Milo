@@ -172,7 +172,7 @@ Written about 01:00. The PC needs a restart: the store all open programs share f
 
 ## Known faults to fix
 
-- Gasherbrum I: since 30 December 2026 the ground here leaves out 49 doubtful cells (`DOUBTFUL` in `Tools/hma_terrain.py`), so its top is 8,028 m, about 10 m from OpenStreetMap's summit. The web tool's file (`terrain/hma/gasherbrum-i`) still has the old 8,059 m top: re-export it with `Tools/hma_web_export.py` in daytime. Labels keep the published 8,080 m.
+- Gasherbrum I: since 30 December 2026 the ground here leaves out 49 doubtful cells (`DOUBTFUL` in `Tools/hma_terrain.py`), so its top is 8,028 m, about 10 m from OpenStreetMap's summit. The web tool's file (`terrain/hma/gasherbrum-i`) needs no change: measured on 31 December, its top is 8,013.5 m and 6 m from this one (an earlier note here said otherwise and was wrong). Labels keep the published 8,080 m.
 - Levels rebuilt for film stills in the night of 30 to 31 December 2026 are also the app's levels. Before the owner opens the app: check that every changed level opens in daylight with its label on the summit, the app's own cloud and no errors, and run the self-tests. Old levels are in `Generated/keep_levels/` (Gasherbrum I's also in `Generated/keep_gasherbrum-i_ground_before/`).
 - Open point: on Plan, "Choose a file" opened the Windows file window in one of two automatic tries (30 December 2026). The try that failed did not record whether the click reached the page. In the next build, try it five times and record the click each time (`pointerdown` and `click` on the page).
 - Broad Peak's level still holds views and cloud centred about 400 m from its label. The code is changed (`summit_km()`); the level needs one rebuild. No Broad Peak film until its summit is settled.
