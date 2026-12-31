@@ -6,22 +6,22 @@ Steps: planned → test still → rendered → accepted → sent.
 
 | Film | Plan | Wide 16:9 | Phone 9:16 |
 |---|---|---|---|
-| Everest, South Col, the current Everest film | version d, with the new caption; replaces `Everest_south_col_c_titled.mp4` | current version, named so by the creative director on 31 December; not yet reported as sent | not made yet |
+| Everest, South Col, the current Everest film | `Everest_south_col_d_titled_small.mp4`, 40 s, 1920 x 1080, 22.5 MB | **accepted**, and **sent** to the owner on the morning of 31 December | not made yet |
 | Everest, South Col, earlier version, replaced | `Everest_final_titled.mp4` | not accepted; replaced by the film above | - |
-| K2, finished film with the full route | version `K2_route_c`, with the longer caption; replaces `K2_route_b_titled.mp4` | current version, named so by the creative director on 31 December; one final redraw of lines and labels to come; version c not yet reported as sent. The earlier version b was **sent** 30 December as `K2_route_b_titled_small.mp4` | not made yet |
+| K2, finished film with the full route | `K2_route_d_titled_small.mp4`, 28 s, 1920 x 1080, 20.1 MB | **accepted**, and **sent** to the owner on the morning of 31 December; replaces the earlier version sent on 30 December | not made yet |
 | K2, second version, replaced | `K2_route_titled.mp4` | acceptance withdrawn; not confirmed as sent | - |
 | K2, earlier version, replaced | `K2_final_titled.mp4` | sent 30 December as a 22.3 MB copy; replaced by the film above | - |
 | K2, clear sky | `shots/k2-clear.json` | on hold: the finished K2 film is the one the owner wants | on hold |
-| Manaslu | `shots/manaslu.json` | **accepted** 31 December, 00:50, by the creative director: `Manaslu_northeast_face_titled`; not yet reported as sent | planned |
+| Manaslu | `Manaslu_northeast_face_titled_small.mp4`, 36 s, 1920 x 1080, 18.8 MB | **accepted**, and **sent** to the owner on the morning of 31 December | planned |
 | Broad Peak | `shots/broad-peak.json` | on hold: the main summit has to be settled first | on hold |
-| Lhotse | `shots/lhotse.json` | finished 30 December, named so by the creative director; one final redraw of lines and labels to come; not yet reported as sent | planned |
-| Dhaulagiri | `shots/dhaulagiri.json` | stills accepted; rendering on the night of 30 December | planned |
-| Makalu | `shots/makalu.json` | finished 31 December, named so by the creative director; one final redraw of lines and labels to come; not yet reported as sent | planned |
-| Gasherbrum I | `shots/gasherbrum-i.json` | stills accepted with the later sun; rendering on the morning of 31 December | planned |
+| Lhotse | `Lhotse_west_face_c_titled_small.mp4`, 40 s, 1920 x 1080, 21.0 MB | **accepted**, and **sent** to the owner on the morning of 31 December | planned |
+| Dhaulagiri | `Dhaulagiri_northeast_ridge_titled_small.mp4`, 36 s, 1920 x 1080, 15.6 MB | **accepted**, and **sent** to the owner on the morning of 31 December | planned |
+| Makalu | `Makalu_northwest_c_titled_small.mp4`, 36 s, 1920 x 1080, 18.1 MB | **accepted**, and **sent** to the owner on the morning of 31 December | planned |
+| Gasherbrum I | `Gasherbrum_I_japanese_couloir_b_titled_small.mp4`, 36 s, 1920 x 1080, 16.8 MB | **accepted**, and **sent** to the owner on the morning of 31 December | planned |
 | Gasherbrum II | `shots/gasherbrum-ii.json`, or `gasherbrum-ii-b.json` with more sun | planned | planned |
 | Shishapangma | `shots/shishapangma.json` | planned | planned |
 | Cho Oyu | `shots/cho-oyu.json` | planned; released 30 December, last in the stills list | planned |
-| Nanga Parbat | `shots/nanga-parbat.json` | planned | planned |
+| Nanga Parbat | `shots/nanga-parbat.json` | stills accepted; rendering on the morning of 31 December | planned |
 | Kangchenjunga | `shots/kangchenjunga.json` | planned | planned |
 | Annapurna I | `shots/annapurna.json` | planned | planned |
 | Everest, North Col | `shots/everest-north-col.json` | planned | planned |
@@ -29,6 +29,8 @@ Steps: planned → test still → rendered → accepted → sent.
 No upright 9:16 film exists yet. They come after the wide ones. `K2_final_titled_phone.mp4` is the wide film in a smaller file, not an upright version.
 
 New cameras: the owner asked for more turning and more atmosphere in every film still to come. No new film starts until its new camera is pushed.
+
+The seven films sent on 31 December are small copies with sound. The delivery session decoded each from start to end without errors and looked at five frames of each; it did not watch them in real time or listen to them.
 
 ## Sending rules
 

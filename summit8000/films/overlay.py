@@ -263,12 +263,14 @@ class Overlay:
         """(first, last) second at which a neighbour's name is up: once title and height have gone and its top is in the picture, until the route goes"""
         if not hasattr(self, "_nt"): self._nt = {}
         if q["name"] not in self._nt:
-            x, y = (float(v) for v in self.ter.local(q["lat"], q["lon"])); g = np.linspace(-.15, .15, 31); X, Y = np.meshgrid(x + g, y + g); Z = self.ter.at(X, Y); j = int(Z.argmax()); top = np.array([X.flat[j], Y.flat[j], Z.flat[j]]); T = []; x0, y0, x1, y1 = safe_box(self.W, self.H); r = self.plan["route"]; own = next((k["p"] for k in self.camps if k["id"] == "summit"), None)
+            x, y = (float(v) for v in self.ter.local(q["lat"], q["lon"])); g = np.linspace(-.15, .15, 31); X, Y = np.meshgrid(x + g, y + g); Z = self.ter.at(X, Y); j = int(Z.argmax()); top = np.array([X.flat[j], Y.flat[j], Z.flat[j]]) if q.get("m") is None else np.array([x, y, q["m"] / 1000 - (x * x + y * y) / (2 * R_KM)]); T, runs = [], [];          # "m": a mountain outside the detailed square, at its published height, lowered by the curve of the Earth as in the PC scene
+            x0, y0, x1, y1 = safe_box(self.W, self.H); r = self.plan["route"]; own = next((k["p"] for k in self.camps if k["id"] == "summit"), None)
             for t in np.arange((self.plan.get("title") or {}).get("end", 0), r["end"], .25):
                 c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), self.W, self.H); u, v, ok = c.project(top + [0, 0, .012])
-                if ok[0] and .02 * self.W < u[0] < .98 * self.W and y0 + .03 * self.H < v[0] < y1 and c.visible(top, self.ter)[0]  and (own is None or abs(u[0] - c.project(own)[0][0]) > (.10 if T else .15) * self.W): T.append(float(t))          # not while it only peeps out beside the subject: the name would seem to be the subject's
-                else: T = []
-            self._nt[q["name"]] = (top, T[0], r["end"]) if T else (top, 1e9, 1e9)
+                if ok[0] and .02 * self.W < u[0] < .98 * self.W and (.03 * self.H if q.get("passing") else y0 + .03 * self.H) < v[0] < y1 and c.visible(top, self.ter)[0]  and (own is None or abs(u[0] - c.project(own)[0][0]) > (.10 if T and not q.get("passing") else q.get("apart", .15) if self.W < self.H else .15) * self.W): T.append(float(t))          # not while it only peeps out beside the subject: the name would seem to be the subject's
+                elif T: runs.append(T); T = []
+            if not T and q.get("passing"): T = max(runs, key=len, default=[])          # "passing": named only while it stands clearly apart, then gone again
+            self._nt[q["name"]] = (top, T[0], r["end"] if T[-1] > r["end"] - .4 else T[-1]) if len(T) > (12 if q.get("passing") else 0) else (top, 1e9, 1e9)
         return self._nt[q["name"]]
 
     def _neighbour(self, d, c, q, t, S):
@@ -278,6 +280,7 @@ class Overlay:
         u, v, ok = c.project(top + [0, 0, .012]); x0, _y, x1, _z = [k * S for k in safe_box(self.W, self.H)]
         if not ok[0]: return
         f = font((23 if self.W > self.H else 28) * self.u * S, 500, 100); w = d.textlength(q["name"], font=f); m = 7 * self.u * S; x, y = u[0] * S, v[0] * S; mid = min(max(x, x0 + w / 2 + m), x1 - w / 2 - m); y1 = y - 12 * self.u * S; B = (mid - w / 2 - m, y1 - f.size - 2 * m, mid + w / 2 + m, y1)
+        if B[1] < _y: h_ = B[3] - B[1]; y1 = y + 16 * self.u * S + h_; B = (B[0], y1 - h_, B[2], y1)          # too near the top edge for a name above it: just under the summit, on its face
         self.extra += 1; self.held.append(B); self.drawn.append((q["name"], tuple(k / S for k in B))); d.rounded_rectangle(B, radius=6 * self.u * S, fill=(8, 10, 16, int(105 * a))); d.text((mid, (B[1] + B[3]) / 2), q["name"], font=f, fill=(255, 255, 255, int(205 * a)), anchor="mm")
 
     def _even(self, n):

@@ -70,5 +70,16 @@
    "end": 40.6,
    "y": 0.5539
   }
+ ],
+ "neighbours": [
+  {
+   "name": "Manaslu",
+   "lat": 28.5499829,
+   "lon": 84.5597284,
+   "m": 8163,
+   "passing": true,
+   "source": "data/peaks.json: position from OpenStreetMap, 8,163 m",
+   "apart": 0.34
+  }
  ]
 }

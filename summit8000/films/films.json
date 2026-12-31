@@ -1208,7 +1208,7 @@
    {
     "t": 21,
     "km": 17.2,
-    "alt": 8850,
+    "alt": 8550,
     "fov": [
      24,
      13.6
@@ -1227,7 +1227,7 @@
    {
     "t": 38,
     "km": 17,
-    "alt": 8950,
+    "alt": 8600,
     "fov": [
      23.5,
      13.4
@@ -1287,6 +1287,14 @@
     "lat": 28.09799,
     "lon": 86.74217,
     "source": "https://en.wikipedia.org/wiki/Gyachung_Kang gives 28 05 53 N, 86 44 32 E, 7,952 m"
+   },
+   {
+    "name": "Everest",
+    "lat": 27.9880614,
+    "lon": 86.92521,
+    "m": 8849,
+    "passing": true,
+    "source": "data/peaks.json: position from OpenStreetMap, 8,849 m"
    }
   ],
   "from_map": "",
@@ -1691,7 +1699,18 @@
    "summit": {
     "9x16": "above"
    }
-  }
+  },
+  "neighbours": [
+   {
+    "name": "Manaslu",
+    "lat": 28.5499829,
+    "lon": 84.5597284,
+    "m": 8163,
+    "passing": true,
+    "source": "data/peaks.json: position from OpenStreetMap, 8,163 m",
+    "apart": 0.34
+   }
+  ]
  },
  "everest-north-col": {
   "peak": "everest",

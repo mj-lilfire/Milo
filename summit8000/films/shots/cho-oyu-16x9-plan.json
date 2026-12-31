@@ -56,6 +56,14 @@
    "lat": 28.09799,
    "lon": 86.74217,
    "source": "https://en.wikipedia.org/wiki/Gyachung_Kang gives 28 05 53 N, 86 44 32 E, 7,952 m"
+  },
+  {
+   "name": "Everest",
+   "lat": 27.9880614,
+   "lon": 86.92521,
+   "m": 8849,
+   "passing": true,
+   "source": "data/peaks.json: position from OpenStreetMap, 8,849 m"
   }
  ]
 }
