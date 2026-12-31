@@ -8,7 +8,7 @@ PEAK="$1"
 [ -z "$PEAK" ] && { echo "usage: build_peak.sh <peak-id>"; exit 2; }
 cd "$(dirname "$0")/.." || exit 2
 ROOT="$(pwd -W 2>/dev/null || pwd)"
-UE="/c/Users/matth/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe"
+UE="C:/Users/matth/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe"
 mkdir -p Generated/logs
 LOG="Generated/logs/$PEAK.log"
 : > "$LOG"
@@ -39,14 +39,14 @@ python Tools/smooth_snow.py "$PEAK" >>"$LOG" 2>&1 || say "FAILED smooth_snow"
 python Tools/fine_maps.py "$PEAK" >>"$LOG" 2>&1 || say "FAILED fine_maps"
 if [ -z "$S8K_NO_ICEFALL" ]; then python Tools/ice_features.py >>"$LOG" 2>&1 || say "FAILED ice_features"; else rm -f "Generated/${PEAK}_4033_sunk.f32"; fi
 
-editor() {   # one step; if Unreal stopped before the script began (memory short, or its own cache not ready), once more after a minute; then stop, never build on an old step
-  editor_once "$1"; [ -f "Saved/S8K/$1.txt" ] && return
-  say "$1: Unreal stopped before it began; trying once more"; sleep 60; editor_once "$1"; [ -f "Saved/S8K/$1.txt" ] && return
+. Tools/ue_start.sh
+editor() {   # one step, tried again while Unreal dies at the start; if it never ran, stop: never build on an old step
+  local n; for n in $(seq $UE_TRIES); do editor_once "$1"; [ -f "Saved/S8K/$1.txt" ] && return; lost_start || break; sleep 3; done
   say "STOPPED: $1 did not run"; exit 1
 }
 editor_once() {   # one-shot editor script; result text is in Saved/S8K/<name>.txt
   rm -f "Saved/S8K/$1.txt"
-  "$UE" "$ROOT/Summit8000.uproject" -ExecutePythonScript="$ROOT/Scripts/$1.py" -unattended -nosplash -RenderOffscreen >/dev/null 2>&1 &
+  python Tools/ue_desktop.py "$UE" "$ROOT/Summit8000.uproject" -ExecutePythonScript="$ROOT/Scripts/$1.py" -unattended -nosplash -RenderOffscreen >/dev/null 2>&1 &
   local pid=$! done_for=0
   while kill -0 $pid 2>/dev/null; do      # the editor sometimes finishes the script and then never exits
     sleep 5
@@ -70,7 +70,7 @@ editor setup_game
 
 export S8K_PATHTRACE=1 S8K_SAMPLES=${S8K_SAMPLES:-96}
 rm -f Saved/S8K/render_mrq.txt
-"$UE" "$ROOT/Summit8000.uproject" -ExecCmds="py $ROOT/Scripts/render_mrq.py" -nosplash -RenderOffscreen -ResX=1920 -ResY=1080 >/dev/null 2>&1
+for n in $(seq $UE_TRIES); do python Tools/ue_desktop.py "$UE" "$ROOT/Summit8000.uproject" -ExecCmds="py $ROOT/Scripts/render_mrq.py" -unattended -nosplash -RenderOffscreen -ResX=1920 -ResY=1080 >/dev/null 2>&1; lost_start || break; sleep 3; done
 say "render: $(tail -1 Saved/S8K/render_mrq.txt 2>/dev/null || echo 'no result file') in $(ls Renders | grep '^v' | tail -1)"
 cat Saved/S8K/render_mrq.txt >>"$LOG" 2>/dev/null
 
