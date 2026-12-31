@@ -102,7 +102,7 @@ Each person is marked **Entered by you** or **Sample**. While there are some of 
 
 **To enter your turnaround time:** press **Set the turnaround**. The tool never fills in a time. Once anyone in the team is yours, the sample time goes and the panel says "No turnaround time entered" until you type one.
 
-If a fix is near the route on the map but its height does not fit there, the person's row says "Position does not fit the route" and gives no section and no arrival: check with the climber, because it may be a fall, a poor fix or a wrong match. The alert stays until you dismiss it, and the tool writes both to the log; the limits (300 m on a mapped line, 800 m along a straight link) are this tool's own.
+If a fix is near the route on the map but its height does not fit there, the person's row says "Position does not fit the route" and gives no section and no arrival: check with the climber. "One reading so far" means that it rests on the newest fix alone. The alert stays until you dismiss it, and the tool writes both to the log; the limits (300 m on a mapped line, 800 m along a straight link) are this tool's own.
 
 Arrival times for your own people appear only when you have entered the turnaround time, the start, the target and the planned hours, and loaded a tracker file. Without a tracker there is "No fix" and no place on the map.
 
@@ -147,7 +147,8 @@ If someone has not moved for 45 minutes, the row says so and no arrival is given
 | Height 150 m or more from the drawn route | A plain line says so. An arrival is given only "if on the route". |
 | Height 300 m from a mapped line, or 300 m outside the section's listed heights | Alert: "Position does not fit the route". No section and no arrival. |
 | Height 800 m from a straight link between two places | The same alert. The limit is wider because the real way can be far from a straight link. |
-| Height lost faster than on foot: more than 30 m in 2 minutes, 90 m in 6, 100 m in 10, 250 m in 20, 400 m in 30 or 850 m in 60, plus a margin of 60 m, or more where the heights scatter | Alert: "Dropped 412 m in 10 minutes", with the times and heights. No arrival. If there is little or no movement after it, it stands at the top beside an emergency flag. The tool does not know the cause. |
+| Height lost faster than on foot: more than 30 m in 2 minutes, 90 m in 6, 100 m in 10, 250 m in 20, 400 m in 30 or 850 m in 60, plus a margin of 60 m, or of 4.9 times the scatter of the heights if that is more | Alert: "Dropped 412 m in 10 minutes", with the times and heights. No arrival. If there is little or no movement after it, it stands at the top beside an emergency flag. The tool does not know the cause. |
+| Such a drop ended more than 24 hours before the person's newest fix, and they moved on after it | No alert of its own. All of those together are one line in the row, which opens the list, and one log entry. |
 | The newest height is that low and nothing has come after it | "One reading so far". No arrival until the next reading. |
 | A height that comes back faster than a person can | Counted and shown as an odd height reading. No alert. |
 | Height lost of 200 m or more, at 250 m an hour or more, over 30 minutes to 3 hours without a height | A plain line. No alert. |

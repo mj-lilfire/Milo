@@ -324,3 +324,5 @@ html[data-layout="phone"] .live-turn__head:has(.live-turn__day) .live-turn__head
 html[data-layout="phone"] .live-turn__head:has(.live-turn__day) .glass-button-primary, html[data-layout="phone"] .live-turn__head:has(.is-far) .glass-button-primary { flex: 1 1 100%; }
 /* Where the wind strip stands under the team, the column may come down to it while the strip is closed. */
 @media (max-width: 1379px) { html[data-layout="desk"]:not([data-embed="overlay"]) .live:has(.live__bandtoggle[aria-expanded="false"]) .live__rail:has(> .live-sos:not([hidden])) { max-height: calc(100% - var(--top) - 212px); } }
+.live-member__earlier { margin: 0; padding: 0 0 0 16px; flex-direction: column; align-items: flex-start; }
+.live-member__earlier[hidden] { display: none; }

@@ -168,7 +168,7 @@ test('an alert starts once, is logged by the tool, stays when a later fix fits, 
   const one = raise(s, 40);
   assert.equal(F.openAlerts(one).length, 1); assert.equal(one.log.length, 1);
   assert.equal(one.log[0].enteredBy, 'tool'); assert.equal(one.log[0].clockKind, 'scenario');
-  assert.match(one.log[0].text, /^Anna: Position does not fit the route: [\d,]+ m below this section\. Fix 2027-05-20 06:20 NPT, height [\d,]+ m\. Section: Balcony to South Summit, listed 8,382 to 8,750 m\. The last fix that did fit: 2027-05-20 06:10 NPT, [\d,]+ m, South Col to Balcony\. Check with the climber\. This may be a fall, a poor fix or a wrong match\.$/);
+  assert.match(one.log[0].text, /^Anna: Position does not fit the route: [\d,]+ m below this section\. One reading so far\. Fix 2027-05-20 06:20 NPT, height [\d,]+ m\. Section: Balcony to South Summit, listed 8,382 to 8,750 m\. The last fix that did fit: 2027-05-20 06:10 NPT, [\d,]+ m, South Col to Balcony\. Check with the climber\.$/);
   const again = (own, now) => raise({ ...s, own }, now);
   assert.equal(again(one, 45), one); assert.equal(again(one, 60), one, 'a fix that fits again changes nothing');
   // Kept, read back, and saved to a file.

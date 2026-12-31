@@ -15,7 +15,7 @@ import { NO_HEIGHT } from '../../core/height.js';
 import * as tracking from '../../core/tracking.js';
 import { createOwnPanel, setByText, readingText, sumText } from './live-own.js';
 import { takeKept } from '../alertbar.js';
-import { raiseAlerts, raiseSos, raiseDrops, isSos, isDrop, isFit, isTop, dropWords, dropFacts, afterWords, oneReadingWords, NOT_CAUGHT, NOBODY_SAID, flagWords, flagSays, newestSays, unreadWords, dismissAlert, restoreAlert, alertKey, aboutWords, openAlerts, misfitWords, offWords, beforeWords, SOS_WORDS, sectionWords, lastFitWords, CHECK_WORDS } from '../fit-alerts.js';
+import { raiseAlerts, raiseSos, raiseDrops, isSos, isDrop, isFit, isTop, dropWords, dropFacts, afterWords, oneReadingWords, NOT_CAUGHT, NOBODY_SAID, flagWords, flagSays, newestSays, unreadWords, dismissAlert, restoreAlert, alertKey, aboutWords, openAlerts, misfitWords, offWords, beforeWords, SOS_WORDS, sectionWords, lastFitWords, CHECK_WORDS, ONE_SO_FAR, earlierDrops, earlierWords } from '../fit-alerts.js';
 import { emptyOwn, touched, withOwn, keepOwn, OWN_LIMITS, teamMix, missingForProjection, GAUGE_NOTE } from '../own-team.js';
 import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks } from './hazards-logic.js';
 import { hazardCoverage, coverageTextOfFields, hazardLines, hazardLineText } from '../../core/coverage.js';
@@ -382,7 +382,7 @@ function watchFits(st) {
   const own = st.scenario.own ?? emptyOwn();
   const labels = labelsOf(st.scenario.team), people = st.scenario.team.map((t) => ({ id: t.id, name: labels.get(t.id) })), clock = alertClock(st);
   const sos = raiseSos(own, { team: people, reportOf: (t) => st.scenario.trackerFiles?.[t.id] ?? null, clock, tz: m.tz, maxLog: OWN_LIMITS.log });
-  const drops = raiseDrops(sos, { team: people, dropsOf: (t) => { const f = st.scenario.fixes?.[t.id]; return f?.length && f[0]?.sample !== true ? L.dropsOf(f, Date.parse(clock.now)) : null; }, importedOf: (t) => st.scenario.trackerFiles?.[t.id]?.imported ?? '', clock, tz: m.tz, maxLog: OWN_LIMITS.log });
+  const drops = raiseDrops(sos, { team: people, dropsOf: (t) => { const f = st.scenario.fixes?.[t.id]; return f?.length && f[0]?.sample !== true ? L.dropsOf(f, Date.parse(clock.now)) : null; }, importedOf: (t) => st.scenario.trackerFiles?.[t.id]?.imported ?? '', newestOf: (t) => L.newestFix(st.scenario.fixes?.[t.id], Date.parse(clock.now)), clock, tz: m.tz, maxLog: OWN_LIMITS.log });
   const next = raiseAlerts(drops, { team: people, fixesOf: (t) => st.scenario.fixes?.[t.id] ?? null, route: st.route, origin: L.originOf(st.peak), placement: placementNow(st), offRouteThresholdKm: L.OFF_ROUTE_KM, clock, tz: m.tz, maxLog: OWN_LIMITS.log });
   if (next !== own) m.fitError = setOwn(next, { mergeLog: true });
 }
@@ -448,7 +448,7 @@ function fitAlert(v, a) {
   const latest = same ? null : !v.progress.hasFix ? null : v.misfit ? `The latest fix, ${when(v.progress.lastFixTime)}, does not fit either: ${offWords(v.misfit)}.`
     : v.offRoute ? 'The latest fix is off the route line.' : v.progressUnavailable ? 'The latest fix is on a stretch where progress cannot be measured.' : v.byMapOnly ? 'The latest fix has no height, so it cannot be checked.' : 'The latest fix fits the route again.';
   return el('div', { class: 'live-member__fit', 'data-fit-alert': v.id },
-    el('p', { tabindex: -1, 'data-alert-h': alertKey(a), 'data-keep': `h ${alertKey(a)}` }, el('strong', {}, misfitWords(a)), ` ${CHECK_WORDS}`),
+    el('p', { tabindex: -1, 'data-alert-h': alertKey(a), 'data-keep': `h ${alertKey(a)}` }, el('strong', {}, misfitWords(a)), ` ${CHECK_WORDS}${a.keys.length === 1 && v.progress.lastFixTime === a.fixTime ? ` ${ONE_SO_FAR}` : ''}`),
     el('p', {}, `Fix: ${when(a.fixTime)}${age >= 0 ? `, ${L.fmtAge(age)} before the clock` : ', later than the clock'}. Height ${fmtNum(a.altM)} m. Section: ${sectionWords(a)}. ${lastFitWords(a, when)}`),
     other && el('p', { 'data-fit-other': '' }, `This is the largest of ${a.keys.length} that do not fit. The latest of them: ${when(other.fixTime)}, height ${fmtNum(other.altM)} m, ${offWords(other)}.`),
     latest && el('p', { 'data-fit-latest': '' }, latest),
@@ -833,6 +833,12 @@ function memberRow(st, v, off) {
   const topDrops = openAlerts(st.scenario.own).filter((a) => a.member === v.id && isDrop(a) && isTop(a));
   if (topDrops.length) always.push(el('p', { class: 'live-member__alert' }, `${topDrops.map(dropWords).join('. ')}. See the alert over the team.`));
   if (v.oneReading) always.push(el('p', { class: 'live-member__alert', 'data-one-reading': '' }, el('strong', {}, oneReadingWords(v.oneReading)), ` ${dropFacts(v.oneReading, stampOf)} The next reading will show more.`));
+  const past = earlierDrops(v.drops, v.progress.lastFixTime, st.scenario.own?.alerts, v.id);
+  if (past.length) {
+    const open = m.earlier?.has(v.id) === true, id = `earlier-${v.id}`, flip = () => { m.earlier ??= new Set(); if (!m.earlier.delete(v.id)) m.earlier.add(v.id); render(); [...m.teamList.querySelectorAll('[data-keep]')].find((n) => n.dataset.keep === id)?.focus({ preventScroll: true }); };
+    always.push(el('button', { type: 'button', class: 'foldbtn', 'aria-expanded': String(open), 'aria-controls': id, 'data-keep': id, 'data-earlier': String(past.length), onClick: flip }, el('span', {}, `${earlierWords(past, (t) => fmtDate(t, m.tz.utcOffsetMinutes).replace(/ \d{4}$/, ''))}.`), icon('down', 16)),
+      el('ul', { id, class: 'live-member__fix live-member__earlier', hidden: !open }, past.map((d) => el('li', {}, `${dropWords(d)}. ${dropFacts(d, stampOf)} ${afterWords(d)}`))));
+  }
   const odd = v.drops.filter((d) => d.kind === 'odd-reading'), odds = odd.reduce((n, d) => n + d.readings, 0), gap = v.drops.filter((d) => d.kind === 'gap').at(-1);
   if (odds) { const d = odd.at(-1); always.push(el('p', { class: 'live-member__fix', 'data-odd': String(odds) }, `${odds === 1 ? 'One odd height reading' : `${odds} odd height readings, the latest`}: ${fmtNum(d.toM)} m at ${stampOf(d.toTime)}, ${fmtNum(Math.abs(d.dropM))} m ${d.dropM > 0 ? 'too low' : 'too high'} beside those before and after.`)); }
   if (gap) always.push(el('p', { class: 'live-member__fix', 'data-gap': '' }, `Height ${fmtNum(gap.dropM)} m lower after ${L.hoursMinutes(gap.minutes)} without a height: ${dropFacts(gap, stampOf)}`));

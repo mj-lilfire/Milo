@@ -14,7 +14,8 @@ import { misfitsOf } from '../core/tracking.js';
 import { formatLocal } from '../core/plan.js';
 
 export const TOOL_AUTHOR = 'Summit 8000, the tool';
-export const CHECK_WORDS = 'Check with the climber. This may be a fall, a poor fix or a wrong match.';
+export const CHECK_WORDS = 'Check with the climber.';
+export const ONE_SO_FAR = 'One reading so far.';
 export const SOS_WORDS = 'Check with the climber and with the tracker\u2019s own service.';
 const MAX_KEYS = 5000, MAX_SIGNALS = 40; // signals kept for a person
 const LARGER_M = 100; // a difference larger by this than the one logged is logged again
@@ -79,7 +80,8 @@ export function raiseAlerts(own, { team, fixesOf, route, origin, placement, offR
       raisedAt: open ? was.raisedAt : clock.now, clockKind: open ? was.clockKind : clock.real ? 'real' : 'scenario', changed: clock.wall, dismissed: null, notLogged: open ? was.notLogged : false };
     if (!open || Math.abs(largest.byM) >= next.loggedM + LARGER_M) {
       const other = fitKey(latest) === fitKey(largest) ? '' : ` The latest that does not fit: fix ${stamp(latest.fixTime)}, height ${m0(latest.altM)}, ${offWords(latest)}.`;
-      const put = logged(log, `${who.name}: ${misfitWords(largest)} Fix ${stamp(largest.fixTime)}, height ${m0(largest.altM)}. Section: ${sectionWords(largest)}. ${lastFitWords(largest, stamp)}${other} ${CHECK_WORDS}`, clock, maxLog);
+      const newest = fixes.reduce((t, f) => { const ms = f?.validGpsFix === false ? NaN : Date.parse(f?.time); return ms <= nowMs && ms > t ? ms : t; }, -Infinity), alone = next.keys.length === 1 && Date.parse(largest.fixTime) === newest;
+      const put = logged(log, `${who.name}: ${misfitWords(largest)}${alone ? ` ${ONE_SO_FAR}` : ''} Fix ${stamp(largest.fixTime)}, height ${m0(largest.altM)}. Section: ${sectionWords(largest)}. ${lastFitWords(largest, stamp)}${other} ${CHECK_WORDS}`, clock, maxLog);
       log = put.log; next.notLogged = put.full; next.loggedM = Math.abs(largest.byM);
     }
     alerts = [...alerts.filter((a) => a !== was), Object.freeze(next)];
@@ -161,16 +163,33 @@ export const oneReadingWords = (d) => `Newest height ${m0(d.dropM)} lower than $
 const overlaps = (a, b) => a.fromTime < b.toTime && b.fromTime < a.toTime;
 const DROP_FACTS = ['fromTime', 'toTime', 'fromM', 'toM', 'dropM', 'minutes', 'after', 'confirmed'];
 
-/** The user's entries with an alert for every drop not alerted before, or the same object. dropsOf(person): core fastDrops up to the clock; importedOf(person): the time of the import. */
-export function raiseDrops(own, { team, dropsOf, importedOf = () => '', clock, tz, maxLog = 2000 }) {
+/** A drop that ended longer than this before the newest fix, with movement after it, is past: it is stated, and raises no alert of its own. */
+export const EARLIER_HOURS = 24;
+export const isEarlier = (d, newest) => d.kind === 'drop' && d.after === 'moving' && Boolean(newest) && Date.parse(newest) - Date.parse(d.toTime) > EARLIER_HOURS * 3600000;
+/** The drops of a file that are past and have no alert, oldest first. */
+export const earlierDrops = (drops, newest, alerts, member) => (drops ?? []).filter((d) => isEarlier(d, newest) && !(alerts ?? []).some((a) => isDrop(a) && a.member === member && overlaps(a, d)));
+/** "3 earlier drops in this file, the latest TUE 18 MAY 412 m in 10 min". day(iso) gives a date. */
+export function earlierWords(list, day) {
+  const d = list[list.length - 1], n = list.length, last = `${day(d.toTime)} ${m0(d.dropM)} in ${Math.max(1, Math.round(d.minutes))} min`;
+  return n === 1 ? `1 earlier drop in this file, ${last}` : `${n} earlier drops in this file, the latest ${last}`;
+}
+
+/** The user's entries with an alert for every drop not alerted before, or the same object. dropsOf(person): core fastDrops up to the clock; importedOf(person): the time of the import; newestOf(person): that of the newest fix. */
+export function raiseDrops(own, { team, dropsOf, importedOf = () => '', newestOf = () => null, clock, tz, maxLog = 2000 }) {
   let alerts = own.alerts ?? [], log = own.log;
   const stamp = stamper(tz);
   for (const who of team) {
-    const imported = importedOf(who) ?? '';
-    for (const d of (dropsOf(who) ?? []).filter((x) => x.kind === 'drop').slice(-MAX_SIGNALS)) {
+    const imported = importedOf(who) ?? '', drops = dropsOf(who) ?? [], newest = newestOf(who), past = earlierDrops(drops, newest, alerts, who.id);
+    // All that are past are one entry for a file, whatever the clock does afterwards.
+    if (past.length) {
+      const file = `File imported ${imported ? utc(imported) : 'before'}.`;
+      if (!log.some((e) => e.enteredBy === 'tool' && e.text.startsWith(`${who.name}: `) && e.text.includes(' earlier drop') && e.text.endsWith(file))) log = logged(log, `${who.name}: ${earlierWords(past, (t) => stamp(t).slice(0, 10))}. ${file}`, clock, maxLog).log;
+    }
+    for (const d of drops.filter((x) => x.kind === 'drop').slice(-MAX_SIGNALS)) {
       // A later fix can make a drop longer: it is the same one while the two share time.
       const was = alerts.find((a) => isDrop(a) && a.member === who.id && overlaps(a, d)) ?? null, facts = { imported, ...Object.fromEntries(DROP_FACTS.map((k) => [k, d[k]])) };
       if (was?.dismissed && was.imported >= imported) continue;
+      if (isEarlier(d, newest) && !(was && !was.dismissed)) continue;
       if (was && !was.dismissed) {
         // With the clock put back less is known: what was found stays.
         if (was.imported > imported || (was.imported === imported && was.confirmed && !d.confirmed) || Object.keys(facts).every((k) => was[k] === facts[k])) continue;
@@ -237,7 +256,8 @@ function joinSignals(a, b) {
 export function mergeAlerts(mine = [], other = []) {
   const out = new Map(mine.map((a) => [alertKey(a), a]));
   for (const b of other) {
-    const k = alertKey(b), a = out.get(k);
+    // Two pages can give one drop two beginnings: drops of a person that share time are one.
+    const k = isDrop(b) && !out.has(alertKey(b)) ? [...out].find(([, x]) => isDrop(x) && x.member === b.member && overlaps(x, b))?.[0] ?? alertKey(b) : alertKey(b), a = out.get(k);
     if (!a) out.set(k, b); else if (JSON.stringify(a) !== JSON.stringify(b)) out.set(k, isFit(a) ? joinFits(a, b) : joinSignals(a, b));
   }
   return [...out.values()];

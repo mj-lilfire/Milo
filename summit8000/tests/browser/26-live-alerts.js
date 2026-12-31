@@ -246,6 +246,24 @@ run('live alerts', async (browser) => {
     await s.close();
   }
 
+  // ---- a drop whose readings come back, and drops of days before ----
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const s = await live(['Anna'], { w, h }), H0 = at(g(now)).elevM, high = (i, d) => { const q = pt(now + i * 10 * M, g(now)); q.d.Elevation = `${(H0 - d).toFixed(1)} m from MSL`; return q; };
+    await setNow(s.p, now + 20 * M); await load(s, kml([...climb(), high(1, 700), high(2, 700), high(3, 0), high(4, 0)]));
+    const box = () => text(s.p, '[data-drop-alert]');
+    check(`${w} px: a drop confirmed by a second reading is an alert, with no word of odd readings`, /Dropped 700 m|700 m in 10 minutes/.test(await text(s.p, '#alertbar')) && !/came back up/.test(await box()), await box());
+    await setNow(s.p, now + 40 * M);
+    check(`${w} px: when the readings come back it stays, and says so`, /Later readings came back up: with them it counts as an odd height reading\./.test(await box()) && await s.p.locator('.alertbar__go--drop').count() === 1, await box());
+    await s.close();
+    const t = await live(['Anna'], { w, h }); // two days before, down 500 m at once, and up again on foot
+    const old = Array.from({ length: 40 }, (_, i) => { const q = pt(start - (60 * 60 - i * 10) * M, 1 + (i < 12 ? i / 12 : i < 14 ? 0 : (i - 13) / 26) * 1); return q; });
+    await load(t, kml([...old, ...climb()]));
+    const line = t.p.locator('[data-earlier]'), n = await line.count();
+    check(`${w} px: a drop of days before is one quiet line, no alert`, n === 1 && /^1 earlier drop in this file, MON 17 MAY \d+ m in \d+ min\.$/.test(await text(t.p, '[data-earlier]')) && await t.p.locator('#alertbar').isHidden(), n ? await text(t.p, '[data-earlier]') : await row(t));
+    if (n) { await line.click(); await settle(t.p, 200); check(`${w} px: it opens the list, and keeps the focus`, /Dropped \d+ m in/.test(await text(t.p, '.live-member__earlier')) && await t.p.evaluate(() => document.activeElement.hasAttribute('data-earlier'))); }
+    await t.close();
+  }
+
   // ---- docked panels: an alert kept from before ----
   const alerts = [{ kind: 'sos', member: 'own-1', name: 'Anna', flags: [{ time: iso(now - M), event: 'SOS', text: 'broken leg', placed: false, lat: null, lon: null }], total: 1, unread: 1, entries: 26, newest: { time: iso(now), flag: false }, raisedAt: iso(now), clockKind: 'scenario', dismissed: null, handled: [] }];
   for (const [part, w, h, sel] of [['left', 340, 700, '.live-sos'], ['right', 420, 836, '.live-sos'], ['bottom', 1200, 220, '.live-sos'], ['top', 1440, 64, '#alertbar']]) {

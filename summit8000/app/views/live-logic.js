@@ -108,6 +108,13 @@ export function dropsOf(fixes, nowMs) {
   return list;
 }
 const NO_DROPS = [];
+/** The time of a person's newest fix at or before the clock, or null. */
+export function newestFix(fixes, nowMs) {
+  if (!fixes?.length) return null;
+  const { timed } = prepOf(fixes);
+  for (let i = countTo(timed, nowMs) - 1; i >= 0; i--) if (timed[i].f.validGpsFix !== false) return new Date(timed[i].ms).toISOString();
+  return null;
+}
 
 /** The most a height may scatter before a change means nothing, from how far each reading lies off its neighbours: three times over. */
 function scatterM(timed, to) {
