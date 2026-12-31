@@ -1240,7 +1240,7 @@ function renderBand(st, summit, nowMs) {
   const b = summit.band;
   const thr = limit.kmh;
   let win = { periods: [], result: null, leadMeasuredFrom: null };
-  try { win = L.windowPeriods(series, summit.place.altM, thr); } catch (err) { console.warn('Live view: candidate windows not computed.', err); }
+  try { win = L.windowPeriods(series, summit.place.altM, thr, { sample: limit.sample }); } catch (err) { console.warn('Live view: candidate windows not computed.', err); }
   const { open: periods, over } = splitWindows(win.periods, nowMs), silent = silentText(win.result, (ms) => `${m.when(ms)} ${m.tz.label}`);
   const few = win.result?.windows.some((w) => w.minModels < 2) ? fewModelsText(1) : '';
   fill(m.chartBox, bandChart({
