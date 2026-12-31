@@ -1,0 +1,97 @@
+{
+ "_note": "Summits visible in each picture, identified by coordinates from the ground (Tools/names.py). pix = place in the 3840 x 2160 picture. Pictures not listed are not final.",
+ "everest": [
+  [
+   "Everest",
+   1919,
+   540,
+   27.9881,
+   86.9252
+  ],
+  [
+   "Lhotse",
+   2832,
+   675,
+   27.9621,
+   86.9338
+  ],
+  [
+   "Nuptse",
+   3183,
+   881,
+   27.9673,
+   86.8869
+  ],
+  [
+   "Makalu",
+   3352,
+   802,
+   27.8897,
+   87.0887
+  ],
+  [
+   "Changtse",
+   377,
+   999,
+   28.0244,
+   86.9141
+  ]
+ ],
+ "lhotse": [
+  [
+   "Lhotse",
+   1919,
+   475,
+   27.9621,
+   86.9338
+  ],
+  [
+   "Everest",
+   1631,
+   457,
+   27.9881,
+   86.9252
+  ],
+  [
+   "Lhotse Shar",
+   2324,
+   509,
+   27.9583,
+   86.9428
+  ]
+ ],
+ "makalu": [
+  [
+   "Makalu",
+   1919,
+   475,
+   27.8897,
+   87.0886
+  ],
+  [
+   "Kangchungtse (Makalu II)",
+   491,
+   954,
+   27.916,
+   87.0782
+  ]
+ ],
+ "k2": [
+  [
+   "K2",
+   1919,
+   367,
+   35.8814,
+   76.5132
+  ]
+ ],
+ "nanga-parbat": [
+  [
+   "Nanga Parbat",
+   1919,
+   432,
+   35.2386,
+   74.5893
+  ]
+ ]
+}
