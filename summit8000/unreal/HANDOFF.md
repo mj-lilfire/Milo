@@ -223,3 +223,20 @@ Written about 01:00. The PC needs a restart: the store all open programs share f
 
 - Everest level, skyline 12 m low at 1867 m west 3214 m south and 11 m at 259 m east 3161 m south. The height data has a sheer step of about 130 m within one 9 m cell there, and the 2.5 m grid cannot follow it. Accepted for single pictures only. Holding the relief back near the step gave 11.2 m, so relief is not the cause; pinning crest points moved ground by up to 33 m. Both were taken out.
 - `Scripts/render_mrq.py` SAVES the level it renders, hidden cloud included. Use a `_Test` copy, or back the .umap up and restore it.
+
+## The fourteen best pictures (finished 31 December 2026)
+
+One path-traced 4K picture of each mountain with the new cloud. They are in `Renders/best/` on this PC only: `<peak>.png` (clean), `.txt` (caption), `-credit.jpg`, `_titled.png`, and `masks/`. In git are each camera and its measured share (`Exports/pictures/<peak>.json`) and the names that may be written in (`names.json`).
+
+- **Test levels.** Everything is done in `Content/Maps/<Peak>_Test.umap`, a copy, so the app's levels and settings stay as they are. Neither kind of level is in git. The finer ground exists only in the test levels.
+- **How a picture is made.** `Generated/best_specs.json` holds each view (side, distance, height, sun, cloud banks); `Tools/best_view.py` turns it into a camera and sky settings. `Generated/best.sh <view> <name> 3840 384 16` sets the sky and renders: 384 samples, 16 bounces, `r.PathTracing.CloudMultipleScatterMode=2`. About 5 to 9 minutes at 4K, about 12 with sky and mask.
+- **Ground.** `Tools/fine_patch.py` and `Tools/fine_maps.py` add illustrative detail between measured points; `Tools/skyline_check.py` compares the skyline with the measured one. Results and the most any point moved are in each picture's measuring line. `Tools/names.py` lists the summits in view; a name is written only when its position fits a source.
+- **Captions.** `Tools/picture_notes.py`. The share from 8 m data is measured on the ground in view, not on the whole mountain. Dhaulagiri has none.
+- **Cloud mask.** `Tools/cloud_mask.sh <view> <render name>` gives `<view>-sky.png` and `<view>-cloud.png` for the overlay. Lights go off, ground and a far backdrop glow white, and the brightness left is the light that comes through the cloud. The engine draws no cloud where a line of sight runs less than about 1,000 m through the layer; such places are set to "no cloud". Known limits: a pale strip of 10 to 35 % along the horizon, and thin wisps lying on rock can be missed.
+- **Snow map.** Rock in shade was taken for snow on Everest and Lhotse (about 12 % of their rock within 5 km and above 6,000 m; satellite day in March, low sun); under 0.5 % on the others. A snowy satellite day hides about half of Cho Oyu's rock and a third of Gasherbrum II's; their pictures use a drier day (`S8K_DRY`), the app does not. The other ten have not been compared with a drier day. The app is unchanged until the creative director has decided.
+- **Weakest of the set:** Kangchenjunga (31 % measured, very white, perhaps a snowy day) and Dhaulagiri (30 m data only).
+- Helpers in `Generated/` (`best.sh`, `pub.sh`, `rel.sh`, `titled.sh`, `appjob12.sh`, `appjob13.sh`) are on this PC only.
+
+### Seen in the app on 31 December 2026
+
+K2 is right with cloud on and off, and running the app does not change its level file. "Sea" shows no cloud in the opening views of K2 and Everest: the layer lies behind the mountains in front. The ring of cloud on K2 has a grainy upper edge at the left. A click on the alert bar opens the climber in Clear, Tinted and Solid; one programmed click in Clear was lost once and worked twice on repeat.
