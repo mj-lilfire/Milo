@@ -1161,6 +1161,7 @@
   },
   "side": {
    "summit": {
+    "16x9": "inside",
     "9x16": "above right"
    }
   }

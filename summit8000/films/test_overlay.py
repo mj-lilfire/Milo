@@ -1,6 +1,6 @@
 """python test_overlay.py   (no test framework needed)"""
 import os
-import math, numpy as np, overlay as o
+import math, re, numpy as np, overlay as o
 
 def cam(pos, look, hfov=40, n=1): return dict(width=1920, height=1080, fps=1, space="local", frames=[dict(pos=pos, look_at=look, hfov=hfov)] * n)
 def plan(peak, rid, **k): return dict(peak=peak, route=dict(id=rid, start=-10, end=99, draw_seconds=.01, **k))
@@ -165,6 +165,16 @@ def test_no_name_covers_the_summit_it_names():
             for n, B in v.drawn:
                 if n not in tops: continue
                 x, y, _ = cam.project(tops[n] + [0, 0, .012]); d = np.hypot(max(B[0] - x[0], 0, x[0] - B[2]), max(B[1] - y[0], 0, y[0] - B[3])); assert d >= least, (f, n, float(t), round(float(d / v.u)))
+
+def test_the_summit_is_named_in_every_film():
+    """from the moment the line is complete until the route goes, the subject's name is on screen, wide and phone; so is "approximate" where the line is dashed"""
+    import glob, json, make_camera as m
+    for f in share(glob.glob("shots/*-plan.json")):
+        p = json.load(open(f, encoding="utf-8")); r = p.get("route")
+        if not r or not p.get("summit_label"): continue
+        sh = "9x16" if "9x16" in f else "16x9"; c, _ = m.build(json.load(open(re.sub(r"(-clear-sky)?-plan|-16x9|-9x16", "", f), encoding="utf-8")), sh); v = o.Overlay(dict(c, width=c["width"] // 6, height=c["height"] // 6), p)
+        for t in np.arange(max(r["start"] + r["draw_seconds"], p["summit_label"]["start"]) + .6, r["end"] - .4, 1.5):
+            v.frame(int(t * 24)); n = [q[0] for q in v.drawn]; assert "summit" in n and (not r.get("approximate") or "approximate" in n), (f, float(t), n)
 
 def test_no_giant_is_cut_by_the_edge():
     """no summit above 8,000 m is cut off by the edge of the picture while it stands within a third of the width of the subject"""
