@@ -310,7 +310,7 @@ class Overlay:
             for n, (P, s) in enumerate(self.pieces):
                 dash = n >= self.solid; k = s <= upto + 1e-9
                 if k.sum() < 2: continue
-                Q = P[k]; x, y, front = c.project(Q + [0, 0, .012])
+                Q = P[k]; x, y, front = c.project(Q + [0, 0, getattr(self, "lift", .012)])
                 clear = self._clear(x, y); vis = self._vis(c, P, s)[k] & front & clear; seen = vis[-1]
                 if layer == -1: gone = ~self._vis(c, P, s)[k]; vis = (gone | np.r_[gone[1:], False] | np.r_[False, gone[:-1]]) & front & clear     # one step into the visible part, so the two meet
                 if layer != -1 and seen: head = (x[-1] * S, y[-1] * S)
