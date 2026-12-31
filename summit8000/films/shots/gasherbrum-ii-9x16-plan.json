@@ -29,7 +29,8 @@
   "heights": {
    "c1": 6000
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "approx_side": 1
  },
  "captions": [
   {
@@ -37,7 +38,8 @@
    "text": "8,035 METRES",
    "start": 1.0,
    "end": 5.2,
-   "y": 0.338
+   "y": 0.338,
+   "shade": "letters"
   },
   {
    "kind": "note",

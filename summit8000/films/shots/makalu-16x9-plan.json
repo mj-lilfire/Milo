@@ -24,7 +24,8 @@
    "makalu-la"
   ],
   "approximate": true,
-  "climbing_order": true
+  "climbing_order": true,
+  "side": {}
  },
  "captions": [
   {

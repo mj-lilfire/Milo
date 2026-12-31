@@ -34,7 +34,11 @@
    "text": "8,126 METRES",
    "start": 2.6,
    "end": 7.0,
-   "y": "auto"
+   "y": 0.408,
+   "x": 0.831,
+   "align": "left",
+   "size": 21,
+   "shade": "letters"
   },
   {
    "kind": "note",

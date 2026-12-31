@@ -456,7 +456,7 @@ class Overlay:
             if summit is None and r.get("climbing_order") and getattr(c, "t", 1e9) < self.camp_start().get(cp["id"], 0): continue
             x, y, ok = c.project(cp["p"] + [0, 0, .012])
             if ok[0] and x0 < x[0] * S < x1 and y0 < y[0] * S < y1 and c.visible(cp["p"], self.ter)[0]: cand.append((s, cp, x[0] * S, y[0] * S))
-        cand.sort(key=lambda q: q[0]); boxes = list(self.held); line = [[v * S for v in c.project(P[::4])[:2]] for P, _ in self.pieces]; fine = [[v * S for v in c.project(P)[:2]] for P, _ in self.pieces] if {"above", "inside"} & {str(q) for q in self.side.values()} else []
+        cand.sort(key=lambda q: q[0]); boxes = list(self.held); line = [[v * S for v in c.project(P[::4])[:2]] for P, _ in self.pieces]; fine = [[v * S for v in c.project(P)[:2]] for P, _ in self.pieces] if {"above", "above right", "inside"} & {str(q) for q in self.side.values()} else []
         if cand: az, el, _ = horizon(c, self.ter, 400); hx, hy = direction_to_pixel(c, az, el); q = np.argsort(hx); hx, hy = hx[q] * S, hy[q] * S
         f1, f2 = font(33 * self.u * S, 700, 100), font(30 * self.u * S, 500, 100); m = 10 * self.u * S
 
@@ -465,15 +465,15 @@ class Overlay:
             if cp.get("say"): alt = cp["say"]                       # a described camp on our own dashed line: "about", and a hollow ring
             elif cp["estimated"]: alt = (alt + "  estimated").strip()
             w = max(d.textlength(cp["name"], font=f1), d.textlength(alt, font=f2)); h = (74 if alt else 46) * self.u * S; g = 46 * self.u * S     # one line when there is no height to show
-            spot = self.side.get(cp["id"]); spot = spot if spot in ("above", "inside") else None; order = [0] if spot else [1, -1] if self.side.get(cp["id"], 1) == 1 else [-1, 1]
-            # for a point where the line turns back on itself. "above": over the marker and to its left, just clear of the line; "inside": to the right, where the two arms have opened wide enough
+            spot = self.side.get(cp["id"]); spot = spot if spot in ("above", "above right", "inside") else None; order = [0] if spot else [1, -1] if self.side.get(cp["id"], 1) == 1 else [-1, 1]
+            # for a point where the line turns back on itself. "above": over the marker and to its left, just clear of the line; "above right": the same to its right; "inside": to the right, where the two arms have opened wide enough
             best = None                                          # fewest covered points of the line, then nearest, then same side as before
             for n1, sd in enumerate(order):
                 for n2, dy in enumerate((0, -.9, .9, -1.8, 1.8, -2.7)):
                     bx = x + g if sd == 1 else x - g - w; by = y - h * .62 + dy * h
-                    if spot == "above":
+                    if spot in ("above", "above right"):
                         if n2: break
-                        bx = max(x - w + .3 * g, x0 + m); near = [ly[(lx > bx - 2 * m) & (lx < bx + w + 2 * m) & (ly > y - 6 * h) & (ly < y + h)] for lx, ly in fine]; by = min([y - .8 * g] + [q.min() - 2 * m for q in near if len(q)]) - m - h
+                        bx = max(x - w + .3 * g, x0 + m) if spot == "above" else x + .8 * g; near = [ly[(lx > bx - 2 * m) & (lx < bx + w + 2 * m) & (ly > y - 6 * h) & (ly < y + h)] for lx, ly in fine]; by = min([y - .8 * g] + [q.min() - 2 * m for q in near if len(q)]) - m - h
                     if spot == "inside":
                         if n2: break
                         bx = x + 2.4 * g; by = min(y - h * .5, y1 - h - m - 1)
@@ -488,7 +488,7 @@ class Overlay:
             _, sd, bx, by, B, dy = best; self._kept = getattr(self, "_kept", {}); self._kept[cp["id"]] = (sd, dy)
             self.side[cp["id"]] = spot or sd; boxes.append(B); self.held += [B] if summit is not None else []; self.drawn.append((cp["id"], tuple(v / S for v in B)))
             A = int(255 * a); d.rounded_rectangle(B, radius=8 * self.u * S, fill=(8, 10, 16, int(165 * a)))
-            d.line([(x, y), (x, by + h + m) if spot == "above" else (bx - m if sd == 1 or spot else bx + w + m, by + h * .5)], fill=(255, 255, 255, int(190 * a)), width=max(1, int(2.2 * self.u * S)))
+            d.line([(x, y), ((x, by + h + m) if spot == "above" else (bx - m, by + h * .5)) if spot in ("above", "above right") else (bx - m if sd == 1 or spot else bx + w + m, by + h * .5)], fill=(255, 255, 255, int(190 * a)), width=max(1, int(2.2 * self.u * S)))
             q = 9 * self.u * S; ring = max(1, int(4 * self.u * S))
             if cp["estimated"]: d.ellipse([x - q, y - q, x + q, y + q], outline=(255, 255, 255, A), width=ring)
             else: d.ellipse([x - q, y - q, x + q, y + q], fill=(255, 255, 255, A), outline=(12, 16, 26, A), width=max(1, ring // 2))
@@ -542,7 +542,9 @@ class Overlay:
         self.boxes = getattr(self, "boxes", {}); self.boxes[kind] = tuple(v / S for v in (mid - w / 2 - p, y - f.size - p * .6, mid + w / 2 + p, y + (len(lines) - 1) * f.size * 1.4 + p))
         if measure: return self.boxes.pop(kind)
         ink = tuple(k["ink"]) if "ink" in k else (255, 250, 242) if kind == "height" else (255, 255, 255)
-        if kind == "height" and "ink" not in k:                  # a soft shade so white numbers read over snow
+        if kind == "height" and k.get("shade") == "letters":        # on sky or cloud: only a close shadow in the shape of the letters, never a patch
+            m = Image.new("L", im.size, 0); e = ImageDraw.Draw(m); tracked(e, (mid, y), lines[0], f, tr, int(190 * a), "m"); m = m.filter(ImageFilter.GaussianBlur(f.size / 12)); im.alpha_composite(Image.merge("RGBA", [Image.new("L", im.size, q) for q in (10, 14, 26)] + [m]))
+        elif kind == "height" and "ink" not in k:                  # a soft shade so white numbers read over snow
             m = Image.new("L", (im.width // 4, im.height // 4), 0); e = ImageDraw.Draw(m); e.rounded_rectangle([(mid - w / 2 - p) / 4, (y - f.size) / 4, (mid + w / 2 + p) / 4, (y + p * .5) / 4], radius=int(f.size / 8), fill=int(105 * a))
             m = m.filter(ImageFilter.GaussianBlur(f.size / 7)).resize(im.size, Image.BILINEAR); im.alpha_composite(Image.merge("RGBA", [Image.new("L", im.size, q) for q in (10, 14, 26)] + [m]))
         if kind != "height":

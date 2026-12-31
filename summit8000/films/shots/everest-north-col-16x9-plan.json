@@ -34,7 +34,7 @@
   "climbing_order": true,
   "steady": true,
   "side": {
-   "c3": 1
+   "c3": "inside"
   }
  },
  "captions": [

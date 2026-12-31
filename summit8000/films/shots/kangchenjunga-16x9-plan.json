@@ -32,14 +32,18 @@
    "text": "8,586 METRES",
    "start": 2.6,
    "end": 7.0,
-   "y": "auto"
+   "y": 0.408,
+   "x": 0.831,
+   "align": "left",
+   "size": 21,
+   "shade": "letters"
   },
   {
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
    "text": "Dashed: approximate, not mapped. Lower route not shown. Above about 7,600 m\nthe real way may be some 500 m to one side. Not for navigation.",
-   "y": 0.4624,
+   "y": 0.379,
    "size": 22,
    "with_line": true,
    "x": 0.2729

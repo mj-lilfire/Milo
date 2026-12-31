@@ -32,7 +32,8 @@
    "c1": 5000,
    "c2": 5700
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "side": {}
  },
  "captions": [
   {

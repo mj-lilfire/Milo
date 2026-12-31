@@ -753,7 +753,12 @@
     "density": 0.3
    }
   ],
-  "from_map": "Makalu La position"
+  "from_map": "Makalu La position",
+  "side": {
+   "makalu-la": {
+    "9x16": "above"
+   }
+  }
  },
  "gasherbrum-i": {
   "peak": "gasherbrum-i",
@@ -765,8 +770,7 @@
   "when": "2025-07-22T18:05",
   "still": 26,
   "camps": [
-   "c1",
-   "g-la"
+   "c1"
   ],
   "draw": [
    14.5,
@@ -906,7 +910,7 @@
    {
     "t": 0,
     "km": 18.5,
-    "alt": 8600,
+    "alt": 8000,
     "fov": [
      14,
      8.2
@@ -915,7 +919,7 @@
    {
     "t": 8.5,
     "km": 18.5,
-    "alt": 8650,
+    "alt": 8050,
     "fov": [
      14,
      8.2
@@ -979,9 +983,10 @@
     "inner": 7,
     "outer": 30,
     "base": 5200,
-    "top": 7000,
+    "top": 7600,
     "amount": 0.8,
-    "density": 1
+    "density": 1,
+    "top_9x16": 8300
    },
    {
     "name": "front",
@@ -1006,11 +1011,16 @@
     "x": 0.831,
     "y": 0.408,
     "align": "left",
-    "size": 21
+    "size": 21,
+    "shade": "letters"
    },
    "9x16": {
-    "y": 0.338
+    "y": 0.338,
+    "shade": "letters"
    }
+  },
+  "approx_side": {
+   "9x16": 1
   }
  },
  "shishapangma": {
@@ -1031,7 +1041,7 @@
   ],
   "rock": 7,
   "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
-  "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks, a cloud bank far behind that hides the foot of the distant range, and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. Gap: middle part not shown, position not certain. Not for navigation.",
    "Dashed: approximate, not mapped.\nGap: middle part not shown,\nposition not certain.\nNot for navigation."
@@ -1040,19 +1050,19 @@
    {
     "t": 0,
     "km": 17.8,
-    "alt": 8650,
+    "alt": 7900,
     "fov": [
      16,
-     9.4
+     10.8
     ]
    },
    {
     "t": 8.5,
     "km": 17.8,
-    "alt": 8700,
+    "alt": 7950,
     "fov": [
      16,
-     9.4
+     10.8
     ]
    },
    {
@@ -1113,9 +1123,10 @@
     "inner": 7,
     "outer": 30,
     "base": 5200,
-    "top": 6500,
+    "top": 7000,
     "amount": 0.8,
-    "density": 1
+    "density": 1,
+    "top_9x16": 8100
    },
    {
     "name": "front",
@@ -1139,10 +1150,17 @@
     "x": 0.831,
     "y": 0.408,
     "align": "left",
-    "size": 21
+    "size": 21,
+    "shade": "letters"
    },
    "9x16": {
-    "y": 0.338
+    "y": 0.338,
+    "shade": "letters"
+   }
+  },
+  "side": {
+   "summit": {
+    "9x16": "above right"
    }
   }
  },
@@ -1270,7 +1288,10 @@
     "source": "https://en.wikipedia.org/wiki/Gyachung_Kang gives 28 05 53 N, 86 44 32 E, 7,952 m"
    }
   ],
-  "from_map": ""
+  "from_map": "",
+  "approx_side": {
+   "9x16": -1
+  }
  },
  "nanga-parbat": {
   "peak": "nanga-parbat",
@@ -1382,7 +1403,20 @@
   "hidden": {
    "strength": 0.35
   },
-  "from_map": "Summit and Base Camp positions"
+  "from_map": "Summit and Base Camp positions",
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21,
+    "shade": "letters"
+   },
+   "9x16": {
+    "y": 0.338,
+    "shade": "letters"
+   }
+  }
  },
  "kangchenjunga": {
   "peak": "kangchenjunga",
@@ -1409,7 +1443,7 @@
    {
     "t": 0,
     "km": 17.8,
-    "alt": 9100,
+    "alt": 8200,
     "fov": [
      16,
      9.4
@@ -1418,7 +1452,7 @@
    {
     "t": 8.5,
     "km": 17.8,
-    "alt": 9150,
+    "alt": 8250,
     "fov": [
      16,
      9.4
@@ -1484,9 +1518,10 @@
     "inner": 7,
     "outer": 30,
     "base": 5200,
-    "top": 8500,
+    "top": 9100,
     "amount": 0.8,
-    "density": 1
+    "density": 1,
+    "top_9x16": 9900
    },
    {
     "name": "front",
@@ -1503,7 +1538,20 @@
   "hidden": {
    "strength": 0.35
   },
-  "from_map": "Summit position"
+  "from_map": "Summit position",
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21,
+    "shade": "letters"
+   },
+   "9x16": {
+    "y": 0.338,
+    "shade": "letters"
+   }
+  }
  },
  "annapurna": {
   "peak": "annapurna-i",
@@ -1637,7 +1685,12 @@
    "Solid: from OpenStreetMap, matched by us. Upper route not shown: position not certain. Not for navigation.",
    "Solid: OpenStreetMap, our match.\nUpper route not shown:\nposition not certain.\nNot for navigation."
   ],
-  "plume_length": 500
+  "plume_length": 500,
+  "side": {
+   "summit": {
+    "9x16": "above"
+   }
+  }
  },
  "everest-north-col": {
   "peak": "everest",
@@ -1761,8 +1814,11 @@
   ],
   "side": {
    "c3": {
-    "16x9": 1,
+    "16x9": "inside",
     "9x16": 1
+   },
+   "c1": {
+    "9x16": "above"
    }
   }
  },
@@ -1963,7 +2019,7 @@
    {
     "t": 0,
     "km": 18.5,
-    "alt": 8600,
+    "alt": 8050,
     "fov": [
      14,
      8.2
@@ -1972,7 +2028,7 @@
    {
     "t": 8.5,
     "km": 18.5,
-    "alt": 8650,
+    "alt": 8100,
     "fov": [
      14,
      8.2
@@ -2036,9 +2092,10 @@
     "inner": 7,
     "outer": 30,
     "base": 5200,
-    "top": 7000,
+    "top": 7600,
     "amount": 0.8,
-    "density": 1
+    "density": 1,
+    "top_9x16": 8200
    },
    {
     "name": "front",
@@ -2057,6 +2114,22 @@
   },
   "heights": {
    "c1": 6000
+  },
+  "approx_side": {
+   "9x16": 1
+  },
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21,
+    "shade": "letters"
+   },
+   "9x16": {
+    "y": 0.338,
+    "shade": "letters"
+   }
   }
  }
 }
