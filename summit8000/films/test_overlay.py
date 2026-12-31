@@ -184,7 +184,7 @@ def test_pictures_are_clean():
     """the single pictures: title and height placed, at most 35% of the letters hidden and none by other mountains, no two texts on each other, none on the route or on a summit, all inside the picture, words true to what is drawn"""
     import picture as pc
     for n, cam, names in _pictures():
-        p = pc.Picture(dict(cam, width=1920, height=1080), n, names); p.draw(); r = p.report; assert r["title_placed"] and r["height_placed"] and r["title"]["hidden"] <= 35 and r["title"]["by_others"] <= .5, (n, r)
+        p = pc.Picture(dict(cam, width=1920, height=1080), n, names); p.draw(); r = p.report; assert r["title_placed"] and r["height_placed"] and r["title"]["hidden"] <= 35 and r["title"]["by_others"] <= .5 and not r["title"]["misread"], (n, r)
         B = [[v / 2 for v in q] for q in p.held]; assert all(-1 <= q[0] and q[2] <= 1921 and 0 <= q[1] and q[3] <= 1080 for q in B), n
         for i, a in enumerate(B):
             for b in B[:i]: assert a == b or not pc.overlap(a, b), (n, a, b)

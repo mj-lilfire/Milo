@@ -5,7 +5,7 @@ SKY.png: white = sky, black = ground. CLOUD.png: white = cloud hides the ground,
 Everything is placed by itself: the title behind the summit, the height beside it, names clear of each other and of the route, captions and credits where nothing lies under them.
 The route follows the films' rules: solid = mapped, dashed = our estimate, faint = behind the mountain; it stops at cloud. If this side of the mountain shows none of it, no line is drawn and the caption says so.
 Without --picture it writes the overlay alone, on a clear ground. --json FILE writes what was drawn and where, for checking."""
-import argparse, copy, json, math, os, sys
+import argparse, copy, json, math, os, re, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import overlay as o, films, title_check as tc
@@ -26,7 +26,8 @@ def load_camera(path, peak):
 def overlap(a, b, m=0): return a[0] < b[2] + m and b[0] < a[2] + m and a[1] < b[3] + m and b[1] < a[3] + m
 
 class Picture(o.Overlay):
-    def __init__(self, cam, peak, names=(), clouds=None, matte=None, photo=None):
+    def __init__(self, cam, peak, names=(), clouds=None, matte=None, photo=None, measured=None):
+        self.measured = measured if measured is not None else cam.get("measured")
         q = self.q = films.FILMS[FILM[peak]]; self.peak = peak; R = dict(id=q["route"], start=0, draw_seconds=.2, end=2.4, camps=list(q["camps"]), hidden={"strength": .35}); [R.update({k: q[k]}) for k in ("heights", "on_line") if q.get(k)]
         if q["approx"]: R["approximate"] = True
         self.label_seen_only = True; self.lift = .004; super().__init__(cam, dict(peak=peak, route=R, captions=[dict(kind="faint", start=0, end=0, text=o.FAINT)])); self.names = list(names); self.report = {}; self.photo = None if photo is None else np.asarray(photo.convert("L").resize((self.W, self.H), Image.BILINEAR), float)
@@ -63,7 +64,7 @@ class Picture(o.Overlay):
             for g in gaps:
                 x = sx - g * wd
                 if x - wd / 2 < x0 / self.W or x + wd / 2 > x1 / self.W: continue
-                for down in (.038, .025, .012, 0, -.015, -.03):
+                for down in (.038, .025, .012, 0, -.015, -.03, -.045):
                     foot = sy + down; k = dict(text=name, x=x, foot=foot, width=wd); m = self._letters(k, W, H); yy, xx = np.nonzero(m)
                     if not len(yy) or yy.min() < y0 / 4 or foot > .8: continue
                     gone = small[yy, xx] < .5; hid = gone.mean(); other = 0.
@@ -71,9 +72,11 @@ class Picture(o.Overlay):
                     if hid > .35 or other > .005: continue
                     X0, X1, Y1 = 4 * xx.min(), 4 * xx.max(), 4 * yy.max(); tight = sum(X0 - 45 * self.u < a < X1 + 45 * self.u and b > sy * self.H - 5 * self.u and Y1 > b - 72 * self.u for a, b in self.tops[:-1])          # neighbours whose names would find no sky above them
                     cost = .8 * tight + 6 * (1 - scale) + 2.5 * abs(x - .5) + 8 * (.038 - down) + 1.5 * hid
-                    if best is None or cost < best[0]: best = (cost, k, hid, other, (4 * xx.min(), 4 * yy.min(), 4 * xx.max() + 4, 4 * yy.max() + 4))
+                    if best is not None and cost >= best[0]: continue
+                    if tc.misread(k, small < .5, W, H): continue          # an L without its foot reads as an I
+                    best = (cost, k, hid, other, (4 * xx.min(), 4 * yy.min(), 4 * xx.max() + 4, 4 * yy.max() + 4))
         if best is None: return None
-        _, k, hid, other, box = best; sun = self.cam.get("sun"); k.update(light="sunset" if sun and sun[0]["height"] < 14 else "day"); self.report["title"] = dict(width=round(k["width"], 3), x=round(k["x"], 3), foot=round(k["foot"], 3), hidden=round(100 * hid, 1), by_others=round(100 * other, 1)); return k, box
+        _, k, hid, other, box = best; sun = self.cam.get("sun"); k.update(light="sunset" if sun and sun[0]["height"] < 14 else "day"); self.report["title"] = dict(misread=tc.misread(k, small < .5, W, H), width=round(k["width"], 3), x=round(k["x"], 3), foot=round(k["foot"], 3), hidden=round(100 * hid, 1), by_others=round(100 * other, 1)); return k, box
 
     def _letters(self, k, W, H):
         st = o.TITLE[o.LETTERING]; im = Image.new("L", (W, H)); d = ImageDraw.Draw(im); f = o.font(400, file=st["file"]); size = 400 * k["width"] * W / (sum(f.getlength(q) for q in k["text"]) + st["tr"] * 400 * (len(k["text"]) - 1)); o.tracked(d, (k["x"] * W, k["foot"] * H), k["text"], o.font(size, file=st["file"]), st["tr"], 255, "m"); return np.asarray(im) > 127
@@ -175,7 +178,10 @@ class Picture(o.Overlay):
         named = bool(self.dot); src = "Summit position: © OpenStreetMap contributors." if named and self.osm_summit else ""
         if solid: src = "Route: © OpenStreetMap contributors." + (" Dashed line: our approximation." if dash else "")
         elif dash: p = q["from_map"] if "from_map" in q else "Summit position" if self.osm_summit and named else ""; src = "Dashed route: our approximation, not mapped." + (f" {p}: © OpenStreetMap contributors." if p else "")
-        return note, films.SRC + "\n" + (src + " " if src else "") + "3D visualisation.\n" + ("Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if q.get("smoothed") else films.HON) + (" " + q["summit_shape"] if q.get("summit_shape") else "")
+        terrain, shape = films.SRC, q.get("summit_shape")
+        if self.measured is not None and self.measured < .5: terrain, shape = "Terrain: Copernicus DEM 30 m; no 8 m data on the ground in view. Imagery: Copernicus Sentinel.", None if shape and "30 m" in shape else shape
+        elif self.measured is not None and self.measured < 50: terrain += f" About {self.measured:.0f}% of the ground in view from 8 m data."
+        return note, terrain + "\n" + (src + " " if src else "") + "3D visualisation.\n" + ("Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if q.get("smoothed") else films.HON) + (" " + shape if shape else "")
 
     def slim_text(self, im, rows, S):
         """caption, key and credits as one small text without a box, bottom left: rows of (text, strong). A soft shadow in the shape of the letters keeps it readable over snow and cloud"""
@@ -233,10 +239,13 @@ class Picture(o.Overlay):
         self.report.update(note=note, credit=credit, drawn={k: [round(float(v)) for v in b] for k, b in self.drawn}, summit=[round(float(sx)), round(float(sy))], summit_dot=bool(self.dot)); return im.resize((W, H), Image.LANCZOS)
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("peak", choices=sorted(FILM)); ap.add_argument("--camera", required=True); ap.add_argument("--out", required=True); [ap.add_argument("--" + k) for k in ("picture", "matte", "clouds", "json")]; ap.add_argument("--names", default=os.path.join(o.ROOT, "unreal", "Exports", "pictures", "names.json"), help="names of neighbours per peak: [name, x, y at 3840 x 2160, lat, lon], or null for x and y"); ap.add_argument("--without-masks", action="store_true", help="for tests: use our own ground model for the sky and take the picture as cloudless")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("peak", choices=sorted(FILM)); ap.add_argument("--camera", required=True); ap.add_argument("--out", required=True); [ap.add_argument("--" + k) for k in ("picture", "matte", "clouds", "json")]; ap.add_argument("--measured", type=float, help="percentage of the mountain's ground in view that comes from 8 m data; if not given it is read from the camera file, or from the caption file beside the picture (PICTURE.txt)"); ap.add_argument("--names", default=os.path.join(o.ROOT, "unreal", "Exports", "pictures", "names.json"), help="names of neighbours per peak: [name, x, y at 3840 x 2160, lat, lon], or null for x and y"); ap.add_argument("--without-masks", action="store_true", help="for tests: use our own ground model for the sky and take the picture as cloudless")
     z = ap.parse_args()
     if not z.without_masks and not (z.matte and z.clouds): sys.exit("give --matte and --clouds (or --without-masks for a test): without them letters and lines could run over ground or cloud")
-    cam = load_camera(z.camera, z.peak); N = json.load(open(z.names, encoding="utf-8")).get(z.peak, []) if os.path.exists(z.names) else []; b = Image.open(z.picture).convert("RGBA") if z.picture else None; p = Picture(cam, z.peak, N, z.clouds, z.matte, b); im = p.draw()
+    cam = load_camera(z.camera, z.peak); N = json.load(open(z.names, encoding="utf-8")).get(z.peak, []) if os.path.exists(z.names) else []; share = z.measured if z.measured is not None else cam.get("measured"); txt = os.path.splitext(z.picture)[0] + ".txt" if z.picture else ""
+    if share is None and os.path.exists(txt): T = open(txt, encoding="utf-8").read(); q = re.search(r"about (\d+)% comes from 8 m", T); share = float(q.group(1)) if q else 0. if "None of the mountain's ground in view comes from 8 m" in T else None
+    if share is None: sys.exit("how much of the ground in view is from 8 m data? Give --measured PERCENT, or put it in the camera file, or keep the caption file beside the picture")
+    b = Image.open(z.picture).convert("RGBA") if z.picture else None; p = Picture(cam, z.peak, N, z.clouds, z.matte, b, share); im = p.draw()
     if b: assert b.size == im.size, (b.size, im.size, "picture and camera differ in size"); im = Image.alpha_composite(b, im).convert("RGB")
     im.save(z.out)
     if z.json: json.dump(p.report, open(z.json, "w", encoding="utf-8"), indent=1, ensure_ascii=False)

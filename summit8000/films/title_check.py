@@ -21,6 +21,29 @@ def glyphs(k,W,H):
 def check(c0,p,T,summit,sec,W):
     H=round(W*c0['height']/c0['width']); c=o.Camera(c0['frames'][int(sec*24)],c0.get('space','local'),W,H); g=glyphs(p['title'],W,H); az,m=first(c,T); y,x=np.nonzero(g); v=c.fw+((x+.5-W/2)/c.f)[:,None]*c.rt+((H/2-y-.5)/c.f)[:,None]*c.up; a=(np.arctan2(v[:,1],v[:,0])-az[0]+math.pi)%(2*math.pi)-math.pi; e=np.arctan2(v[:,2],np.hypot(v[:,0],v[:,1])); i=np.clip(np.round(a/(az[1]-az[0])).astype(int),0,len(az)-1); hid=m[i,-1]>e; k=np.array([np.searchsorted(m[q],w) if h else 0 for q,w,h in zip(i,e,hid)]); d=D[np.minimum(k,len(D)-1)]; px,py=c.p[0]+np.cos(az[i])*d,c.p[1]+np.sin(az[i])*d; far=np.hypot(px-summit[0],py-summit[1]); ds=np.hypot(*(c.p[:2]-summit)); own=hid&(far<5); back=hid&~own&(d>ds); front=hid&~own&(d<=ds); top=y<y.min()+(y.max()-y.min())/2; return [100*q.mean() for q in(hid,own,back,front)]+[100*(back|front)[~top].mean()],(g,H,c,az,m)
 
+# the part of a letter that tells it from another one: left, top, right, bottom as shares of its box, and how much of that part may be hidden. L without its foot is an I, E an F, R a P, G a C, U two bars
+TELLS = {"L": (.34, .78, 1, 1, .3), "E": (.34, .78, 1, 1, .3), "R": (.5, .6, 1, 1, .45), "Q": (.5, .72, 1, 1, .4), "G": (.5, .48, 1, 1, .45), "U": (.22, .8, .78, 1, .5), "B": (.2, .55, 1, 1, .5), "D": (.2, .78, 1, 1, .6), "J": (0, .7, .7, 1, .4)}
+
+def misread(k, hidden, W, H):
+    """letters of title k that the hidden pixels (a W x H picture of True and False) turn into another letter, or hide more than half: [letter with its place in the word]"""
+    st = o.TITLE[k.get("style") or o.LETTERING]; tr = k.get("tracking", st["tr"]); f = o.font(400, file=st["file"]); w = [f.getlength(q) for q in k["text"]]; tot = sum(w) + tr * 400 * (len(w) - 1); s = k["width"] * W / tot; F = o.font(400 * s, file=st["file"]); x = k.get("x", .5) * W - k["width"] * W / 2; bad = []
+    for n, (c, a) in enumerate(zip(k["text"], w)):
+        im = Image.new("L", (W, H)); ImageDraw.Draw(im).text((x, k["foot"] * H), c, font=F, fill=255, anchor="ls"); m = np.asarray(im) > 127; x += (a + tr * 400) * s; yy, xx = np.nonzero(m)
+        if not len(yy): continue
+        if hidden[yy, xx].mean() > .5: bad.append(f"{c}{n + 1}"); continue
+        if c in TELLS: q = TELLS[c]; x0, y0, dx, dy = xx.min(), yy.min(), np.ptp(xx) + 1, np.ptp(yy) + 1; z = (xx >= x0 + q[0] * dx) & (xx <= x0 + q[2] * dx) & (yy >= y0 + q[1] * dy) & (yy <= y0 + q[3] * dy); (bad.append(f"{c}{n + 1}") if z.any() and hidden[yy[z], xx[z]].mean() > q[4] else None)
+    return bad
+
+def film_misread(n, W={"16x9": 640, "9x16": 360}):
+    """letters of a film's title that read as another letter at some moment while it stands clear"""
+    s = json.load(open(os.path.join(o.HERE, "shots", n + ".json"), encoding="utf-8")); T = Wide(s["peak"]); out = {}
+    for sh in ("16x9", "9x16"):
+        c0, _ = m.build(s, sh); p = json.load(open(os.path.join(o.HERE, "shots", f"{n}-{sh}-plan.json"), encoding="utf-8")); w, h = W[sh], round(W[sh] * c0["height"] / c0["width"]); B = []
+        for t in np.linspace(p["title"]["start"] + 1.5, p["title"]["end"] - 1, 4):
+            c = o.Camera(c0["frames"][int(t * 24)], c0.get("space", "local"), w, h); az, far = first(c, T); x, y = np.meshgrid(np.arange(w) + .5, np.arange(h) + .5); v = c.fw + ((x - w / 2) / c.f)[..., None] * c.rt + ((h / 2 - y) / c.f)[..., None] * c.up; a = (np.arctan2(v[..., 1], v[..., 0]) - az[0] + math.pi) % (2 * math.pi) - math.pi; B.append(misread(p["title"], far[np.clip(np.round(a / (az[1] - az[0])).astype(int), 0, len(az) - 1), -1] > np.arctan2(v[..., 2], np.hypot(v[..., 0], v[..., 1])), w, h))
+        out[sh] = sorted({q for b in B for q in b})
+    return out
+
 def film(n, W={"16x9": 640, "9x16": 360}):
     """{shape: (hidden, by its own mountain, by ranges behind, by other ground in front), worst moment, % of the letters}"""
     s = json.load(open(os.path.join(o.HERE, "shots", n + ".json"), encoding="utf-8")); T = Wide(s["peak"]); xy = np.array([float(v) for v in T.t.local(*s["summit"])]); out = {}
