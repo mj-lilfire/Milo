@@ -71,7 +71,7 @@ class Picture(o.Overlay):
                     if gone.any(): j = np.flatnonzero(gone)[::7]; other = hid * (1 - self._own(xx[j] * 4 + 2, yy[j] * 4 + 2).mean())
                     if hid > .35 or other > .005: continue
                     X0, X1, Y1 = 4 * xx.min(), 4 * xx.max(), 4 * yy.max(); tight = sum(X0 - 45 * self.u < a < X1 + 45 * self.u and b > sy * self.H - 5 * self.u and Y1 > b - 72 * self.u for a, b in self.tops[:-1])          # neighbours whose names would find no sky above them
-                    cost = .8 * tight + 6 * (1 - scale) + 2.5 * abs(x - .5) + 8 * (.038 - down) + 1.5 * hid
+                    cost = 2.4 * tight + 6 * (1 - scale) + 2.5 * abs(x - .5) + 8 * (.038 - down) + 1.5 * hid
                     if best is not None and cost >= best[0]: continue
                     if tc.misread(k, small < .5, W, H): continue          # an L without its foot reads as an I
                     best = (cost, k, hid, other, (4 * xx.min(), 4 * yy.min(), 4 * xx.max() + 4, 4 * yy.max() + 4))
@@ -114,10 +114,10 @@ class Picture(o.Overlay):
                 if B[0] < x0 * .4 or B[2] > self.W * S - x0 * .4 or B[1] < top or any(overlap(B, k, 4 * e) for k in self.held) or self._on_line(B, S) or self._on_face(B, S): continue
                 z = np.linspace(0, 1, 40)[1:-3]; lx, ly = foot[0] + (u - foot[0]) * z, foot[1] + (v - foot[1]) * z
                 if any(((lx > k[0]) & (lx < k[2]) & (ly > k[1]) & (ly < k[3])).any() for k in self.held[self.nt:]): continue          # its line must not run through another box
-                cross = max([((lx > k[0]) & (lx < k[2]) & (ly > k[1]) & (ly < k[3])).mean() for k in self.held[:self.nt]] + [0]); q_ = [int(np.clip(b / S, 0, m_ - 1)) for b, m_ in zip(B, (self.W, self.H, self.W, self.H))]; cost = far + 260 * cross + 260 * (1 - float(self.sky[q_[1]:q_[3] + 1, q_[0]:q_[2] + 1].mean()))
+                cross = max([((lx > k[0]) & (lx < k[2]) & (ly > k[1]) & (ly < k[3])).mean() for k in self.held[:self.nt]] + [0]); q_ = [int(np.clip(b / S, 0, m_ - 1)) for b, m_ in zip(B, (self.W, self.H, self.W, self.H))]; clear = float(self.sky[q_[1]:q_[3] + 1, q_[0]:q_[2] + 1].mean()); cost = far + 260 * cross + 260 * (1 - clear) + (220 if clear < .97 else 0)          # in clear sky if at all possible
                 if best is None or cost < best[0]: best = (cost, B, foot)
         if best:
-            _, B, foot = best; L = math.hypot(foot[0] - u, foot[1] - v); s = 7 * e / L; d.line([foot, (u + (foot[0] - u) * s, v + (foot[1] - v) * s)], fill=(255, 255, 255, 150), width=max(1, int(1.6 * e))); self.held.append(B); self.extra += 1; self.drawn.append((name, tuple(k / S for k in B)))
+            _, B, foot = best; L = math.hypot(foot[0] - u, foot[1] - v); s = 7 * e / L; tip = (u + (foot[0] - u) * s, v + (foot[1] - v) * s); d.line([foot, tip], fill=(12, 16, 26, 130), width=max(1, int(4 * e))); d.line([foot, tip], fill=(255, 255, 255, 225), width=max(1, int(1.8 * e))); self.report.setdefault("name_lines", {})[name] = round(float(math.hypot(foot[0] - tip[0], foot[1] - tip[1]) / e))          # every name is tied to its own top; self.held.append(B); self.extra += 1; self.drawn.append((name, tuple(k / S for k in B)))
             d.rounded_rectangle(B, radius=6 * e, fill=(8, 10, 16, 105)); d.text(((B[0] + B[2]) / 2, (B[1] + B[3]) / 2), name, font=f, fill=(255, 255, 255, 205), anchor="mm"); self.report.setdefault("summits", {})[name] = [round(float(u / S)), round(float(v / S))]; return "drawn"
         return "no room"
 

@@ -191,6 +191,8 @@ def test_pictures_are_clean():
         for q in B[2:]:
             for L in p.ink: assert not ((L[:, 0] > q[0]) & (L[:, 0] < q[2]) & (L[:, 1] > q[1]) & (L[:, 1] < q[3])).sum() > 3, (n, q)
             assert not p._on_face([v * 2 for v in q], 2), (n, "on a named summit or its upper face", q)
+        assert all(r["name_lines"].get(k, 0) >= 10 for k, w in r["names"].items() if w == "drawn"), (n, "a name without a line to its top", r["name_lines"])
+        assert not [k for k, w in r["names"].items() if w == "no room"], (n, r["names"])
         assert r["route_name"] == (pc.ROUTE[p.q["route"]] if r["line"] else None) and ("Solid:" not in r["note"] or r["route_px"]["solid"] > 8 or r["route_px"]["solid_behind"] > 150), n
         q = r["route_px"]; solid, dash = (r["line"] and (q[k] > 8 or (q["behind"] > 25 and q[k + "_behind"] > 8)) for k in ("solid", "dashed"))
         assert ("Route: ©" in r["credit"]) == solid and ("our approximation" in r["credit"]) == dash and (r["note"] == pc.OTHER_SIDE) == (not r["line"]) and (n != "broad-peak" or not r["summit_dot"]), (n, r["note"], r["credit"])
