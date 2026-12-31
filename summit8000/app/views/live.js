@@ -15,7 +15,7 @@ import { NO_HEIGHT } from '../../core/height.js';
 import * as tracking from '../../core/tracking.js';
 import { createOwnPanel, setByText, readingText, sumText } from './live-own.js';
 import { takeKept } from '../alertbar.js';
-import { raiseAlerts, raiseSos, raiseDrops, isSos, isDrop, isFit, isTop, isMention, isCalledOff, alertOrder, spanWords, flagShort, dropWords, dropFacts, afterWords, oneReadingWords, NOT_CAUGHT, NOBODY_SAID, LASTING_SAID, SMALL_FALLS, flagWords, flagSays, newestSays, endedWords, unreadWords, dismissAlert, restoreAlert, alertKey, aboutWords, openAlerts, misfitWords, offWords, beforeWords, SOS_WORDS, sectionWords, lastFitWords, CHECK_WORDS, ONE_SO_FAR, earlierDrops, earlierWords } from '../fit-alerts.js';
+import { raiseAlerts, raiseSos, raiseDrops, isSos, isDrop, isFit, isTop, isMention, isCalledOff, alertOrder, spanWords, flagShort, dropWords, dropFacts, afterWords, oneReadingWords, NOT_CAUGHT, NOBODY_SAID, LASTING_SAID, SMALL_FALLS, flagWords, flagSays, newestSays, endedWords, unreadWords, dismissAlert, restoreAlert, alertKey, aboutWords, openAlerts, misfitWords, offWords, beforeWords, SOS_WORDS, sectionWords, lastFitWords, CHECK_WORDS, ONE_SO_FAR, earlierGroup, dismissedGroup, withholds, earlierWords } from '../fit-alerts.js';
 import { emptyOwn, touched, withOwn, keepOwn, OWN_LIMITS, teamMix, missingForProjection, GAUGE_NOTE } from '../own-team.js';
 import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks } from './hazards-logic.js';
 import { hazardCoverage, coverageTextOfFields, hazardLines, hazardLineText } from '../../core/coverage.js';
@@ -391,7 +391,7 @@ function watchFits(st) {
   const own = st.scenario.own ?? emptyOwn();
   const labels = labelsOf(st.scenario.team), people = st.scenario.team.map((t) => ({ id: t.id, name: labels.get(t.id) })), clock = alertClock(st);
   const sos = raiseSos(own, { team: people, reportOf: (t) => st.scenario.trackerFiles?.[t.id] ?? null, clock, tz: m.tz, maxLog: OWN_LIMITS.log });
-  const drops = raiseDrops(sos, { team: people, dropsOf: (t) => { const f = st.scenario.fixes?.[t.id]; return f?.length && f[0]?.sample !== true ? L.dropsOf(f, Date.parse(clock.now)) : null; }, importedOf: (t) => st.scenario.trackerFiles?.[t.id]?.imported ?? '', newestOf: (t) => L.newestFix(st.scenario.fixes?.[t.id], Date.parse(clock.now)), baseM: L.baseCampM(st.route), clock, tz: m.tz, maxLog: OWN_LIMITS.log });
+  const drops = raiseDrops(sos, { team: people, dropsOf: (t) => { const f = st.scenario.fixes?.[t.id]; return f?.length && f[0]?.sample !== true ? L.dropsOf(f, Date.parse(clock.now)) : null; }, importedOf: (t) => st.scenario.trackerFiles?.[t.id]?.imported ?? '', newestOf: (t) => L.newestFix(st.scenario.fixes?.[t.id], Date.parse(clock.now)), clock, tz: m.tz, maxLog: OWN_LIMITS.log });
   const next = raiseAlerts(drops, { team: people, fixesOf: (t) => st.scenario.fixes?.[t.id] ?? null, route: st.route, origin: L.originOf(st.peak), placement: placementNow(st), offRouteThresholdKm: L.OFF_ROUTE_KM, clock, tz: m.tz, maxLog: OWN_LIMITS.log });
   if (next !== own) m.fitError = setOwn(next, { mergeLog: true });
 }
@@ -439,7 +439,7 @@ function endButtons(place, a, name) {
 }
 /** The last alert ended here, with the way back. */
 function undoLine() {
-  const a = m.undo && (m.store.get().scenario.own?.alerts ?? []).find((x) => alertKey(x) === m.undo.key && x.dismissed);
+  const kept = m.store.get().scenario.own?.alerts ?? [], a = m.undo && (dismissedGroup(kept, m.undo.key) ?? kept.find((x) => alertKey(x) === m.undo.key && x.dismissed));
   return a ? el('div', { class: 'live-sos__undo glass-well-thick' }, el('p', { tabindex: -1, 'data-undo-words': '', 'data-keep': 'undo' }, `Dismissed: ${aboutWords(a, m.undo.name, stampOf)}.`), calmButton('sos', 'Bring it back', { 'data-undo': '', 'data-keep': 'undo button' }, () => bringBack(m.undo.key, m.undo.name))) : null;
 }
 /** Redraws a place and puts the focus back on what had it. */
@@ -487,7 +487,7 @@ function renderSos(team, open) {
     .sort((p, q) => alertOrder(p.a, q.a));
   // One alone stands open; several, or one beside something graver, open on a press.
   const words = list.filter(({ a }) => isMention(a) && !isCalledOff(a)), wordsOpen = m.wordsOpen ?? list.length === 1;
-  if (m.asking && !m.asking.startsWith('fit') && !open.some((a) => alertKey(a) === m.asking)) m.asking = null;
+  if (m.asking && !m.asking.startsWith('fit') && !open.some((a) => alertKey(a) === m.asking || (a.old && m.asking === `earlier ${a.member} drops`))) m.asking = null;
   const age = (a) => (timeOf(a) === null || t0(a) > nowMs ? '' : ` ${L.fmtAge((nowMs - Date.parse(a.lastTime ?? timeOf(a))) / MIN_MS)} before the clock.`);
   // The ages move with the clock and are written in place. Anything else is a change of what stands there.
   const key = JSON.stringify([list.map(({ a, v, name }) => [name, a, t0(a) > nowMs, isDrop(a) ? v?.drops : null]), m.asking, wordsOpen, m.undo?.key ?? null, m.fitError ?? null, (m.store.get().scenario.own?.alerts ?? []).filter((a) => a.dismissed).length]);
@@ -499,7 +499,7 @@ function renderSos(team, open) {
     m.sosBox.hidden = !list.length && !undo;
     const one = ({ a, v, name }) => (isDrop(a)
       ? el('section', { class: 'live-sos__one glass-well-thick', 'data-drop-alert': a.member, 'aria-label': `Drop: ${name}` }, head(a, `${name}: ${dropWords(a)}`), dropLines(a, v, ages(a)), alertEnd('sos', a, name))
-      : el('section', { class: 'live-sos__one glass-well-thick', 'data-sos-alert': a.member, 'aria-label': `Emergency: ${name}` }, head(a, isCalledOff(a) ? `${name}: SOS ${a.ended.kind}, according to the tracker file` : `${name}: ${a.mention ? 'possible emergency' : a.said ? 'SOS' : 'emergency flag'} in the tracker file`),
+      : el('section', { class: 'live-sos__one glass-well-thick', 'data-sos-alert': a.member, 'aria-label': `Emergency: ${name}` }, head(a, isCalledOff(a) ? `${name}: \u201c${a.ended.words}\u201d in the tracker file` : `${name}: ${a.mention ? 'possible emergency' : a.said ? 'SOS' : 'emergency flag'} in the tracker file`),
         el('p', { 'data-sos-flag': '' }, el('strong', {}, flagWords(a, stampOf, nowMs)), ages(a), ` ${flagSays(a)}`),
         a.before && el('p', { 'data-sos-before': '' }, beforeWords(a, stampOf, m.store.get().clockReal === true)),
         el('p', { 'data-sos-newest': '' }, newestSays(a, stampOf)),
@@ -522,7 +522,7 @@ function showAsked() {
   if (layout() === 'phone') m.sheet.set('full', { animate: false });
   if (ask.kind === 'mention') m.wordsOpen = true;
   render();
-  const id = CSS.escape(ask.member), spot = (['sos', 'mention', 'over'].includes(ask.kind) && m.sosBox.querySelector(`[data-sos-alert="${id}"]`)) || (ask.kind === 'drop' && m.root.querySelector(`[data-drop-alert="${id}"]`)) || (ask.kind === 'fit' && m.teamList.querySelector(`[data-fit-alert="${id}"]`)) || m.teamList.querySelector(`[data-member-id="${id}"]`);
+  const id = CSS.escape(ask.member), spot = (['sos', 'mention', 'over'].includes(ask.kind) && m.sosBox.querySelector(`[data-sos-alert="${id}"]`)) || (ask.kind === 'earlier' && m.root.querySelector(`[data-earlier-alert="${id}"]`)) || (ask.kind === 'drop' && m.root.querySelector(`[data-drop-alert="${id}"]`)) || (ask.kind === 'fit' && m.teamList.querySelector(`[data-fit-alert="${id}"]`)) || m.teamList.querySelector(`[data-member-id="${id}"]`);
   spot?.scrollIntoView({ block: 'nearest' });
   (spot?.querySelector('[data-alert-h]') ?? spot)?.focus({ preventScroll: true });
 }
@@ -745,7 +745,7 @@ function render() {
 
   const open = openAlerts(st.scenario.own);
   m.alerts = new Map(open.filter(isFit).map((a) => [a.member, a]));
-  m.rowDrops = open.filter((a) => isDrop(a) && !isTop(a)); // with movement after them, or nothing known yet: in the person's row
+  m.rowDrops = open.filter((a) => isDrop(a) && !a.old && !isTop(a)); // with movement after them, or nothing known yet: in the person's row
   m.sosOpen = new Set(open.filter(isSos).map((a) => a.member));
   placeHead();
   renderTeam(st, team);
@@ -820,8 +820,8 @@ function memberRow(st, v, off) {
 
   const how = []; // pace basis and the oxygen arithmetic, opened on a tap
   // Shown whether or not the row is open: trouble with the fix, and what a feed does not say. The gravest first.
-  const always = { list: [], push(node, rank = 9) { this.list.push({ node, rank }); } }, RANK = { flag: 0, drop: 1, otherDrop: 2, still: 3, words: 4, oneReading: 5, fit: 6, off: 7 };
-  const dropped = openAlerts(st.scenario.own).some((a) => a.member === v.id && isDrop(a)); // nothing that comforts beside it
+  const always = { list: [], push(node, rank = 9) { this.list.push({ node, rank }); } }, RANK = { flag: 0, drop: 1, otherDrop: 2, still: 3, old: 3.5, words: 4, oneReading: 5, fit: 6, off: 7 };
+  const dropped = openAlerts(st.scenario.own).some((a) => a.member === v.id && isDrop(a) && withholds(a)); // nothing that comforts beside it
   const lines = [];
   const tr = v.tracker;
   if (tr.inEmergency) {
@@ -857,11 +857,15 @@ function memberRow(st, v, off) {
   const topDrops = openAlerts(st.scenario.own).filter((a) => a.member === v.id && isDrop(a) && isTop(a));
   if (topDrops.length) always.push(el('p', { class: 'live-member__alert' }, `${topDrops.map(dropWords).join('. ')}. See the alert over the team.`), RANK.drop);
   if (v.oneReading) always.push(el('p', { class: 'live-member__alert', 'data-one-reading': '' }, el('strong', {}, oneReadingWords(v.oneReading)), ` ${dropFacts(v.oneReading, stampOf)} The next reading will show more.`), RANK.oneReading);
-  const past = earlierDrops(v.drops, v.progress.lastFixTime, st.scenario.own?.alerts, v.id, L.baseCampM(st.route));
-  if (past.length) {
+  const group = earlierGroup(st.scenario.own?.alerts, v.id);
+  if (group) {
+    // Drops of more than a day ago after which they went on: one low box for all of them.
     const open = m.earlier?.has(v.id) === true, id = `earlier-${v.id}`, flip = () => { m.earlier ??= new Set(); if (!m.earlier.delete(v.id)) m.earlier.add(v.id); render(); [...m.teamList.querySelectorAll('[data-keep]')].find((n) => n.dataset.keep === id)?.focus({ preventScroll: true }); };
-    always.push(el('button', { type: 'button', class: 'foldbtn', 'aria-expanded': String(open), 'aria-controls': id, 'data-keep': id, 'data-earlier': String(past.length), onClick: flip }, el('span', {}, `${earlierWords(past, (t) => fmtDate(t, m.tz.utcOffsetMinutes).replace(/ \d{4}$/, ''))}.`), icon('down', 16)));
-    always.push(el('ul', { id, class: 'live-member__fix live-member__earlier', hidden: !open }, past.map((d) => el('li', {}, `${dropWords(d)}. ${dropFacts(d, stampOf)} ${afterWords(d, stampOf)}`))));
+    always.push(el('div', { class: 'live-member__fit live-member__old', 'data-earlier-alert': v.id, 'data-earlier': String(group.drops.length) },
+      el('p', { tabindex: -1, 'data-alert-h': alertKey(group), 'data-keep': `h ${alertKey(group)}` }, el('strong', {}, `${earlierWords(group.drops, (t) => m.when(t).replace(/\s*\d\d:\d\d.*$/, ''))}.`), ' They moved within 2 hours after. The cause is not known. Check with the climber.'),
+      el('button', { type: 'button', class: 'foldbtn', 'aria-expanded': String(open), 'aria-controls': id, 'data-keep': id, 'data-earlier-list': '', onClick: flip }, el('span', {}, group.drops.length > 1 ? 'All of them' : 'Heights and times'), icon('down', 16)),
+      el('ul', { id, class: 'live-member__fix live-member__earlier', hidden: !open }, group.drops.map((d) => el('li', {}, `${dropWords(d)}. ${dropFacts(d, stampOf)} ${afterWords(d, stampOf)}`))),
+      alertEnd('fit', group, v.label)), RANK.old);
   }
   const odd = v.drops.filter((d) => d.kind === 'odd-reading'), odds = odd.reduce((n, d) => n + d.readings, 0), gap = v.drops.filter((d) => d.kind === 'gap').at(-1);
   if (odds) { const d = odd.at(-1); always.push(el('p', { class: 'live-member__fix', 'data-odd': String(odds) }, `${odds === 1 ? 'One odd height reading' : `${odds} odd height readings, the latest`}: ${fmtNum(d.toM)} m at ${stampOf(d.toTime)}, ${fmtNum(Math.abs(d.dropM))} m ${d.dropM > 0 ? 'too low' : 'too high'} beside those before and after.`)); }
@@ -996,7 +1000,7 @@ function renderTeam(st, team) {
   const off = m.tz.utcOffsetMinutes;
   const active = m.teamList.contains(document.activeElement) ? document.activeElement : null, focused = active?.dataset.memberId, onKeep = active?.dataset.keep;
   if (m.asking?.startsWith('fit') && ![...m.alerts.values()].some((a) => alertKey(a) === m.asking)) m.asking = null;
-  hush('fit', JSON.stringify([[...m.alerts.values()].map((a) => [alertKey(a), a.fixTime, a.latest?.fixTime]), m.rowDrops.map((a) => [alertKey(a), a.toTime, a.after]), m.asking]));
+  hush('fit', JSON.stringify([[...m.alerts.values()].map((a) => [alertKey(a), a.fixTime, a.latest?.fixTime]), m.rowDrops.map((a) => [alertKey(a), a.toTime, a.after]), openAlerts(st.scenario.own).filter((a) => a.old).map(alertKey), m.asking]));
   m.allSample = team.every((v) => v.sample);
   m.allEntered = team.length > 0 && team.every((v) => v.entered);
   m.teamTitle.textContent = `Team \u00b7 ${team.length}`;

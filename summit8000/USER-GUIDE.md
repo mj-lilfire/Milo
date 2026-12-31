@@ -130,7 +130,7 @@ Litres are size times pressure: 4 L × 300 bar = about 1,200 L. This is approxim
 
 Changing between **Litres** and **Bar** converts nothing. Each reading stays in the unit you entered. An expedition file with bar in it cannot be opened by an older copy of the tool; older files open in this one.
 
-An emergency flag anywhere in the file is shown at the top of Live, even if a later fix says it is off. Any words with SOS or emergency in the event, type, status, state or alert of an entry count the same, for example "SOS initiated from device", also if the emergency field of that entry is missing or says False. Then both are said. So does a message that begins with SOS or mayday, or is nothing but "help". If the tracker says that an SOS was cancelled, cleared, ended or a test, the alert says so with both times, for example "SOS sent 14:02, cancelled 14:20". It does not end the alert: only you can. An SOS that arrives already cancelled has a line of its own, lower down. If there is no flag but the file has words of an emergency, it says "Possible emergency" and shows the words as they stand. Several of these are behind one button, below every flag and drop. "This file does not say" means the tool cannot tell you there was no emergency. While an emergency is open, no arrival time is given for that person.
+An emergency flag anywhere in the file is shown at the top of Live, even if a later fix says it is off. Any words with SOS or emergency in the event, type, status, state or alert of an entry count the same, for example "SOS initiated from device", also if the emergency field of that entry is missing or says False. Then both are said. So does a message that begins with SOS or mayday, or is nothing but "help". If the whole field says that an SOS was cancelled, cleared, ended, closed or resolved, the alert quotes that entry and its message, for example: SOS sent 09:05 "two buried"; at 09:15 the file says "SOS cancelled", "all fine, sorry". You judge what it means. It does not end the alert: only you can. A test ("SOS test") is never put on an SOS. It has a line of its own, lower down, and so has a cancellation with no SOS before it. Anything less clear, such as "SOS cancel denied", stays a real SOS. If there is no flag but the file has words of an emergency, it says "Possible emergency" and shows the words as they stand. Several of these are behind one button, below every flag and drop. "This file does not say" means the tool cannot tell you there was no emergency. While an emergency is open, no arrival time is given for that person.
 
 To end an alert, press **Dismiss**, then **Yes, dismiss it**. Each signal is dismissed by itself. **Bring it back** takes the last one back, and it is also in the person's row. Loading a file again raises its emergencies again. The alert then says when you dismissed it before.
 
@@ -140,13 +140,13 @@ If someone has not moved for 45 minutes, the row says so and no arrival is given
 
 1. an emergency flag in a tracker file,
 2. a drop with little or no movement after it, then any other drop,
-3. somebody who has not moved for hours; below that a drop of more than 24 hours ago after which they moved,
-4. messages that mention an emergency, all in one line, then an SOS that arrived already cancelled, ended or as a test,
+3. somebody who has not moved for hours; below that drops of more than 24 hours ago after which they moved,
+4. messages that mention an emergency, all in one line, then an SOS test, or a cancellation with no SOS before it,
 5. one low height reading, a height that does not fit the route (on the screens with the mountain), somebody far off the route, and who is not drawn in the picture and why.
 
 Everybody with a flag, a drop or hours without movement has a line of their own. On a phone each person has one short line. If they do not all fit, the bar says for example "3 people: scroll". Press a line to go to that person in Live. An alert can be dismissed only there.
 
-A dismissed emergency flag comes back with a new file. A dismissed drop does not, unless the person has not moved since, or the drop has become more than 100 m larger. A new drop is a new alert.
+A dismissed emergency flag comes back with a new file. A dismissed drop does not, unless the person has not moved since, or the drop has become more than 100 m larger. A new drop is a new alert. No drop goes away by itself: the tool cannot tell skis from somebody being carried.
 
 **Words of an emergency are looked for in English only**, for example SOS, mayday, rescue, evacuation, "need help", "cannot move", a broken leg or arm, "I fell", unconscious, bleeding, CPR, "send helicopter", "out of oxygen", HAPE, HACE and avalanche. **The list is never complete: read the messages themselves.** A message in another language raises nothing. "No emergency" and "this is not an SOS" raise nothing either.
 
@@ -160,7 +160,7 @@ A dismissed emergency flag comes back with a new file. A dismissed drop does not
 | Height 300 m from a mapped line, or 300 m outside the section's listed heights | Alert: "Position does not fit the route". No section and no arrival. |
 | Height 800 m from a straight link between two places | The same alert. The limit is wider because the real way can be far from a straight link. |
 | Height lost faster than on foot: more than 30 m in 2 minutes, 90 m in 6, 100 m in 10, 250 m in 20, 400 m in 30 or 850 m in 60, plus a margin of 60 m, or of 4.9 times the scatter of the heights if that is more | Alert: "Dropped 412 m in 10 minutes", with the times and heights. No arrival. If there is little or no movement after it, it stands at the top beside an emergency flag. The tool does not know the cause. |
-| Such a drop ended more than 24 hours before the person's newest fix, and they moved on within 2 hours after it; or it ended at or below base camp (up to 200 m above it) and they moved on after it, however late | No alert of its own. All of those together are one line in the row, which opens the list, and one log entry. |
+| Such a drop ended more than 24 hours before the person's newest fix, and they moved on within 2 hours after it | All of those drops of a person are one alert, low in the order: "3 earlier drops, the latest ...". It does not hold back the arrival. You dismiss them together, and they stay dismissed in later files. |
 | The newest height is that low and nothing has come after it | "One reading so far". No arrival until the next reading. |
 | A height that comes back faster than a person can | Counted and shown as an odd height reading. No alert. |
 | Height lost of 200 m or more, at 250 m an hour or more, over 30 minutes to 3 hours without a height | A plain line. No alert. |
@@ -172,7 +172,7 @@ A dismissed emergency flag comes back with a new file. A dismissed drop does not
 | No movement for 12 hours above 7,000 m | The same, also at a camp or while holding. |
 | Within 500 m of a camp on the map and 150 m in height | Counts as at the camp. Where the camp is not placed on the terrain, the map alone decides. Somebody who lies still there below 7,000 m is said in their row only, not in the bar. |
 | Within 2 km of base camp or advanced base camp on the map and 200 m in height | Counts as at that camp. |
-| Several people at one camp above 7,000 m, not moving for 12 hours or more | One line for all of them, for example "6 people at Camp 4, not moving for 12 h or more", without "Check with the climber". |
+| Several people at one camp above 7,000 m, not moving for 12 hours or more | One line for all of them, for example "6 people at Camp 4 not moving for 12 h or more", with who has been there longest and without "Check with the climber". |
 | Within 30 m of the target on the map and 150 m in height, in a fix at most 30 minutes old | "Reached". An older fix is "last fix near", with its age. |
 | Last fix more than 30 minutes old | "Stale". No arrival, and the marker stays where it was. |
 | Forecast fetched more than 12 hours ago | It is called old. |

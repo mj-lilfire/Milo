@@ -217,7 +217,7 @@ function truth(v) {
   const s = String(v).trim();
   if (/^(true|yes|y|1|on|active|sos)$/i.test(s)) return { value: true, readable: true };
   if (/^(false|no|n|0|off|inactive)$/i.test(s)) return { value: false, readable: true };
-  return { value: null, readable: s === '' || (plainWords(s).split(' ').length <= 3 && overKind(plainWords(s)) !== null) };
+  return { value: null, readable: s === '' || overKind(s, BARE_OVER) !== null || overKind(s, SOS_OVER) !== null };
 }
 /** The flag among the fields of an entry (a Map by fieldKey). Any yes counts. */
 function flagOf(data) {
@@ -249,38 +249,40 @@ const plainWords = (v) => String(v).replace(/\bs\.\s?o\.\s?s\b\.?/gi, 'sos').toL
 const IS_SOS = /^(?:sos(?: sos)*(?: (?:is )?(?:active|activated|initiated|triggered|declared))?|(?:declare|declared|initiate|trigger) sos)$/, IS_CRY = /^(?:sos|mayday|help)(?: (?:sos|mayday|help))*$/;
 /** Whether a text is an SOS and nothing else. */
 export const isPlainSos = (v) => IS_SOS.test(plainWords(v)) || IS_CRY.test(plainWords(v));
-// What a tracker says of an SOS that is over or was none. "SOS cancel failed" and "not a test" are not that.
-const OVER = [[/\bcancel\w*|\bfalse alarm\b|\bst(?:oo|an)d down\b/, 'cancelled'], [/\bclear(?:ed)?\b/, 'cleared'], [/\b(?:ended|closed|resolved|terminated|deactivated|finished)\b|\bis over\b|\bover$|\bend$|^end\b/, 'ended'], [/\b(?:test(?:ed|ing|s)?|drill|exercise|practice|demo)\b/, 'marked as a test']];
-const NOT_OVER = /\bfail\w*|\bunable\b|\bstill\b|\bagain\b|\bnot (?:yet )?(?:an? )?(?:cancel\w*|clear\w*|ended|closed|resolved|over|test|drill|exercise|practice)\b|\bno (?:test|drill|exercise)\b/;
-const overKind = (words) => (NOT_OVER.test(words) ? null : OVER.find(([re]) => re.test(words))?.[1] ?? null);
+// Only these whole values call an SOS off. With anything more in them, or a question mark, it stays an SOS: "SOS cancel denied".
+const OFF_WORDS = 'cancell?ed|cleared|ended|closed|resolved|deactivated|test', OFF_TAIL = '(?: message)?(?: by (?:user|device))?(?: message)?$';
+const SOS_OVER = new RegExp(`^(?:sos|emergency) (?:message )?(${OFF_WORDS})${OFF_TAIL}`), BARE_OVER = new RegExp(`^(${OFF_WORDS})${OFF_TAIL}`);
+const overKind = (value, re) => { const w = value.includes('?') ? null : re.exec(plainWords(value))?.[1]; return !w ? null : w === 'test' ? 'marked as a test' : w === 'canceled' ? 'cancelled' : w; };
+/** The ways of ending that are told beside the SOS before them. A test, or a device that is switched off, has a line of its own. */
+export const ATTACHES = new Set(['cancelled', 'cleared', 'ended', 'closed', 'resolved']);
+// Whole values that name an emergency and mean none.
+const NOT_ONE = /^(?:non emergency(?: (?:check ?in|message|event|contact))?|(?:sos|emergency) contacts? (?:updated|changed|added|removed|edited))$/;
 const NAMES_SOS = /\bsos|emergenc/i, SOS_OFF = /^(?:in )?(?:sos|emergency)(?: \w+)? (?:no|none|off|false|inactive|disabled|not active|not set|0)$/;
 /** What a tracker's own words with SOS or emergency in them mean: 'said', 'denied', how it ended, or null when neither word is there. */
 function judged(value) {
   const text = String(value).replace(/\bs\.\s?o\.\s?s\b\.?/gi, 'SOS').replace(/_/g, ' ');
   if (!NAMES_SOS.test(text)) return null;
-  const over = overKind(plainWords(text));
-  return over ?? (text.split(ARGUES).some((part) => NAMES_SOS.test(part) && NAMES_SOS.test(part.replace(DENIED, ' ')) && !SOS_OFF.test(plainWords(part))) ? 'said' : 'denied');
+  if (NOT_ONE.test(plainWords(text))) return 'denied';
+  return overKind(text, SOS_OVER) ?? (text.split(ARGUES).some((part) => NAMES_SOS.test(part) && NAMES_SOS.test(part.replace(DENIED, ' ')) && !SOS_OFF.test(plainWords(part))) ? 'said' : 'denied');
 }
 /**
- * What the fields of an entry say: { said: 'Event: SOS' or null, over: { words: 'Event: SOS cancelled', kind } or null }. fields: [name, value].
- * Where the tracker itself speaks any SOS or emergency counts, unless it is denied, cancelled or a test; of a person's message only one that is
- * nothing else, or begins with SOS or mayday. kind: 'cancelled', 'cleared', 'ended', 'marked as a test' or 'denied'.
+ * What the fields of an entry say: { said: 'Event: SOS' or null, over: { name, words: 'SOS cancelled', kind } or null }. fields: [name, value].
+ * Where the tracker itself speaks any SOS or emergency counts, unless the whole value denies it or calls it off; of a person's message only one
+ * that is nothing else, or begins with SOS or mayday. When the message of the entry speaks of an emergency, nothing in it calls one off.
  */
-function signalIn(fields, flagged = false) {
+function signalIn(fields) {
   const out = { said: null, over: null };
-  let bare = null, denied = null;
+  let cry = false;
   for (const [name, value] of fields) {
     if (typeof value !== 'string') continue;
-    const key = fieldKey(name), words = plainWords(value), say = () => `${clip(name, 60).replace(/^./, (c) => c.toUpperCase())}: ${clip(value)}`, flag = FLAG_KEYS.has(key);
+    const key = fieldKey(name), words = plainWords(value), free = FREE_KEY.test(key), label = clip(name, 60).replace(/^./, (c) => c.toUpperCase()), say = `${label}: ${clip(value)}`;
     let is = null;
-    if (SIGNAL_KEY.test(key) || flag) {
-      is = judged(value);
-      // "Status: cancelled" is said of an SOS only beside one; "SOS status: cancelled" names it.
-      if (is === null && words.split(' ').length <= 3) { const kind = overKind(words); if (kind) { if (flag) is = kind; else bare ??= { words: say(), kind }; } }
-    } else if (FREE_KEY.test(key)) is = IS_CRY.test(words) ? 'said' : /^(?:sos|mayday)\b/.test(words) ? judged(value) ?? overKind(words) ?? 'said' : null;
-    if (is === 'said') out.said ??= say(); else if (is === 'denied') denied ??= { words: say(), kind: is }; else if (is) out.over ??= { words: say(), kind: is };
+    if (SIGNAL_KEY.test(key)) is = judged(value);
+    else if (FLAG_KEYS.has(key)) is = judged(value) ?? overKind(value, BARE_OVER);
+    else if (free) is = IS_CRY.test(words) ? 'said' : /^sos\b/.test(words) ? judged(value) : /^mayday\b/.test(words) ? 'said' : null;
+    if (is === 'said') out.said ??= say; else if (is && is !== 'denied') out.over ??= { name: label, words: clip(value), kind: is }; else if (free && alarmIn(value)) cry = true;
   }
-  out.over ??= (out.said || flagged ? bare : null) ?? denied;
+  if (out.over && cry) { out.said ??= `${out.over.name}: ${out.over.words}`; out.over = null; }
   return out;
 }
 /** The elements of an entry with plain text in them: [name, text]. */
@@ -291,6 +293,8 @@ function mentionOf(name, value) {
   const text = String(value).trim(), key = fieldKey(name);
   if (text === '') return null;
   if (isContact(key)) { const words = text.replace(/\S+@\S+|\b(?:https?:\/\/|www\.)\S+/gi, ' '); return IN_NEED.test(words) && !PLAIN_NO.test(words) ? `${clip(name, 60)}: ${clip(text)}` : null; }
+  // Denied by the tracker itself: only other words of need count.
+  if (SIGNAL_KEY.test(key) && judged(text) === 'denied' && !alarmIn(text.replace(/\bs\.?\s?o\.?\s?s\b\.?|\bemergenc\w*/gi, ' '))) return null;
   if (alarmIn(text)) return `${clip(name, 60)}: ${clip(text)}`;
   if (ALARM_NAME.test(key) && !ALARM.test(text) && truth(text).value !== false) return FLAG_KEYS.has(key) && truth(text).value === true ? null : `${clip(name, 60)}: ${clip(text)}`;
   return null;
@@ -307,8 +311,8 @@ function mentionsIn(value, name = 'text', out = [], depth = 0) {
 /**
  * What all entries of a file say about an emergency, those that give no fix included.
  * An entry: { time, flag, said, over, mentions, event, text, placed, lat, lon, read }. said: an SOS in a field of words (signalIn), as good as a flag;
- * over: "SOS cancelled" and the like, { words, kind }: it is told beside the flag of its entry or the one before it and ends nothing. With no flag before
- * it, it is a signal of its own with `mention` and `ended`, unless it only denies one.
+ * over: "SOS cancelled" and the like, { name, words, kind }: a cancellation is told beside the flag of its entry or the latest one before it, by time, and ends nothing.
+ * Anything else of the kind is a signal of its own, with `mention` and `ended`.
  * flags: the signals. Entries with the flag set and none in between that says it is off are one signal:
  *   { time, lastTime, count, event, text, says, placed, lat, lon, mention }; time or place null where missing. mention: words of an
  *   emergency where the tool knows no flag, as the file has them.
@@ -332,18 +336,16 @@ export function emergencyOf(entries) {
         if (e.placed) Object.assign(run, { placed: true, lat: e.lat, lon: e.lon });
         if ((e.event || e.text) && !run.says.some((s) => s.event === (e.event ?? null) && s.text === (e.text ?? null))) { run.says.push(says(e)); Object.assign(run, says(e)); }
       } else { const one = signal(e); flags.push(one); if (e.time !== null) run = one; }
-      if (e.over) { flags.findLast((f) => f.mention === null).ended ??= { time: e.time, ...e.over }; run = null; }
-    } else {
-      if (e.flag === false) run = null;
-      if (e.over) {
-        const before = flags.findLast((f) => f.mention === null), denied = e.over.kind === 'denied', key = `over ${e.over.words}`, same = e.time === null ? null : spoken.get(key);
-        run = null; // an SOS after it is a new one
-        if (before) { if (!before.ended || (before.ended.kind === 'denied' && !denied)) before.ended = { time: e.time, ...e.over }; }
-        else if (same) { same.lastTime = e.time; same.count++; }
-        else if (!denied) { const one = { ...signal(e, e.over.words), ended: { time: e.time, ...e.over } }; flags.push(one); if (e.time !== null) spoken.set(key, one); }
-      }
+    } else if (e.flag === false) run = null;
+    if (e.over) {
+      const { name, ...over } = e.over, off = { time: e.time, words: over.words, text: e.flag === true || e.said ? null : e.text ?? null, kind: over.kind }, before = flags.findLast((f) => f.mention === null), whole = `${name}: ${over.words}`, key = `over ${whole} ${off.text ?? ''}`, same = e.time === null ? null : spoken.get(key);
+      if (ATTACHES.has(over.kind) && before && before.time !== null && e.time !== null) { before.ended ??= off; run = null; } // an SOS after it is a new one
+      else if (same) { same.lastTime = e.time; same.count++; }
+      else { const one = { ...signal(e, whole), ended: off }; flags.push(one); if (e.time !== null) spoken.set(key, one); }
+    }
+    if (e.flag !== true && !e.said) {
       for (const m of e.mentions ?? []) {
-        if (e.over && m.toLowerCase() === e.over.words.toLowerCase()) continue;
+        if (e.over && m.toLowerCase() === `${e.over.name}: ${e.over.words}`.toLowerCase()) continue;
         const same = e.time === null ? null : spoken.get(m);
         if (same) { same.lastTime = e.time; same.count++; if (e.placed) Object.assign(same, { placed: true, lat: e.lat, lon: e.lon }); } else { const one = signal(e, m); flags.push(one); if (e.time !== null) spoken.set(m, one); }
       }
@@ -456,7 +458,7 @@ export function parseInReachKml(text) {
     // The same field written out in the description, where no field of its own says anything.
     const describes = (decodeXml(tagText(pm, 'description') ?? '') ?? '').replace(/<[^>]*>/g, ' ');
     if (FLAG_IN_TEXT.test(describes) && !PLAIN_NO.test(describes)) flag = { value: true, readable: true };
-    const outside = pm.replace(/<(?:\w+:)?ExtendedData[\s\S]*?<\/(?:\w+:)?ExtendedData>/gi, ' '), { said, over } = signalIn([...[...data].map(([k, v]) => [names.get(k) ?? k, v]), ...elementsOf(outside)], flag.value === true);
+    const outside = pm.replace(/<(?:\w+:)?ExtendedData[\s\S]*?<\/(?:\w+:)?ExtendedData>/gi, ' '), { said, over } = signalIn([...[...data].map(([k, v]) => [names.get(k) ?? k, v]), ...elementsOf(outside)]);
     const mentions = flag.value === true || said ? [] : [...[...data].map(([k, v]) => mentionOf(names.get(k) ?? k, v)), ...elementMentions(outside)].filter((m, k, all) => m && all.indexOf(m) === k);
 
     let lat = leadingNumber(data.get('latitude'));
@@ -535,7 +537,7 @@ export function parseGeoJsonTrack(obj) {
     if (time === null && i === null) { const ms = parseUsUtc(word(data.get('timeutc'))); if (ms !== null) time = new Date(ms).toISOString(); }
     const event = word(data.get('event')), text = word(data.get('text')) ?? word(data.get('message')), validGpsFix = truth(data.get('validgpsfix')).value;
     // The words of a whole line are said once, with the line.
-    const { said, over } = signalIn(data, flag.value === true);
+    const { said, over } = signalIn(data);
     const mentions = flag.value === true || said || i !== null ? [] : wordsOf.get(props) ?? [];
     entries.push({ time, flag: flag.value, said, over, mentions, event, text, placed: placed && validGpsFix !== false, lat: placed ? c[1] : null, lon: placed ? c[0] : null, read: placed && time !== null && flag.readable });
     if (!placed) { warnings.push('coordinate skipped: not a valid [lon, lat]'); return; }
@@ -555,7 +557,7 @@ export function parseGeoJsonTrack(obj) {
     // A flag on a whole line is an entry of its own: it does not say at which position.
     if (!lone && g.type !== 'GeometryCollection' && ([...data].some(([k, v]) => FLAG_KEYS.has(k) && !Array.isArray(v)) || signalIn(data).said || signalIn(data).over || (props && wordsOf.get(props).length))) {
       const flag = flagOf(new Map([...data].filter(([, v]) => !Array.isArray(v))));
-      const { said, over } = signalIn(data, flag.value === true);
+      const { said, over } = signalIn(data);
       entries.push({ time: null, flag: flag.value, said, over, mentions: flag.value === true || said ? [] : wordsOf.get(props), event: word(data.get('event')), text: word(data.get('text')), placed: false, lat: null, lon: null, read: flag.readable });
     }
     if (!g) { push(null, data.get('time') ?? data.get('timestamp') ?? data.get('when') ?? null, data, null, props); return; }

@@ -4,7 +4,7 @@
 
 import { el, fill } from './ui.js';
 import { relayout } from './glass.js';
-import { openAlerts, mergeAlerts, isDrop, isFit, isTop, isMention, isCalledOff, calledOffBrief, alertRank, alertOrder, RANK_STILL, spanWords, messageOf, dropWords, afterWords, oneReadingWords, flagShort, fitKey, misfitWords, offWords, CHECK_WORDS, SOS_WORDS } from './fit-alerts.js';
+import { openAlerts, mergeAlerts, isDrop, isFit, isTop, withholds, isMention, isCalledOff, calledOffLine, isPlainSaid, earlierWords, alertRank, alertOrder, RANK_STILL, spanWords, messageOf, dropWords, afterWords, oneReadingWords, flagShort, fitKey, misfitWords, offWords, CHECK_WORDS, SOS_WORDS } from './fit-alerts.js';
 import { readOwn, withOwn, emptyOwn, OWN_KEY } from './own-team.js';
 
 /** Views with the mountain in them. The others show who needs somebody: flags, drops, hours without movement, and who may be on another mountain. */
@@ -35,7 +35,7 @@ export function notDrawnWords(list) {
 }
 
 /**
- * What the bar says, first things first: [{ kind, key, lead, rest, say, routeId, member, people }]. kind: 'sos', 'drop', 'still', 'mention', 'over',
+ * What the bar says, first things first: [{ kind, key, lead, rest, say, routeId, member, people }]. kind: 'sos', 'drop', 'still', 'earlier', 'mention', 'over',
  * 'watch', 'fit', 'off' or 'missing'. A person with a flag, a drop or hours without movement always has a line of their own; words
  * of an emergency without a flag are one line for all. people: [{ id, label, brief }], the same in few words, for a small screen.
  * sos: emergency flags and drops, [{ routeId, routeName (null for the route on screen), alert, label }]; still and off: [{ id, label, text, brief }], not moving for hours,
@@ -44,26 +44,32 @@ export function notDrawnWords(list) {
 export function noticesOf({ sos, still = [], off = [], watch = [], fits = [], missing = [], routeId, when, at = when, nowMs }) {
   const out = [], people = new Map(), order = (a, b) => alertOrder(a.alert, b.alert, nowMs), words = sos.filter((s) => isMention(s.alert) && !isCalledOff(s.alert)).sort(order);
   // A person's signals of one kind are one line: the gravest whole, and when the others were.
-  for (const s of sos.filter((q) => !isMention(q.alert)).sort(order)) { const k = `${s.routeId} ${s.alert.member} ${s.alert.kind}`; if (!people.has(k)) people.set(k, []); people.get(k).push(s); }
+  for (const s of sos.filter((q) => !isMention(q.alert)).sort(order)) { const k = `${s.routeId} ${s.alert.member} ${s.alert.old ? 'earlier' : s.alert.kind}`; if (!people.has(k)) people.set(k, []); people.get(k).push(s); }
   const keyOf = (k, list) => `${k} ${list.map((s) => `${s.alert.id} ${s.alert.imported}`).sort().join('|')}`, named = (s) => `${s.label}${s.routeName ? `, ${s.routeName}` : ''}`;
   for (const [k, list] of people) {
     const s = list[0], a = s.alert, drop = isDrop(a), t = (iso) => when(iso, s.routeId), few = (iso) => at(iso, s.routeId), others = list.slice(1);
-    const each = (q) => (drop ? `${Math.round(q.alert.dropM).toLocaleString('en-GB')} m at ${few(q.alert.toTime)}` : q.alert.time === null ? 'one without a time' : few(q.alert.time));
+    if (a.old) { // drops of more than a day ago, all of a person as one
+      const text = (time) => earlierWords([...list.map((q) => q.alert)].reverse(), (x) => time(x).replace(/\s*\d\d:\d\d.*$/, ''));
+      out.push({ rank: alertRank(a), kind: 'earlier', key: keyOf(k, list), lead: named(s), rest: `${text(t)}.`, say: 'Check with the climber.', routeId: s.routeId, member: a.member, people: [{ id: a.member, label: named(s), brief: text(t) }] });
+      continue;
+    }
+    const each = (q) => (drop ? `${Math.round(q.alert.dropM).toLocaleString('en-GB')} m at ${few(q.alert.toTime)}` : q.alert.ended ? calledOffLine(q.alert, few) : q.alert.time === null ? 'one without a time' : few(q.alert.time));
     const also = !others.length ? '' : others.length <= 3 ? ` Also ${others.map(each).join(', ')}.` : ` ${list.length} ${drop ? 'drops' : 'flags'} in all, this one the ${alertRank(a, nowMs) === alertRank(list.at(-1).alert, nowMs) ? 'latest' : 'gravest'}.`;
-    const brief = drop ? `dropped ${Math.round(a.dropM).toLocaleString('en-GB')} m, ${few(a.toTime)}${a.after === 'still' ? ', little or no movement since' : ''}` : a.ended ? `${calledOffBrief(a, few)}${messageOf(a) ? `: \u201c${messageOf(a)}\u201d` : ''}` : `${a.said ? 'SOS' : 'SOS flag'}${a.time === null ? '' : ` ${few(a.time)}`}${messageOf(a) ? `: \u201c${messageOf(a)}\u201d` : ''}`;
-    out.push({ rank: alertRank(a, nowMs), kind: drop ? 'drop' : 'sos', key: keyOf(k, list), lead: named(s), rest: `${drop ? `${dropWords(a)}, ${spanWords(t(a.fromTime), t(a.toTime))}. ${afterWords(a, t)}` : flagShort(a, t, nowMs)}${also}`, say: drop ? 'Check with the climber.' : SOS_WORDS, alert: a, routeId: s.routeId, member: a.member, people: [{ id: a.member, label: named(s), brief }] });
+    const brief = drop ? `dropped ${Math.round(a.dropM).toLocaleString('en-GB')} m, ${few(a.toTime)}${a.after === 'still' ? ', little or no movement since' : ''}` : a.ended ? calledOffLine(a, few) : a.said ? `SOS${a.time === null ? '' : ` ${few(a.time)}`}${messageOf(a) ? ` \u201c${messageOf(a)}\u201d` : ''}${isPlainSaid(a) ? '' : `; ${a.said}`}` : `SOS flag${a.time === null ? '' : ` ${few(a.time)}`}${messageOf(a) ? `: \u201c${messageOf(a)}\u201d` : ''}`;
+    out.push({ rank: alertRank(a, nowMs), kind: drop ? 'drop' : 'sos', key: keyOf(k, list), lead: named(s), rest: `${drop ? `${dropWords(a)}, ${spanWords(t(a.fromTime), t(a.toTime))}. ${afterWords(a, t)}` : flagShort(a, t, nowMs)}${also}`, say: drop ? 'Check with the climber.' : SOS_WORDS, alert: a, routeId: s.routeId, member: a.member, long: Boolean(a.ended), people: [{ id: a.member, label: named(s), brief }] });
   }
+  const grave = new Set(sos.filter((s) => s.routeName === null && withholds(s.alert)).map((s) => s.alert.member)); // nobody with an alert is counted among those who rest
   // Several people at one camp for half a day or more: a rest, most likely, and one line for all of them.
-  const camps = new Map(); for (const q of still) if (q.camp) camps.set(q.camp.id, [...(camps.get(q.camp.id) ?? []), q]);
-  const alone = still.filter((q) => !(camps.get(q.camp?.id)?.length > 1));
-  for (const q of alone.sort((a, b) => Number(Boolean(a.camp)) - Number(Boolean(b.camp)))) out.push({ rank: RANK_STILL, kind: 'still', key: `still ${q.id} ${q.key ?? ''}`, lead: q.label, rest: `${q.text}.`, say: q.camp ? '' : 'Check with the climber.', routeId, member: q.id, people: [{ id: q.id, label: q.label, brief: q.brief }] });
-  for (const list of camps.values()) if (list.length > 1) out.push({ rank: RANK_STILL, kind: 'still', key: `still ${list.map((q) => q.id).join()}`, lead: `${list.length} people at ${list[0].camp.name}`, rest: `not moving for 12 h or more: ${list.map((q) => q.label).join(', ')}.`, say: '', routeId, member: list[0].id, people: null, who: list });
+  const camps = new Map(); for (const q of still) if (q.camp && !grave.has(q.id)) camps.set(q.camp.id, [...(camps.get(q.camp.id) ?? []), q]);
+  const alone = still.filter((q) => grave.has(q.id) || !(camps.get(q.camp?.id)?.length > 1));
+  for (const q of alone.sort((a, b) => Number(Boolean(a.camp)) - Number(Boolean(b.camp)))) out.push({ rank: RANK_STILL, kind: 'still', key: `still ${q.id} ${q.key ?? ''}`, lead: q.label, rest: `${q.text}.`, say: q.camp && !grave.has(q.id) ? '' : 'Check with the climber.', routeId, member: q.id, people: [{ id: q.id, label: q.label, brief: q.brief }] });
+  for (const list of camps.values()) if (list.length > 1) out.push({ rank: RANK_STILL, kind: 'still', key: `still ${list.map((q) => q.id).join()}`, lead: `${list.length} people at ${list[0].camp.name}`, rest: `not moving for 12 h or more: ${list.map((q) => q.label).join(', ')}${longest(list)}.`, say: '', routeId, member: list[0].id, people: null, who: list });
   out.sort((a, b) => a.rank - b.rank); // stable: within a rank the latest stays first
   if (words.length) {
     const s = words[0], who = [...new Set(words.map(named))];
     out.push({ kind: 'mention', key: keyOf('mention', words), lead: words.length === 1 ? `Message that mentions an emergency: ${who[0]}` : `Messages that mention an emergency (${words.length}): ${who.join(', ')}`, rest: words.length === 1 ? flagShort(s.alert, (iso) => when(iso, s.routeId), nowMs) : '', say: '', routeId: s.routeId, member: s.alert.member, people: null, who: words.map((q) => ({ id: q.alert.member })) });
   }
-  for (const s of sos.filter((q) => isCalledOff(q.alert)).sort(order)) out.push({ kind: 'over', key: keyOf('over', [s]), lead: named(s), rest: flagShort(s.alert, (iso) => when(iso, s.routeId), nowMs), say: '', routeId: s.routeId, member: s.alert.member, people: [{ id: s.alert.member, label: named(s), brief: calledOffBrief(s.alert, (iso) => at(iso, s.routeId)) }] });
+  for (const s of sos.filter((q) => isCalledOff(q.alert)).sort(order)) out.push({ kind: 'over', key: keyOf('over', [s]), lead: named(s), rest: flagShort(s.alert, (iso) => when(iso, s.routeId), nowMs), say: '', routeId: s.routeId, member: s.alert.member, people: [{ id: s.alert.member, label: named(s), brief: calledOffLine(s.alert, (iso) => at(iso, s.routeId)) }], long: true });
   for (const w of watch) out.push({ kind: 'watch', key: `watch ${w.id} ${w.reading.toTime}`, lead: w.label, rest: oneReadingWords(w.reading), say: '', routeId, member: w.id, people: [{ id: w.id, label: w.label, brief: `newest height ${Math.round(w.reading.dropM).toLocaleString('en-GB')} m lower, one reading` }] });
   if (fits.length) out.push({ kind: 'fit', key: fits.map((q) => `${q.alert.member} ${fitKey(q.alert)}`).join('|'), lead: fits.length === 1 ? fits[0].label : `${fits.length} people: ${fits.map((q) => q.label).join(', ')}`, rest: fits.length === 1 ? misfitWords(fits[0].alert).replace('Position does not fit the route: ', 'Does not fit the route: ') : 'Do not fit the route.', say: CHECK_WORDS, routeId, member: fits[0].alert.member, people: fits.map((q) => ({ id: q.alert.member, label: q.label, brief: `does not fit the route, ${offWords(q.alert)}` })) });
   for (const q of off) out.push({ kind: 'off', key: `off ${q.id} ${q.key ?? ''}`, lead: q.label, rest: q.text, say: '', routeId, member: q.id, people: [{ id: q.id, label: q.label, brief: q.brief }] });
@@ -71,12 +77,13 @@ export function noticesOf({ sos, still = [], off = [], watch = [], fits = [], mi
   return out.map(({ rank, ...n }) => n);
 }
 
+const longest = (list) => { const top = list.reduce((a, b) => ((b.minutes ?? 0) > (a.minutes ?? 0) ? b : a)); return top.minutes ? `; longest: ${top.label} ${Math.floor(top.minutes / 60)} h` : ''; };
 /** The same for a small screen: one short line for a person, with all there is about them, in the same order. */
 export function briefly(notices) {
   const out = [], at = new Map();
   for (const n of notices) for (const p of n.people ?? [null]) {
     if (!p) { out.push({ ...n, full: `${n.lead} ${n.rest}` }); continue; }
-    const k = `${n.routeId} ${p.id}`, was = at.get(k);
+    const k = n.kind === 'over' ? n.key : `${n.routeId} ${p.id}`, was = at.get(k); // a test or a cancellation never runs into the line of a real SOS
     if (was) { if (was.kind === 'watch' && n.kind === 'fit') was.kind = 'fit'; /* a press leads to what can be dismissed */ was.rest = `${was.rest.replace(/\.$/, '')}; ${p.brief}`; was.full = `${was.full} ${n.rest}`; continue; }
     const line = { ...n, lead: p.label, member: p.id, rest: p.brief.replace(/^[a-z]/, (c) => c.toUpperCase()), full: `${n.lead}: ${n.rest}` };
     at.set(k, line); out.push(line);
@@ -169,7 +176,7 @@ export function createAlertBar({ store, storage, routes, view, embed, teamOf, se
     node.hidden = !notices.length;
     node.classList.toggle('alertbar--small', few);
     fill(more, scrollWords(notices));
-    fill(well, ...lines.map((n) => el('button', { type: 'button', class: `alertbar__go alertbar__go--${n.kind}`, 'data-notice': n.kind, 'data-member': n.member, 'aria-label': n.full ?? null, title: n.kind === 'mention' ? 'Show the messages in Live' : 'Show this person in Live', onClick: () => open(n) },
+    fill(well, ...lines.map((n) => el('button', { type: 'button', class: `alertbar__go alertbar__go--${n.kind}${n.long ? ' alertbar__go--long' : ''}`, 'data-notice': n.kind, 'data-member': n.member, 'aria-label': n.full ?? null, title: n.kind === 'mention' ? 'Show the messages in Live' : 'Show this person in Live', onClick: () => open(n) },
       el('span', { class: 'alertbar__line' }, el('strong', {}, n.lead), ' ', el('span', {}, n.rest)))));
     well.scrollTop = stay ? top : 0;
     if (focused) [...node.querySelectorAll('[data-notice]')].find((b) => focused === `${b.dataset.notice} ${b.dataset.member}`)?.focus({ preventScroll: true });

@@ -262,8 +262,11 @@ run('live alerts', async (browser) => {
     const old = Array.from({ length: 40 }, (_, i) => { const q = pt(start - (60 * 60 - i * 10) * M, 1 + (i < 12 ? i / 12 : i < 14 ? 0 : (i - 13) / 26) * 1); return q; });
     await load(t, kml([...old, ...climb()]));
     const line = t.p.locator('[data-earlier]'), n = await line.count();
-    check(`${w} px: a drop of days before is one quiet line, no alert`, n === 1 && /^1 earlier drop in this file, MON 17 MAY \d+ m in \d+ min\.$/.test(await text(t.p, '[data-earlier]')) && await t.p.locator('#alertbar').isHidden(), n ? await text(t.p, '[data-earlier]') : await row(t));
-    if (n) { await line.click(); await settle(t.p, 200); check(`${w} px: it opens the list, and keeps the focus`, /Dropped \d+ m in/.test(await text(t.p, '.live-member__earlier')) && await t.p.evaluate(() => document.activeElement.hasAttribute('data-earlier'))); }
+    check(`${w} px: a drop of days before is one low box and one line, and keeps no arrival back`, n === 1 && /^1 earlier drop, MON 17 \d+ m in \d+ min\. They moved within 2 hours after\./.test(await text(t.p, '[data-earlier]')) && /^Anna 1 earlier drop, the latest|^Anna 1 earlier drop, MON 17 \d+ m in \d+ min/.test(await text(t.p, '#alertbar')) && /arrival, projected/.test(await row(t)), n ? await text(t.p, '[data-earlier]') : await row(t));
+    if (n) { await t.p.locator('[data-earlier-list]').click(); await settle(t.p, 200); check(`${w} px: it opens the list, and keeps the focus`, /Dropped \d+ m in/.test(await text(t.p, '.live-member__earlier')) && await t.p.evaluate(() => document.activeElement.hasAttribute('data-earlier-list')));
+      await t.p.locator('.alertbar__go--earlier').click(); await settle(t.p, 300); check(`${w} px: the bar leads to it`, await t.p.evaluate(() => document.activeElement.dataset.alertH === 'earlier own-1 drops'));
+      await endFirst(t.p, 'earlier'); check(`${w} px: two presses end all of them, with the way back`, await t.p.locator('[data-earlier]').count() === 0 && await t.p.locator('#alertbar').isHidden() && /^Dismissed: the earlier drop of Anna/.test(await text(t.p, '.live-sos')));
+      await load(t, kml([...old, ...climb()])); check(`${w} px: and a later file does not bring them back`, await t.p.locator('[data-earlier]').count() === 0); }
     await t.close();
   }
 
@@ -303,14 +306,16 @@ run('live alerts', async (browser) => {
     await load(s, kml([...climb(24), pt(now, g(now), { Text: 'emergency tent is dry' })]), 'Bela'); const status = await load(s, said({}), 'Anna');
     const box = await text(s.p, '.live-sos'), bar = await text(s.p, '#alertbar'), both = /This file says SOS at THU 20 09:25 NPT\. Event: SOS\. The emergency field says False\./;
     check(`${n}: "Event: SOS" with the field off stands as a flag, and both are said`, both.test(status) && /^Anna: SOS in the tracker file/.test(box) && both.test(box) && !/flag is off/.test(box), box);
-    check(`${n}: and is first in the bar, over the words of the other`, (w > 700 ? /^Anna SOS in the file at THU 20 09:25 NPT: .broken leg.\. Event: SOS\. The emergency field says False\./ : /^Anna SOS 09:25: .broken leg./).test(bar) && /Message that mentions an emergency: Bela/.test(bar), bar);
+    check(`${n}: and is first in the bar, over the words of the other`, (w > 700 ? /^Anna SOS in the file at THU 20 09:25 NPT: .broken leg.\. Event: SOS\. The emergency field says False\./ : /^Anna SOS 09:25 .broken leg./).test(bar) && /Message that mentions an emergency: Bela/.test(bar), bar);
     check(`${n}: with no arrival`, /Anna SOS in the file at 09:25.*?Arrival not given\./.test(await text(s.p, '.live-turn__table')), await text(s.p, '.live-turn__table'));
-    await load(s, said({ Event: 'SOS cancelled' }), 'Anna');
-    check(`${n}: "SOS cancelled" is said word for word and ends nothing`, (w > 700 ? /^Anna SOS sent 09:25, cancelled 09:35 NPT, THU 20, according to the file \(.Event: SOS cancelled.\)\./ : /^Anna SOS sent 09:25, cancelled 09:35 according to the file/).test(await text(s.p, '#alertbar')) && /At THU 20 09:35 NPT the file says .Event: SOS cancelled.\. That does not end this alert\./.test(await text(s.p, '.live-sos')) && await s.p.locator('.alertbar__go--sos').count() === 1);
+    await load(s, said({ Event: 'SOS cancelled', Text: 'all fine, sorry' }), 'Anna');
+    if (w < 700) { const cut = await s.p.locator('.alertbar__go--sos .alertbar__line').evaluate((q) => q.scrollHeight > q.clientHeight + 1); check(`${n}: nothing of it is cut`, !cut); await shot(s.p, '26-cancelled-375.png'); }
+    check(`${n}: the table quotes it too`, /Anna SOS sent 09:25 .broken leg.; at 09:35 the file says .SOS cancelled., .all fine, sorry./.test(await text(s.p, '.live-turn__table')), await text(s.p, '.live-turn__table'));
+    check(`${n}: "SOS cancelled" is said word for word and ends nothing`, (w > 700 ? /^Anna SOS sent THU 20 09:25 NPT .broken leg.; at 09:35 the file says .SOS cancelled., .all fine, sorry.\./ : /^Anna SOS sent 09:25 .broken leg.; at 09:35 the file says .SOS cancelled., .all fine, sorry./).test(await text(s.p, '#alertbar')) && /At THU 20 09:35 NPT the file says .SOS cancelled., .all fine, sorry.\. That does not end this alert\./.test(await text(s.p, '.live-sos')) && await s.p.locator('.alertbar__go--sos').count() === 1);
     await s.p.reload(); await s.p.evaluate(() => window.__summit.ready); await settle(s.p, 900); await lift(s);
     check(`${n}: all of it after a reload too`, /This file says SOS at THU 20 09:25 NPT \(later than the clock\)\. Event: SOS\. The emergency field says False\./.test(await text(s.p, '.live-sos')) && /SOS cancelled/.test(await text(s.p, '.live-sos')), await text(s.p, '.live-sos'));
     await s.close(); s = await live(['Anna'], { w, h }); await load(s, kml([...climb(24), pt(now, g(now), { Event: 'SOS test' })]), 'Anna');
-    check(`${n}: an SOS that arrives as a test has its own line and box`, (w > 700 ? /^Anna SOS marked as a test THU 20 09:45 NPT, according to the file/ : /^Anna SOS marked as a test 09:45 according to the file/).test(await text(s.p, '#alertbar')) && await s.p.locator('.alertbar__go--over').count() === 1 && /^Anna: SOS marked as a test, according to the tracker file/.test(await text(s.p, '.live-sos')), await text(s.p, '#alertbar'));
+    check(`${n}: an SOS that arrives as a test has its own line and box`, (w > 700 ? /^Anna At THU 20 09:45 NPT the file says .SOS test.\./ : /^Anna At 09:45 the file says .SOS test.$/).test(await text(s.p, '#alertbar')) && await s.p.locator('.alertbar__go--over').count() === 1 && /^Anna: .SOS test. in the tracker file/.test(await text(s.p, '.live-sos')), await text(s.p, '#alertbar'));
     await s.p.locator('.alertbar__go--over').click(); await settle(s.p, 400);
     check(`${n}: and one press leads to it`, await s.p.evaluate(() => document.activeElement.dataset.alertH?.startsWith('sos own-1') === true));
     check(`${n}: no errors with it`, s.errors.length === 0, s.errors.join(' | '));

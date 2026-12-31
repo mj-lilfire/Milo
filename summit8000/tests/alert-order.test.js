@@ -114,16 +114,6 @@ test('a drop of more than 24 hours ago after which they moved stands below hours
   const still = [{ id: 's', label: 's', text: 'Not moving', brief: 'not moving' }], kinds = (h, after = 'moving') => put([drop('d', { after, movedAt: null })], { still, nowMs: start + h * H }).map((n) => n.kind);
   assert.deepEqual(kinds(23), ['drop', 'still']); assert.deepEqual(kinds(25), ['still', 'drop']); assert.deepEqual(kinds(25, 'still'), ['drop', 'still'], 'nobody moved after it');
 });
-test('a drop that ended at or below base camp and was followed by movement is quiet, however long the rest was', () => {
-  const d = (toM, after = 'moving') => ({ kind: 'drop', fromTime: iso(start - 40 * M), toTime: iso(start), fromM: toM + 3000, toM, dropM: 3000, minutes: 40, after, movedAt: after === 'moving' ? iso(start + 28 * H) : null, confirmed: true }), by = { clock: { now: iso(start + 30 * H), real: false, wall: iso(start + 30 * H) }, tz };
-  const raise = (own, drops) => F.raiseDrops(own, { team: [{ id: 'own-1', name: 'Anna' }], dropsOf: () => drops, importedOf: () => iso(start), newestOf: () => iso(start + 30 * H), baseM: 5364, ...by });
-  assert.equal(F.openAlerts(raise(scenario().own, [d(5400)])).length, 0); assert.equal(F.openAlerts(raise(scenario().own, [d(1350)])).length, 0); assert.equal(F.openAlerts(raise(scenario().own, [d(5800)])).length, 1); assert.equal(F.openAlerts(raise(scenario().own, [d(5400, 'still')])).length, 1);
-  // One that was open before they moved is set aside by the tool, which says so; brought back, it stays.
-  const open = raise(scenario().own, [d(5400, 'still')]), aside = raise(open, [d(5400)]); assert.equal(F.openAlerts(aside).length, 0); assert.match(aside.log.at(-1).text, /set aside by the tool: .* ended at or below base camp and they moved on after it/i);
-  assert.equal(raise(aside, [d(5400)]), aside); const back = F.restoreAlert(aside, F.alertKey(aside.alerts[0]), 'Anna', by); assert.equal(F.openAlerts(raise(back, [d(5400)])).length, 1);
-  assert.equal(F.openAlerts(O.checkOwn({ ...back, alerts: JSON.parse(JSON.stringify(back.alerts)) }, r)).length, 1); assert.equal(raise(O.checkOwn({ ...back, alerts: JSON.parse(JSON.stringify(back.alerts)) }, r), [d(5400)]).alerts[0].dismissed, null);
-  assert.equal(F.openAlerts({ alerts: F.mergeAlerts(open.alerts, aside.alerts) }).length, 0);
-});
 test('people at one camp for 12 hours or more are one line, without a call to check', () => {
   const at4 = (id) => ({ id, label: id, text: `Not moving since 05:45 (13 h)`, brief: 'not moving', camp: { id: 'c4', name: 'Camp 4' } });
   const list = put([], { still: [at4('Anna'), at4('Bela'), { id: 'Dora', label: 'Dora', text: 'Not moving since 05:45 (4 h)', brief: 'not moving' }, at4('Cira')] });

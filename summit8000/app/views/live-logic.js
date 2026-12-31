@@ -10,7 +10,7 @@ import { toLocalKm } from '../../core/routes.js';
 import { hasHeight, typicalM } from '../../core/height.js';
 import { leadReference, dataAttribution } from './weather-model.js';
 import { touched, missingForProjection, supplyOf, litresOf } from '../own-team.js';
-import { openAlerts, isSos, isDrop, isMention, isCalledOff, alertOrder, BASE_HEIGHT_M, dropWords, oneReadingWords } from '../fit-alerts.js';
+import { openAlerts, isSos, isMention, isCalledOff, alertOrder, withholds, dropWords, oneReadingWords } from '../fit-alerts.js';
 
 export { leadReference, dataAttribution };
 
@@ -373,7 +373,7 @@ function widenForFixAge(pr, ageMinutes) {
  */
 const NO_FIXES = [];
 // Lying still for long. This project's own limits, none from a source.
-export const LONG_STILL_MINUTES = 120, CAMP_KM = 0.5, CAMP_HEIGHT_M = 150, BASE_KM = 2, HIGH_M = 7000, HIGH_CAMP_MINUTES = 720;
+export const LONG_STILL_MINUTES = 120, CAMP_KM = 0.5, CAMP_HEIGHT_M = 150, BASE_KM = 2, BASE_HEIGHT_M = 200, HIGH_M = 7000, HIGH_CAMP_MINUTES = 720;
 
 /**
  * The camp or base camp of the route a fix is at, else null: 0.5 km on the map and 150 m in height, at base camp and
@@ -662,7 +662,7 @@ function stoppedText(v, off) {
   const local = (t) => plan.formatLocal(t, off).slice(11, 16);
   return `${v.stoppedSure ? 'not moving' : 'little or no movement'} since ${local(v.stoppedSince)} (${hoursMinutes((plan.toMs(v.progress.lastFixTime) - plan.toMs(v.stoppedSince)) / MIN_MS)}, to the last fix at ${local(v.progress.lastFixTime)})`;
 }
-const alarmWords = (a) => (isCalledOff(a) ? `SOS ${a.ended.kind}, according to the file` : isMention(a) ? 'words of an emergency in the file' : isSos(a) ? (a.said ? 'SOS in the file' : 'emergency flag') : dropWords(a).replace(/^D/, 'd'));
+const alarmWords = (a) => (isCalledOff(a) ? `the file says \u201c${a.ended.words}\u201d` : isMention(a) ? 'words of an emergency in the file' : isSos(a) ? (a.said ? 'SOS in the file' : 'emergency flag') : dropWords(a).replace(/^D/, 'd'));
 /** "last fix near Summit, 240 m from it on the map, no height from tracker" */
 export function nearText(near, name) {
   const d = Math.round(near.distanceM);
@@ -768,7 +768,7 @@ function teamOf({ scenario, route, peak, now, placement }) {
   const names = new Map();
   for (const t of scenario.team) names.set(t.name.trim().toLowerCase(), (names.get(t.name.trim().toLowerCase()) ?? 0) + 1);
   const alarms = new Map(); // the gravest of each
-  for (const a of openAlerts(scenario.own).filter((x) => isSos(x) || isDrop(x)).sort(alertOrder)) if (!alarms.has(a.member)) alarms.set(a.member, a);
+  for (const a of openAlerts(scenario.own).filter(withholds).sort(alertOrder)) if (!alarms.has(a.member)) alarms.set(a.member, a);
   return scenario.team.map((member) => memberView({
     member, alert: alarms.get(member.id) ?? null, report: scenario.trackerFiles?.[member.id] ?? null, target: member.entered ? scenario.own?.push?.target ?? null : null, label: names.get(member.name.trim().toLowerCase()) > 1 ? `${member.name} (${member.number})` : null, thePlan: member.entered ? scenario.ownPlan ?? scenario.plan : scenario.plan, route, peak, nowMs, placement,
     noPlan: member.entered ? (scenario.ownPlan ? null : missingForProjection(scenario.own?.push)) : mine ? 'a sample person is not set against your own figures' : null,

@@ -285,17 +285,17 @@ test('a drop with no movement after it stands at the top; it is kept, dismissed 
   assert.equal(later(same), shut, 'the same drop in a later file stays dismissed');
   assert.equal(F.openAlerts(O.keepOwn(box, r, { ...own, members: [] }, { people: new Set() }).own).length, 1, 'also of somebody taken out');
 });
-test('old drops after which somebody moved on are one line and one log entry; a still or unknown one stays an alert', async () => {
+test('old drops after which somebody moved on are one low box and one log entry; a still or unknown one is an alert of its own', async () => {
   const F = await import('../app/fit-alerts.js'), day = 24 * H, d = (h, after = 'moving') => ({ kind: 'drop', fromTime: iso(now - h * H - 10 * M), toTime: iso(now - h * H), fromM: 7000, toM: 6588, dropM: 412, minutes: 10, after, movedAt: after === 'moving' ? iso(now - h * H + 20 * M) : null, confirmed: true });
   const sc = scenario(), put = (drops, own = sc.own, imported = iso(start)) => F.raiseDrops(own, { team: sc.team, dropsOf: () => drops, importedOf: () => imported, newestOf: () => iso(now), clock: { now: iso(now), real: false, wall: iso(now) }, tz: { utcOffsetMinutes: 345, label: 'NPT' } });
   const own = put([d(200), d(100), d(50)]);
-  assert.equal(F.openAlerts(own).length, 0); assert.equal(own.log.length, 1);
-  assert.match(own.log[0].text, /^Anna: 3 earlier drops in this file, the latest 2027-05-18 412 m in 10 min\. File imported /);
-  assert.equal(put([d(200), d(100), d(50), d(40)], own).log.length, 1, 'one entry for a file'); assert.equal(put([d(200)], own, iso(now)).log.length, 2);
-  assert.deepEqual([d(25), d(24), d(50, 'still'), d(50, 'unknown')].map((x) => F.openAlerts(put([x])).length), [0, 1, 1, 1]);
+  assert.equal(F.openAlerts(own).filter(F.withholds).length, 0); assert.equal(F.earlierGroup(own.alerts, 'own-1').drops.length, 3); assert.equal(own.log.length, 1);
+  assert.match(own.log[0].text, /^Anna: 3 earlier drops, the latest 2027-05-18 412 m in 10 min\. File imported /);
+  assert.equal(put([d(200), d(100), d(50), d(40)], own).log.length, 1, 'one entry for a file'); assert.equal(put([d(200)], own, iso(now)).log.length, 1, 'known already');
+  assert.deepEqual([d(25), d(24), d(50, 'still'), d(50, 'unknown')].map((x) => F.openAlerts(put([x])).filter(F.withholds).length), [0, 1, 1, 1]);
   const open = put([d(10)]), later = F.raiseDrops(open, { team: sc.team, dropsOf: () => [d(10)], importedOf: () => iso(start), newestOf: () => iso(now + 2 * day), clock: { now: iso(now + 2 * day), real: false, wall: iso(now) }, tz: { utcOffsetMinutes: 345, label: 'NPT' } });
   assert.equal(F.openAlerts(later).length, 1, 'one that is open does not end by growing old');
-  assert.equal(F.earlierWords([d(50)], () => 'TUE 18 MAY'), '1 earlier drop in this file, TUE 18 MAY 412 m in 10 min');
+  assert.equal(F.earlierWords([d(50)], () => 'TUE 18 MAY'), '1 earlier drop, TUE 18 MAY 412 m in 10 min');
 });
 test('two pages that give one drop two beginnings have one alert, and one dismissal', async () => {
   const F = await import('../app/fit-alerts.js'), sc = scenario(), tz = { utcOffsetMinutes: 345, label: 'NPT' }, d = (from, m) => ({ kind: 'drop', fromTime: iso(now + from * M), toTime: iso(now + 10 * M), fromM: 7000, toM: 7000 - m, dropM: m, minutes: 10 - from, after: 'unknown', confirmed: true });
