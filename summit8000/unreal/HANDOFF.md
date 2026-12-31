@@ -72,9 +72,14 @@ Research report: `reports/8000m peaks simulator research foundation.md`
   Its useful ideas: sharpen the 30 m terrain, add rock-band terracing on steep faces,
   put snow where slope is under about 50 degrees, and a cloud deck near 5,500-6,400 m.
 
-Local coordinates used everywhere: kilometres, x east, y north, origin at the summit
-position listed in `data/peaks.json`. Only Broad Peak, Nanga Parbat and Annapurna I have
-`coordsVerified: true`; every other summit position, and every camp position, is unverified.
+Local coordinates used everywhere: kilometres, x east, y north. The origin is `lat`/`lon` in
+`data/peaks.json` (the `lat0`/`lon0` of that peak's terrain). It is only the origin of the
+ground and never moves. **It is not the summit**, which can be hundreds of metres away: use the
+peak's own `summit` field where it has one, or the route's `summit` waypoint, never (0, 0).
+In Unreal, 1 unit is 1 cm, X is east, Y is SOUTH and Z is altitude, as built and used by every
+level here. Which positions are checked is written in the data itself (`coordsVerified`, and
+the sources beside each position); read it there, as it changes. Camp positions are approximate
+unless their own source says otherwise.
 
 ## What to build, in order
 
@@ -142,7 +147,74 @@ position listed in `data/peaks.json`. Only Broad Peak, Nanga Parbat and Annapurn
 - Axis mapping and the draping rule are in BRIDGE.md section 9.
 - Current state and re-fetch steps for licensed assets are in NOTES.md.
 
+## What could go to free disk space, once the owner agrees
+
+Measured 31 December 2026, about 04:20. **Nothing here has been deleted, and nothing may be without the owner's yes.** 100 GB were free; rendering does not start below 60 GB.
+
+| What | Frees |
+|---|---|
+| First previews: `Renders/films/k2_first_preview`, `everest_first_preview` | 8.5 GB |
+| Everest's film before the South Col one: `Renders/films/everest_final` | 5.7 GB |
+| Titled frames of replaced Makalu versions: `mkA_film/titled`, `titled_Makalu_northwest_b` | 4.2 GB |
+| Titled frames of replaced K2 versions: `k2_final/titled`, `titled_route`, `titled_route_b`, `titled_route_c` | 6.0 GB |
+| Titled frames of the replaced Lhotse version: `lhA_film/titled` | 2.5 GB |
+| Titled frames of the replaced Everest version: `evD_film/titled` (shares most files with `titled_d`, so little is freed) | 1.4 GB |
+| Test takes and stills of accepted films: the small folders in `Renders/films/` | 1.0 GB |
+| Old single stills: `Renders/v...` folders, look through first, some were shown to the owner | 4.6 GB |
+| Replaced finished films in `Renders/movies/` (not the current five, not the clean ones) | 0.9 GB |
+| Working copy left from K2's version c: `Generated/k2c` | 0.7 GB |
+| **Together** | **about 36 GB** |
+
+Keep: clean frames, depth and camera files of the current films (`Renders/films/KEEP.txt`), their newest titled frames, and `Generated/hma`, `s2`, `s2_20250302`, `dem90` (source data; getting it again needs the owner's sign-in or a long download).
+The Windows page file (`C:/pagefile.sys`) was 23 GB; Windows sets its size. Whether the restart makes it smaller is not known.
+
+## After the restart on 31 December 2026: how to carry on
+
+Written about 01:00. The PC needs a restart: the store all open programs share for their windows ("desktop heap") is full, so Unreal and other programs die as they start on the normal desktop. The owner restarts it; nobody does it for them. Renders go on because `Tools/ue_desktop.py` gives them a hidden desktop of their own.
+
+- **State on 31 December, 13:30: the app is built and checked** with page 98b4b3d. No C++ changed. Rebuilt levels: Shishapangma (new ground), Annapurna, Broad Peak.
+  Passed: self-tests 9 of 9 in both layouts; 14 mountains open in daylight with their labels and the app's own sky; plans save, load and are there after reopening; one window on double-click; the warning shows on Live, Plan and Weather once a real forecast or track is loaded; a made-up SOS without height is named "not drawn" in the alert bar, visible in Clear, Tinted and Solid. A click on the bar opened the person in Tinted and Solid; the one try in Clear did not reach the page (test pointer, see below) and was not repeated on the bar; one real Everest forecast (raw answer in `Generated/forecast_check/`), six hours compared with an independent calculation: wind, range, temperature and local time all agree. No hour was missing in that answer, so how a gap is shown is still not tried on real data.
+  The page's own tests on this PC: 938 of 945 pass. The 6 that fail come from Windows (line ends in checked-out files, and "\\" against "/" in two tests), not from the page.
+- **Tests that click must put the real mouse pointer on the target.** A panel takes clicks only while the pointer is over it, so a click sent by message alone goes to the mountain behind. That was the "file window failed in one of two tries": 4 of 4 clicks lost with the pointer elsewhere, 7 of 7 good with it there (`Generated/drive/click11.py`). Nothing to fix in the app.
+- **Shishapangma's web export** is in `Exports/shishapangma/` (grid, mask, JSON). The web session puts it in `terrain/hma/` together with its texts in `data/peaks.json`, which still name the old heights.
+- **State on 31 December, 08:40 (before the restart).** Seven films are finished and accepted: K2, Everest, Lhotse, Manaslu, Makalu, Dhaulagiri, Gasherbrum I (`Gasherbrum_I_japanese_couloir_b`; the version without `_b` must not be used). Nanga Parbat's film (npA) ended at about 08:30: 864 clean frames and depth in `Renders/films/npA_film`; titled film `Nanga_Parbat_kinshofer`, waiting for the creative director's yes (if it is missing, run `bash Generated/np_finish.sh`). Clouds are drawn differently when a render starts in the middle, so a film that is cut off starts again from frame 0. Its titles: plan b10cd2f or later (height beside the name).
+  The queue is empty and stopped. Scripts run from `Generated/jobs/`, lowest name first; done ones are in `Generated/jobs/done/`, the record is `Generated/jobs/worker.log`.
+- **In the morning:** `Generated/morning.sh` holds every film from 07:10 (moved to `Generated/jobs/held/`) and stops the queue at 08:45, so that a restart from 09:00 loses nothing. Before the restart: the last line of `worker.log` must say `JOB worker stopped`, and no `UnrealEditor.exe` may be running.
+- **Order after the restart** (creative director, 31 December):
+  1. Health check. Shishapangma's ground first if it can share the app build (accepted; `Generated/gaptrial/`), with line and marker refitted.
+  2. THE APP BUILD with the full check below; the owner is waiting for it, so it goes before stills and films.
+  3. Stills, plans from abbfb8f or later (the scripts take the newest pushed and make the camera files again): Annapurna (the last one with and without dashes), Everest North Col, Shishapangma with its new opening (look at the small jagged tip on the summit; if it reads as pins, soften it), Kangchenjunga, Gasherbrum II (both), Cho Oyu (second half 300 to 350 m lower). The scripts are in `jobs/held/`.
+  4. Shishapangma's new export to the web session: grid, mask and JSON together.
+  5. Films as soon as a set of stills has its GO.
+- **To carry on after the restart**, in Git Bash:
+  1. `cd /c/Milo/summit8000/unreal`
+  2. A job that was cut off: delete nothing; look at what it left in the newest `Renders/v...` folder, then copy its script from `Generated/jobs/done/` back to `Generated/jobs/`. A film starts again from frame 0.
+  3. Move the films wanted from `Generated/jobs/held/` to `Generated/jobs/` (`11_makalu_film.sh` only if Makalu's film did not finish; `Renders/films/mkA_film` must then not exist).
+  4. `rm Generated/jobs/STOP`, then `bash Tools/film_worker.sh` (one only, left running).
+  5. Titles and music for a finished film: `bash Generated/film_finish.sh <shot> <prefix> <new movie name>`, for example `makalu mkA Makalu_northwest`. Never use an existing name.
+- **Then, on the normal desktop:** pull, and build the app from the page named under "Which page" below. It shows a warning in Live, Plan and Weather that cannot be closed. The 14 faults in Live and Plan are NOT all fixed in it: the safety fixes failed part of their retest (creative director, 31 December). If the finished safety push is there by then, use that instead; the creative director will say so. Until then the app is not for tracking a real climber or for real wind decisions.
+  - Which page (creative director, 31 December, last word): **98b4b3d or later on the branch. Do NOT build 2ffd8e2, 5af46b6, 7f3fb2a or ae91499.** The warning in Live, Plan and Weather must be visible.
+- **The check that counts**, after the restart because that is how the owner opens the app:
+  1. self-tests in both layouts;
+  2. every changed level (see "Known faults to fix");
+  3. plans save, load and are still there after reopening;
+  4. the real file window, five tries with the clicks recorded;
+  5. double-click opens one window only;
+  6. import a sample track file, load a forecast, and see in the real window that the warning shows in Live, Plan and Weather.
+  7. load ONE real forecast for Everest in the app, once, by the app's own button. Keep the raw answer in `Generated/forecast_check/` (not in git). For five hours write down what the page shows and what the raw answer says: wind, unit, local time; and one hour that has no value, if there is one. Send this to the creative director. The warning on Plan can only go after it.
+  8. import a made-up track with an SOS from someone whose tracker gives no height. New in this page: such people are no longer sent to the host as markers; the page's own alert bar tells of them, and the bar is in `glassRects`. See that the bar shows over the Unreal picture in all three glass settings, and that a click on it works. A person without height must be named there as "not drawn".
+  9. the page must reach the forecast service by itself from inside the app: this is the same one real load for Everest as in 7, not a second one.
+  Then report to the creative director, before the owner opens it. Push the local commits with this build.
+- `Generated/` is not in the repo: these scripts are on this PC only.
+
 ## Known faults to fix
 
+- **Filled ground that stands too high** (checked on all 13 mountains, 31 December 2026; lists in `Generated/gapcheck/list.txt` and `list2.txt`, on this PC only). Gaps in the 8 m data are filled from the 30 m surface, lifted to meet the measured edge, and that fill can stand above anything measured. At a summit this is so only on Shishapangma. No finished film has to be rendered again for it (creative director).
+  - Shishapangma: summit needle (8,046 m, fill) and the tooth 2.2 km east, 4.4 km south (6,927 m, fill over a real crest). Final trial: `Generated/gaptrial/final.py` (needs trial2.py and trial4.py run first), heights in `Generated/gaptrial/shishapangma_final.f32`, pictures `Renders/tests/shishapangma_gap_*.jpg`; summit and tooth only. To be built after the restart, then marker, line and a new web export (grid, mask and JSON together). For the sources: top of our ground 8,012 m, 15 m under the published height, because nothing measured supports more.
+  - K2: a rounded knob on the right-hand skyline, 1.25 km east, 0.39 km south, 7,642 m. Put right by the same method, only there, before the K2 sunrise and clear-sky films.
+  - Kangchenjunga, Gasherbrum II, Annapurna: send the visible crest places with their stills (`Generated/gapcheck/seen.py`).
+- Gasherbrum I: since 30 December 2026 the ground here leaves out 49 doubtful cells (`DOUBTFUL` in `Tools/hma_terrain.py`), so its top is 8,028 m, about 10 m from OpenStreetMap's summit. The web tool's file (`terrain/hma/gasherbrum-i`) needs no change: measured on 31 December, its top is 8,013.5 m and 6 m from this one (an earlier note here said otherwise and was wrong). Labels keep the published 8,080 m.
+- Levels rebuilt for film stills in the night of 30 to 31 December 2026 are also the app's levels. Before the owner opens the app: check that every changed level opens in daylight with its label on the summit, the app's own cloud and no errors, and run the self-tests. Old levels are in `Generated/keep_levels/` (Gasherbrum I's also in `Generated/keep_gasherbrum-i_ground_before/`).
+- Broad Peak's level was rebuilt on 31 December with views on its real top. No Broad Peak film until its summit is settled.
 - Cloud sea on K2 in low sun is one flat, evenly orange layer with a hard straight near edge, so it reads as desert. It needs broken tops and shadow between them, as on Everest. Seen 30 December 2026 at 05:00 local time in the app. Agreed with the creative director: fix when no film is waiting; it does not affect how the mountain opens.
 - Never save a film's sky as the app's: film jobs save cloud and haze in the same levels. The app starts from `S8K_M_CloudApp` and fixed values (`UseAppSky` in the sky controller); `Tools/check_app_sky.py` checks this from a log.

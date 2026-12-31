@@ -8,7 +8,7 @@ The y and x values are read by eye from the reference frame. Pixels outside them
 import json, os, sys
 from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
-FILMS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "films"); sys.path.insert(0, FILMS)
+FILMS = os.path.abspath(os.environ.get("S8K_FILMS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "films")); sys.path.insert(0, FILMS)
 import overlay as o
 P, stem, tin, out, rid = sys.argv[1:6]; PEAK = rid.rsplit("-", 1)[0]; keep = float(sys.argv[6]); ref, yt, yb, xl, xr = map(int, sys.argv[7:12])
 cam = json.load(open("%s/%s_camera.json" % (P, stem))); F = cam["frames"]; W, H = cam["width"], cam["height"]

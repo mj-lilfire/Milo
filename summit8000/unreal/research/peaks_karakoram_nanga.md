@@ -171,29 +171,29 @@ Height 8,611 m; a 2014 measurement gave 8,609.02 m [S] — https://en.wikipedia.
 ### 1.1 Faces and ridges
 
 Overall form:
-- "A consistently steep pyramid, dropping quickly in almost all directions"; over 3,000 m above most of the surrounding glacier floors; in most directions more than 2,800 m of relief in under 4,000 m horizontally [S]. That is a mean slope of at least 35 deg [C].
+- Steep on nearly every side; over 3,000 m above most of the surrounding glacier floors; in most directions more than 2,800 m of relief in under 4,000 m horizontally [S]. That is a mean slope of at least 35 deg [C].
 - North side is steepest: over 3,200 m above the K2 (Qogir) Glacier in 3,000 m horizontal [S], a mean of 47 deg [C]. Diemberger calls it "the 3600 m high north face" [S].
 - Sources: https://en.wikipedia.org/wiki/K2 ; https://himalayanclub.org/hj/40/4/k2-from-china-the-route-of-routes/
 
 | Feature | Aspect | Height / altitudes | Mean steepness | Summer surface | Winter surface |
 |---|---|---|---|---|---|
-| Abruzzi Spur (SE ridge; standard route) | SE, above Godwin-Austen Glacier [S] | Spur proper starts 5,400 m (advanced base) [S]; to summit = 3,211 m [C] | From K2 base camp about 33 deg overall [C from U coords]; snowfields near Camp 3 are 25-40 deg [S] | "Alternating rock ribs, snow and ice fields" with technical rock at House's Chimney and the Black Pyramid [S] | [U] more bare rock and hard ice where wind strips snow; deep drift on the Shoulder |
+| Abruzzi Spur (SE ridge; standard route) | SE, above Godwin-Austen Glacier [S] | Spur proper starts 5,400 m (advanced base) [S]; to summit = 3,211 m [C] | From K2 base camp about 33 deg overall [C from U coords]; snowfields near Camp 3 are 25-40 deg [S] | Ribs of rock with snow and ice between them; technical rock at House's Chimney and the Black Pyramid [S] | [U] more bare rock and hard ice where wind strips snow; deep drift on the Shoulder |
 | House's Chimney | on Abruzzi Spur | about 6,600 m; about 30 m tall [S]; between lower Camp 2 (6,570 m) and upper Camp 2 (6,700 m) [S] | Near vertical crack in a rock wall; 5.6 / 4c free [S] | Rock, festooned with old ropes and a ladder [S] | [U] same, iced |
-| Black Pyramid | on Abruzzi Spur, below Camp 3 | Camp 2 at 6,700 m to Camp 3 at 7,250 m [S]; one source gives a 366 m buttress [S*] | "A mix of rock and ice with near vertical climbing" [S] | Dark rock buttress with ice [S for rock and ice; "dark" is from the name, U] | [U] |
-| The Shoulder | SE, glacier shelf | 7,800 m [S]; highest camp "just below 8,000 m" [S]; Camp 4 placed 7,500-8,000 m [S] | Low angle [U] | Snow [S: "exposed slopes lead to the visible Shoulder"] | Snow, wind-scoured [U] |
+| Black Pyramid | on Abruzzi Spur, below Camp 3 | Camp 2 at 6,700 m to Camp 3 at 7,250 m [S]; one source gives a 366 m buttress [S*] | Rock and ice mixed, close to vertical in places [S] | Dark rock buttress with ice [S for rock and ice; "dark" is from the name, U] | [U] |
+| The Shoulder | SE, glacier shelf | 7,800 m [S]; highest camp a little under 8,000 m [S]; Camp 4 placed 7,500-8,000 m [S] | Low angle [U] | Snow [S: reached by open, exposed slopes; the Shoulder is in view from below] | Snow, wind-scoured [U] |
 | Bottleneck couloir | SE side, directly under the summit ice cliff | 8,200 m [S]; another source 8,300 m [S]; 400 m below the summit [S] | 50-60 deg, steepening to 60 deg just below the ice field [S]; about 100 m long [S] | Narrow snow and ice couloir; "live ice" possible when cold and windy [S] | Hard blue ice [U] |
-| Serac band above the Bottleneck | "an ice cliff to the east of the summit" [S] | at about 8,200-8,300 m; height not stated on any page read. A collapse about 2001 is recorded [S] | Overhanging the couloir [S] | Blue-white glacier ice wall [U for colour] | same |
+| Serac band above the Bottleneck | Ice cliff on the east side of the summit [S] | at about 8,200-8,300 m; height not stated on any page read. A collapse about 2001 is recorded [S] | Overhanging the couloir [S] | Blue-white glacier ice wall [U for colour] | same |
 | Bottleneck traverse | leftward under the ice cliff | 100 m traverse at the bottom of the ice field [S] | steep [S] | Ice and snow | same |
 | South-south-east spur (Cesen / Basque route) | SSE | joins the Abruzzi at the Shoulder [S] | — | Pillar between the Abruzzi Spur and the Polish line; avoids the Black Pyramid [S] | — |
-| South Face (Polish line / Central Rib) | S | joins the Abruzzi about 300 m below the summit [S] | "Extremely exposed" [S] | "Snow-covered cliffs", a gully called the Hockey Stick; "full of seracs" [S] | — |
+| South Face (Polish line / Central Rib) | S | joins the Abruzzi about 300 m below the summit [S] | Very exposed [S] | Cliffs under snow, a gully called the Hockey Stick; many seracs [S] | — |
 | South-west Pillar (Magic Line) | SSW | — | Very technical, second-hardest route [S] | Rock pillar [U for detail] | — |
-| West Ridge | W, from the Negrotto Glacier | — | — | "Unpredictable bands of rock and snowfields" [S] | — |
-| West Face | W, above the Savoia Glacier | Base camp 5,000 m; main feature a mixed rock buttress from **6,500 m to 7,850 m**; a vertical rock step at 8,500 m; Camp 7 at 8,400 m [S]; face given as about 8,500 ft (2,600 m) high [S*] | Lower rock wall "as hard as Jannu" [S] | Snow slopes at the base, then mixed rock buttress; "rock crevasses and snow-covered couloirs" [S]; chest-deep snow near 8,500 m [S] | — |
-| North-west Face / NW Ridge | NW (China) | — | — | "Chaotic rock and snowfields all the way to the summit" [S] | — |
-| North Ridge | N (China) | Lower base about 3,800 m, upper base about 5,000 m, Camp 1 5,800 m, ridge camp 7,000 m, camp 7,600 m, tent site near 8,000 m ("Eagle's Nest" 7,900 m per Wikipedia), bivouac 8,200 m on the hanging glacier [S] | "Long, steep rock ridge" [S]; mean about 47 deg [C] | "Long steep traverses over ice-slabs, rocks and snowfields"; towers of "pale yellow crystalline limestone, with vertical drops in between"; a "terribly steep snowfield" [S] | — |
+| West Ridge | W, from the Negrotto Glacier | — | — | Rock bands and snowfields in no regular order [S] | — |
+| West Face | W, above the Savoia Glacier | Base camp 5,000 m; main feature a mixed rock buttress from **6,500 m to 7,850 m**; a vertical rock step at 8,500 m; Camp 7 at 8,400 m [S]; face given as about 8,500 ft (2,600 m) high [S*] | Lower rock wall compared with Jannu for difficulty [S] | Snow slopes at the base, then mixed rock buttress; clefts in the rock and couloirs filled with snow [S]; chest-deep snow near 8,500 m [S] | — |
+| North-west Face / NW Ridge | NW (China) | — | — | Broken rock and snowfields without clear order, right up to the top [S] | — |
+| North Ridge | N (China) | Lower base about 3,800 m, upper base about 5,000 m, Camp 1 5,800 m, ridge camp 7,000 m, camp 7,600 m, tent site near 8,000 m ("Eagle's Nest" 7,900 m per Wikipedia), bivouac 8,200 m on the hanging glacier [S] | A steep rock ridge of great length [S]; mean about 47 deg [C] | Steep sideways climbing for long distances on ice slabs, rock and snow; towers of "pale yellow crystalline limestone, with vertical drops in between"; a "terribly steep snowfield" [S] | — |
 | North summit hanging glacier | N, between the north and north-east ridges | around 8,000-8,200 m | — | "Attached like a balcony between two ridges ... on to the summit pyramid", capped by a huge serac; slide-prone traverse to a snow couloir [S] | — |
-| North-east Ridge | NE | joins the upper Abruzzi [S] | — | "Long and corniced", multiple ice cornices [S] | — |
-| East Face | E | — | — | Unclimbed because of "the instability of its ice and snow formations" [S]; "enormous avalanches sweeping off the east face of K2 and the west face of Broad Peak, some sweeping right across the Godwin-Austen glacier" (June 1985 eyewitness) [S] | — |
+| North-east Ridge | NE | joins the upper Abruzzi [S] | — | A long ridge with several ice cornices [S] | — |
+| East Face | E | — | — | Unclimbed because of its snow and ice are unstable [S]; "enormous avalanches sweeping off the east face of K2 and the west face of Broad Peak, some sweeping right across the Godwin-Austen glacier" (June 1985 eyewitness) [S] | — |
 
 Sources for this table: https://en.wikipedia.org/wiki/K2 ; https://en.wikipedia.org/wiki/House%27s_Chimney ; https://en.wikipedia.org/wiki/Bottleneck_(K2) ; https://summitpost.org/the-abruzzi-spur-south-east-ridge/159540 (author states the description is secondhand, 2003) ; https://explorersweb.com/second-seven-summits-k2/ ; https://americanalpineclub.org/publications/aaj/asia-pakistan-baltoro-muztagh-other-k2-west-face/ ; https://himalayanclub.org/hj/40/4/k2-from-china-the-route-of-routes/ ; https://www.mef.org.uk/uploads/uploads/MEF-85-10.pdf (Searle, 1985 expedition report).
 
@@ -218,7 +218,7 @@ Gaps: no source read gives the height of the summit serac band, an East Face hei
 | Glacier | Position | Character |
 |---|---|---|
 | Godwin-Austen | Flows south from K2's south and east flanks between K2 and Broad Peak to Concordia [S] | Length not stated on any page read; K2 base camp to Concordia is about 10-11 km straight-line [C from U coords]. Debris bands 20-30 cm thick near K2 base camp, clean ice between [S]. ELA 5,300 m [S]. Swept by avalanches from both walls [S] |
-| Savoia | West side, below the west face [S] | West-face routes start on "snow slopes above the Savoia Glacier" [S]. No length or cover data found |
+| Savoia | West side, below the west face [S] | West-face routes start on the snow above this glacier [S]. No length or cover data found |
 | Negrotto | Under the west ridge [S] | No data found |
 | K2 (Qogir) Glacier | North side, China [S] | More than 15 miles (24 km) of "gravel-fields, stones, ice-humps, ice-slabs, ice-towers" on the approach; ice towers to 15 yards or more; glacier front ledge about 4,000 m [S] |
 | Baltoro | South, from Concordia | See 0.2. K2 is 12 km north of the main tongue [S] |
@@ -234,7 +234,7 @@ Distances and bearings are from the viewpoint to the K2 summit [C]. Elevation an
 | Viewpoint | Coordinates / altitude | Distance | Bearing to summit | Elevation angle | What shows |
 |---|---|---|---|---|---|
 | Concordia | 35.733 N, 76.517 E; 4,691 m [S] (other sources 4,600 m [S]) | 16.6 km | 359 deg (due north) | 13 deg | South face and south-west pillar straight up the Godwin-Austen Glacier, Abruzzi Spur as the right skyline [U for which features]; Broad Peak at 26 deg, 9.9 km |
-| K2 base camp | about 35.835 N, 76.508 E, about 5,150 m [U] | 5.3 km | 5 deg | 33 deg | Foreshortened south face; Gilkey Memorial "above Base Camp on the south spur" [S] |
+| K2 base camp | about 35.835 N, 76.508 E, about 5,150 m [U] | 5.3 km | 5 deg | 33 deg | Foreshortened south face; Gilkey Memorial on the south spur, higher than base camp [S] |
 | Broad Peak base camp | about 35.803 N, 76.527 E [U]; 4,850-4,900 m [S] | 8.9 km | 352 deg | 23 deg | The classic full south-face view [U] |
 | Gondogoro La | 35.6525 N, 76.4744 E; 5,585 m, route crosses at about 5,618 m [S] | 25.8 km | 8 deg | 6.6 deg | K2, Broad Peak, Gasherbrum I-IV all visible [S] |
 | Chinese upper base, north side | about 5,000 m [S]; coordinates not found | — | — | — | North ridge and north face [S] |
@@ -328,10 +328,10 @@ Heights in sources: 8,051 m [S, Wikipedia]; 8,047 m [S, ExplorersWeb, Desio]. Ba
 
 | Feature | Aspect | Height / altitudes | Mean steepness | Summer surface | Winter surface |
 |---|---|---|---|---|---|
-| West face and west spur (normal route) | W to WSW, above the Godwin-Austen Glacier | Base camp 4,850-4,900 m; Camp 1 5,500 m (small plateau); Camp 2 6,100 m (cut into the slope); Camp 3 6,900-7,200 m [S]. Base to summit about 3,200 m [C] | About 41 deg from base camp to summit [C from U coords] | Lower route "mainly snowy ramps"; a rocky face to the right "releases rockfall constantly"; Camp 1 to 2 "mixed snow and rock slope" then a traverse along a rock face with steep gullies; "unstable, dry rock low on the mountain" in hot seasons [S] | [U] |
-| Upper couloir to the col | W | Camp 3 to col | "Increasingly narrow couloir"; last 50-60 m a gully of ice-covered rock; very avalanche-prone near 7,600 m [S] | Snow couloir, iced rock at the top [S] | [U] |
+| West face and west spur (normal route) | W to WSW, above the Godwin-Austen Glacier | Base camp 4,850-4,900 m; Camp 1 5,500 m (small plateau); Camp 2 6,100 m (cut into the slope); Camp 3 6,900-7,200 m [S]. Base to summit about 3,200 m [C] | About 41 deg from base camp to summit [C from U coords] | Lower route mostly ramps of snow; a rocky face to the right drops stones all the time; Camp 1 to 2 a slope of snow and rock together then a traverse along a rock face with steep gullies; in hot seasons the low rock is dry and loose [S] | [U] |
+| Upper couloir to the col | W | Camp 3 to col | Couloir that tightens with height; last 50-60 m a gully of ice-covered rock; very avalanche-prone near 7,600 m [S] | Snow couloir, iced rock at the top [S] | [U] |
 | The col (saddle) | between Main and Central summits | **7,600 m** [S, ExplorersWeb]; 7,800 m implied by another report [S*] | — | "Snow-filled, saddle-shaped low point" [S, NASA] | snow |
-| Summit ridge, col to Rocky Summit to Main | runs roughly N-S [U] | 7,600/7,800 m to 8,028 m to 8,051 m | "Undulating, alternating rock, snow, and windswept cornices"; a short rocky passage near the summit; the ridge drops after the forepeak then rises, about an hour [S] | Mixed rock and snow, corniced [S] | [U] |
+| Summit ridge, col to Rocky Summit to Main | runs roughly N-S [U] | 7,600/7,800 m to 8,028 m to 8,051 m | Rises and falls over rock, snow and cornices shaped by the wind; a short rocky passage near the summit; the ridge drops after the forepeak then rises, about an hour [S] | Mixed rock and snow, corniced [S] | [U] |
 | South-west face | SW | — | — | 1957 first ascent line per NASA [S]; a new SW-face route in 2013 [S] | — |
 | East face | E, to the North Gasherbrum Glacier | — | "Descends steeply" [S, Desio]; no geology or route data | — | — |
 | North side | N | Northern limit a saddle at the head of the Kharut glacier; Windy Gap 6,111 m lies east of K2 and north of Broad Peak [S] | — | — | — |
@@ -355,7 +355,7 @@ West-face avalanches reach across the Godwin-Austen Glacier [S, Searle 1985 repo
 ### 2.3 Glaciers and ice
 
 - West: Godwin-Austen Glacier (1.3). East: North Gasherbrum Glacier, Shaksgam basin [S]. North: Kharut glacier, tributary of the Godwin-Austen [S]. South: "South Falchan glacier" with three moraines — right mainly marble and limestone (pale), centre diorite (grey), left black biotite schist and marble [S, Desio]. A "Broad Peak Glacier" is labelled on NASA's Concordia image [S] — https://en.wikipedia.org/wiki/Concordia_(Karakoram)
-- "Broken, unstable glacier" for about an hour between base camp and the start of the route [S, ExplorersWeb].
+- About an hour on broken glacier that shifts, between base camp and the start of the route [S, ExplorersWeb].
 - Hanging glaciers and serac bands on the west face: not described on any page read [U]. The 1985 report of large avalanches off the west face [S] implies them.
 
 ### 2.4 Viewpoints
@@ -415,16 +415,16 @@ Height 8,080 m [S, Wikipedia]; 8,068 m in Desio and in Wikipedia's Gasherbrum hi
 ### 3.1 Faces and ridges
 
 - Sits "along the same horseshoe-shaped ridge" as Gasherbrum II; the ridge encircles "a bowl-shaped mass of ice" that "flows into Baltoro Glacier" (the South Gasherbrum Glacier cwm) [S, NASA].
-- "Broad, snow-covered summit" [S, NASA]; summit ridge "knife-sharp and corniced, with a void on both sides" [S, ExplorersWeb].
+- "Broad, snow-covered summit" [S, NASA]; the summit ridge is very narrow, with cornices and a deep drop on each side [S, ExplorersWeb].
 - Steeper than Gasherbrum II but a more direct line [S].
 - Sources: https://science.nasa.gov/earth/earth-observatory/the-eight-thousanders ; https://explorersweb.com/gasherbrum-i-a-climbers-guide/ ; https://en.wikipedia.org/wiki/Gasherbrum_I
 
 | Feature | Aspect | Height / altitudes | Mean steepness | Summer surface | Winter |
 |---|---|---|---|---|---|
-| South Gasherbrum Glacier icefall (shared with G II) | flows SW from the cwm | Base camp 5,000 m to Camp 1 at 5,900-6,000 m [S] | — | "An ever-changing labyrinth" of ice blocks and crevasses, threatened by avalanches from G I and G V; "can be as dangerous as Everest's Khumbu Icefall" in some seasons; snow bridges weaken from 9 am [S] | [U] |
-| Upper cwm, Camp 1 to Gasherbrum La | — | Camp 1 5,900-6,000 m; Gasherbrum La **6,600 m** [S*] with Camp 2 at 6,450-6,500 m just below [S] | Steepens near the col where "the glacier breaks" [S] | Crevassed glacier, more crevasses in recent years [S] | [U] |
-| Japanese Couloir (normal route) | N to NW side, above the Gasherbrum La | From Camp 2 (6,500 m) to Camp 3 at 7,000-7,100 m [S] | Ski-descent report: 6,400-7,000 m averages about 50 deg with sections to 55 deg [S*] | "An ice couloir that narrows and steepens" to a rocky spur requiring scrambling [S] | [U] |
-| Upper slopes, Camp 3 to summit | N/NW | 7,100 m to 8,080 m | 50-55 deg just below the final ridge [S] | "Snowy cone that narrows toward the summit ridge"; icy snow ramps above a vertical serac [S] | [U] |
+| South Gasherbrum Glacier icefall (shared with G II) | flows SW from the cwm | Base camp 5,000 m to Camp 1 at 5,900-6,000 m [S] | — | Ice blocks and crevasses whose layout keeps changing, threatened by avalanches from G I and G V; in some seasons the danger is compared with the Khumbu Icefall; snow bridges weaken from 9 am [S] | [U] |
+| Upper cwm, Camp 1 to Gasherbrum La | — | Camp 1 5,900-6,000 m; Gasherbrum La **6,600 m** [S*] with Camp 2 at 6,450-6,500 m just below [S] | Steepens near the col at a break in the glacier [S] | Crevassed glacier, more crevasses in recent years [S] | [U] |
+| Japanese Couloir (normal route) | N to NW side, above the Gasherbrum La | From Camp 2 (6,500 m) to Camp 3 at 7,000-7,100 m [S] | Ski-descent report: 6,400-7,000 m averages about 50 deg with sections to 55 deg [S*] | Ice couloir, tighter and steeper with height, ending at a rocky spur that needs scrambling [S] | [U] |
+| Upper slopes, Camp 3 to summit | N/NW | 7,100 m to 8,080 m | 50-55 deg just below the final ridge [S] | Cone of snow, tapering up to the summit ridge; icy snow ramps above a vertical serac [S] | [U] |
 | From Camp 1 to summit overall | — | 2,180 m rise | about 35 deg [C from U coords] | — | — |
 | IHE (Roch) ridge | SW side per NASA: first ascent followed "a ridge on the southwest face" [S] | — | — | Deep snow on the summit approach in 1958 [S] | — |
 | North-west face | NW | — | — | 1975 alpine-style route; 1985 solo new route [S] | — |
@@ -455,7 +455,7 @@ Height 8,080 m [S, Wikipedia]; 8,068 m in Desio and in Wikipedia's Gasherbrum hi
 
 | Viewpoint | Distance | Bearing to G I | Elevation angle | Notes |
 |---|---|---|---|---|
-| Gasherbrum base camp (about 35.693 N, 76.648 E, 5,000 m) [U coords; altitude S] | 5.6 km [C from U] | 52 deg | 29 deg | "Hidden Peak and Baltoro Kangri are visible from Base Camp, but the G II summit usually is not" [S] |
+| Gasherbrum base camp (about 35.693 N, 76.648 E, 5,000 m) [U coords; altitude S] | 5.6 km [C from U] | 52 deg | 29 deg | Hidden Peak and Baltoro Kangri can be seen; the top of G II normally cannot [S] |
 | Camp 1 in the cwm (about 35.730 N, 76.663 E, 5,900 m) [U coords] | 3.1 km [C from U] | 102 deg | 35 deg | North-west side and Japanese Couloir |
 | Concordia [S coords] | 16.3 km [C] | 93 deg | 12 deg | Largely hidden behind Gasherbrum IV-VI [S for "hidden"] |
 | Gondogoro La [S coords] | 21.6 km [C] | 68 deg | 6.5 deg | Visible [S] |
@@ -509,12 +509,12 @@ Height 8,035 m, with 8,034 m also given in the same article [S] — https://en.w
 
 | Feature | Aspect | Height / altitudes | Steepness | Summer surface | Winter |
 |---|---|---|---|---|---|
-| South-west ridge / spur (normal route; 1956 first ascent "up the south face along the southwest ridge" [S]) | SW, rising from the cwm | Camp 1 5,900-6,000 m; Camp 2 6,400-6,550 m; Camp 3 6,900-7,000 m; Camp 4 7,300-7,500 m [S] | From Camp 1 to summit about 33 deg overall [C from U coords] | Listed as a snow/ice climb [S] | [U] |
-| Banana Ridge | on the SW spur, Camp 1 to Camp 2 | 6,000-6,400 m | "Icy sections and steep, exposed climbing"; "a proper, serious ice climb" without fixed rope [S] | "A curved snowy ridge", the route's most characteristic feature; line shifts yearly; small snow saddle beside a rock pinnacle near Camp 2 [S] | [U] |
+| South-west ridge / spur (normal route; 1956 first ascent, by the south face and this ridge [S]) | SW, rising from the cwm | Camp 1 5,900-6,000 m; Camp 2 6,400-6,550 m; Camp 3 6,900-7,000 m; Camp 4 7,300-7,500 m [S] | From Camp 1 to summit about 33 deg overall [C from U coords] | Listed as a snow/ice climb [S] | [U] |
+| Banana Ridge | on the SW spur, Camp 1 to Camp 2 | 6,000-6,400 m | Steep and exposed, icy in places; without fixed rope it is serious ice climbing [S] | Snow ridge with a clear bend, the feature this route is known for; line shifts yearly; small snow saddle beside a rock pinnacle near Camp 2 [S] | [U] |
 | Face between Camps 2 and 3 | SW | 6,400-7,000 m | steep, avalanche-prone [S] | Crevassed snow face [S] | [U] |
-| Rocky spur to Camp 4 | SW | 7,000-7,400 m | — | "Hard snow ramp" then a rocky spur [S] | [U] |
-| **Summit pyramid** | — | base about 7,400-7,700 m to 8,035 m [C from camp altitudes] | Traverse is "long, partly on steep terrain" [S] | Normal route "traverses horizontally under its base" (avalanche-exposed), reaches "a tiny saddle", then turns up "the back of the pyramid" on mixed ground: "exposed ice, frozen snow, and sometimes soft snow over hard ice" [S] | [U] |
-| Final ridge | E side of the pyramid [U for bearing] | last 70 m | "Knife edge of about 70 m, all icy or frozen snow"; small wind-sheltered basin at the true summit [S] | Snow/ice arête | [U] |
+| Rocky spur to Camp 4 | SW | 7,000-7,400 m | — | Ramp of firm snow, then a rocky spur [S] | [U] |
+| **Summit pyramid** | — | base about 7,400-7,700 m to 8,035 m [C from camp altitudes] | The traverse is long and steep in parts [S] | Normal route crosses level below the pyramid (avalanche-exposed) to a very small saddle, then climbs the far side on mixed ground: bare ice, frozen snow, at times soft snow lying on hard ice [S] | [U] |
+| Final ridge | E side of the pyramid [U for bearing] | last 70 m | Very narrow, about 70 m long, ice or frozen snow throughout; small wind-sheltered basin at the true summit [S] | Snow/ice arête | [U] |
 | North face | N (China) | — | — | First climbed 2007 with about 1,200 m of fixed rope [S] | — |
 | West face | W | — | — | Climbed 2018 [S] | — |
 | Ski line | SW ridge | from 7,500 m (1984); from about 8,000 m (2023) [S] | skiable, so mostly under about 50 deg [C] | continuous snow | — |
@@ -597,23 +597,23 @@ Massif form:
 
 | Feature | Aspect | Height / altitudes | Mean steepness | Summer surface | Winter |
 |---|---|---|---|---|---|
-| **Rupal Face** | S / SE [S] | About 4,600 m, from the Rupal valley at 3,500 m to the summit [S]; base camp near Latobo "at around 3500 metres", "the lowest base camp for any 8000-metre peak" [S] | About 43 deg overall [C from U coords]; "does not have a vast horizontal distance from base camp and is fairly straight up" [S] | "Steep icefields, rocky buttresses, and avalanche-prone slopes" [S]; NASA calls it the "generally snow-free south face" that gives the "naked mountain" its name, and "the world's largest rock wall" [S]; "exposed rock buttresses" [S] | Winter attempts used the Schell route, reaching 7,000-7,400 m; "high winds, blizzards, and zero visibility" [S] |
-| Messner route (SSE spur) on the Rupal Face | SSE | Camp 1 5,280 m, Camp 2 6,090 m, Welzenbach Couloir base 6,400 m [S*], Merkl Icefield tent site 6,750 m [S*], Camp 5 7,200 m, Merkl Gully about 7,300 m, bivouac 7,925 m [S] | — | Icefields linked by gullies; "hard, brittle ice" in the Merkl Gully [S] | — |
+| **Rupal Face** | S / SE [S] | About 4,600 m, from the Rupal valley at 3,500 m to the summit [S]; base camp near Latobo at about 3,500 m, lower than for any other 8,000 m peak [S] | About 43 deg overall [C from U coords]; the summit is close to base camp on the map, so the way is nearly direct [S] | Icefields at a steep angle, buttresses of rock and slopes that avalanche [S]; NASA calls it the "generally snow-free south face" that gives the "naked mountain" its name, and "the world's largest rock wall" [S]; rock buttresses stand bare [S] | Winter attempts used the Schell route, reaching 7,000-7,400 m; strong wind, blizzards and no visibility [S] |
+| Messner route (SSE spur) on the Rupal Face | SSE | Camp 1 5,280 m, Camp 2 6,090 m, Welzenbach Couloir base 6,400 m [S*], Merkl Icefield tent site 6,750 m [S*], Camp 5 7,200 m, Merkl Gully about 7,300 m, bivouac 7,925 m [S] | — | Icefields linked by gullies; ice in the Merkl Gully is hard and splinters [S] | — |
 | Central Pillar (2005) | S | last camp 7,400 m; joins Messner line at 7,900 m [S] | — | Hanging glacier, an icy ramp at about 7,400 m, loose rock [S] | — |
 | South-east Pillar | SE, right side of the face | reaches the 8,042 m south summit [S] | — | Heavy rock and ice fall [S] | — |
 | Schell route | SW side, via the Mazeno Col (about 6,940 m) and the south-west ridge [S] | Camp 3 6,800 m, Camp 4 7,125 m [S] | — | Notorious rockfall late in the season; "settee-sized boulders" at about 5,100 m [S] | — |
-| **Mazeno Ridge** | runs WSW from the summit; divides the Diamir and Rupal sides [S] | About 10 km long with several subsidiary peaks [S]; reaches 7,000 m before the col [S]; "7000 m class" peaks [S] | — | "An overgrown version of Aonach Eagach ... much higher, longer and more technical" [S] | — |
-| **Diamir Face** | W / NW [S] | "Over 4000 metres" high; base camp 4,100 m (other reports 4,150-4,250 m [S*]), rising "almost straight out of the rough grass meadows" with "no long, crevasse-strewn approach" [S] | About 31 deg overall [C from U coords] | See Kinshofer rows below | "Excessive cold"; winter ascents went this way [S] |
-| Kinshofer route, lower | W, left side of the face, "climbing a buttress ... to avoid avalanche-prone hanging glaciers" [S] | Camp 1 4,800-4,900 m at the toe of the central rock buttress (avalanche and rockfall-prone) [S]; **Kinshofer Gully about 1,000 m** of snow and ice, up to 50 deg [S: "steepened to as much as 50 degrees", 1961 account]; **Kinshofer Wall about 200 m** ("500-foot rock step" in 1962), "loose, overhanging and strenuous" [S]; Camp 2 5,800-6,000 m above the wall [S] | 50 deg ice, then vertical to overhanging rock | Snow/ice gully strafed by rockfall after dawn; loose rock wall hung with old ropes and ladders [S] | — |
-| Kinshofer route, upper | W | Mixed ground to the "Second Icefield" / Kinshofer Icefield (polished ice); shelf at about 6,300 m; exposed site at 6,500 m; traverse right to Camp 4 at **7,100 m**, "tucked into a flat spot among crevasses" at the foot of "the final trapezoid summit mass" [S] | — | Ice fields, crevasses, avalanche exposure from above [S] | — |
-| Summit trapezoid, west side | W | 7,100 m to 8,126 m, about 1,000 m [S] | — | "This final west-facing slope does not get any sun until the afternoon"; deep snow, loads heavily in afternoon storms [S] | — |
+| **Mazeno Ridge** | runs WSW from the summit; divides the Diamir and Rupal sides [S] | About 10 km long with several subsidiary peaks [S]; reaches 7,000 m before the col [S]; its peaks are about 7,000 m [S] | — | Compared with the Aonach Eagach ridge in Scotland, but far higher, longer and harder [S] | — |
+| **Diamir Face** | W / NW [S] | More than 4,000 m high; base camp 4,100 m (other reports 4,150-4,250 m [S*]), the face starts close above rough grassland, with no long crevassed glacier to cross first [S] | About 31 deg overall [C from U coords] | See Kinshofer rows below | Very cold; winter ascents went this way [S] |
+| Kinshofer route, lower | W, left side of the face, on a buttress, which keeps clear of the hanging glaciers and their avalanches [S] | Camp 1 4,800-4,900 m at the toe of the central rock buttress (avalanche and rockfall-prone) [S]; **Kinshofer Gully about 1,000 m** of snow and ice, up to 50 deg [S, 1961 account]; **Kinshofer Wall about 200 m** (given as 500 ft in 1962), loose and overhanging, hard work [S]; Camp 2 5,800-6,000 m above the wall [S] | 50 deg ice, then vertical to overhanging rock | Snow/ice gully strafed by rockfall after dawn; loose rock wall hung with old ropes and ladders [S] | — |
+| Kinshofer route, upper | W | Mixed ground to the "Second Icefield" / Kinshofer Icefield (polished ice); shelf at about 6,300 m; exposed site at 6,500 m; traverse right to Camp 4 at **7,100 m**, on a small level place between crevasses, at the foot of the summit trapezoid [S] | — | Ice fields, crevasses, avalanche exposure from above [S] | — |
+| Summit trapezoid, west side | W | 7,100 m to 8,126 m, about 1,000 m [S] | — | Faces west, so the sun reaches it only after midday; deep snow, loads heavily in afternoon storms [S] | — |
 | Bazhin hollow / basin | high W side | "3-mile-broad" hollow; Bazhin Gap 25,630 ft (7,812 m) [S]; 7,830 m in another source [S] | gentle | Snow basin | — |
 | Mummery Rib | centre of the Diamir Face | — | — | Central buttress [S] | — |
-| **Rakhiot Face / flank** | N to NE [S] | Rises about 7,000 m from the Indus to the summit in 25 km [S] = 16 deg mean [C]; the 2008 direct route is 3,000 m at 70-80 deg in places [S] | — | "Snowy, and guarded by a broad barrier of seracs" [S]; "in shadow to the north" on NASA's March image [S]; "avalanche-prone seracs and crevasses"; a 300 m ice tower at 6,300 m on the 1995 line [S] | — |
+| **Rakhiot Face / flank** | N to NE [S] | Rises about 7,000 m from the Indus to the summit in 25 km [S] = 16 deg mean [C]; the 2008 direct route is 3,000 m at 70-80 deg in places [S] | — | Snow-covered, with a wide belt of seracs across it [S]; "in shadow to the north" on NASA's March image [S]; seracs that avalanche, and crevasses; a 300 m ice tower at 6,300 m on the 1995 line [S] | — |
 | Buhl route (1953), over Rakhiot Peak | N then along the E ridge | Base camp 3,967 m; Camp 2 6,200 m on the glacier; Camp 4 6,700 m under Rakhiot Peak; Camp 5 about 6,950 m; Rakhiot Peak 7,070 m [S] | — | Glacier terraces, then a long snow ridge [S] | — |
 | **Silver Saddle (Silbersattel)** | on the E ridge, halfway between Rakhiot Peak and the summit [S] | 7,400 m and 7,450 m both given in one article [S]; 7,451 m [S*] | — | Snow col between Silberzacken (7,597 m) and the south-east peak (7,600 m) [S] | — |
 | Silver Plateau | behind the saddle | mouth at about 7,350 m [S*] | near level [U] | Wind-packed snow plateau [U] | — |
-| North Peak | 3 km N of the main summit [S] | 7,816 m [S] | — | From Fairy Meadows this is the peak "often mistaken for the summit"; the true summit is hidden behind it and the Silver Saddle [S] | — |
+| North Peak | 3 km N of the main summit [S] | 7,816 m [S] | — | From Fairy Meadows this is the peak people often take for the summit; the true summit is hidden behind it and the Silver Saddle [S] | — |
 | Shoulder and summit | — | Foresummit above the Bazhin Gap 7,850 m; shoulder 8,070 m, then a difficult rock section; summit has a small ice cap [S] | — | Rock and snow | — |
 | Rakhiot Peak, Chongra, Ganalo | N rim | Rakhiot Peak 7,070 m; Chongra 6,830 m; Ganalo 6,606 m [S] | — | — | — |
 
@@ -741,7 +741,7 @@ Zone boundaries and colours are my proposal [C/U] built on the sourced facts abo
 | 3,500-5,500 m | S (Rupal Face lower) | 40-55 deg | Rock buttresses and gullies; avalanche chutes polished and striped; little permanent snow below about 5,200 m |
 | 5,500-7,400 m | S | 45-60 deg | Alternating icefields (Welzenbach, Merkl) and banded gneiss buttresses; foliation bands rising to the right; hanging glacier on the central pillar; narrow ice gully (Merkl Gully) at 7,300 m |
 | 7,400-8,126 m | S | 50-65 deg | Rock and ice headwall, mostly bare rock in late summer ("naked mountain") |
-| 4,500-7,000 m | N / NE (Rakhiot) | 30-50 deg in steps | Stacked glacier terraces separated by serac walls; continuous snow; "broad barrier of seracs" |
+| 4,500-7,000 m | N / NE (Rakhiot) | 30-50 deg in steps | Stacked glacier terraces separated by serac walls; continuous snow; wide belt of seracs |
 | 7,000-7,450 m | E ridge | crest | Long snow ridge over Rakhiot Peak to the Silver Saddle between two rock horns |
 | 7,350-7,800 m | Silver Plateau | under 10 deg | Wide wind-scoured snow plateau, sastrugi |
 | Mazeno Ridge, 6,500-7,100 m | crest, 10 km | serrated | Rock and snow teeth, cornices to one side |

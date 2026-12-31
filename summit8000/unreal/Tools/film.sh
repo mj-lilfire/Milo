@@ -12,7 +12,7 @@ if [ -n "$S8K_CAMERA_FILE" ]; then      # stops if the plan and the scene do not
   python Tools/scene_camera.py "$S8K_CAMERA_FILE" "$PLAN" "$1" "$ROOT/Generated/film_camera_$2.json" || exit 1; export S8K_CAMERA_FILE="$ROOT/Generated/film_camera_$2.json"
 fi
 rm -f Saved/S8K/render_mrq.txt; T0=$(date +%s)
-"$UE" "$ROOT/Summit8000.uproject" -ExecCmds="py $ROOT/Scripts/render_mrq.py" -nosplash -RenderOffscreen -ResX=1920 -ResY=1080 >/dev/null 2>&1
+. Tools/ue_start.sh; for n in $(seq $UE_TRIES); do python Tools/ue_desktop.py "$UE" "$ROOT/Summit8000.uproject" -ExecCmds="py $ROOT/Scripts/render_mrq.py" -unattended -nosplash -RenderOffscreen -ResX=1920 -ResY=1080 >/dev/null 2>&1; lost_start || break; sleep 3; done; [ $n -gt 1 ] && echo "$2: Unreal began at try $n"
 V=Renders/$(ls Renders | grep '^v' | tail -1); OUT=Renders/films/$2; mkdir -p "$OUT"
 grep -q "RESULT: OK" Saved/S8K/render_mrq.txt || { echo "$2: FAILED"; tail -5 Saved/S8K/render_mrq.txt; exit 1; }
 mv "$V"/* "$OUT"/ && rmdir "$V"

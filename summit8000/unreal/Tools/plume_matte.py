@@ -36,8 +36,11 @@ def one(f):
     with np.errstate(divide="ignore", invalid="ignore"): t0, t1 = (lo3 - P) / D, (hi3 - P) / D
     near, far = np.minimum(t0, t1).max(-1), np.maximum(t0, t1).min(-1); m = far > np.maximum(near, 0); n = 90
     if m.any():
-        a, b, dd = np.maximum(near[m], 0), far[m], D[m]; s = (np.arange(n) + .5) / n; q3 = P + dd[:, None] * (a[:, None] + (b - a)[:, None] * s)[..., None]
-        tau[m] = dens(q3[..., 0], q3[..., 1], q3[..., 2], f / cam["fps"]).sum(-1) * (b - a) / n
+        a, b, dd = np.maximum(near[m], 0), far[m], D[m]; s = (np.arange(n) + .5) / n; T = []
+        for i in range(0, len(a), 8000):            # in pieces: the whole picture at once needs GBs of memory per frame
+            j = slice(i, i + 8000); q3 = P + dd[j, None] * (a[j, None] + (b - a)[j, None] * s)[..., None]
+            T.append(dens(q3[..., 0], q3[..., 1], q3[..., 2], f / cam["fps"]).sum(-1) * (b - a)[j] / n)
+        tau[m] = np.concatenate(T)
     im = cv2.resize((255 * np.exp(-tau)).astype("uint8"), (ASPECT_W, ASPECT_H), interpolation=cv2.INTER_LINEAR)
     if ground:
         gm = cv2.imread(sorted(os.path.join(ground, x) for x in os.listdir(ground) if x.endswith(".png"))[f], 0); im = (im.astype(float) * cv2.resize(gm, (ASPECT_W, ASPECT_H)) / 255).astype("uint8")

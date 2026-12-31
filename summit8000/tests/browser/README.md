@@ -118,6 +118,8 @@ data, a model that falls silent, an old fetch, windows that are over, the sample
 a turnaround on the next day and oxygen nobody entered; then the docked panels and two phone sizes. It
 answers the forecast request itself and also checks that good data brings no warning.
 
+`27-known-faults.js`: the two lines of app/known-faults.js that cannot be closed: the warning about known faults in Live, until a real tracker file has been tried, and the lasting "Planning aid only" in Plan and Weather; when they show, and that they are in view on a desk, on phones and in docked panels.
+
 `27-known-faults.js`: the warning about known faults in Live, Plan and Weather (app/known-faults.js): when it shows, that it cannot be closed, and that it is in view on a desk, on phones and in docked panels. It goes together with that file.
 
 `28-weather-play.js`: weather that changes by itself in the 3D view (app/weather-play.js, unreal/EMBED.md section 8b), against the

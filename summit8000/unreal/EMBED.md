@@ -344,6 +344,74 @@ host that joins, as for `route`.
 The bank round the summit needs the PC session's new cloud material: K2 first, the others later. The
 note "Cloud and weather look are illustrative, not a forecast" is always on screen.
 
+## 8b. Weather that changes by itself
+
+**Agreed on 31 December 2026. The page side is built and tried with the mock host; the Unreal side is not
+built.** Asked for by the owner. In the 3D view a play button moves
+slowly through clear, building, storm, clearing and back. The page has the only clock; the host draws.
+It is a picture of weather, never a forecast, and no number in the tool is read from it.
+
+### Message `weatherLook` (page to host)
+
+Additive, protocol version stays 1. The host lists the capability `weatherLook`; without it the page
+shows no play button. Overlay layout only, not the docked panels.
+
+```json
+{ "phase": "storm", "look": "closed-in", "amount": 0.7, "baseM": 6400, "snow": 0.8, "wind": 0.6,
+  "windFromDeg": 270, "grey": 0.9, "overSeconds": 6 }
+```
+
+- `phase`: `clear`, `building`, `storm` or `clearing`; a name to show, it decides nothing.
+- `look`, `amount` and `baseM` as in `cloudLook` (section 8a). `baseM` is left out unless the user had
+  set a height: the host works it out from the peak.
+- `snow`, `wind` and `grey` run from 0 to 1. `windFromDeg` is where the wind comes from, 0 to 360; the
+  page sends 270 always, not a value from any forecast. `overSeconds` is 0 to 120.
+- **Blending.** The host goes evenly from what it shows at that moment to the new values, in
+  `overSeconds`, whatever it was doing.
+- **The page always sends the whole set.** If a value is missing all the same, the host keeps its last.
+  A message with a value out of range or of the wrong kind is refused whole.
+- **`{ "hold": true }`** freezes everything where it is, also in the middle of a change. The next
+  message without it goes on from there. To go on, or at a new speed, the page sends the same target
+  again with the seconds that are left.
+- A hold is sent alone, without any other field. A host that joins while the weather is held is sent the
+  present target with `overSeconds` 0 first, then the hold.
+- **`{}`** hands the sky back to the newest `cloudLook`, else to the weather scenario, in about 2 s.
+  Until then a `weatherLook` covers both: they are kept, not drawn. When the user picks a look, a
+  scenario or moves a slider, the page sends `{}` first and then `cloudLook`.
+- The page sends only at a change of step, speed, pause or stop, and repeats the newest message to a
+  host that joins or reloads.
+
+### The steps of one cycle at normal speed (120 s)
+
+| At | Phase | Look, amount | Snow | Wind | Grey | Over |
+|---|---|---|---|---|---|---|
+| 0 s | clear | clear, 0.5 | 0 | 0.2 | 0 | 12 s |
+| 30 s | building | collar, 0.5 | 0 | 0.4 | 0.3 | 12 s |
+| 45 s | building | sea, 0.5 | 0 | 0.4 | 0.3 | 12 s |
+| 60 s | storm | closed-in, 0.7 | 0 | 0.7 | 0.3 | 12 s |
+| 66 s | storm | closed-in, 0.7 | 0.8 | 0.7 | 0.9 | 6 s |
+| 90 s | clearing | collar, 0.5 | 0 | 0.8 | 0.9 | 6 s |
+| 96 s | clearing | collar, 0.5 | 0 | 0.8 | 0.2 | 8 s |
+| 105 s | clearing | wisps, 0.5 | 0 | 0.8 | 0.2 | 12 s |
+
+Snow and grey begin when the closed-in cloud is about half there; the snow ends before the sun comes
+back; the cloud thins from collar to wisps to clear. Half speed doubles every time, double speed halves it.
+The figures are first guesses, to be judged by eye.
+
+### Rules
+
+- Off when the app opens; never started by a link or a saved state.
+- An SOS or fall alert sends `hold`. The page shows "Weather paused: alert", and it goes on only by
+  the person's click, never by itself.
+- "Illustrative, not a forecast" stands on the picture while it plays, is paused or a look is chosen.
+  The page puts it on the screen and into what the page saves; inside Unreal the page saves none itself. **A picture that the host saves must
+  carry it too**, while a `weatherLook` or a `cloudLook` is in force.
+- It also waits, and says why, when the page is hidden, after the computer slept and when the host is gone.
+  It stops on another view or another peak.
+- With "reduced motion" the page takes single slow steps, one round in 360 s, each change 30 s long: clear at
+  0 s, collar 90, sea 135, storm 180 (snow 0.8 and grey 0.9 at once), collar 270, wisps 315.
+- Later, not now: the same message driven by a real forecast, once the forecast check has passed.
+
 ## 9. The floating glass layout
 
 This is what opens when no layout is named. `Combined.bat Everest overlay` shows one see-through page over the whole window

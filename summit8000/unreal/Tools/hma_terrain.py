@@ -51,6 +51,12 @@ def albers(lat, lon):
     return rho * np.sin(th), rho0 - rho * np.cos(th)
 
 
+# Summit islands judged doubtful and left out by decision (30 December 2026): east km, north km, reach in metres. Any body of
+# under 400 cells that touches the circle is dropped, although summits are otherwise exempt from the island test.
+# Gasherbrum I: 49 raw cells up to 8,064 m at the edge of a gap, about 75 m from the mapped summit, with only fill round them.
+DOUBTFUL = {"gasherbrum-i": [(-0.103, 0.024, 40.0)]}
+
+
 def main():
     meta = json.load(open(os.path.join(SRC, PEAK + "_unreal.json")))
     lat0, lon0, ext = meta["lat0"], meta["lon0"], meta["extentKm"]
@@ -133,6 +139,10 @@ def main():
         near_top = np.unique(lab[(np.hypot(rr - pr, cc - pc) < 38) & good])
         drop = (size > 0) & (size < 400) & (med > 50.0)
         drop[near_top] = False
+        for ekm, nkm, reach in DOUBTFUL.get(PEAK, []):
+            for i in np.unique(lab[(np.hypot(X - ekm, Y - nkm) * 1000.0 < reach) & good]):
+                if 0 < size[i] < 400:
+                    drop[i] = True; print("doubtful summit island left out: %d cells" % size[i])
         print("islands dropped: %d (%d cells)" % (int(drop.sum()), int(size[drop].sum())))
         good &= ~drop[lab]
     if os.environ.get("S8K_MASK_ONLY"):
@@ -151,6 +161,11 @@ def main():
     fade = np.clip(1.0 - dist / 76.0, 0.0, 1.0)
     blend = good.astype(np.float32)
     out = base + np.where(good, diff, dn * fade * fade * (3.0 - 2.0 * fade))
+
+    # Filled ground that stood too high, put right by hand (HANDOFF.md, "Filled ground that stands too high"): cell numbers and their heights.
+    pf = os.path.join(HERE, "ground_patches", PEAK + ".npz")
+    if os.path.exists(pf):
+        pz = np.load(pf); out.ravel()[pz["cell"]] = pz["height"]; print("ground patch: %d cells" % len(pz["cell"]))
 
     c = N_OUT // 2
     if os.environ.get("S8K_HMA_DIAG"):

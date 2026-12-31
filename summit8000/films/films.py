@@ -67,7 +67,7 @@ def make(i):
         if "from_map" in q:                                            # nothing solid is drawn: the route is ours, and OpenStreetMap is credited only for the points it gave ("" = none)
             m_ = q["from_map"]; nl = "\n" if v else " "; was = "\nRoute: © OpenStreetMap contributors." + nl + "Dashed line: our approximation. 3D visualisation."; assert was in cr and not o.route(q["route"], ter)[0], i
             cr = cr.replace(was, "\nDashed route: our approximation, not mapped." + (nl + m_ + ":" + nl + "© OpenStreetMap contributors." if m_ else "") + (" " if m_ or not v else "\n") + "3D visualisation.")
-        if q.get("summit_shape"): cr += ("\n" if v else " ") + q["summit_shape"]
+        if q.get("summit_shape"): cr += ("\n" if v else " ") + (q["summit_shape"].replace(": ", ":\n") if v else q["summit_shape"])
         a, b = q["draw"]; end = T - 3.1; assert end - .5 - a - b >= 4 - 1e-6, (i, "the whole route must stay up four seconds")
         pl = dict(peak=q["peak"], title=dict(text=name, start=.2 if v else 1.0, end=5.5 if v else 7.5, reveal=1.2 if v else 2.5, width=W[sh], foot=foot, light=q["tone"], **({"plume": True} if q.get("title_plume") else {})), summit_label=dict(text=q["label"], start=a + b, end=T + .4),
                   route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {}), **({"heights": q["heights"]} if q.get("heights") else {}), **({} if q.get("summit_fixed") else {"climbing_order": True}), **({"on_line": q["on_line"]} if q.get("on_line") else {}), **({"one_more": 1} if q.get("one_more") else {}), **({"steady": True} if sh in q.get("steady", []) else {}), **({"approx_side": q["approx_side"][sh]} if q.get("approx_side", {}).get(sh) else {}), **({"side": {k: (z_[sh] if isinstance(z_, dict) else z_) for k, z_ in q["side"].items() if not isinstance(z_, dict) or sh in z_}} if q.get("side") else {})),
@@ -81,13 +81,6 @@ def make(i):
                 for z_ in w:
                     if (z_["kind"], z_["text"]) == (c["kind"], c["text"]): c.update({k_: z_[k_] for k_ in ("x", "y")})
         json.dump(pl, open(os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-        if q.get("note_without_dashes"):                              # the same film with its dashed part left out: use this plan file instead, nothing else changes
-            pw = json.loads(json.dumps(pl)); pw["route"].pop("approximate", None); f2 = os.path.join(o.HERE, "shots", f"{i}-{sh}-without-dashes-plan.json"); was = {c["kind"]: c for c in json.load(open(f2, encoding="utf-8"))["captions"]} if os.path.exists(f2) else {}
-            for c in pw["captions"]:
-                if c["kind"] == "note": c["text"] = q["note_without_dashes"][1 if v else 0]
-                if c["kind"] == "credit": c["text"] = c["text"].replace(" Dashed line: our approximation.", "").replace("Dashed line: our approximation. ", "")
-                if c["kind"] in ("note", "faint"): [c.pop(k_, None) for k_ in ("x",)]; c.update({k_: was[c["kind"]][k_] for k_ in ("x", "y") if was.get(c["kind"], {}).get("text") == c["text"] and k_ in was[c["kind"]]})
-            json.dump(pw, open(f2, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     a = os.path.join(o.HERE, "approx", q["route"] + ".json"); L = [f"# {q['label']}: where the route line comes from", "", f"Film `{i}`, route `{q['route']}`. For films only, not for navigation.", ""]; pc, km, _ = o.route(q["route"], ter)
     L += [f"- **Solid, mapped:** {km:.1f} km on the map, OpenStreetMap, as fetched for `camp-positions/`. Community-mapped, not surveyed."] if pc else ["- **Solid, mapped:** none. No open map of this route was found."]
     if q["route"] in MAP_TAGS and pc: L += [f"- **What the map says about the solid line:** {MAP_TAGS[q['route']]}."]

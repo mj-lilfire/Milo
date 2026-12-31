@@ -157,6 +157,22 @@ def main():
     shift = dn * fade * fade * (3.0 - 2.0 * fade)
     out = (base + np.where(good, diff, shift)).astype(np.float32)
 
+    # Filled ground that stood too high and was put right in the Unreal ground (Tools/ground_patches): the same heights here.
+    patched = np.zeros((N, N), bool); pf = os.path.join(HERE, "ground_patches", PEAK + ".npz")
+    if os.path.exists(pf):
+        fine = np.fromfile(os.path.join(gen, PEAK + "_hma_4033.f32"), "<f4"); M = int(round(math.sqrt(len(fine))))
+        fine = fine.reshape(M, M); shiftm = offset - json.load(open(os.path.join(gen, PEAK + "_hma.json")))["verticalOffsetAppliedM"]
+        h9 = np.zeros((N, N))
+        for dy in offs:
+            for dx in offs:
+                rc = [(y1 - (ys + dy)) / (y1 - y0) * (M - 1), (xs + dx - x0) / (x1 - x0) * (M - 1)]; rc = np.meshgrid(*rc, indexing="ij")
+                h9 += ndi.map_coordinates(fine, rc, order=1, mode="nearest") / K ** 2
+        X, Y = np.meshgrid(xs, ys); W = np.zeros((N, N))
+        for ek, nk, rad in np.load(pf)["zones"]: W = np.maximum(W, np.clip(1.0 - (np.hypot(X - ek, Y - nk) * 1000.0 - rad) / 100.0, 0.0, 1.0))
+        W = W * W * (3.0 - 2.0 * W); was = out; out = (out * (1.0 - W) + (h9 + shiftm) * W).astype(np.float32)
+        patched = np.abs(out - was) > 2.0; out = np.where(W > 0, out, was)
+        print("ground patch: %d nodes, vertical constant differs by %.2f m" % (patched.sum(), shiftm))
+
     # Needle towers (110 m or more above everything 4 nodes away on all sides) are stereo blunders.
     ring = np.ones((9, 9), bool); ring[1:-1, 1:-1] = False
     core = (out - ndi.maximum_filter(out, footprint=ring)) > 110.0
@@ -171,6 +187,7 @@ def main():
     mask[valid & ~good] = 2
     mask[~good & (np.abs(shift) > 0.125)] = 4
     mask[tower] = 3
+    mask[patched] = 5
     measured = mask == 0
 
     # largest height step between a measured node and a neighbouring non-measured one, beyond the local slope
@@ -213,8 +230,9 @@ def main():
                                 "1": "no 8 m data: GLO-30, not shifted (further than the feather width from measured data)",
                                 "2": "8 m value rejected as a blunder: GLO-30, not shifted",
                                 "3": "needle tower removed (despiked): replaced by the surrounding surface",
-                                "4": "GLO-30 fill (no data or rejected) shifted to meet the 8 m level at the patch edge (feathered)"},
-                     "counts": {str(v): int((mask == v).sum()) for v in range(5)}},
+                                "4": "GLO-30 fill (no data or rejected) shifted to meet the 8 m level at the patch edge (feathered)",
+                                **({"5": "put right by hand round a gap: a smooth surface between the measured heights beside the gap, because the usual fill stood higher than anything measured there; also a few doubtful measured nodes at the edge of the gap"} if patched.any() else {})},
+                     "counts": {str(v): int((mask == v).sum()) for v in range(6 if patched.any() else 5)}},
         "seamFeather": {"method": "inside a filled patch the GLO-30 surface is shifted by the 8 m minus GLO-30 difference at the nearest measured node (exact at the edge, smoothed with sigma 3 nodes from 6 nodes in), the shift fading by a smoothstep to zero %d m into the patch; measured nodes are not altered" % FEATHER_M,
                         "widthM": FEATHER_M, "widthNodes": round(FEATHER_M / step_m, 1),
                         "stepAcrossSeamM": {"max": round(float(st.max()), 1) if st.size else 0.0, "p99": round(float(np.percentile(st, 99)), 1) if st.size else 0.0,

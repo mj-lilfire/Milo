@@ -71,6 +71,7 @@ html[data-embed="overlay"] .fl-scrim { background: linear-gradient(to top, rgba(
   .opt[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
 }
 
-/* The one warning that cannot be closed (known-faults.js). */
+/* The lines that cannot be closed (known-faults.js). */
 .known-faults { flex: none; margin: 0; padding: 9px 13px; border: 1.5px solid var(--alert); border-radius: var(--r-small); color: var(--text-1); font-size: 13px; font-weight: 600; line-height: 1.4; }
+.known-faults--quiet { padding: 0; border: 0; background: none; color: var(--text-2); font-weight: 500; }
 .known-faults[hidden] { display: none; }
