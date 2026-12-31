@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Finish a film plate: sky mattes from depth, title/route/credits overlay (summit8000/films/overlay.py), music, MP4s.
 # Usage: Tools/finish_film.sh <plate name> <plan json> <output name>    Output: Renders/movies/<output>_clean.mp4 and _titled.mp4
+# Titles are drawn in ONE pass from the first frame: the overlay remembers where it put each label (S8K_TITLE_JOBS above 1 can make labels jump).
 # S8K_FILMS: another folder of film plans, from Tools/films_copy.sh; blank = ../films.
 cd "$(dirname "$0")/.." || exit 2
 U=$(pwd -W 2>/dev/null || pwd); P=$U/Renders/films/$1; M=Generated/music/summit8000_theme.wav
@@ -30,7 +31,7 @@ PY
   [ -f "$P/sky_smoothed.txt" ] && [ ! -f "$P/sky_dots.json" ] && { python Tools/sky_dots.py "$P" || exit 1; }
 fi
 for x in clean titled titled_small; do [ -e "Renders/movies/$3_$x.mp4" ] && { echo "STOPPED: Renders/movies/$3_$x.mp4 exists; give the film a new name"; exit 1; }; done
-mkdir -p "$P/titled" Renders/movies; rm -f "$P"/titled/*.png; K=${S8K_TITLE_JOBS:-12}; STEP=$(( (N + K - 1) / K ))
+mkdir -p "$P/titled" Renders/movies; rm -f "$P"/titled/*.png; K=${S8K_TITLE_JOBS:-1}; STEP=$(( (N + K - 1) / K ))
 for k in $(seq 0 $((K-1))); do a=$((k*STEP)); b=$((a+STEP)); [ $b -gt $N ] && b=$N; [ $a -ge $N ] && continue
   ( cd "${S8K_FILMS:-../films}" && python overlay.py --camera "$CAM" --plan "$2" --plates "$P/$STEM.*.png" $( [ -n "$MAT" ] && printf '%s ' --mattes ) ${MAT:+"$P/matte/*.png"} --out "$P/titled/part$k" --frames $a:$b >"$P/titled/log$k.txt" 2>&1 ) & done; wait
 mv "$P"/titled/part*/*.png "$P/titled/" 2>/dev/null; rmdir "$P"/titled/part* 2>/dev/null
