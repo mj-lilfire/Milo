@@ -158,6 +158,19 @@ def test_no_giant_is_cut_by_the_edge():
     import json, title_check as c
     for n in share(json.load(open("films.json", encoding="utf-8"))): assert not c.cut(n), (n, c.cut(n))
 
+def test_looks_the_same_in_4k():
+    """title, line, dashes, names, captions and credits: same places and same proportions at 3840 x 2160 as at 1920 x 1080, and upright too"""
+    import copy, json, make_camera as m
+    from PIL import Image
+    for n, sh in share([("shishapangma", "16x9"), ("gasherbrum-i", "16x9"), ("manaslu", "16x9"), ("k2-clear", "16x9"), ("annapurna", "9x16")]):
+        c, _ = m.build(json.load(open(f"shots/{n}.json", encoding="utf-8")), sh); p = json.load(open(f"shots/{n}-{sh}-plan.json", encoding="utf-8")); r = p["route"]; W, H = (1920, 1080) if sh == "16x9" else (1080, 1920)
+        a, b = (o.Overlay(dict(c, width=W * k, height=H * k), copy.deepcopy(p)) for k in (1, 2))
+        for t in (4, r["start"] + r["draw_seconds"] + 3, r["end"] + 1.5):
+            i = min(int(t * 24), len(c["frames"]) - 1); a.boxes, b.boxes = {}, {}; x, y = a.frame(i), b.frame(i); q, w = {**dict(a.drawn), **a.boxes}, {**dict(b.drawn), **b.boxes}; assert list(q) == list(w), (n, t)
+            for k in q: assert np.abs(np.array(q[k]) * 2 - np.array(w[k])).max() < 2, (n, t, k)                     # a pixel at most
+            x = np.asarray(x, float); y = np.asarray(y.resize((W, H), Image.BOX), float); assert abs(y[..., 3].sum() / x[..., 3].sum() - 1) < .015, (n, t, "strokes or letters of another weight")
+            e = np.abs(x[..., 3] - y[..., 3]); assert (e > 128).sum() < .02 * (x[..., 3] > 20).sum(), (n, t, "more than edges differ")
+
 def test_no_name_covers_the_route():
     """no name box, nor the "approximate" label, lies on the drawn line; finished wide films stay as accepted"""
     import glob, json, re, make_camera as m
