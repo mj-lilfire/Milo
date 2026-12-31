@@ -111,3 +111,5 @@ the expedition file, the phone, and a docked panel.
 
 `24-no-height.js` gives the page an Everest route whose Camps 1 and 2 have no height (the file is changed on its way to
 the browser, not in `data/`) and checks every tab for the words, the dashes, and that nothing is drawn or worked out.
+
+`27-known-faults.js`: the warning about known faults in Live, Plan and Weather (app/known-faults.js): when it shows, that it cannot be closed, and that it is in view on a desk, on phones and in docked panels. It goes together with that file. Numbers 25 and 26 belong to work that is not in yet.
