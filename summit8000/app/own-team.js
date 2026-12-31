@@ -186,9 +186,9 @@ function checkAlert(a) {
     const list = Array.isArray(a.flags) ? a.flags.slice(-40) : [a];
     if (!list.length) bad('An alert has no flag.');
     return list.map((f) => {
-      const lat = deg(f?.lat), lon = deg(f?.lon), one = { time: when(f?.time), lastTime: when(f?.lastTime) ?? when(f?.time), count: count(f?.count, 1), mention: words(f?.mention, 300), event: words(f?.event), text: words(f?.text, 1000), says: says(f?.says), placed: f?.placed === true && lat !== null && lon !== null, lat, lon };
+      const lat = deg(f?.lat), lon = deg(f?.lon), one = { time: when(f?.time), lastTime: when(f?.lastTime) ?? when(f?.time), count: count(f?.count, 1), mention: words(f?.mention, 300), event: words(f?.event), text: words(f?.text, 1000), says: says(f?.says), ...(typeof f?.said === 'string' ? { said: words(f.said, 300), field: f.field === false ? false : null } : {}), ...(isObj(f?.ended) ? { ended: { time: when(f.ended.time), words: words(f.ended.words, 300) ?? '' } } : {}), placed: f?.placed === true && lat !== null && lon !== null, lat, lon };
       return Object.freeze({ kind: 'sos', ...base, name: words(a.name, 80) ?? '', id: signalId(one), imported: words(a.imported, 40) ?? '', ...one, says: one.says.length ? one.says : [{ event: one.event, text: one.text }],
-        before: isObj(a.before) ? { at: at(a.before.at), clockKind: kind(a.before.clockKind) } : null, unread: count(a.unread), entries: count(a.entries), newest: isObj(a.newest) ? { time: at(a.newest.time), flag: typeof a.newest.flag === 'boolean' ? a.newest.flag : null } : null });
+        before: isObj(a.before) ? { at: at(a.before.at), clockKind: kind(a.before.clockKind) } : null, unread: count(a.unread), entries: count(a.entries), newest: isObj(a.newest) ? { time: at(a.newest.time), flag: typeof a.newest.flag === 'boolean' ? a.newest.flag : null, ...(a.newest.said === true ? { said: true } : {}) } : null });
     });
   }
   const facts = (f) => {

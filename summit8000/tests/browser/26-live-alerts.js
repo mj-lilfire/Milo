@@ -297,6 +297,22 @@ run('live alerts', async (browser) => {
     await s.close();
   }
 
+  // ---- an SOS in the event field while the emergency field says False, and "SOS cancelled" after it ----
+  for (const [w, h] of [[1440, 900], [375, 667]]) {
+    const s = await live(['Anna', 'Bela'], { w, h }), n = `${w} px`, said = (more) => kml([...climb(22), pt(now - 20 * M, g(now - 20 * M), { Event: 'SOS', Text: 'broken leg' }), pt(now - 10 * M, g(now - 10 * M), more), pt(now, g(now))]);
+    await load(s, kml([...climb(24), pt(now, g(now), { Text: 'emergency tent is dry' })]), 'Bela'); const status = await load(s, said({}), 'Anna');
+    const box = await text(s.p, '.live-sos'), bar = await text(s.p, '#alertbar'), both = /This file says SOS at THU 20 09:25 NPT\. Event: SOS\. The emergency field says False\./;
+    check(`${n}: "Event: SOS" with the field off stands as a flag, and both are said`, both.test(status) && /^Anna: SOS in the tracker file/.test(box) && both.test(box) && !/flag is off/.test(box), box);
+    check(`${n}: and is first in the bar, over the words of the other`, (w > 700 ? /^Anna SOS in the file at THU 20 09:25 NPT: .broken leg.\. Event: SOS\. The emergency field says False\./ : /^Anna SOS 09:25: .broken leg./).test(bar) && /Message that mentions an emergency: Bela/.test(bar), bar);
+    check(`${n}: with no arrival`, /Anna SOS in the file at 09:25.*?Arrival not given\./.test(await text(s.p, '.live-turn__table')), await text(s.p, '.live-turn__table'));
+    await load(s, said({ Event: 'SOS cancelled' }), 'Anna');
+    check(`${n}: "SOS cancelled" is said word for word and ends nothing`, /At THU 20 09:35 NPT the file says .Event: SOS cancelled.\. That does not end this alert\./.test(await text(s.p, '.live-sos')) && await s.p.locator('.alertbar__go--sos').count() === 1);
+    await s.p.reload(); await s.p.evaluate(() => window.__summit.ready); await settle(s.p, 900); await lift(s);
+    check(`${n}: all of it after a reload too`, /This file says SOS at THU 20 09:25 NPT \(later than the clock\)\. Event: SOS\. The emergency field says False\./.test(await text(s.p, '.live-sos')) && /SOS cancelled/.test(await text(s.p, '.live-sos')), await text(s.p, '.live-sos'));
+    check(`${n}: no errors with it`, s.errors.length === 0, s.errors.join(' | '));
+    await s.close();
+  }
+
   // ---- words alone, lying still, another mountain, and what is said after the summit ----
   for (const [w, h] of [[1440, 900], [390, 844]]) {
     const s = await live(['Anna', 'Bela', 'Cira'], { w, h }), n = `${w} px`, say = (x) => kml([...climb(24), pt(now, g(now), { Text: x })]);

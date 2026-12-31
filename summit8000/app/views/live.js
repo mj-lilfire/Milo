@@ -15,7 +15,7 @@ import { NO_HEIGHT } from '../../core/height.js';
 import * as tracking from '../../core/tracking.js';
 import { createOwnPanel, setByText, readingText, sumText } from './live-own.js';
 import { takeKept } from '../alertbar.js';
-import { raiseAlerts, raiseSos, raiseDrops, isSos, isDrop, isFit, isTop, isMention, alertOrder, spanWords, flagShort, dropWords, dropFacts, afterWords, oneReadingWords, NOT_CAUGHT, NOBODY_SAID, SMALL_FALLS, flagWords, flagSays, newestSays, unreadWords, dismissAlert, restoreAlert, alertKey, aboutWords, openAlerts, misfitWords, offWords, beforeWords, SOS_WORDS, sectionWords, lastFitWords, CHECK_WORDS, ONE_SO_FAR, earlierDrops, earlierWords } from '../fit-alerts.js';
+import { raiseAlerts, raiseSos, raiseDrops, isSos, isDrop, isFit, isTop, isMention, alertOrder, spanWords, flagShort, dropWords, dropFacts, afterWords, oneReadingWords, NOT_CAUGHT, NOBODY_SAID, SMALL_FALLS, flagWords, flagSays, newestSays, endedWords, unreadWords, dismissAlert, restoreAlert, alertKey, aboutWords, openAlerts, misfitWords, offWords, beforeWords, SOS_WORDS, sectionWords, lastFitWords, CHECK_WORDS, ONE_SO_FAR, earlierDrops, earlierWords } from '../fit-alerts.js';
 import { emptyOwn, touched, withOwn, keepOwn, OWN_LIMITS, teamMix, missingForProjection, GAUGE_NOTE } from '../own-team.js';
 import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks } from './hazards-logic.js';
 import { hazardCoverage, coverageTextOfFields, hazardLines, hazardLineText } from '../../core/coverage.js';
@@ -499,10 +499,11 @@ function renderSos(team, open) {
     m.sosBox.hidden = !list.length && !undo;
     const one = ({ a, v, name }) => (isDrop(a)
       ? el('section', { class: 'live-sos__one glass-well-thick', 'data-drop-alert': a.member, 'aria-label': `Drop: ${name}` }, head(a, `${name}: ${dropWords(a)}`), dropLines(a, v, ages(a)), alertEnd('sos', a, name))
-      : el('section', { class: 'live-sos__one glass-well-thick', 'data-sos-alert': a.member, 'aria-label': `Emergency: ${name}` }, head(a, `${name}: ${a.mention ? 'possible emergency' : 'emergency flag'} in the tracker file`),
+      : el('section', { class: 'live-sos__one glass-well-thick', 'data-sos-alert': a.member, 'aria-label': `Emergency: ${name}` }, head(a, `${name}: ${a.mention ? 'possible emergency' : a.said ? 'SOS' : 'emergency flag'} in the tracker file`),
         el('p', { 'data-sos-flag': '' }, el('strong', {}, flagWords(a, stampOf, nowMs)), ages(a), ` ${flagSays(a)}`),
         a.before && el('p', { 'data-sos-before': '' }, beforeWords(a, stampOf, m.store.get().clockReal === true)),
         el('p', { 'data-sos-newest': '' }, newestSays(a, stampOf)),
+        a.ended && el('p', { 'data-sos-ended': '' }, endedWords(a, stampOf)),
         a.unread > 0 && el('p', {}, unreadWords(a.unread, a.entries)),
         el('p', {}, `${SOS_WORDS} This tool does not alert anyone.`), alertEnd('sos', a, name)));
     const flip = () => { m.wordsOpen = !wordsOpen; render(); };

@@ -10,7 +10,7 @@
 // faster than on foot (kind 'drop', core/movement.js) is one alert for each, and names no cause.
 // changed is the device's time of the last thing done to an alert: of two copies the later one counts.
 
-import { misfitsOf } from '../core/tracking.js';
+import { misfitsOf, isPlainSos } from '../core/tracking.js';
 import { formatLocal } from '../core/plan.js';
 
 export const TOOL_AUTHOR = 'Summit 8000, the tool';
@@ -114,28 +114,35 @@ export const signalId = (f) => `${f.time ?? 'no time'}|${f.mention ?? ''}${f.tim
 export function flagWords(f, when, nowMs) {
   const lacks = [f.time !== null && Date.parse(f.time) > nowMs && 'later than the clock', !f.placed && 'without a position', f.time === null && 'without a readable time'].filter(Boolean);
   const more = f.count > 1 && f.lastTime !== f.time, at = f.time === null ? '' : more ? ` from ${spanWords(when(f.time), when(f.lastTime))}, in ${f.count} entries` : ` at ${when(f.time)}`, tail = `${lacks.length ? ` (${lacks.join(', ')})` : ''}.`;
-  return f.mention ? `Possible emergency: the file says \u201c${f.mention}\u201d${at ? `,${at}` : ''}${tail}` : `This file has an emergency flag${at}${tail}`;
+  return f.mention ? `Possible emergency: the file says \u201c${f.mention}\u201d${at ? `,${at}` : ''}${tail}` : f.said ? `This file says SOS${at}${tail} ${saidWords(f)}` : `This file has an emergency flag${at}${tail}`;
 }
 /** The same for a line with little room. */
 export function flagShort(f, when, nowMs) {
+  if (f.said) return flagWords({ ...f, said: null }, when, nowMs).replace('This file has an emergency flag', 'SOS in the file').replace(/\.$/, '') + (messageOf(f) ? `: \u201c${messageOf(f)}\u201d` : '') + `. ${saidWords(f)}${endedShort(f, when)}`;
   if (f.mention) return `\u201c${f.mention}\u201d${flagWords({ ...f, mention: null }, when, nowMs).replace('This file has an emergency flag', '')}`;
   const said = messageOf(f);
-  return `${flagWords(f, when, nowMs).replace('This file has an emergency flag', 'Emergency flag').replace(/\.$/, '')}${said ? `: \u201c${said}\u201d` : ''}.`;
+  return `${flagWords(f, when, nowMs).replace('This file has an emergency flag', 'Emergency flag').replace(/\.$/, '')}${said ? `: \u201c${said}\u201d` : ''}.${endedShort(f, when)}`;
 }
+/** "Event: SOS. The emergency field says False." */
+const saidWords = (f) => `${f.said}. The emergency field says ${f.field === false ? 'False' : 'nothing'}.`;
+const endedAt = (f, when) => (f.ended.time === null ? 'Without a readable time' : `At ${when(f.ended.time)}`);
+const endedShort = (f, when) => (f.ended ? ` ${endedAt(f, when)}: \u201c${f.ended.words}\u201d.` : '');
+/** What the file says later of an SOS: "SOS cancelled", word for word. It ends nothing, or null. */
+export const endedWords = (f, when) => (f.ended ? `${endedAt(f, when)} the file says \u201c${f.ended.words}\u201d. That does not end this alert.` : null);
 const MESSAGE_CHARS = 60;
 /** What came with a flag, in up to about 60 characters, or null. "SOS" alone adds nothing to it. */
 export function messageOf(f) {
-  const said = [f.text, f.event].map((t) => String(t ?? '').replace(/\s+/g, ' ').trim()).find((t) => t && !/^s\.?o\.?s\.?!*$/i.test(t));
+  const said = [f.text, f.event].map((t) => String(t ?? '').replace(/\s+/g, ' ').trim()).find((t) => t && !isPlainSos(t));
   return !said ? null : said.length <= MESSAGE_CHARS + 5 ? said : `${said.slice(0, MESSAGE_CHARS).replace(/\s+\S*$/, '')}\u2026`;
 }
-const say1 = (s) => [s.event && `Event: ${s.event}.`, s.text && `Message: \u201c${s.text}\u201d.`].filter(Boolean).join(' ');
-export const flagSays = (f) => [(f.says ?? [f]).map(say1).filter(Boolean).join(' ') || (f.mention ? null : 'No event and no message given.'), f.placed ? `Position ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}.` : null].filter(Boolean).join(' ');
+const say1 = (s, said) => [s.event && said !== `Event: ${s.event}` && `Event: ${s.event}.`, s.text && `Message: \u201c${s.text}\u201d.`].filter(Boolean).join(' ');
+export const flagSays = (f) => [(f.says ?? [f]).map((s) => say1(s, f.said)).filter(Boolean).join(' ') || (f.mention || f.said ? null : 'No event and no message given.'), f.placed ? `Position ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}.` : null].filter(Boolean).join(' ');
 /** What the entry with the latest time says. It does not end the alert. */
-export const newestSays = (a, when) => (!a.newest ? 'No entry of the file has a readable time.' : `The newest fix, ${when(a.newest.time)}, ${a.newest.flag === null ? 'does not say whether a flag is on' : `says the flag is ${a.newest.flag ? 'still on' : 'off'}`}.`);
+export const newestSays = (a, when) => (a.newest?.said ? `The newest fix, ${when(a.newest.time)}, says SOS too.` : a.newest && a.said && a.newest.flag === false ? `The newest fix, ${when(a.newest.time)}, does not say SOS. Its emergency field says False${a.field === false ? ', as it did beside the SOS' : ''}.` : !a.newest ? 'No entry of the file has a readable time.' : `The newest fix, ${when(a.newest.time)}, ${a.newest.flag === null ? 'does not say whether a flag is on' : `says the flag is ${a.newest.flag ? 'still on' : 'off'}`}.`);
 export const unreadWords = (n, of) => (!n ? null : of < 1 || n > of ? 'The rest of the file could not be read.' : `${n} of ${of} ${of === 1 ? 'entry' : 'entries'} of the file could not be read whole.`);
 
 /** Whether two are one signal to the letter: time, place and words. A run of entries that has gone on is not. */
-const PLAIN = ['time', 'lastTime', 'count', 'mention', 'event', 'text', 'placed', 'lat', 'lon', 'says'];
+const PLAIN = ['time', 'lastTime', 'count', 'mention', 'event', 'text', 'placed', 'lat', 'lon', 'says', 'said', 'field', 'ended'];
 const identical = (a, b) => PLAIN.every((k) => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
 /** "Dismissed before, at 09:50, for an earlier import." when(iso) gives a time; realNow: whether the clock shown is the real one. */
 export const beforeWords = (a, when, realNow = a.before?.clockKind === 'real') => (a.before ? `Dismissed before, at ${when(a.before.at)}${(a.before.clockKind === 'real') === realNow ? '' : a.before.clockKind === 'real' ? ' (real time)' : ' (scenario clock)'}, for an earlier import.` : null);
@@ -154,14 +161,14 @@ export function raiseSos(own, { team, reportOf, clock, tz, maxLog = 2000 }) {
     for (const f of r.flags.slice(-MAX_SIGNALS)) {
       const id = signalId(f), was = alerts.find((a) => isSos(a) && a.member === who.id && a.id === id) ?? null;
       if (was?.dismissed && was.imported >= imported) continue; // dismissed, and this is no newer file
-      const facts = { id, imported, time: f.time, lastTime: f.lastTime ?? f.time, count: f.count ?? 1, mention: clip(f.mention, 300), event: clip(f.event, 200), text: clip(f.text, 1000), says: (f.says ?? [f]).slice(-6).map((s) => ({ event: clip(s.event, 200), text: clip(s.text, 1000) })), placed: f.placed === true, lat: f.lat, lon: f.lon, newest: r.newest, unread: r.unread, entries: r.entries };
+      const facts = { id, imported, time: f.time, lastTime: f.lastTime ?? f.time, count: f.count ?? 1, mention: clip(f.mention, 300), event: clip(f.event, 200), text: clip(f.text, 1000), says: (f.says ?? [f]).slice(-6).map((s) => ({ event: clip(s.event, 200), text: clip(s.text, 1000) })), placed: f.placed === true, lat: f.lat, lon: f.lon, newest: r.newest, unread: r.unread, entries: r.entries, ...(f.said ? { said: clip(f.said, 300), field: f.field ?? null } : {}), ...(f.ended ? { ended: { time: f.ended.time, words: clip(f.ended.words, 300) } } : {}) };
       if (was && !was.dismissed) {
         if (was.imported > imported || Object.keys(facts).every((k) => JSON.stringify(was[k] ?? null) === JSON.stringify(facts[k] ?? null))) continue;
         alerts = alerts.map((a) => (a === was ? Object.freeze({ ...was, ...facts, before: identical(was, facts) ? was.before ?? null : null, changed: clock.wall }) : a));
         continue;
       }
       const before = was && identical(was, facts) ? was.dismissed : null;
-      const put = logged(log, `${who.name}: ${flagWords(facts, stamp, Date.parse(clock.now))} ${flagSays(facts)} ${[newestSays(facts, stamp), unreadWords(r.unread, r.entries), beforeWords({ before }, stamp, clock.real)].filter(Boolean).join(' ')}${f.time === null || was ? ` Imported ${imported ? utc(imported) : 'before'}.` : ''}`, clock, maxLog);
+      const put = logged(log, `${who.name}: ${flagWords(facts, stamp, Date.parse(clock.now))} ${flagSays(facts)} ${[newestSays(facts, stamp), endedWords(facts, stamp), unreadWords(r.unread, r.entries), beforeWords({ before }, stamp, clock.real)].filter(Boolean).join(' ')}${f.time === null || was ? ` Imported ${imported ? utc(imported) : 'before'}.` : ''}`, clock, maxLog);
       log = put.log;
       alerts = [...alerts.filter((a) => a !== was), Object.freeze({ kind: 'sos', member: who.id, name: who.name, ...facts, before, raisedAt: clock.now, clockKind: clock.real ? 'real' : 'scenario', changed: clock.wall, dismissed: null, notLogged: put.full })];
     }
@@ -248,7 +255,7 @@ export function raiseDrops(own, { team, dropsOf, importedOf = () => '', newestOf
 /** The key of an alert among all of a route. */
 export const alertKey = (a) => (isFit(a) ? `fit ${a.member}` : `${a.kind} ${a.member} ${a.id}`);
 /** What an alert is about, to ask and to log: "the emergency flag of Anna, 2027-05-20 09:48 NPT". stamp(iso) gives a time. */
-export const aboutWords = (a, name, stamp) => (isDrop(a) ? `the drop of ${m0(a.dropM)} of ${name}, ${stamp(a.toTime)}` : isSos(a) ? `the ${a.mention ? `possible emergency (\u201c${a.mention}\u201d)` : 'emergency flag'} of ${name}, ${a.time === null ? 'without a readable time' : stamp(a.time)}` : `the alert that the position of ${name} does not fit the route, ${stamp(a.fixTime)}`);
+export const aboutWords = (a, name, stamp) => (isDrop(a) ? `the drop of ${m0(a.dropM)} of ${name}, ${stamp(a.toTime)}` : isSos(a) ? `the ${a.mention ? `possible emergency (\u201c${a.mention}\u201d)` : a.said ? 'SOS' : 'emergency flag'} of ${name}, ${a.time === null ? 'without a readable time' : stamp(a.time)}` : `the alert that the position of ${name} does not fit the route, ${stamp(a.fixTime)}`);
 const change = (own, a, next, text, clock, maxLog) => ({ ...own, log: logged(own.log, text, clock, maxLog).log, alerts: own.alerts.map((x) => (x === a ? Object.freeze(next) : x)) });
 
 /** Dismisses one alert, and records it. */

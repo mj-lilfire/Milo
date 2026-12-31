@@ -298,7 +298,7 @@ export const FLAG_FIELD_NOTE = 'The feed\u2019s "In Emergency" field is true on 
 export function emergencyReport(fixes, report = null) {
   if (report) return report;
   const own = (fixes ?? []).filter((f) => f && f.sample !== true && (f.userSupplied || f.source === 'inreach-kml' || f.source === 'geojson'));
-  return own.length ? tracking.emergencyOf(own.map((f) => ({ time: safeMs(f.time) === null ? null : new Date(safeMs(f.time)).toISOString(), flag: f.inEmergency ?? null, event: f.event ?? null, text: f.text ?? null, placed: f.validGpsFix !== false, lat: f.lat ?? null, lon: f.lon ?? null, read: safeMs(f.time) !== null }))) : null;
+  return own.length ? tracking.emergencyOf(own.map((f) => ({ time: safeMs(f.time) === null ? null : new Date(safeMs(f.time)).toISOString(), flag: f.inEmergency ?? null, said: f.said ?? null, over: f.over ?? null, event: f.event ?? null, text: f.text ?? null, placed: f.validGpsFix !== false, lat: f.lat ?? null, lon: f.lon ?? null, read: safeMs(f.time) !== null }))) : null;
 }
 
 /** trackerReport for a clock, from the states of the file worked out once. */
@@ -646,7 +646,7 @@ function stoppedText(v, off) {
   const local = (t) => plan.formatLocal(t, off).slice(11, 16);
   return `${v.stoppedSure ? 'not moving' : 'little or no movement'} since ${local(v.stoppedSince)} (${hoursMinutes((plan.toMs(v.progress.lastFixTime) - plan.toMs(v.stoppedSince)) / MIN_MS)}, to the last fix at ${local(v.progress.lastFixTime)})`;
 }
-const alarmWords = (a) => (isMention(a) ? 'words of an emergency in the file' : isSos(a) ? 'emergency flag' : dropWords(a).replace(/^D/, 'd'));
+const alarmWords = (a) => (isMention(a) ? 'words of an emergency in the file' : isSos(a) ? (a.said ? 'SOS in the file' : 'emergency flag') : dropWords(a).replace(/^D/, 'd'));
 /** "last fix near Summit, 240 m from it on the map, no height from tracker" */
 export function nearText(near, name) {
   const d = Math.round(near.distanceM);
@@ -997,10 +997,10 @@ export function clampClock(ms, range) {
 /** The report of a file, and where the parser found no flag but the text holds a set one: that, with all else missing. */
 function rawReport(report, body) {
   // Text that could not be taken apart: any words of an emergency in it are shown as they stand.
-  const mention = report ? null : tracking.mentionInRawText(body), set = tracking.flagInRawText(body);
-  if (report?.flags.length || (!set && !mention)) return report ?? { flags: [], entries: 0, unread: 1, newest: null, clear: false, others: [] };
+  const mention = report ? null : tracking.mentionInRawText(body), set = tracking.flagInRawText(body), said = set ? null : tracking.sosInRawText(body);
+  if (report?.flags.length || (!set && !said && !mention)) return report ?? { flags: [], entries: 0, unread: 1, newest: null, clear: false, others: [] };
   const r = report ?? { flags: [], entries: 0, unread: 0, newest: null, clear: false, others: [] };
-  return { ...r, flags: [{ time: null, lastTime: null, count: 1, event: null, text: null, says: [], placed: false, lat: null, lon: null, mention: set ? null : mention }], unread: r.unread + 1, clear: false };
+  return { ...r, flags: [{ time: null, lastTime: null, count: 1, event: null, text: null, says: [], placed: false, lat: null, lon: null, mention: set || said ? null : mention, ...(said ? { said, field: null } : {}) }], unread: r.unread + 1, clear: false };
 }
 
 export function parseTrackerText(text) {
