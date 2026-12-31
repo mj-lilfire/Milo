@@ -26,7 +26,11 @@
   "hidden": {
    "strength": 0.35
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "approx_side": 1,
+  "side": {
+   "ne-col": "above"
+  }
  },
  "captions": [
   {
@@ -34,7 +38,10 @@
    "text": "8,167 METRES",
    "start": 2.6,
    "end": 7.0,
-   "y": "auto"
+   "y": 0.408,
+   "x": 0.831,
+   "align": "left",
+   "size": 21
   },
   {
    "kind": "note",

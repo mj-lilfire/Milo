@@ -10,4 +10,4 @@ Film `shishapangma`, route `shishapangma-north`. For films only, not for navigat
 - **Left out:** The snow slopes from about 6,000 to 6,880 m. Camp 1 is given at 6,350 m, and two shelves of that height, 1.2 km apart, both lead up to the basin. No source we may use says which one is used. A gap is left.
 - **Left out:** The listed positions of Camps 1 to 3 have no source and are not used.
 
-Sun: calculated for 2025-09-28 18:35 local time, moving on to 19:05 during the shot. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-09-28 18:47 local time, moving on to 19:17 during the shot. Snow, rock detail and cloud are illustrative.

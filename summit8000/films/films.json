@@ -611,7 +611,27 @@
    "strength": 0.35
   },
   "summit_shape": "Summit shape from 30 m data.",
-  "from_map": "Summit and other points"
+  "from_map": "Summit and other points",
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21
+   },
+   "9x16": {
+    "y": 0.325
+   }
+  },
+  "side": {
+   "ne-col": {
+    "16x9": "above",
+    "9x16": "inside"
+   }
+  },
+  "approx_side": {
+   "16x9": 1
+  }
  },
  "makalu": {
   "peak": "makalu",
@@ -846,10 +866,10 @@
   },
   "height_at": {
    "16x9": {
-    "x": 0.814,
+    "x": 0.831,
     "y": 0.408,
     "align": "left",
-    "size": 24
+    "size": 21
    },
    "9x16": {
     "y": 0.338
@@ -977,6 +997,17 @@
   },
   "heights": {
    "c1": 6000
+  },
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21
+   },
+   "9x16": {
+    "y": 0.338
+   }
   }
  },
  "shishapangma": {
@@ -986,7 +1017,7 @@
   "label": "Shishapangma",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-09-28T18:35",
+  "when": "2025-09-28T18:47",
   "still": 26,
   "camps": [
    "abc"
@@ -1064,7 +1095,7 @@
    306,
    360
   ],
-  "when_end": "2025-09-28T19:05",
+  "when_end": "2025-09-28T19:17",
   "seconds": 40,
   "stills": [
    4,
@@ -1099,7 +1130,18 @@
    "strength": 0.35
   },
   "summit_shape": "Summit shape partly estimated.",
-  "from_map": "Some points on the line"
+  "from_map": "Some points on the line",
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21
+   },
+   "9x16": {
+    "y": 0.338
+   }
+  }
  },
  "cho-oyu": {
   "peak": "cho-oyu",
