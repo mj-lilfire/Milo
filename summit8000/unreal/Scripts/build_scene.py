@@ -240,13 +240,28 @@ float3 Nsnow = WorldN;
   float scales[3] = { 28.0, 170.0, 1150.0 };
   float amps[3] = { 0.45, 0.40, 0.15 };
   float3 sgn = sign(N);
+#if S8K_PATCH
+  // The scan's own layering shows as even scratches when it runs one way everywhere: lay it a second time turned by about 70 degrees, mixed in uneven patches, the finest size weaker.
+  amps[0] = 0.24; amps[1] = 0.46; amps[2] = 0.30;
+  for (int t = 0; t < 2; t++) {
+  float mixT = smoothstep(0.40, 0.60, S8K::fbm(pm/34.0 + 5.1, 3)*0.6 + S8K::fbm(pm/9.0, 2)*0.4 + 0.03); if (t == 0) mixT = 1.0 - mixT;
+  float2 cs = t == 0 ? float2(1.0, 0.0) : float2(0.34, 0.94);
+#else
+  { float mixT = 1.0; float2 cs = float2(1.0, 0.0);
+#endif
+  #define S8K_TURN(u) float2(dot(u, cs), dot(u, float2(-cs.y, cs.x)))
+  #define S8K_BACK(v) float2(dot(v, float2(cs.x, -cs.y)), dot(v, float2(cs.y, cs.x)))
   for (int k = 0; k < 3; k++) {
     float2 ux = (pm.yz + 0.42*pm.zy*float2(1,-1)) / scales[k], uy = (pm.xz + 0.42*pm.zx*float2(1,-1)) / scales[k], uz = (pm.xy + 0.42*pm.yx*float2(1,-1)) / scales[k];   // rotated so the scan's own layering is not level
-    rc += amps[k] * (w.x*Texture2DSample(RockC, RockCSampler, ux).rgb + w.y*Texture2DSample(RockC, RockCSampler, uy).rgb + w.z*Texture2DSample(RockC, RockCSampler, uz).rgb);
+    ux = S8K_TURN(ux); uy = S8K_TURN(uy); uz = S8K_TURN(uz);
+    rc += mixT * amps[k] * (w.x*Texture2DSample(RockC, RockCSampler, ux).rgb + w.y*Texture2DSample(RockC, RockCSampler, uy).rgb + w.z*Texture2DSample(RockC, RockCSampler, uz).rgb);
     float2 tx = Texture2DSample(RockN, RockNSampler, ux).rg*2.0-1.0, ty = Texture2DSample(RockN, RockNSampler, uy).rg*2.0-1.0, tz = Texture2DSample(RockN, RockNSampler, uz).rg*2.0-1.0;
-    rn += amps[k] * (w.x*float3(0.0, tx.y, tx.x)*float3(1,sgn.x,1) + w.y*float3(ty.x, 0.0, ty.y)*float3(sgn.y,1,1) + w.z*float3(tz.x, tz.y, 0.0));
+    tx = S8K_BACK(tx); ty = S8K_BACK(ty); tz = S8K_BACK(tz);
+    rn += mixT * amps[k] * (w.x*float3(0.0, tx.y, tx.x)*float3(1,sgn.x,1) + w.y*float3(ty.x, 0.0, ty.y)*float3(sgn.y,1,1) + w.z*float3(tz.x, tz.y, 0.0));
     float2 sx = Texture2DSample(SnowN, SnowNSampler, ux*2.3).rg*2.0-1.0, sy = Texture2DSample(SnowN, SnowNSampler, uy*2.3).rg*2.0-1.0, sz = Texture2DSample(SnowN, SnowNSampler, uz*2.3).rg*2.0-1.0;
-    sn += amps[k] * (w.x*float3(0.0, sx.y, sx.x) + w.y*float3(sy.x, 0.0, sy.y) + w.z*float3(sz.x, sz.y, 0.0));
+    sx = S8K_BACK(sx); sy = S8K_BACK(sy); sz = S8K_BACK(sz);
+    sn += mixT * amps[k] * (w.x*float3(0.0, sx.y, sx.x) + w.y*float3(sy.x, 0.0, sy.y) + w.z*float3(sz.x, sz.y, 0.0));
+  }
   }
   float lum = dot(rc, float3(0.3, 0.5, 0.2));
   float3 hue = lerp(float3(1.0,1.0,1.0), rc / max(lum, 0.02), 0.3);                      // keep only a third of the scan's own colour
