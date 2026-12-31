@@ -79,7 +79,13 @@
    "m": 8163,
    "passing": true,
    "source": "data/peaks.json: position from OpenStreetMap, 8,163 m",
-   "apart": 0.34
+   "apart": 0.34,
+   "drawn": {
+    "lat": 28.55097,
+    "lon": 84.5595,
+    "m": 7958,
+    "why": "the top of the distant ground in the PC scene (250 m steps), so that the line meets the mountain in the picture; the name and its published place are above"
+   }
   }
  ]
 }
