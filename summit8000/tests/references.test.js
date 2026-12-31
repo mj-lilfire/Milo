@@ -13,7 +13,7 @@ const key = (u) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/(?=$|#|\?)/,
 const byKey = new Map(full.sources.map((s) => [key(s.url), s]));
 
 test('both files are what the data gives today', () => {
-  for (const [f, text] of Object.entries(buildAll())) assert.ok(fs.readFileSync(at(`data/${f}`), 'utf8') === text, `data/${f} is out of date: run node tools/build_references.mjs`);
+  for (const [f, text] of Object.entries(buildAll())) assert.ok(fs.readFileSync(at(`data/${f}`), 'utf8').replace(/\r\n/g, '\n') === text, `data/${f} is out of date: run node tools/build_references.mjs`);
 });
 
 test('every address in the routes, cases and histories is in the list', () => {

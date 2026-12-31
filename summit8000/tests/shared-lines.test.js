@@ -9,7 +9,7 @@ import { routeNotes } from '../app/flyover-path.js';
 import { routeGpx, groundKm } from '../app/gpx.js';
 import { loadIndexedTerrain } from './helpers/terrain-files.js';
 
-const text = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'), read = (p) => JSON.parse(text(p));
+const text = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n'), read = (p) => JSON.parse(text(p));
 const entries = read('data/shared-stretches.json'), lhotse = read('data/routes/lhotse-west-face.json'), everest = read('data/routes/everest-south-col.json');
 const L = lhotse.routeLine, E = everest.routeLine;
 

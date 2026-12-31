@@ -220,7 +220,9 @@ When a model has no data for an hour, the page says so beside the figure, for ex
 
 The tabs give more: **Windows**, **Up the route**, **Pressure** and **Notes**.
 
-**Load live forecast** shows the licence terms first. It would send the mountain's position and height to a free weather service. How its answers are read was checked once against a real answer, on 31 December 2026. Missing hours in a real answer have not been seen yet.
+**Load live forecast** shows the licence terms first. It would send the mountain's position and height to a free weather service. How its answers are read was checked against two real answers, on 31 December 2026. Neither had missing hours, so what the pages do with gaps has been tried with made-up data only.
+
+With a real forecast, Plan and Weather say: "Planning aid only. Check a full forecast and people who know the mountain." That line stays.
 
 ### 3D view
 

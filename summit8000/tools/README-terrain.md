@@ -111,7 +111,7 @@ grid was rounded to quarter metres). Run on 2026-12-30:
 | everest | 10,626,050 / 5,313,025 | 2305 | yes | +6.7, -3.4 (7.5) | 3,203.8 / 8,839.5 | 0 | 8,839.5 m at 0.04 km | 8,839.50 m at 35 m, measured | yes | 98.7% | 12.56 | pass, switched |
 | lhotse | 8,396,802 / 4,198,401 | 2049 | yes | +6.6, -3.5 (7.5) | 3,628.5 / 8,839.0 | 0 | 8,839.0 m at 3.03 km | 8,499.75 m at 66 m, measured | yes | 98.8% | 12.25 | pass, switched |
 | cho-oyu | 8,396,802 / 4,198,401 | 2049 | yes | +5.1, -3.8 (6.3) | 4,526.2 / 8,188.8 | 0 | 8,188.8 m at 0.06 km | 8,188.75 m at 63 m, measured | yes | 96.7% | 2.47 | pass, switched |
-| shishapangma | 8,396,802 / 4,198,401 | 2049 | yes | -0.5, -0.8 (0.9) | 4,072.0 / 8,020.8 | 0 | 8,020.8 m at 0.08 km | 8,020.75 m at 78 m, filled (mask 4) | yes | 93.7% | 4.11 | pass, switched |
+| shishapangma | 8,396,802 / 4,198,401 | 2049 | yes | -0.5, -0.8 (0.9) | 4,072.0 / 8,004.0 | 0 | 8,004.0 m at 0.06 km | 8,004.00 m at 56 m, filled (mask 5, put right by hand) | yes | 93.7% | 4.11 | pass; ground replaced and rerun on 2026-12-31 |
 | makalu | 8,396,802 / 4,198,401 | 2049 | yes | +8.0, -2.9 (8.5) | 3,089.8 / 8,772.5 | 0 | 8,772.5 m at 19.43 km | 8,464.00 m at 49 m, filled (mask 4) | yes | 89.6% | 25.62 | pass, switched |
 | k2 | 8,396,802 / 4,198,401 | 2049 | yes | +1.1, -0.4 (1.1) | 3,971.2 / 8,606.8 | 0 | 8,606.8 m at 0.11 km | 8,606.75 m at 109 m, measured | yes | 84.8% | 12.65 | pass, switched |
 | broad-peak | 8,396,802 / 4,198,401 | 2049 | yes | +2.9, -0.9 (3.0) | 4,156.0 / 8,607.2 | 0 | 8,607.2 m at 9.29 km | 7,994.00 m at 154 m, filled (mask 4) | yes | 80.9% | 22.94 | pass, switched |
@@ -134,7 +134,10 @@ Reading the table:
 - Six switched peaks have a high point that is **filled terrain** (mask 4: GLO-30 shifted to
   meet the 8 m data): Shishapangma, Makalu, Broad Peak, Gasherbrum II, Gasherbrum I, Manaslu.
   The summit height note on those peaks says the top is 30 m data, and by how much it was
-  shifted (Makalu about +360 m, Shishapangma +236 m, Manaslu -8 m).
+  shifted (Makalu about +360 m, Manaslu -8 m). Shishapangma is the exception since 2026-12-31: its
+  gaps at the top and on the ridge 4.5 km south stood higher than anything measured beside them and
+  were put right by hand in the Unreal session (mask 5, 4,283 nodes, none on a camp). Another 1,810
+  nodes marked measured and 482 marked 4 beside them moved too, the measured ones by 2 m at most.
 
 ### What the app does with a finer file (`core/terrain.js`, `core/hazard.js`)
 
@@ -196,7 +199,7 @@ Reading the table:
 | everest | ±110 m | disagreement | ±19 m | 109.3 m (7.3 / 93.2 / 128) | 53.3 m | ±122 m | 12.56 m |
 | lhotse | ±105 m | disagreement | ±81 m | 104.3 m (14 / 87.2 / 122.8) | 55.2 m | ±169 m | 12.25 m |
 | cho-oyu | ±83 m | disagreement | ±4 m | 82.8 m (4.6 / 65.5 / 102.4) | 38.2 m | ±153 m | 2.47 m |
-| shishapangma | ±102 m | summit check | ±102 m | 58.3 m (6.7 / 30.4 / 96.7) | 31.9 m | ±241 m | 4.11 m |
+| shishapangma | ±60 m | summit check | ±60 m | 58.1 m (6.7 / 30.3 / 95.8) | 31.9 m | ±241 m | 4.11 m |
 | makalu | ±87 m | disagreement | ±44 m | 86.3 m (35.5 / 54.3 / 116.6) | 60.2 m | ±440 m | 25.62 m (file warns) |
 | k2 | ±80 m | disagreement | ±60 m | 79.1 m (14.2 / 72.1 / 107.2) | 40 m | ±93 m | 12.65 m |
 | broad-peak | ±131 m | summit check | ±131 m | 55.4 m (24.1 / 41.3 / 75.9) | 39.7 m | ±132 m | 22.94 m (file warns) |
