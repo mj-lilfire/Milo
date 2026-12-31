@@ -177,9 +177,9 @@ Written about 01:00. The PC needs a restart: the store all open programs share f
 - **In the morning:** `Generated/morning.sh` holds every film from 07:10 (moved to `Generated/jobs/held/`) and stops the queue at 08:45, so that a restart from 09:00 loses nothing. Before the restart: the last line of `worker.log` must say `JOB worker stopped`, and no `UnrealEditor.exe` may be running.
 - **Order after the restart** (creative director, 31 December):
   1. Health check; Nanga Parbat's titles from b10cd2f, if not yet drawn (`Generated/np_finish.sh`).
-  2. Stills of Annapurna (the last one with and without dashes), then Everest North Col. The scripts are in `jobs/held/`. Annapurna's plans: 3c3d3da or later (the script takes the newest pushed).
+  2. Stills of Annapurna (the last one with and without dashes), then Everest North Col. The scripts are in `jobs/held/`. Plans for all stills from here on: abbfb8f or later (the scripts take the newest pushed and make the camera files again).
   3. Shishapangma's level with the new ground (accepted), line and marker refitted, stills with the new opening, export to the web session (grid, mask and JSON together). Look at the small jagged tip on the summit in the first still; if it reads as pins, soften it.
-  4. Stills of Kangchenjunga and Gasherbrum II with the new openings. Cho Oyu waits for word from the Film session or the creative director: its second half may get a lower camera.
+  4. Stills of Kangchenjunga and Gasherbrum II with the new openings. Then Cho Oyu, released with abbfb8f (second half 300 to 350 m lower).
   5. The app build comes in between as soon as the creative director sends the page number, before any film: the owner is waiting for it. Films otherwise as soon as a set of stills has its GO.
 - **To carry on after the restart**, in Git Bash:
   1. `cd /c/Milo/summit8000/unreal`
