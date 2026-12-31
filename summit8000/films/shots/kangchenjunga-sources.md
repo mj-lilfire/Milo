@@ -9,4 +9,4 @@ Film `kangchenjunga`, route `kangchenjunga-sw-face`. For films only, not for nav
 - **Left out:** Everything below the plateau. The guide describes about 700 m of steep snow west of the icefall to a saddle at 6,000 to 6,200 m, then 200 m down to the glacier. A flat notch at about 6,180 m fits the slope and the height, but the ground beyond it drops only about 110 m and the plateau is as high as the notch. The slope itself is filled ground, not measured. So it is not drawn.
 - **Left out:** The listed positions of Base Camp and Camps 1 to 4 have no source and are not used.
 
-Sun: calculated for 2025-05-16 16:50 local time, moving on to 17:20 during the shot. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-05-16 17:05 local time, moving on to 17:35 during the shot. Snow, rock detail and cloud are illustrative.

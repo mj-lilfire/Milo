@@ -112,3 +112,8 @@ the expedition file, the phone, and a docked panel.
 
 `24-no-height.js` gives the page an Everest route whose Camps 1 and 2 have no height (the file is changed on its way to
 the browser, not in `data/`) and checks every tab for the words, the dashes, and that nothing is drawn or worked out.
+
+`25-forecast-honesty.js` checks what the page says where a forecast has nothing to say: hours without
+data, a model that falls silent, an old fetch, windows that are over, the sample limit, the sample sign,
+a turnaround on the next day and oxygen nobody entered; then the docked panels and two phone sizes. It
+answers the forecast request itself and also checks that good data brings no warning.

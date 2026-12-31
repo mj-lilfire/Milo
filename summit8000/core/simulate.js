@@ -16,7 +16,7 @@ import {
   vo2maxFraction, effectiveAltitudeOnOxygen, windChillDetail, frostbiteTimeBand,
 } from './physiology.js';
 import { oxygenRemaining, formatLocal, FLAGS as PLAN_FLAGS } from './plan.js';
-import { atAltitude, ensembleStats, findWindows, FLAGS as WEATHER_FLAGS } from './weather.js';
+import { atAltitude, ensembleStats, findWindows, valueIndexAt, coverageOver, FLAGS as WEATHER_FLAGS } from './weather.js';
 // Pure module (no DOM, no browser globals), so it is reused rather than copied.
 import { sunDayLandmarks, LIMITS as SOLAR_LIMITS } from '../app/solar.js';
 
@@ -196,7 +196,7 @@ function checkFactor(v, path, problems) {
  *   team[]             { id, label?, residenceAltM, priorAcclimatisation: none|partial|recent,
  *                        oxygen: null | { bottles:[{litres}], flowLpmClimb, flowLpmSleep, startAtWaypointId } }
  *   weatherSeries      optional parsed core/weather.js series
- *   thresholdKmh       optional wind threshold of the user's own
+ *   thresholdKmh       optional wind threshold of the user's own; thresholdIsSample true when it is the sample's instead
  *   options            optional { assumedVerticalRateMPerHour: { up:{min,max}, down:{min,max} },
  *                                 paceScaling: { ascentFactor:{min,max}, descentFactor:{min,max} } }
  */
@@ -538,7 +538,29 @@ function normalise(plan, route, ctxOptions) {
 // Summit day
 // ---------------------------------------------------------------------------------------------
 
-function summitWeather(series, thresholdKmh, altM, t0, t1, intervalBasis, expectedArrivalMs, n, reg) {
+/** "wind for 2 of 13 hours; the rest is not known": hours is { knownHours, totalHours }. */
+export function hoursKnownText(what, { knownHours, totalHours }) {
+  const all = Math.max(1, Math.round(totalHours)), some = Math.min(Math.round(knownHours), all - 1);
+  return some < 1 ? `${what} for less than an hour of ${all} hours; the rest is not known` : `${what} for ${some} of ${all} hours; the rest is not known`;
+}
+
+// Lead times count from the time of the fetch where the series records one, as on the Weather and Live tabs.
+function fetchedLead(series) {
+  const ms = Date.parse(series?.meta?.fetchedAt ?? '');
+  return isNum(ms) ? { referenceTimeMs: ms, referenceLabel: 'the time the forecast was fetched' } : {};
+}
+
+/**
+ * How a turnaround time is read against a push start, both as minutes of the day: the first time the clock shows it
+ * after the start. ask: the reading is so long after the start that it may not be what was meant (tool convention:
+ * any roll into the next day for a push that starts on the summit day, more than 20 hours for one that starts the evening before).
+ */
+export function turnaroundReading(startMin, turnMin, eveningStart = false) {
+  const nextDay = turnMin <= startMin, hoursAfterStart = (turnMin - startMin + (nextDay ? 1440 : 0)) / 60;
+  return { nextDay, hoursAfterStart, ask: nextDay && (!eveningStart || hoursAfterStart > 20) };
+}
+
+function summitWeather(series, thresholdKmh, thresholdIsSample, altM, t0, t1, intervalBasis, expectedArrivalMs, n, reg) {
   const at = atAltitude(series, altM);
   const stamp = (ms) => ({ utc: new Date(ms).toISOString(), local: formatLocal(ms, n.utcOffsetMinutes) });
   const names = Object.keys(at.models);
@@ -561,16 +583,22 @@ function summitWeather(series, thresholdKmh, altM, t0, t1, intervalBasis, expect
     return v.length ? { min: Math.min(...v), max: Math.max(...v) } : null;
   };
   const windChillC = chill(inside);
-  let atExpectedArrival = null;
-  if (expectedArrivalMs !== null && inside.length) {
-    const i = inside.reduce((best, k) => (Math.abs(at.timesMs[k] - expectedArrivalMs) < Math.abs(at.timesMs[best] - expectedArrivalMs) ? k : best));
-    atExpectedArrival = { seriesTime: stamp(at.timesMs[i]), windKmh: band(wind, [i]), tempC: band(temp, [i]), windChillC: chill([i]) };
+  const hasWind = (i) => wind.count[i] > 0, hasTemp = (i) => temp.count[i] > 0;
+  const cover = coverageOver(at.timesMs, hasWind, t0, t1), tempCover = coverageOver(at.timesMs, hasTemp, t0, t1);
+  const spans = (c) => ({ totalHours: c.totalHours, knownHours: c.knownHours, known: c.known.map((k) => ({ from: stamp(k.fromMs), to: stamp(k.toMs) })) });
+  let atExpectedArrival = null, noArrivalFigure = null;
+  if (expectedArrivalMs !== null) {
+    const i = valueIndexAt(at.timesMs, hasWind, expectedArrivalMs), dataMs = at.timesMs.filter((t, k) => isNum(t) && hasWind(k));
+    if (i < 0) {
+      noArrivalFigure = !dataMs.length ? 'the forecast has no wind' : expectedArrivalMs > Math.max(...dataMs) ? 'the forecast ends before the expected arrival'
+        : expectedArrivalMs < Math.min(...dataMs) ? 'the forecast starts after the expected arrival' : 'the forecast has no data around the expected arrival';
+    } else atExpectedArrival = { seriesTime: stamp(at.timesMs[i]), windKmh: band(wind, [i]), tempC: band(temp, [i]), windChillC: chill([i]) };
   }
   let windows = null;
   if (isNum(thresholdKmh)) {
-    const found = findWindows(at, { maxWindKmh: thresholdKmh });
+    const found = findWindows(at, { maxWindKmh: thresholdKmh, thresholdSource: thresholdIsSample ? 'sample value' : 'user input', ...fetchedLead(series) });
     windows = {
-      label: found.label, thresholdKmh, thresholdSource: 'user input', criterion: found.criterion, caveats: found.caveats,
+      label: found.label, thresholdKmh, thresholdSource: found.thresholdSource, dropouts: found.dropouts.map((d) => ({ ...d, from: stamp(d.fromMs), to: stamp(d.toMs), lastValueAt: stamp(d.lastValueMs) })), absentModels: found.absentModels, criterion: found.criterion, caveats: found.caveats,
       windows: found.windows.map((w) => {
         const a = at.timesMs[w.startIndex];
         const b = at.timesMs[w.endIndex];
@@ -592,17 +620,20 @@ function summitWeather(series, thresholdKmh, altM, t0, t1, intervalBasis, expect
   return {
     altM, interval: { start: stamp(t0), end: stamp(t1), basis: intervalBasis },
     models: names, stepsInInterval: inside.length,
-    coverage: inside.length === 0 ? 'none' : (at.timesMs[inside[0]] - t0 > 1.5 * HOUR_MS || t1 - at.timesMs[inside[inside.length - 1]] > 1.5 * HOUR_MS) ? 'partial' : 'full',
+    // By the steps that hold a wind figure, over the whole interval and not at its ends only.
+    coverage: cover.coverage, windHours: spans(cover), temperatureHours: spans(tempCover), stepsWithWind: inside.filter(hasWind).length,
+    // Models without a wind figure in some hour where another has one: the range there rests on the others alone.
+    modelsWithGaps: names.filter((k) => inside.some((i) => hasWind(i) && !isNum(at.models[k].windKmh[i]))),
     windKmh: band(wind, inside), tempC: band(temp, inside), windChillC,
     frostbiteTimeBand: windChillC ? { atColdest: reg.strip(frostbiteTimeBand(windChillC.min)), atMildest: reg.strip(frostbiteTimeBand(windChillC.max)) } : null,
-    atExpectedArrival,
+    atExpectedArrival, noArrivalFigure,
     candidateWindows: windows,
     candidateWindowsNote: windows ? 'Overlap is a fact about two time intervals. It is not a statement about whether to climb.' : 'No wind threshold was entered, so no candidate windows were looked for. No authoritative threshold exists.',
     tier: TIERS.summitWeather.tier, flagIds: [reg.sim('WEATHER_OVER_PUSH')],
   };
 }
 
-function buildSummitDay(n, route, days, position, dayLight, memberRuns, weatherSeries, thresholdKmh, reg) {
+function buildSummitDay(n, route, days, position, dayLight, memberRuns, weatherSeries, thresholdKmh, thresholdIsSample, reg) {
   const p = n.push;
   const stamp = (ms) => ({ utc: new Date(ms).toISOString(), local: formatLocal(ms, n.utcOffsetMinutes) });
   const stamps = (base, h) => ({ earliest: stamp(base + h.min * HOUR_MS), expected: stamp(base + h.expected * HOUR_MS), latest: stamp(base + h.max * HOUR_MS) });
@@ -652,7 +683,7 @@ function buildSummitDay(n, route, days, position, dayLight, memberRuns, weatherS
       : ascentTotal ? [p.startMs + ascentTotal.max * HOUR_MS, 'push start to the latest summit arrival (no sourced descent time)']
         : p.turnaroundMs !== null ? [p.turnaroundMs, 'push start to the turnaround time (no sourced ascent time)']
           : [n.startMs + (p.summitDay + 1) * DAY_MS, 'push start to the end of the summit day (no sourced ascent time and no turnaround)'];
-    weather = summitWeather(weatherSeries, thresholdKmh, summitAlt.typical, p.startMs, end[0], end[1], ascentTotal ? p.startMs + ascentTotal.expected * HOUR_MS : null, n, reg);
+    weather = summitWeather(weatherSeries, thresholdKmh, thresholdIsSample, summitAlt.typical, p.startMs, end[0], end[1], ascentTotal ? p.startMs + ascentTotal.expected * HOUR_MS : null, n, reg);
   }
 
   const members = memberRuns.map(({ member, logs, startIdx }) => {
@@ -718,7 +749,7 @@ function buildSummitDay(n, route, days, position, dayLight, memberRuns, weatherS
     fromWaypointId: p.fromWaypointId, summitWaypointId: route.waypoints[n.summitIdx].id,
     returnWaypointId: route.waypoints[day.sleepIdx].id,
     start: stamp(p.startMs),
-    turnaround: p.turnaroundMs === null ? null : { ...stamp(p.turnaroundMs), source: 'user input', flagIds: [reg.sim('TURNAROUND_CONVENTION')] },
+    turnaround: p.turnaroundMs === null ? null : { ...stamp(p.turnaroundMs), source: 'user input', ...turnaroundReading(hhmmToMin(p.startTimeLocal), hhmmToMin(p.turnaroundTimeLocal), p.summitDay !== p.dayIndex), flagIds: [reg.sim('TURNAROUND_CONVENTION')] },
     routeText: { typicalStart: route.summitDay.typicalStart, turnaround: route.summitDay.turnaround, hoursRoundTrip: rt },
     ascent: {
       legs: ascentLegs, totalHours: ascentTotal, complete: Boolean(ascentTotal), missingLegs: missing(up),
@@ -942,7 +973,7 @@ export function simulatePlan(plan, ctx = {}) {
     };
   });
 
-  const summitDay = n.push ? buildSummitDay(n, route, days, position, dayLight, memberRuns, plan.weatherSeries || null, plan.thresholdKmh ?? null, reg) : null;
+  const summitDay = n.push ? buildSummitDay(n, route, days, position, dayLight, memberRuns, plan.weatherSeries || null, plan.thresholdKmh ?? null, plan.thresholdIsSample === true, reg) : null;
 
   const team = memberRuns.map(({ member, ascent }) => {
     const a = reg.strip(ascent);
@@ -994,6 +1025,7 @@ export function simulatePlan(plan, ctx = {}) {
       turnaroundEntered: summitDay.turnaround !== null,
       weatherSupplied: summitDay.weather !== null,
       weatherCoverage: summitDay.weather?.coverage ?? null,
+      windHours: summitDay.weather?.windHours ?? null, temperatureHours: summitDay.weather?.temperatureHours ?? null,
       singleFigureOnly: { ascent: summitDay.ascent.singleFigureOnly, descent: summitDay.descent.singleFigureOnly },
       windKmhOverPush: summitDay.weather?.windKmh ? range(summitDay.weather.windKmh.min, null, summitDay.weather.windKmh.max) : null,
       windChillCOverPush: summitDay.weather?.windChillC ? range(summitDay.weather.windChillC.min, null, summitDay.weather.windChillC.max) : null,
@@ -1006,8 +1038,10 @@ export function simulatePlan(plan, ctx = {}) {
       ascentRuleBreachCount: team[k].ascentProfile.breachCount,
       wmsBreachCount: team[k].ascentProfile.wmsBreachCount,
       acclimatisedAltAtEndM: m.acclimatisation.acclimatisedAltM,
-      oxygenLitresRemainingAtEnd: m.oxygen ? m.oxygen.litresRemaining : null,
-      oxygenRoundTripMarginLitres: summitDay?.members[k].oxygen?.litresMargin.roundTrip ?? null,
+      // A flow of 0 everywhere is oxygen that is never used, not an amount that is left.
+      oxygenFlowEntered: !m.oxygen || n.team[k].oxygen.flowLpmClimb > 0 || n.team[k].oxygen.flowLpmSleep > 0,
+      oxygenLitresRemainingAtEnd: m.oxygen && (n.team[k].oxygen.flowLpmClimb > 0 || n.team[k].oxygen.flowLpmSleep > 0) ? m.oxygen.litresRemaining : null,
+      oxygenRoundTripMarginLitres: n.team[k].oxygen?.flowLpmClimb > 0 ? summitDay?.members[k].oxygen?.litresMargin.roundTrip ?? null : null,
     })),
   };
 
@@ -1126,12 +1160,13 @@ export function comparePlans(resultA, resultB) {
     { why: (x) => noPush(x) ?? (x.summit.turnaroundEntered ? null : 'no turnaround time entered'), single: one('ascent') });
   row('backBeforeSunsetMinutes', 'Sunset minus return to the sleeping point', 'min', s(A, 'backBeforeSunsetMinutes'), s(B, 'backBeforeSunsetMinutes'), null,
     { why: sunset, single: one('ascent', 'descent') });
+  const partWind = (x) => (x.summit?.weatherCoverage === 'partial' ? hoursKnownText('wind', x.summit.windHours) : null);
   const noWind = (x) => noPush(x) ?? (!x.summit.weatherSupplied ? 'no forecast loaded' : x.summit.weatherCoverage === 'none' ? 'the loaded forecast has no step over the push' : null);
-  row('windKmhOverPush', 'Model wind at summit altitude over the push', 'km/h', s(A, 'windKmhOverPush'), s(B, 'windKmhOverPush'), null, { why: noWind });
-  row('windChillCOverPush', 'Wind chill at summit altitude over the push (sea-level index)', 'C', s(A, 'windChillCOverPush'), s(B, 'windChillCOverPush'), null, { why: noWind });
+  row('windKmhOverPush', 'Model wind at summit altitude over the push', 'km/h', s(A, 'windKmhOverPush'), s(B, 'windKmhOverPush'), null, { why: noWind, note: partWind });
+  row('windChillCOverPush', 'Wind chill at summit altitude over the push (sea-level index)', 'C', s(A, 'windChillCOverPush'), s(B, 'windChillCOverPush'), null, { why: noWind, note: partWind });
   const ids = [...new Set([...A.members, ...B.members].map((m) => m.memberId))].sort();
   const placeholder = (x) => x.exposure?.note ?? null;
-  const noOxygen = (x, m) => (m && !m.usesOxygen ? 'no oxygen entered for this member' : null);
+  const noOxygen = (x, m) => (m && !m.usesOxygen ? 'no oxygen entered for this member' : m && !m.oxygenFlowEntered ? 'no oxygen flow entered for this member' : null);
   for (const id of ids) {
     const ma = A.members.find((m) => m.memberId === id) || null;
     const mb = B.members.find((m) => m.memberId === id) || null;

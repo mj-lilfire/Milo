@@ -17,6 +17,7 @@ import { createHostCover } from './hostCover.js';
 import { observeGlassRects } from './glassRects.js';
 import { createTerrainLoader } from './terrainLoader.js';
 import { teamView, sampleParts } from './views/live-logic.js';
+import { sampleOnScreen } from './views/wind-words.js';
 import { viewIdOf, readShare, sharePatch } from './share.js';
 import { routeHazardCells } from './views/hazards-logic.js';
 import * as routes from '../core/routes.js';
@@ -609,6 +610,11 @@ async function init() {
   window.addEventListener('hashchange', onHashChange);
   store.subscribe((st, prev) => {
     if (st.clockReal && (!prev.clockReal || st.route !== prev.route)) lastTick = st.now;
+    // One flag for the whole screen, worked out here whatever changed the team, the forecast or the limit.
+    if (st.scenario !== prev.scenario || st.weatherSeries !== prev.weatherSeries || st.thresholdKmh !== prev.thresholdKmh || st.thresholdIsSample !== prev.thresholdIsSample || st.sampleData !== prev.sampleData) {
+      const sample = sampleOnScreen(st);
+      if (st.scenario && sample !== st.sampleData) { store.set({ sampleData: sample }); return; }
+    }
     if (st.clockReal !== prev.clockReal || st.now !== prev.now || st.sampleData !== prev.sampleData || st.scenario !== prev.scenario) updateStatus();
   });
   $('peak-select').addEventListener('change', (e) => {

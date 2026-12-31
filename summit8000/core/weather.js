@@ -76,7 +76,49 @@ export const AGREEMENT_HEURISTIC = Object.freeze({
 
 export const AGREEMENT_CAVEAT = 'Agreement between models is not confidence that the window will occur. Global models share the same blind spots at an 8000 m summit, and real ridge gusts can exceed the free-air value.';
 
+/** The longest gap between two values that is bridged. Never used beyond the last value or before the first. Tool convention. */
+export const MAX_BRIDGE_HOURS = 1.5;
+/** A forecast fetched longer ago than this is called old. Tool convention, with no source. */
+export const OLD_AFTER_HOURS = 12;
+
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const HOUR = 3.6e6;
+
+/**
+ * The step whose value stands for the time t, or -1 when there is none: a value at t itself, or values on both
+ * sides of it no more than MAX_BRIDGE_HOURS apart (then the nearer one). has(i): whether step i has a value.
+ */
+export function valueIndexAt(timesMs, has, t) {
+  if (!Array.isArray(timesMs) || !isNum(t)) return -1;
+  let a = -1, b = -1;
+  for (let i = 0; i < timesMs.length; i++) {
+    if (!isNum(timesMs[i]) || !has(i)) continue;
+    if (timesMs[i] <= t && (a < 0 || timesMs[i] >= timesMs[a])) a = i;
+    if (timesMs[i] >= t && (b < 0 || timesMs[i] < timesMs[b])) b = i;
+  }
+  if (a < 0 || b < 0 || timesMs[b] - timesMs[a] > MAX_BRIDGE_HOURS * HOUR) return -1;
+  return t - timesMs[a] <= timesMs[b] - t ? a : b;
+}
+
+/**
+ * How much of the time from t0 to t1 has values: { totalHours, knownHours, coverage: 'full'|'partial'|'none', known: [{ fromMs, toMs }] }.
+ * Time counts as known between two values no more than MAX_BRIDGE_HOURS apart, and nowhere else.
+ */
+export function coverageOver(timesMs, has, t0, t1) {
+  const at = timesMs.filter((t, i) => isNum(t) && has(i)).sort((p, q) => p - q);
+  const known = [];
+  for (let i = 1; i < at.length; i++) {
+    if (at[i] - at[i - 1] > MAX_BRIDGE_HOURS * HOUR) continue;
+    const a = Math.max(t0, at[i - 1]), b = Math.min(t1, at[i]);
+    if (b <= a) continue;
+    const last = known[known.length - 1];
+    if (last && last.toMs === a) last.toMs = b; else known.push({ fromMs: a, toMs: b });
+  }
+  const ms = known.reduce((s, k) => s + k.toMs - k.fromMs, 0), total = t1 - t0;
+  const any = ms > 0 || at.some((t) => t >= t0 && t <= t1);
+  return { totalHours: total / HOUR, knownHours: ms / HOUR, coverage: !any ? 'none' : ms >= total ? 'full' : 'partial', known };
+}
+
 const numOrNull = (v) => (isNum(v) ? v : null);
 
 // ---------------------------------------------------------------------------------------------
@@ -376,7 +418,7 @@ function describeAgreement({ minModels, maxSpread, minAgreement, leadHours, lead
   }
   const reasons = [];
   let low = false, higher = true;
-  if (minModels < 2) { low = true; reasons.push('only one model has data for part of this period; agreement cannot be assessed'); }
+  if (minModels < 2) { low = true; reasons.push('only one model has data in this period; agreement cannot be assessed'); }
   else if (minModels < H.minModelsForHigher) { higher = false; reasons.push(`only ${minModels} models available`); }
   if (isNum(minAgreement) && minAgreement < 1) { low = true; reasons.push('models disagree about whether wind is under the threshold'); }
   if (sf !== null && sf > H.lowSpreadFraction) { low = true; reasons.push('model spread is large relative to the threshold'); }
@@ -399,14 +441,17 @@ function describeAgreement({ minModels, maxSpread, minAgreement, leadHours, lead
 
 // Finds periods where forecast wind stays at or below the user's threshold.
 // series: an atAltitude() result, or a parsed series together with opts.altM.
-// criterion 'all' (default): every model with data must be at or below the threshold. 'median': the median must be.
-// A step with no data from any model ends a period, as does an irregular time gap.
+// criterion 'all' (default): every model must be at or below the threshold. 'median': the median must be.
+// Every model that has reported so far has to have a value: where one of them has none, there is no window, however
+// calm the others are. dropouts names each such stretch, and hidesWindow says that the rest were under the threshold
+// there; absentModels names the models that never reported. An irregular time gap ends a period too.
+// thresholdSource: 'user input' (default) or 'sample value', carried into the result.
 // hours = time from first to last qualifying sample, so one isolated sample counts as 0 h.
 // referenceTimeMs: the time lead is measured from (model run or "now"); defaults to the first timestamp.
 // referenceLabel: optional plain-language name for that time (e.g. 'now', 'the model run time') used in reasons.
 // Each window's modelAgreement describes agreement between models, not confidence in the outcome; for a
 // reanalysis replay (meta.kind 'reanalysis') it carries no level and no lead time.
-export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion = 'all', referenceTimeMs, referenceLabel } = {}) {
+export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion = 'all', referenceTimeMs, referenceLabel, thresholdSource = 'user input' } = {}) {
   if (!isNum(maxWindKmh) || maxWindKmh < 0) throw new TypeError('findWindows: maxWindKmh is a required user input (no authoritative threshold exists)');
   if (!isNum(minHours) || minHours < 0) throw new TypeError('findWindows: minHours must be >= 0');
   if (criterion !== 'all' && criterion !== 'median') throw new TypeError("findWindows: criterion must be 'all' or 'median'");
@@ -431,7 +476,10 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
   const steps = [];
   for (let i = 1; i < n; i++) if (isNum(timesMs[i]) && isNum(timesMs[i - 1])) steps.push(timesMs[i] - timesMs[i - 1]);
   const stepMs = median(steps.sort((a, b) => a - b));
-  const ok = (i) => stats.count[i] > 0 && (criterion === 'all' ? stats.max[i] : stats.median[i]) <= maxWindKmh;
+  const first = Object.fromEntries(names.map((k) => [k, wind[k].findIndex(isNum)]));
+  const silent = (i) => names.filter((k) => first[k] >= 0 && first[k] <= i && !isNum(wind[k][i]));
+  const calm = (i) => stats.count[i] > 0 && (criterion === 'all' ? stats.max[i] : stats.median[i]) <= maxWindKmh;
+  const ok = (i) => silent(i).length === 0 && calm(i);
   const contiguous = (i) => stepMs === null || (isNum(timesMs[i]) && isNum(timesMs[i - 1]) && timesMs[i] - timesMs[i - 1] <= stepMs * 1.5);
 
   const windows = [];
@@ -452,7 +500,8 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
     windows.push({
       label: CANDIDATE_LABEL, startIndex: start, endIndex: end, start: s.times[start], end: s.times[end], hours,
       // A period touching either edge may continue beyond the data, so its true length is unknown.
-      touchesSeriesStart: start === 0, touchesSeriesEnd: end === n - 1,
+      touchesSeriesStart: start === 0 || !contiguous(start) || stats.count[start - 1] === 0 || silent(start - 1).length > 0,
+      touchesSeriesEnd: end === n - 1 || !contiguous(end + 1) || stats.count[end + 1] === 0 || silent(end + 1).length > 0,
       windKmh: { min: Math.min(...pick(stats.min)), max: maxWind, medianMax: Math.max(...pick(stats.median)) },
       headroomKmh: headroom,
       maxSpreadKmh: maxSpread, minModels, minAgreement, leadHours,
@@ -466,15 +515,32 @@ export function findWindows(series, { maxWindKmh, minHours = 0, altM, criterion 
   }
   if (start >= 0) close(n - 1);
 
+  const dropouts = [];
+  for (const model of names) {
+    let from = -1;
+    for (let i = 0; i <= n; i++) {
+      if (i < n && silent(i).includes(model)) { if (from < 0) from = i; continue; }
+      if (from < 0) continue;
+      let hides = false;
+      for (let j = from; j < i; j++) hides ||= calm(j);
+      dropouts.push({
+        model, startIndex: from, endIndex: i - 1, fromMs: timesMs[from], toMs: timesMs[i - 1], untilEnd: i === n, hidesWindow: hides,
+        // Its last value before it fell silent, for the explanation only: it stands for no later time.
+        lastValueKmh: wind[model][from - 1], lastValueMs: timesMs[from - 1],
+      });
+      from = -1;
+    }
+  }
+
   return {
-    label: 'candidate windows', thresholdKmh: maxWindKmh, thresholdSource: 'user input', minHours, criterion,
+    label: 'candidate windows', thresholdKmh: maxWindKmh, thresholdSource, minHours, criterion,
     altM: s.altM ?? null, stepHours: stepMs === null ? null : stepMs / 3.6e6, modelsConsidered: names,
     kind,
-    windows,
+    windows, dropouts, absentModels: names.filter((k) => first[k] < 0),
     caveats: [
       ...(kind === 'reanalysis' ? ['Reanalysis replay: periods are reconstructions of past conditions, not forecasts and not observations.'] : []),
       AGREEMENT_CAVEAT,
-      'Candidate windows are periods where forecast free-air wind is at or below the threshold you entered. They are not a verdict on whether to climb.',
+      `Candidate windows are periods where forecast free-air wind is at or below ${thresholdSource === 'user input' ? 'the threshold you entered' : 'a sample threshold, not one of yours'}. They are not a verdict on whether to climb.`,
       'No authoritative wind threshold exists; season reporting uses roughly 30 km/h as a good day and about 50 km/h as an upper limit (unverified).',
       'Real ridge-crest gusts can exceed the free-air estimate; temperature, precipitation, snow conditions and route state are not considered here.',
     ],
@@ -542,7 +608,8 @@ export function summitPressure(series, altM) {
     inspiredPO2Torr: range(inspiredPO2TorrFromHpa),
     equivalentAltitudeM: range(equivalentAltitudeFromHpaM, true), // lower pressure = higher equivalent altitude
     westClimatologyHpa: westPressureHpa(at.altM ?? altM),
-    trend24hHpa: pressureTrend(st.median, at.timesMs, 24),
+    // Only between steps with the same number of models: a model that comes or goes would show as a change of pressure.
+    trend24hHpa: pressureTrend(st.median, at.timesMs, 24).map((v, i) => (v !== null && st.count[at.timesMs.indexOf(at.timesMs[i] - 24 * HOUR)] === st.count[i] ? v : null)),
     verified: false,
     notes: [
       'Range is across models only; it understates true uncertainty.',

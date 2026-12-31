@@ -27,8 +27,8 @@ test('parseThreshold accepts only finite non-negative numbers', () => {
 test('nearestIndex reports a clock outside the series', () => {
   const t = [0, H, 2 * H];
   assert.deepEqual(nearestIndex(t, 1.4 * H), { index: 1, inRange: true });
-  assert.deepEqual(nearestIndex(t, 5 * H), { index: 0, inRange: false });
-  assert.deepEqual(nearestIndex(t, NaN), { index: 0, inRange: false });
+  assert.deepEqual(nearestIndex(t, 5 * H), { index: -1, inRange: false });
+  assert.deepEqual(nearestIndex(t, NaN), { index: -1, inRange: false });
   assert.deepEqual(nearestIndex([], 0), { index: -1, inRange: false });
 });
 
@@ -179,7 +179,7 @@ test('live path with an injected fetch: parsed series is usable, failures are ex
   assert.match(requested, new RegExp(`latitude=${peak.lat}&longitude=${peak.lon}`));
   assert.equal(hasUsableWind(live, peak.elevationM), true);
   assert.equal(summitWind(live, peak.elevationM, 80).modelNames.length, 3);
-  // The scenario clock is outside a live series: the view falls back to the first step.
+  // The scenario clock is outside a live series: the view has no data for it.
   assert.equal(nearestIndex(live.timesMs, Date.parse(scenario.now)).inRange, false);
 
   await assert.rejects(weather.fetchForecast(forecastParams(peak), { fetch: async () => ({ ok: false, status: 503 }) }), /HTTP 503/);

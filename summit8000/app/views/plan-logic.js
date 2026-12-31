@@ -3,11 +3,11 @@
 // Nothing here ranks plans or returns a verdict; a missing figure stays "no sourced value".
 
 import {
-  templatePlan, validatePlan, simulatePlan, comparePlans, PRIOR_ACCLIMATISATION, TEMPLATE_PLACEHOLDER_START_DATE,
+  templatePlan, validatePlan, simulatePlan, comparePlans, turnaroundReading, PRIOR_ACCLIMATISATION, TEMPLATE_PLACEHOLDER_START_DATE,
 } from '../../core/simulate.js';
 import { routePolylineKm, routeUtcOffsetMinutes, pointOnLeg } from '../../core/routes.js';
-import { NO_HEIGHT } from '../../core/height.js';
-import { REFERENCE_CYLINDER_LITRES } from '../../core/plan.js';
+import { atAltitude, ensembleStats, coverageOver } from '../../core/weather.js';
+import { NO_HEIGHT, typicalM } from '../../core/height.js';
 import { localTimeFor } from '../scenario.js';
 import { placeholderStart, placeholderText, seasonOf } from '../season.js';
 import { fmtNum, DASH, NO_VALUE as DASH_LONG } from '../ui.js';
@@ -339,15 +339,15 @@ export function setMember(plan, i, patch) {
 }
 
 /**
- * Form placeholders for a member who starts using oxygen. None is a sourced or suggested value:
- * one reference cylinder (an unverified figure in core/plan.js), flows of zero for the user to
- * replace, starting at the highest camp below the summit.
+ * The empty form for a member who starts using oxygen: one bottle and two flows with nothing in them, so that
+ * the plan asks for them and cannot be simulated until they are entered. Only the starting place is filled in,
+ * with the highest camp below the summit.
  */
 export function oxygenPlaceholder(route) {
   const wps = route.waypoints;
   let start = wps[0].id;
   for (let i = 0; i < wps.length - 1; i++) if (wps[i].kind === 'camp' || wps[i].kind === 'basecamp') start = wps[i].id;
-  return { bottles: [{ litres: REFERENCE_CYLINDER_LITRES.value }], flowLpmClimb: 0, flowLpmSleep: 0, startAtWaypointId: start };
+  return { bottles: [{ litres: null }], flowLpmClimb: null, flowLpmSleep: null, startAtWaypointId: start };
 }
 
 export function setOxygen(plan, i, patch, route) {
@@ -364,7 +364,7 @@ export function addBottle(plan, i) {
   const ox = plan.team[i].oxygen;
   if (!ox) return plan;
   const last = ox.bottles[ox.bottles.length - 1];
-  return setOxygen(plan, i, { bottles: [...ox.bottles, { litres: last?.litres ?? REFERENCE_CYLINDER_LITRES.value }] });
+  return setOxygen(plan, i, { bottles: [...ox.bottles, { litres: last?.litres ?? null }] });
 }
 
 export function removeBottle(plan, i, j) {
@@ -451,18 +451,19 @@ export function describeProblems(plan, route) {
  * The plan as the simulator takes it: this view's plan plus the forecast and wind limit held in
  * the store. A series that is not a parsed core/weather.js series is left out, not passed on.
  */
-export function planForRun(plan, { weatherSeries = null, thresholdKmh = null } = {}) {
+export function planForRun(plan, { weatherSeries = null, thresholdKmh = null, thresholdIsSample = false } = {}) {
   const out = { ...plan };
   delete out.weatherSeries;
   delete out.thresholdKmh;
+  delete out.thresholdIsSample;
   if (isObj(weatherSeries) && Array.isArray(weatherSeries.times) && isObj(weatherSeries.models)) out.weatherSeries = weatherSeries;
-  if (isNum(thresholdKmh) && thresholdKmh >= 0) out.thresholdKmh = thresholdKmh;
+  if (isNum(thresholdKmh) && thresholdKmh >= 0) { out.thresholdKmh = thresholdKmh; if (thresholdIsSample) out.thresholdIsSample = true; }
   return out;
 }
 
 /** Runs the simulator: { ok: true, result } or { ok: false, problems } with place names. */
-export function runPlan(plan, { route, peak = null, weatherSeries = null, thresholdKmh = null } = {}) {
-  const input = planForRun(plan, { weatherSeries, thresholdKmh });
+export function runPlan(plan, { route, peak = null, weatherSeries = null, thresholdKmh = null, thresholdIsSample = false } = {}) {
+  const input = planForRun(plan, { weatherSeries, thresholdKmh, thresholdIsSample });
   const problems = describeProblems(input, route);
   if (problems.length) return { ok: false, problems };
   try {
@@ -528,7 +529,7 @@ export function duplicateVariant(variants, index) {
 
 // The stored form never holds the forecast or the route object: ids and the user's entries only.
 export const storedPlan = (plan) => {
-  const { weatherSeries, thresholdKmh, ...rest } = plan;
+  const { weatherSeries, thresholdKmh, thresholdIsSample, ...rest } = plan;
   return { ...rest, route: isObj(rest.route) ? rest.route.id : rest.route, peak: isObj(rest.peak) ? rest.peak.id : rest.peak };
 };
 
@@ -584,10 +585,37 @@ export function writeRoutes(storage, entries) {
 // Forecast alignment
 // ---------------------------------------------------------------------------------------------
 
+// The push as two instants: from its start to the turnaround, or to the end of the summit day without one; from
+// midnight of the summit day where no start is entered.
+function pushSpan(plan, cur, off) {
+  const day = (i) => Date.parse(`${dayDate(plan.startDate, i)}T00:00:00Z`) - off, sp = plan.summitPush, min = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  if (!isNum(day(cur.summitDay))) return null;
+  const startDay = cur.eveningStart ? cur.summitDay - 1 : cur.summitDay, started = HHMM_RE.test(sp.startTimeLocal ?? '');
+  const fromMs = started ? day(startDay) + min(sp.startTimeLocal) * MIN_MS : day(cur.summitDay);
+  const turn = started && HHMM_RE.test(sp.turnaroundTimeLocal ?? '') ? turnaroundReading(min(sp.startTimeLocal), min(sp.turnaroundTimeLocal), cur.eveningStart) : null;
+  return { fromMs, toMs: turn ? fromMs + turn.hoursAfterStart * HOUR_MS : day(cur.summitDay + 1), toTurnaround: Boolean(turn) };
+}
+
+/**
+ * How the plan reads the turnaround time that is entered: { nextDay, date, hoursAfterStart, question } or null.
+ * question is set where the reading may not be what was meant: it asks, and changes nothing.
+ */
+export function turnaroundOf(plan, route) {
+  const sp = plan.summitPush, cur = summitDayOf(plan, route);
+  if (!sp || !cur || !HHMM_RE.test(sp.startTimeLocal ?? '') || !HHMM_RE.test(sp.turnaroundTimeLocal ?? '')) return null;
+  const min = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  const r = turnaroundReading(min(sp.startTimeLocal), min(sp.turnaroundTimeLocal), cur.eveningStart);
+  const date = dayDate(plan.startDate, (cur.eveningStart ? cur.summitDay - 1 : cur.summitDay) + (r.nextDay ? 1 : 0));
+  return { ...r, date, question: r.ask ? turnaroundQuestion(sp.turnaroundTimeLocal, sp.startTimeLocal, date, r.hoursAfterStart) : null };
+}
+const turnaroundQuestion = (turn, start, date, hours) => `The turnaround, ${turn}, is ${turn === start ? 'the same as' : 'before'} the start, ${start}. It is read as ${turn} the next day${date ? `, ${fmtDateText(date, { year: false })}` : ''}: ${Number(hours.toFixed(1))} hours after the start. Is that what you mean?`;
+
 /**
  * Where the loaded forecast sits against the plan's summit day. alignedStartDate is the start date
  * that puts the summit day on the first local date the series covers from midnight; it is offered
  * as a way to look at the two together, not as a date to climb on.
+ * coverage, knownHours and totalHours are for the push itself, from its start to the turnaround (to the end of the
+ * summit day without one), counted on the hours that hold a wind figure at the summit.
  */
 export function forecastAlignment(plan, route, series) {
   const times = Array.isArray(series?.timesMs) ? series.timesMs : (series?.times ?? []).map((t) => Date.parse(t));
@@ -600,13 +628,19 @@ export function forecastAlignment(plan, route, series) {
   const firstFull = new Date(Math.ceil((start + off) / DAY_MS) * DAY_MS).toISOString().slice(0, 10);
   const cur = summitDayOf(plan, route);
   const summitDate = cur ? dayDate(plan.startDate, cur.summitDay) : null;
+  const push = cur ? pushSpan(plan, cur, off) : null, altM = typicalM(route.waypoints[route.waypoints.length - 1]);
+  const wind = push && altM !== null && isObj(series.models) ? ensembleStats(Object.fromEntries(Object.entries(atAltitude(series, altM).models).map(([k, m]) => [k, m.windKmh]))) : null;
+  const over = push ? coverageOver(times, wind ? (i) => wind.count[i] > 0 : () => true, push.fromMs, push.toMs) : null;
   return {
     sample: series.sample === true || series.meta?.sample === true,
     startLocal: iso(start).slice(0, 16), endLocal: iso(end).slice(0, 16),
     firstFullLocalDate: firstFull,
     summitDate,
-    summitDayCovered: summitDate ? summitDate >= iso(start).slice(0, 10) && summitDate <= iso(end).slice(0, 10) : null,
-    alignedStartDate: cur ? dayDate(firstFull, -cur.summitDay) : null,
+    summitDayCovered: over ? over.coverage === 'full' : null,
+    coverage: over?.coverage ?? null, knownHours: over?.knownHours ?? null, totalHours: over?.totalHours ?? null,
+    pushFrom: push ? { local: iso(push.fromMs) } : null, pushTo: push ? { local: iso(push.toMs) } : null, toTurnaround: push?.toTurnaround ?? null,
+    // An evening start is on the day before the summit day, so that day has to be in the forecast too.
+    alignedStartDate: cur ? dayDate(firstFull, (cur.eveningStart ? 1 : 0) - cur.summitDay) : null,
   };
 }
 
@@ -742,7 +776,7 @@ export function memberRows(result) {
       oxygen: t.oxygen ? {
         litresTotal: t.oxygen.litresTotal, bottles: t.oxygen.bottles.length,
         flowLpmClimb: t.oxygen.flowLpmClimb, flowLpmSleep: t.oxygen.flowLpmSleep, startAtWaypointId: t.oxygen.startAtWaypointId,
-        remainingEnd: s.oxygenLitresRemainingAtEnd,
+        remainingEnd: s.oxygenLitresRemainingAtEnd, flowEntered: s.oxygenFlowEntered,
         upperBoundOnly: last.oxygen?.upperBoundOnly === true,
         depletedLatest: last.oxygen?.depletedAt?.latest ?? null,
         depletedEarliest: last.oxygen?.depletedAt?.earliest ?? null,
@@ -795,6 +829,9 @@ export function summitModel(result, route) {
     fromName: name(sd.fromWaypointId), returnName: name(sd.returnWaypointId),
     start: fmtStamp(sd.start), eveningStart: sd.eveningStart,
     turnaround: sd.turnaround ? fmtStamp(sd.turnaround) : null,
+    // Beside the margin when the turnaround is not on the day the push starts.
+    turnaroundNextDay: sd.turnaround?.nextDay === true,
+    turnaroundQuestion: sd.turnaround?.ask ? turnaroundQuestion(sd.turnaround.local.slice(11, 16), sd.start.local.slice(11, 16), sd.turnaround.local, sd.turnaround.hoursAfterStart) : null,
     rows,
     singleFigureLegs: [...sd.ascent.singleFigureLegs, ...sd.descent.singleFigureLegs].map((t) => t.split(' to ').map(name).join(' to ')),
     margin: m ? {
@@ -830,6 +867,7 @@ export function summitModel(result, route) {
     members: sd.members.map((mem) => ({
       memberId: mem.memberId, label: memberLabel(result, mem.memberId),
       oxygen: mem.oxygen ? {
+        noFlow: !(mem.oxygen.flowLpmClimb > 0),
         atStart: rangeText(mem.oxygen.litresAtPushStart, { unit: 'L' }),
         required: rangeText(mem.oxygen.litresRequired.roundTrip, { unit: 'L' }),
         requiredAscent: rangeText(mem.oxygen.litresRequired.ascent, { unit: 'L' }),

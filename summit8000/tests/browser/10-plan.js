@@ -293,13 +293,15 @@ run('plan view', async (browser) => {
   }
   await part(page, 'team');
   await page.getByRole('button', { name: 'Uses supplemental oxygen' }).click();
+  await page.getByLabel(/^Bottle 1/).fill('1200');
+  await page.getByLabel(/^Bottle 1/).press('Tab');
   await page.getByRole('button', { name: 'Add a bottle' }).click();
   await page.getByLabel('Flow while climbing (L/min)').fill('2');
   await page.getByLabel('Flow while sleeping (L/min)').fill('0.5');
   await page.getByLabel('Flow while sleeping (L/min)').press('Tab');
   // The template's summit day meets the sample forecast, so a day well before it is entered first.
   await part(page, 'wind');
-  check('the template\u2019s summit day falls inside the sample forecast, which is labelled so', /SAMPLE DATA/i.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && /falls inside it/.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()));
+  check('the template\u2019s summit day falls inside the sample forecast, which is labelled so', /SAMPLE DATA/i.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && /it has wind for every hour/.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()));
   await part(page, 'nights');
   await page.locator('#view .foldbtn', { hasText: /^Starts/ }).click();
   await page.getByLabel('Start date (local date of night 1)').fill('2027-03-01');
@@ -307,9 +309,9 @@ run('plan view', async (browser) => {
   await part(page, 'wind');
   const alignBtn = page.getByRole('button', { name: /^Move the start date to .* so the summit day meets the forecast$/ });
   check('the forecast in the store is described with its span and labelled Sample data',
-    /SAMPLE DATA/i.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && /is outside it, so no wind is shown/.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && await alignBtn.isVisible());
+    /SAMPLE DATA/i.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && /is outside its data, so no wind is shown/.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && await alignBtn.isVisible());
   await alignBtn.click();
-  check('moving the start date puts the summit day inside the forecast', /falls inside it/.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && !(await alignBtn.isVisible()));
+  check('moving the start date puts the summit day inside the forecast', /it has wind for every hour/.test(await page.locator('#view [data-pane="wind"] .pl-derived').innerText()) && !(await alignBtn.isVisible()));
   await simulate(page);
   await result(page, 'summit');
   const margin = await page.locator('#view .pl-margin').innerText();
@@ -323,7 +325,7 @@ run('plan view', async (browser) => {
     /midpoint of its sourced range/.test(sumQ) && /user-entered vertical rate/i.test(sumQ) && /turnaround time is the user's own/.test(sumQ), sumQ.replace(/\n/g, ' ').slice(0, 200));
   const wx = await page.locator('#view .pl-wx').innerText();
   check('wind over the push is shown as a range from the loaded forecast, labelled Sample data',
-    /SAMPLE DATA/i.test(wx) && new RegExp(`WIND OVER THE PUSH, ALL MODELS\\s+${RANGE.source} km/h`, 'i').test(wx) && /Your limit 50 km\/h \(your own input\)/.test(wx), wx.replace(/\n/g, ' ').slice(0, 200));
+    /SAMPLE DATA/i.test(wx) && new RegExp(`WIND OVER THE PUSH, ALL MODELS\\s+${RANGE.source} km/h`, 'i').test(wx) && /Sample limit 50 km\/h \(not yours\)/.test(wx), wx.replace(/\n/g, ' ').slice(0, 200));
   check('candidate windows are stated as overlaps of two intervals, not as advice', /Overlap is a fact about two time intervals/.test(wx) && /not confidence/.test(wx));
   const card2 = await card(page);
   check('oxygen remaining is shown as a range with its basis', new RegExp(`OXYGEN REMAINING AT THE END\\s+(${RANGE.source} L|at most [\\d,]+ L \\(upper bound only\\))`, 'i').test(card2) && /OXYGEN CARRIED\s+2,400 L/i.test(card2),
@@ -445,7 +447,7 @@ run('plan view', async (browser) => {
   await shotTo(page, 'plan-files-save-1440.png');
   const one = await saveFile(), file = JSON.parse(one.text);
   check('the file holds all plans of this route, its version, and entries only', /^summit8000-plans-everest-south-col-\d{4}-\d\d-\d\d\.json$/.test(one.name) && file.kind === 'summit8000-plans' && file.version === 2 && file.plans.length === 3 && file.plans.every((p) => p.route === 'everest-south-col' && !('weatherSeries' in p.plan) && !('result' in p))
-    && file.plans[1].plan.itinerary.length === n0 - 2 && file.plans[1].plan.summitPush.turnaroundTimeLocal === '09:30' && file.thresholdKmh === 50 && /no go\/no-go verdict/.test(file.note) && /Ada Example/.test(one.text), one.name);
+    && file.plans[1].plan.itinerary.length === n0 - 2 && file.plans[1].plan.summitPush.turnaroundTimeLocal === '09:30' && file.thresholdKmh === undefined && /no go\/no-go verdict/.test(file.note) && /Ada Example/.test(one.text), one.name);
   await press('Leave names out');
   await press(/^All routes/);
   const all = await saveFile();
@@ -608,6 +610,10 @@ run('plan view', async (browser) => {
     await p.getByLabel('Night 2 sleeping point').selectOption('c2');
     await part(p, 'team');
     await p.getByRole('button', { name: 'Uses supplemental oxygen' }).click();
+    await simulate(p);
+    check('at phone width an oxygen form left empty is asked for, and the plan stays open', await p.locator('#view .pl-edit').isVisible() && !await p.locator('#view .pl-reshead').isVisible());
+    await part(p, 'team');
+    for (const [label, v] of [['Bottle 1 (litres of gas)', '1200'], ['Flow while climbing (L/min)', '2'], ['Flow while sleeping (L/min)', '0']]) { await p.getByLabel(label).fill(v); await p.getByLabel(label).press('Tab'); }
     await simulate(p);
     check('at phone width Simulate goes to the results', await p.locator('#view .pl-reshead').isVisible() && !await p.locator('#view .pl-edit').isVisible());
     await result(p, 'team');

@@ -9,6 +9,7 @@ import {
 } from '../ui.js';
 import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import * as L from './live-logic.js';
+import { limitOf, ownLimit, NO_LIMIT, SAMPLE_LIMIT, forecastAge, silentText, fewModelsText, splitWindows, overText, rowAt, seriesGapText } from './wind-words.js';
 import { NO_HEIGHT } from '../../core/height.js';
 import * as tracking from '../../core/tracking.js';
 import { createOwnPanel, setByText, readingText, sumText } from './live-own.js';
@@ -200,11 +201,12 @@ function mount(container, ctx) {
   const resetBtn = el('button', { type: 'button', class: 'glass-button', onClick: () => jumpClock(Date.parse(store.get().scenario.now)) }, 'Reset');
   resetBtn.setAttribute('aria-label', 'Reset clock');
   const bandChips = el('span', { class: 'live__chips' });
+  const limitWord = el('span', {}, 'Wind limit,');
   const thresholdInput = el('input', { id: 'live-threshold', type: 'number', min: '0', max: '300', step: '1', inputmode: 'numeric' });
   thresholdInput.addEventListener('change', () => {
     const v = Number(thresholdInput.value);
-    if (thresholdInput.value !== '' && Number.isFinite(v) && v >= 0) store.set({ thresholdKmh: v });
-    else thresholdInput.value = store.get().thresholdKmh ?? '';
+    if (thresholdInput.validity.badInput || v < 0) thresholdInput.value = store.get().thresholdKmh ?? '';
+    else store.set(ownLimit(thresholdInput.value === '' ? null : v)); // left empty: no limit, and it stays so
   });
   const slider = el('input', { id: 'live-clock', type: 'range', class: 'live-clock__range range', 'aria-label': 'Scenario clock' });
   slider.addEventListener('input', () => setClock(Number(slider.value)));
@@ -221,7 +223,7 @@ function mount(container, ctx) {
     plot,
     el('div', { class: 'live__bandfoot' }, el('p', { class: 'live__bandshort' }, bandAt, bandShort),
       el('div', { class: 'live__threshold' },
-        el('label', { for: 'live-threshold' }, 'Your limit,', el('span', { class: 'live__unit' }, 'km/h')), thresholdInput),
+        el('label', { for: 'live-threshold' }, limitWord, el('span', { class: 'live__unit' }, 'km/h')), thresholdInput),
       bandInfo),
     bandFoldRegion);
   const bandToggle = el('button', { type: 'button', class: 'iconbtn live__bandtoggle', 'aria-controls': 'live-band-more', onClick: () => { setWind(!windOpen); render(); frameMap(); } }, icon('up'));
@@ -246,7 +248,7 @@ function mount(container, ctx) {
   const dockCol = el('div', { class: 'live__dock' });
   const sheet = createSheet({ label: 'Live panels', onHeight: () => frameMap() });
   root.append(mapHost, rail, side, dockCol, sheet.root);
-  Object.assign(m, { teamTitle, clockBtn, importBox, trackWell, track, setWind, teamSample, rail, side, band, dockCol, sheet, tabs, hazardBox, hazardSay, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
+  Object.assign(m, { teamTitle, clockBtn, importBox, trackWell, track, setWind, teamSample, rail, side, band, dockCol, sheet, tabs, hazardBox, hazardSay, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, limitWord, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
   tabs.show('turn');
   if (!inPanel) {
     m.ownPanel = createOwnPanel({
@@ -269,12 +271,14 @@ function mount(container, ctx) {
     mapHost.append(el('p', { class: 'live__empty', role: 'status' }, `The terrain view could not start (${err?.message ?? err}). Team, forecast and log are still shown.`));
   }
 
+  const ageTimer = setInterval(() => { if (forecastAge(store.get().weatherSeries, Date.now())) schedule(); }, 60000); // a loaded forecast ages in real time
+  m.unsub.push(() => clearInterval(ageTimer));
   m.unsub.push(store.subscribe((st, prev) => {
     if (!m || !m.alive) return;
     if (st.route !== prev.route) return; // the shell remounts the view on a route change
     if (st.layers !== prev.layers || ['hazardScene', 'hazardRefused', 'hazardClassesShown', 'hazardNotesByHost', 'scenePlacement', 'viewerPresent'].some((k) => st[k] !== prev[k])) renderLayers(st);
     if (st.now !== prev.now || st.clockReal !== prev.clockReal || st.scenario !== prev.scenario || st.selectedMemberId !== prev.selectedMemberId
-      || st.weatherSeries !== prev.weatherSeries || st.thresholdKmh !== prev.thresholdKmh || st.layers !== prev.layers) schedule();
+      || st.weatherSeries !== prev.weatherSeries || st.thresholdKmh !== prev.thresholdKmh || st.thresholdIsSample !== prev.thresholdIsSample || st.layers !== prev.layers) schedule();
   }));
   const onKept = (e) => { if (e.key === OWN_KEY) takeKeptAlerts(); };
   window.addEventListener('storage', onKept);
@@ -678,7 +682,7 @@ function render() {
     fill(m.teamList, el('li', { class: 'live__empty', role: 'alert' }, `Team state could not be computed: ${err?.message ?? err}`));
   }
   const bands = bandsFor(st);
-  const rows = bands ? bands.rows.map((r) => ({ ...r, now: r.band ? L.forecastRow(r.band, nowMs) : null })) : [];
+  const rows = bands ? bands.rows.map((r) => ({ ...r, now: r.band ? rowAt(r.band, nowMs) : null })) : [];
 
   const open = openAlerts(st.scenario.own);
   m.alerts = new Map(open.filter((a) => !isSos(a)).map((a) => [a.member, a]));
@@ -1046,26 +1050,29 @@ function renderForecast(st, rows, nowMs) {
     fill(m.fcBox, head, el('p', { class: 'fine' }, 'No forecast series is loaded.'));
     return;
   }
-  const first = rows[0]?.now;
+  const first = rows.map((r) => r.now).find((n) => n?.index >= 0) ?? rows[0]?.now;
   const inRange = first && first.index >= 0;
+  const age = forecastAge(series, Date.now());
   const body = rows.map(({ place, now, error }) => el('tr', {},
     el('th', { scope: 'row' }, place.name, el('span', { class: 'live-cell__range' }, place.altM === null ? NO_VALUE : `${fmtNum(place.altM)} m`)),
     ...(now && now.wind
       ? [el('td', {}, fmtRange(now.wind.min, now.wind.max), el('span', { class: 'live-cell__range' }, fmtNum(now.wind.median))),
         now.temp ? cell(now.temp.median, now.temp.min, now.temp.max, degC) : el('td', {}, NO_VALUE),
         now.chill ? cell(now.chill.median, now.chill.min, now.chill.max, degC) : el('td', {}, NO_VALUE)]
-      : [el('td', { colspan: '3', class: 'live-turn__na' }, place.altM === null ? NO_HEIGHT : error ? 'not computable' : inRange ? 'outside the series\u2019 pressure levels' : 'no data at this time')])));
+      : [el('td', { colspan: '3', class: 'live-turn__na' }, place.altM === null ? NO_HEIGHT : error ? 'not computable' : 'No data')])));
   const models = first?.models ?? 0;
   fill(m.fcBox,
     head,
     el('table', { class: 't live-fc' },
       el('caption', { class: 'live__caption live__caption--long' }, inRange
         ? `Forecast step ${fmtClock(first.stepMs, off)} ${m.tz.label} (${fmtClock(first.stepMs, 0)} UTC), nearest the clock. ${modelText(series, models)}. ${issueText(series)}`
+        : first?.insideSeries ? `No data for ${m.when(nowMs)} ${m.tz.label}: the forecast has a gap there. ${issueText(series)}`
         : `The ${st.clockReal ? 'time now' : 'scenario clock'} (${m.when(nowMs)}) is outside the forecast series, ${m.when(series.timesMs[0])} to ${m.when(series.timesMs[series.timesMs.length - 1])} ${m.tz.label}`),
       el('thead', {}, el('tr', {},
         el('th', { scope: 'col' }, 'Place, height'), el('th', { scope: 'col' }, 'Wind km/h'), el('th', { scope: 'col' }, 'Temp \u00b0C'), el('th', { scope: 'col' }, 'Chill \u00b0C'))),
       el('tbody', {}, body)),
     el('p', { class: 'fine' }, 'Range across models first, median under it.'),
+    age?.warning && el('p', { class: 'live__old', role: 'note' }, el('strong', {}, age.warning), age.why && ` ${age.why}`),
     attributionLink(series) && el('p', { class: 'fine' }, attributionLink(series)));
 }
 
@@ -1079,8 +1086,7 @@ function modelText(series, n) {
 }
 function issueText(series) {
   if (isSample(series)) return 'Sample series: it has no issue time.';
-  const at = Date.parse(series.meta?.fetchedAt ?? '');
-  return `The service gives no issue time${Number.isFinite(at) ? `; loaded ${m.when(at)} ${m.tz.label}` : ''}.`;
+  return `The service gives no issue time; ${forecastAge(series, Date.now())?.text ?? 'a replay, not a forecast'}.`;
 }
 
 // ---------- professional forecast ----------
@@ -1203,11 +1209,13 @@ function renderBand(st, summit, nowMs) {
   if (chipNode) m.bandChips.append(chipNode);
   const credit = attributionLink(series);
   if (credit) m.bandChips.append(credit);
-  m.bandHead.textContent = series ? `Summit wind \u00b7 ${L.seriesSpanText(series.timesMs)}` : 'Summit wind \u00b7 no forecast loaded';
+  m.bandHead.textContent = series ? ['Summit wind', L.seriesSpanText(series.timesMs), summit?.band && seriesGapText(series.timesMs, summit.band.wind.count)].filter(Boolean).join(' \u00b7 ') : 'Summit wind \u00b7 no forecast loaded';
   const outside = Boolean(series?.timesMs?.length) && L.stepIndexAt(series.timesMs, nowMs) < 0;
   m.toSeriesBtn.hidden = !outside;
   m.resetBtn.hidden = st.clockReal || nowMs === Date.parse(st.scenario.now);
-  if (document.activeElement !== m.thresholdInput) m.thresholdInput.value = st.thresholdKmh ?? '';
+  const limit = limitOf(st), age = forecastAge(series, Date.now());
+  if (document.activeElement !== m.thresholdInput) m.thresholdInput.value = limit.kmh ?? '';
+  m.limitWord.textContent = `${limit.kmh === null ? 'Wind limit' : limit.Whose},`;
 
   const range = currentClockRange(st);
   m.slider.min = String(range.minMs);
@@ -1230,40 +1238,45 @@ function renderBand(st, summit, nowMs) {
     return;
   }
   const b = summit.band;
-  const thr = st.thresholdKmh;
+  const thr = limit.kmh;
   let win = { periods: [], result: null, leadMeasuredFrom: null };
   try { win = L.windowPeriods(series, summit.place.altM, thr); } catch (err) { console.warn('Live view: candidate windows not computed.', err); }
+  const { open: periods, over } = splitWindows(win.periods, nowMs), silent = silentText(win.result, (ms) => `${m.when(ms)} ${m.tz.label}`);
+  const few = win.result?.windows.some((w) => w.minModels < 2) ? fewModelsText(1) : '';
   fill(m.chartBox, bandChart({
     timesMs: b.timesMs, median: b.wind.median, min: b.wind.min, max: b.wind.max,
-    threshold: Number.isFinite(thr) ? { value: thr, label: `your limit ${fmtNum(thr)} km/h` } : null,
-    nowMs, periods: win.periods, dayTicks: { utcOffsetMinutes: off }, unit: 'km/h', height: 46, tickGap: 18, width: Math.max(280, Math.round(m.chartBox.clientWidth) || 1140),
-    ariaLabel: `Summit wind over ${Math.round((b.timesMs[b.timesMs.length - 1] - b.timesMs[0]) / HOUR_MS)} hours: median line with the lowest-to-highest model band${Number.isFinite(thr) ? `, and your limit of ${fmtNum(thr)} km/h as a dashed line` : ''}.`,
+    threshold: Number.isFinite(thr) ? { value: thr, label: `${limit.whose.replace(/^the /, '')} ${fmtNum(thr)} km/h` } : null,
+    nowMs, periods, dayTicks: { utcOffsetMinutes: off }, unit: 'km/h', height: 46, tickGap: 18, width: Math.max(280, Math.round(m.chartBox.clientWidth) || 1140),
+    ariaLabel: `Summit wind over ${Math.round((b.timesMs[b.timesMs.length - 1] - b.timesMs[0]) / HOUR_MS)} hours: median line with the lowest-to-highest model band${Number.isFinite(thr) ? `, and ${limit.whose} of ${fmtNum(thr)} km/h as a dashed line` : ''}.`,
   }));
 
   const now = summit.now;
   const parts = [];
-  if (now?.wind) parts.push(`At the clock: summit wind median ${fmtNum(now.wind.median)} km/h, range ${fmtRange(now.wind.min, now.wind.max)} across ${now.models} model${now.models === 1 ? '' : 's'}.`);
+  if (now?.wind) parts.push(`For ${m.when(now.stepMs)} ${m.tz.label}, the forecast step at the clock: summit wind median ${fmtNum(now.wind.median)} km/h, range ${fmtRange(now.wind.min, now.wind.max)} across ${now.models} model${now.models === 1 ? '' : 's'}.`);
+  else if (now?.insideSeries) parts.push(`No data for ${m.when(nowMs)} ${m.tz.label}: the forecast has a gap there.`);
   else parts.push(`The ${st.clockReal ? 'time now' : 'scenario clock'} is outside the forecast series (${m.when(b.timesMs[0])} to ${m.when(b.timesMs[b.timesMs.length - 1])} ${m.tz.label}).`);
   if (win.result) {
-    const n = win.periods.length;
+    const n = periods.length;
     parts.push(n === 0
-      ? `No candidate window: no period where every model is at or below your ${fmtNum(thr)} km/h limit.`
-      : `${n} candidate window${n === 1 ? '' : 's'} (every model at or below your ${fmtNum(thr)} km/h limit): ${win.periods.slice(0, 3).map((p) => `${p.singleStep ? `${m.when(p.startMs)} (one forecast step)` : `${m.when(p.startMs)} to ${m.when(p.endMs)}`}, model agreement ${p.agreement ?? 'not rated'}`).join('; ')}${n > 3 ? '; more on the Weather tab' : ''}.`);
+      ? `No candidate window ahead: no period where every model is at or below ${limit.whose} of ${fmtNum(thr)} km/h.`
+      : `${n} candidate window${n === 1 ? '' : 's'} (every model at or below ${limit.whose} of ${fmtNum(thr)} km/h): ${periods.slice(0, 3).map((p) => `${p.singleStep ? `${m.when(p.startMs)} (one forecast step)` : `${m.when(p.startMs)} to ${m.when(p.endMs)}`}, model agreement ${p.agreement ?? 'not rated'}`).join('; ')}${n > 3 ? '; more on the Weather tab' : ''}.`);
     parts.push(`Model agreement is not confidence that a window will occur${win.leadMeasuredFrom ? `; lead time is counted from ${win.leadMeasuredFrom}, as on the Weather tab` : ''}.`);
-  } else {
-    parts.push('Enter your own wind limit to mark candidate windows; no authoritative threshold exists.');
-  }
+    parts.push(...silent, ...[few, overText(over.length), limit.sample && SAMPLE_LIMIT].filter(Boolean));
+  } else parts.push(NO_LIMIT);
+  if (age) parts.push([`This forecast was ${age.text}.`, age.warning, age.why].filter(Boolean).join(' '));
   m.bandNote.textContent = `The band shows the spread between models, lowest to highest; the line is their median. ${parts.join(' ')}`;
   m.bandNow.textContent = now?.wind
-    ? `${fmtRange(now.wind.min, now.wind.max, 'km/h')} \u00b7 median ${fmtNum(now.wind.median)} \u00b7 ${fmtNum(summit.place.altM)} m` : 'No figure at the clock';
-  m.bandAt.textContent = `${modelText(series, now?.models ?? b.modelCount)}. `;
+    ? `${fmtRange(now.wind.min, now.wind.max, 'km/h')} \u00b7 median ${fmtNum(now.wind.median)} \u00b7 ${fmtNum(summit.place.altM)} m \u00b7 for ${fmtClock(now.stepMs, off)}` : `No data for ${fmtClock(nowMs, off)}`;
+  m.bandAt.textContent = `${modelText(series, now?.models || b.modelCount)}.${age ? ` ${age.text[0].toUpperCase()}${age.text.slice(1)}.` : ''} `;
   // The short line under the chart. The whole of it opens with the information button.
-  const first = win.periods[0];
+  const first = periods[0];
   m.bandShort.textContent = [
     !now?.wind ? parts[0] : null,
-    !win.result ? 'Enter your own wind limit to mark candidate windows; no authoritative threshold exists.'
-      : !first ? `No candidate window: no period where every model is at or below your ${fmtNum(thr)} km/h limit.`
-        : `${win.periods.length} candidate window${win.periods.length === 1 ? '' : 's'}, ${m.when(first.startMs)} to ${m.when(first.endMs)}. Model agreement ${first.agreement ?? 'not rated'}, not confidence.`,
+    age?.warning,
+    !win.result ? NO_LIMIT
+      : !first ? `No candidate window ahead: no period where every model is at or below ${limit.whose} of ${fmtNum(thr)} km/h.`
+        : `${periods.length} candidate window${periods.length === 1 ? '' : 's'} under ${limit.whose}, ${m.when(first.startMs)} to ${m.when(first.endMs)}. Model agreement ${first.agreement ?? 'not rated'}, not confidence.`,
+    few, ...silent,
   ].filter(Boolean).join(' ');
 }
 
