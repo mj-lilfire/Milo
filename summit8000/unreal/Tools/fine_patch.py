@@ -1,0 +1,118 @@
+"""Finer ground for the middle of a peak's square: 4033 x 4033 at 2.5 m (10.08 km), for the quality test.
+
+  python fine_patch.py <peak> [strength]        strength 1 = as designed, 0 = only the measured 8 m ground, resampled
+
+ILLUSTRATIVE: the relief added here (ribs and runnels down the measured fall line, ledges along the bedding, wind crust) is not data.
+It is at most 3 m, measured square to the slope, averages out to nothing over about 100 m, and is zero within 150 m of the summit,
+along sharp crests (so no skyline moves), within 40 m of the drawn route and at the patch's edge.
+Writes Generated/<peak>_patch.f32, _patch.png (R relief, G rock share, B and A normal east and south), _patch_base.f32 (the 8 m ground, lowered under the patch) and _patch.json."""
+import json, math, os, sys
+import cv2, numpy as np
+from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
+
+PEAK = sys.argv[1]; K = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
+G = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Generated") + "/"
+N, S = 4033, 2.5
+meta = json.load(open(G + "../../terrain/unreal/%s_unreal.json" % PEAK)); ext = meta["extentKm"] * 1000.0; cell = ext / (N - 1)
+h = np.fromfile(G + PEAK + "_4033.f32", "<f4").reshape(N, N)
+if os.path.exists(G + PEAK + "_knob.npz"):                                # a filled lump put right by Tools/knob_fix.py
+    kz = np.load(G + PEAK + "_knob.npz"); h.ravel()[kz["cell"]] = kz["height"]; print("knob put right: %d cells" % len(kz["cell"]))
+ax = (np.arange(N) - N // 2) * S                                        # metres from the centre, east and south
+mc = np.float32(ax / cell + N // 2); mx, my = np.meshgrid(mc, mc)
+lin, cub = cv2.remap(h, mx, my, cv2.INTER_LINEAR), cv2.remap(h, mx, my, cv2.INTER_CUBIC)
+X, Y = np.meshgrid(np.float32(ax), np.float32(ax))
+smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+gs = lambda a, m: cv2.GaussianBlur(a, (0, 0), m / S)
+rim = smooth(0, 200, N // 2 * S - np.maximum(abs(X), abs(Y)))
+i0 = np.unravel_index(np.where(np.hypot(X, Y) < 1500, lin, 0).argmax(), lin.shape)
+top = smooth(20, 80, np.hypot(X - X[i0], Y - Y[i0]))                     # the summit keeps its measured height
+base = lin + (gs(cub, 4.0) - lin) * rim * top                            # a little smoothing takes out the 8 m grid's own steps
+rng = np.random.default_rng(8611)
+
+b = gs(base, 14.0); gy, gx = np.gradient(b, S); tan = np.hypot(gx, gy); slope = np.degrees(np.arctan(tan))
+dx, dy = -gx / (tan + 1e-6), -gy / (tan + 1e-6)                          # downhill
+fx = np.float32(gs(np.float32(dx), 10)); fy = np.float32(gs(np.float32(dy), 10)); q = np.hypot(fx, fy) + 1e-6; fx /= q; fy /= q
+I, J = np.meshgrid(np.arange(N, dtype=np.float32), np.arange(N, dtype=np.float32))
+
+
+def along(a, metres):
+    """Smear a along the measured fall line, up and down, so that it becomes ribs and runnels which bend and join as the ground does."""
+    out, n = a.copy(), 1
+    for sgn in (1, -1):
+        px, py = I.copy(), J.copy(); step = 2.0
+        for k in range(int(metres / 2 / (S * step))):
+            vx, vy = cv2.remap(fx, px, py, cv2.INTER_LINEAR), cv2.remap(fy, px, py, cv2.INTER_LINEAR)
+            px += sgn * step * vx; py += sgn * step * vy
+            out += cv2.remap(a, px, py, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); n += 1
+    return out / n
+
+
+def norm(a, wide=90.0):
+    a = a - gs(a, wide); return a / (np.sqrt(gs(a * a, wide)) + 1e-6)
+
+
+def noise(m):
+    return gs(np.float32(rng.standard_normal((N, N))), m)
+
+
+def ridged(a):                                                          # sharp crests, round hollows; mean about 0
+    return 0.62 - np.abs(np.clip(a, -2.2, 2.2)) * 0.78
+
+
+sm = np.asarray(Image.open(G + PEAK + "_fine.png"))[..., 0].astype(np.float32) / 255.0
+t = np.float32((ax + ext / 2) / ext * 4096 - 0.5); tx, ty = np.meshgrid(t, t)
+snow = smooth(0.47, 0.53, cv2.remap(sm, tx, ty, cv2.INTER_LINEAR)); rock = 1 - snow
+steep = smooth(30, 46, slope)
+patchy = smooth(-0.9, 0.7, norm(noise(60), 400))                        # strong in places, faint in others
+ribs = 1.7 * ridged(norm(along(noise(17.0), 380), 160)) + 1.1 * ridged(norm(along(noise(8.0), 220))) + 0.6 * ridged(norm(along(noise(3.8), 90), 50))
+geo = json.load(open(G + "../research/geology_units.json", encoding="utf-8"))[PEAK]["dip"]; br = math.radians(geo["towardBearingDeg"])
+bed = base + math.tan(math.radians(min(geo["deg"], 60) * 0.6)) * (X * math.sin(br) - Y * math.cos(br)) + 38 * norm(noise(120), 600) + 7 * norm(noise(22), 200)
+R = 2048; rows = np.float32(rng.standard_normal((R, R)))
+
+
+def beds(thick, length):
+    """Broken beds: noise that is thin across the bedding and long along it, looked up by height in the rock and by place, so nothing repeats."""
+    t = cv2.GaussianBlur(np.tile(rows, (1, 1)), (0, 0), 2.0); out = 0
+    w = np.float32(gs(np.float32(fx * fx), 40))                          # faces turned east or west run north and south
+    for q, k in ((Y, w), (X, 1 - w)):
+        out = out + k * cv2.remap(t, np.float32((q / length * 4.7 + 311) % (R - 1)), np.float32((bed / thick * 4.7) % (R - 1)), cv2.INTER_LINEAR)
+    return norm(out, 120)
+
+
+ledge = np.tanh(0.9 * beds(16.0, 75.0) + 0.55 * beds(7.5, 30.0)) * 0.55 * smooth(-0.6, 0.9, norm(noise(26), 220))
+blocks = np.abs(norm(noise(3.2), 30)) - 0.8
+r_rock = steep * (0.45 + 0.55 * patchy) * (0.8 * ribs + 2.6 * ledge + 0.9 * blocks) + (1 - steep) * 0.4 * blocks
+torn = smooth(-0.2, 1.2, norm(noise(45), 300))                           # runnels here and there, plain snow between
+r_snow = steep * (torn * (0.75 * ridged(norm(along(noise(11.0), 170))) + 0.35 * ridged(norm(along(noise(5.0), 80), 60))) + 0.8 * ledge * smooth(44, 58, slope) + 0.35 * norm(noise(24), 120)) + (1 - steep) * 0.14 * norm(noise(5.0), 40)
+r = rock * r_rock + snow * r_snow
+r -= gs(np.float32(r), 60)
+crest = gs(base, 6) - gs(base, 30)                                       # metres above the ground around: a sharp crest stands out by several
+keep = 1 - smooth(3.5, 7.0, crest)
+keep = np.minimum(gs(np.float32(keep), 5), smooth(150, 260, np.hypot(X - X[i0], Y - Y[i0])))
+line = np.full((N, N), 255, np.uint8)                                   # every point of the drawn overlay: mapped line, camps, links
+if os.path.exists(G + PEAK + "_route.obj"):
+    v = np.array([[float(q) for q in l.split()[1:3]] for l in open(G + PEAK + "_route.obj") if l.startswith("v ")]) / 100.0
+    c, r_ = np.int32(np.round(v[:, 0] / S)) + N // 2, np.int32(np.round(v[:, 1] / S)) + N // 2
+    ok = (c >= 0) & (c < N) & (r_ >= 0) & (r_ < N); line[r_[ok], c[ok]] = 0; print("route points in the patch:", int(ok.sum()))
+keep = np.minimum(keep, smooth(40, 90, cv2.distanceTransform(line, cv2.DIST_L2, 5) * S))
+r = np.clip(r * K, -3, 3) * keep * rim
+z = base + r / np.maximum(np.cos(np.radians(np.minimum(slope, 66))), 0.4)      # square to the slope, applied upright
+lim = 2.0 + 2.5 * (1 - smooth(-1.0, 2.0, crest)); z = lin + np.clip(z - lin, -lim, lim)      # anything that stands out, and so may be skyline, stays within 2 m of the measured ground
+
+z = np.float32(z); z.tofile(G + PEAK + "_patch.f32")
+gy, gx = np.gradient(z, S); L = np.sqrt(gx * gx + gy * gy + 1)
+im = np.dstack([r / 6 + 0.5, rock, -gx / L * 0.5 + 0.5, -gy / L * 0.5 + 0.5]); im = cv2.resize(np.float32(im), (4096, 4096), interpolation=cv2.INTER_LINEAR)
+Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(G + PEAK + "_patch.png")
+half = N // 2 * S; ox = (np.arange(N) - N // 2) * cell; inner = half - np.maximum(abs(ox[None, :]), abs(ox[:, None]))
+low = h - np.float32(np.clip((inner - 3 * cell) / (2 * cell), 0, 1) * 45.0); low.tofile(G + PEAK + "_patch_base.f32")
+json.dump({"n": N, "cellM": S, "strength": K, "maxPerpM": float(abs(r).max()), "rmsRockM": float(np.sqrt((r[(rock > .5) & (slope > 40)] ** 2).mean())), "topM": float(z.max()), "topBeforeM": float(h.max())}, open(G + PEAK + "_patch.json", "w"), indent=1)
+print(open(G + PEAK + "_patch.json").read()); print("rock %.0f%%, steep %.0f%%, no relief %.0f%%; change from the measured ground p99 %.1f m, most %.1f m" % (rock.mean() * 100, steep.mean() * 100, (keep < .1).mean() * 100, np.percentile(abs(z - lin), 99), abs(z - lin).max()))
+a, e = N // 2 - 100, N // 2 + 700
+
+
+def sh(q):
+    gy, gx = np.gradient(q[a:e, a:e], S); L = np.array([0.75, -0.25, 0.61]); return np.clip((-gx * L[0] - gy * L[1] + L[2]) / np.sqrt(gx * gx + gy * gy + 1), 0, 1) * 255
+
+
+cv2.imwrite(G + "../Renders/tests/%s_patch.jpg" % PEAK, np.uint8(np.hstack([sh(h_ := lin), sh(z)])))

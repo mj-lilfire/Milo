@@ -9,7 +9,7 @@ OUT_DIR = os.path.join(UNREAL_DIR, "Saved", "S8K")
 # Which peak the scripts work on: the id used in summit8000/data/peaks.json, from S8K_PEAK.
 PEAK = os.environ.get("S8K_PEAK", "everest")
 PASCAL = "".join(w.capitalize() for w in PEAK.split("-"))      # everest -> Everest, nanga-parbat -> NangaParbat
-MAP_PATH = "/Game/Maps/" + PASCAL
+MAP_PATH = "/Game/Maps/" + (os.environ.get("S8K_MAP") or PASCAL)      # S8K_MAP: a test copy of the level, so that the app's own stays as it is
 
 
 def terrain_meta(peak=None):

@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import s8k_common as c
 
 MAT_DIR = "/Game/Materials"
-MAT_NAME = "M_S8K_Terrain" if c.PEAK == "everest" else "M_S8K_Terrain_" + c.PASCAL
+MAT_NAME = os.environ.get("S8K_MAT") or ("M_S8K_Terrain" if c.PEAK == "everest" else "M_S8K_Terrain_" + c.PASCAL)
 
 # One HLSL block computes colour (rgb) and roughness (a) from world position and normal.
 TERRAIN_HLSL = r"""
@@ -29,7 +29,15 @@ float snowSD = Fine.r, cavF = Fine.g;
 #else
 float snowSD = Sat.a, cavF = Mask.b;
 #endif
+float pw = 0.0, pRel = 0.5;
+#if S8K_PATCH
+// Quality test: inside the finer ground its own normal and relief count (Tools/fine_patch.py). Illustrative below 8 m.
+float3 N8 = N;
+{ float2 pq = abs(pm.xy); pw = 1.0 - smoothstep(4900.0, 5020.0, max(pq.x, pq.y)); float2 nb = Patch.ba*2.0-1.0; N = normalize(lerp(N, float3(nb, sqrt(saturate(1.0-dot(nb,nb)))), pw)); pRel = Patch.r; }
+float slope = saturate(lerp(N.z, N8.z, 0.6*pw));   // the broad slope decides snow and rock, the fine one only helps
+#else
 float slope = saturate(N.z);                  // 1 flat, 0 vertical
+#endif
 float glacier = Mask.g, cav = Mask.b;
 // Snow cover comes from Sentinel-2 (a dry winter scene); the terrain-derived mask only adds
 // a little snow in gullies the 10 m imagery cannot resolve.
@@ -149,13 +157,13 @@ float steepR = smoothstep(0.84, 0.64, slope) * lerp(0.55, 1.0, smoothstep(0.38, 
 #define S8K_RIBS(q) (9.0*S8K_RIBH(q,58.0) + 4.0*S8K_RIBH(q,23.0) + 1.6*S8K_RIBH(q,9.0))
 float3 rq = lerp(pm, wq, 0.6);                                       // bent ribs, so none runs dead straight
 float ribH = S8K_RIBS(rq);                                           // metres of relief, 0 to about 14
-float ribN = ribH / 14.6;
+float ribN = lerp(ribH / 14.6, saturate(ribH / 14.6 + 0.9*(pRel - 0.5)), pw);      // in the finer ground: moved by the relief that is really there
 float3 ribG = float3(0,0,0);
 if (steepR > 0.01)
 {
   float e = 1.5;
   ribG = float3(S8K_RIBS(rq+float3(e,0,0))-ribH, S8K_RIBS(rq+float3(0,e,0))-ribH, S8K_RIBS(rq+float3(0,0,e))-ribH) / e;
-  ribG -= dot(ribG,N)*N;
+  ribG -= dot(ribG,N)*N; ribG *= 1.0 - pw;
 }
 float edge = 0.5 + (snowSD - 0.5) + edgeShift;
 // Thin ribs stand clear of the snow on steep faces, more of them near the mapped edge, few far inside a snowfield;
@@ -163,8 +171,16 @@ float edge = 0.5 + (snowSD - 0.5) + edgeShift;
 float inside = saturate((snowSD - 0.5) / 0.32), outside = saturate((0.5 - snowSD) / 0.16);
 float bareRib = steepR * smoothstep(lerp(0.60, 0.80, inside), lerp(0.66, 0.85, inside), ribN + 0.10*(nTiny-0.47) + 0.16*(nLarge-0.47));
 float snowGul = steepR * (1.0 - outside) * step(snowSD, 0.5) * smoothstep(0.40, 0.33, ribN + 0.10*(nTiny-0.47)) * smoothstep(S8K_SNOWLINE - 200.0, S8K_SNOWLINE + 300.0, alt);
-float snow = smoothstep(0.485, 0.515, edge);
+float snow = smoothstep(0.5 - S8K_EDGE, 0.5 + S8K_EDGE, edge);
 snow = max(snow * (1.0 - bareRib), snowGul);
+#if S8K_PATCH
+{ // Snow lies on the small ledges of rock faces near the mapped snow, and small steep steps in steep snow stand bare. Illustrative.
+  float dz = N.z - N8.z + 0.07*(nTiny-0.47);
+  float hold = pw * smoothstep(0.035, 0.075, dz) * smoothstep(0.04, 0.34, snowSD) * smoothstep(0.90, 0.75, N8.z) * smoothstep(S8K_SNOWLINE - 300.0, S8K_SNOWLINE + 300.0, alt);
+  float bare = pw * smoothstep(0.055, 0.095, -dz) * smoothstep(0.72, 0.58, N8.z) * smoothstep(1.0, 0.62, inside) ;
+  snow = max(snow * (1.0 - bare), hold);
+}
+#endif
 float dust = smoothstep(0.43, 0.487, edge) * 0.20 * (1.0 - snow) * lerp(0.4, 1.0, smoothstep(0.35,0.75,nTiny*1.9));
 rock *= lerp(1.0, lerp(0.62, 1.12, ribN), steepR);
 float ice = snow * smoothstep(0.56, 0.42, slope) * smoothstep(0.50, 0.72, nMid*1.9-0.4) * 0.35;
@@ -409,7 +425,8 @@ def build_material(log):
     ins = []
     has_gl = os.path.exists(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_glacier.png"))
     has_fine = os.path.exists(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_fine.png"))
-    for nm in ("WorldPos", "N", "Mask", "Sat") + (("Gl",) if has_gl else ()) + (("Fine",) if has_fine else ()):
+    has_patch = os.environ.get("S8K_PATCH") == "1"            # quality test only
+    for nm in ("WorldPos", "N", "Mask", "Sat") + (("Gl",) if has_gl else ()) + (("Fine",) if has_fine else ()) + (("Patch",) if has_patch else ()):
         ci = unreal.CustomInput()
         ci.set_editor_property("input_name", nm)
         ins.append(ci)
@@ -421,7 +438,7 @@ def build_material(log):
     cu.set_editor_property("inputs", ins)
     code = TERRAIN_HLSL.replace("#if S8K_MEGASCANS", "#if S8K_MEGASCANS" if mega else "#if 0")
     code = code.replace("//@GEOLOGY@\n", "" if c.PEAK == "everest" else geology_hlsl(log))
-    cu.set_editor_property("code", "#define S8K_EVEREST %d\n#define S8K_MEGASCANS %d\n#define S8K_GLACIER %d\n#define S8K_FINE %d\n#define S8K_VEG %d\n#define S8K_SNOWLINE %.1f\n" % (
+    cu.set_editor_property("code", "#define S8K_PATCH %d\n#define S8K_EDGE %.4f\n" % (has_patch, float(os.environ.get("S8K_EDGE", "0.015"))) + "#define S8K_EVEREST %d\n#define S8K_MEGASCANS %d\n#define S8K_GLACIER %d\n#define S8K_FINE %d\n#define S8K_VEG %d\n#define S8K_SNOWLINE %.1f\n" % (
         1 if c.PEAK == "everest" else 0, 1 if mega else 0, 1 if has_gl else 0, 1 if has_fine else 0, 0 if (c.terrain_meta()["lon0"] < 78.0 and c.PEAK != "nanga-parbat") else 1, snowline_m()) + code)
     wn = unreal.CustomOutput()
     wn.set_editor_property("output_name", "WorldN")
@@ -478,6 +495,15 @@ def build_material(log):
         mel.connect_material_expressions(fs, "RGB", fa, "A")
         mel.connect_material_expressions(fs, "A", fa, "B")
         mel.connect_material_expressions(fa, "", cu, "Fine")
+    if has_patch:
+        pt = import_texture(log, c.PEAK + "_patch.png", "T_%s_Patch" % c.PASCAL, unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
+        pu = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -1100, 1160)
+        pu.set_editor_property("code", "return saturate((WorldPos.xy + 504000.0) / 1008000.0);"); pu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT2)
+        ci = unreal.CustomInput(); ci.set_editor_property("input_name", "WorldPos"); pu.set_editor_property("inputs", [ci]); mel.connect_material_expressions(wp, "", pu, "WorldPos")
+        ps = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -850, 1160)
+        ps.set_editor_property("texture", pt); ps.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR); mel.connect_material_expressions(pu, "", ps, "UVs")
+        pa = mel.create_material_expression(mat, unreal.MaterialExpressionAppendVector, -650, 1160)
+        mel.connect_material_expressions(ps, "RGB", pa, "A"); mel.connect_material_expressions(ps, "A", pa, "B"); mel.connect_material_expressions(pa, "", cu, "Patch")
     rgb = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -150, 0)
     for k, v in (("r", True), ("g", True), ("b", True), ("a", False)):
         rgb.set_editor_property(k, v)
@@ -566,6 +592,12 @@ def main(log):
     assert les.load_level(c.MAP_PATH), "could not load level"
     mat = build_material(log)
     eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    if os.environ.get("S8K_GROUND_ONLY"):                      # quality test: a new ground material on every ground of a test copy, light and sky untouched
+        assert os.environ.get("S8K_MAP") and os.environ.get("S8K_MAT"), "only for a test copy with a material of its own"
+        for a in [x for x in eas.get_all_level_actors() if isinstance(x, unreal.Landscape)]:
+            a.set_editor_property("landscape_material", mat); log("material on " + a.get_actor_label())
+        assert les.save_current_level(), "save failed"
+        return
     land = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.Landscape)][0]
     land.set_editor_property("landscape_material", mat)
     for prop, val in (("lod0_screen_size", 0.08), ("lod0_distribution_setting", 1.1), ("lod_distribution_setting", 1.5)):

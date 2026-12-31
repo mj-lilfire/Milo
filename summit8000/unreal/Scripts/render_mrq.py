@@ -321,6 +321,8 @@ def add_job(queue, shot, seq_path, out_dir, depth=False):
             for k, v in (("r.PathTracing.CloudAccelerationMap.Resolution", 1024.0), ("r.PathTracing.CloudAccelerationMap.NumSamples", 256.0),
                          ("r.PathTracing.MaxPathIntensity", float(os.environ.get("S8K_MAX_PATH", "4")))):
                 cv.add_or_update_console_variable(k, v)
+        for kv in [x for x in os.environ.get("S8K_CVARS", "").split(",") if x]:      # quality tests: name=number,name=number; the last word
+            k, v = kv.split("="); cv.add_or_update_console_variable(k.strip(), float(v)); log("cvar %s = %s" % (k, v))
     except Exception as e:
         log("console variable setting skipped: %s" % e)
 

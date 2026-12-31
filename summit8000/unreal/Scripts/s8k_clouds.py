@@ -23,7 +23,8 @@ import json
 import os
 import unreal
 
-PATH_DIR, NAME = "/Game/Materials", "S8K_M_Cloud"
+PATH_DIR, NAME = "/Game/Materials", os.environ.get("S8K_CLOUD_NAME", "S8K_M_Cloud")      # a name of its own for a test copy
+FINE = os.environ.get("S8K_CLOUD_FINE") == "1"               # quality test: firmer, broken edges with detail down to about 25 m
 TEX = "/Engine/EngineSky/VolumetricClouds/"
 
 HLSL = r"""
@@ -73,11 +74,23 @@ float body = saturate((shape * lerp(0.55, 1.0, profile) + cover - 1.0) / max(cov
 float e = Texture3DSampleLevel(Erosion, ErosionSampler, p / 610.0, 0).r;
 float ragged = 0.72 * (1.0 - smoothstep(0.0, 0.75, body));     // thin cloud is torn, thick cloud stays smooth
 body = saturate((body - e * ragged) / (1.0 - ragged + 1e-3));
+#if S8K_FINE
+{ // Billows of about 260, 95 and 35 m cut into the edge only; what is left rises to full density in a short distance.
+  float3 pf = p + 60.0 * (Texture3DSampleLevel(Shape, ShapeSampler, p / 900.0, 0).rgb - 0.5);
+  float f1 = Texture3DSampleLevel(Erosion, ErosionSampler, pf / 260.0, 0).r, f2 = Texture3DSampleLevel(Erosion, ErosionSampler, pf / 95.0 + 0.3, 0).r, f3 = Texture3DSampleLevel(Erosion, ErosionSampler, pf / 35.0 + 0.7, 0).r;
+  float fd = f1 * 0.52 + f2 * 0.31 + f3 * 0.17;
+  float cut = 0.80 * (1.0 - smoothstep(0.15, 1.00, body));
+  body = saturate((body - fd * cut) / (1.0 - cut)); body = smoothstep(0.02, 0.35, body);
+}
+#endif
 // Loose wisps, thin and torn, near the mountain above the bank
 float wh = smoothstep(0.42, 0.55, n) * (1.0 - smoothstep(0.66, 0.84, n)) * saturate(1.0 - dist / 3000.0) * saturate(Collar);
 float wn = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(3600.0, 2400.0, 700.0) + 0.57, 0).r;
 float wisp = wh * smoothstep(0.60, 0.90, wn - 0.35 * e + 0.12 * amt) * 0.09;
 float inner = lerp(0.60, 1.35, smoothstep(0.30, 0.70, s2));          // denser and thinner parts inside, for soft light and shade
+#if S8K_FINE
+return deck + Density * (4.0 * body * body * inner + wisp);      // as dense as real heaped cloud, so edges of 30 m can be seen
+#endif
 return deck + Density * (body * body * (3.0 - 2.0 * body) * inner + wisp);             // thin edges stay see-through
 """
 
@@ -203,7 +216,7 @@ def build_material(log):
     def ex(cls, x, y):
         return mel.create_material_expression(mat, cls, x, y)
     cu = ex(unreal.MaterialExpressionCustom, -400, 0)
-    cu.set_editor_property("code", HLSL.replace("//LAYERS", moved(layers_hlsl() + plume_hlsl())))
+    cu.set_editor_property("code", "#define S8K_FINE %d\n" % FINE + HLSL.replace("//LAYERS", moved(layers_hlsl() + plume_hlsl())))
     cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
     scalars = (("Coverage", "Cloud_GlobalCoverage", 0.0), ("Collar", "Collar", 0.0), ("CollarRadiusM", "CollarRadiusM", 7000.0),
                ("SummitXM", "SummitXM", 0.0), ("SummitYM", "SummitYM", 0.0), ("Density", "Density", 0.016), ("DriftMps", "DriftMps", 4.0))
