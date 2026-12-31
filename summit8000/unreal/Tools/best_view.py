@@ -19,7 +19,7 @@ for day in range(1, 366, 3):
         off = (az - B + 180) % 360 - 180; cost = abs(abs(off) - v.get("side", 68)) + (30 if v.get("sunside") and np.sign(off) != v["sunside"] else 0) + abs(e - v["sun"])
         if best is None or cost < best[0]: best = (cost, day, hr, e, az, off)
 _, day, hr, e, az, off = best
-json.dump(dict(width=W, height=W * 9 // 16, fps=24, space="unreal", frames=[dict(pos=[X * 100, Y * 100, Z * 100], yaw=(B + 180) % 360 - 90.0, pitch=pitch, roll=0.0, hfov=hf)], sun=[dict(height=e, azimuth=az)], day=int(day), hour=float(hr)), open(OUT, "w"), indent=1)
+json.dump(dict(width=W, height=W * 9 // 16, fps=24, space="unreal", frames=[dict(pos=[X * 100, Y * 100, Z * 100], yaw=(B + 180) % 360 - 90.0 + v.get("turn", 0.0), pitch=pitch, roll=0.0, hfov=hf)], sun=[dict(height=e, azimuth=az)], day=int(day), hour=float(hr)), open(OUT, "w"), indent=1)
 print("export S8K_DAY=%d S8K_TIME=%.2f S8K_EXPOSURE=%s S8K_PEAK=%s S8K_CLOUD_LAYERS='%s'" % (day, hr, v["exp"], v["level"], json.dumps(v["cloud"])))
 if NAME == "lhotse": print("export S8K_FILM_SUMMIT=%.4f,%.4f,%.1f" % (sx / 1000, -sy / 1000, sz))
 sys.stderr.write("%s: camera %.0f m, day %d %.2f h, sun %.1f deg high at %.0f (%+.0f from the camera)\n" % (NAME, Z, day, hr, e, az, off))
