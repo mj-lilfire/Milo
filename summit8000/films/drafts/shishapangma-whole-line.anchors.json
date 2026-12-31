@@ -1,0 +1,98 @@
+{
+ "peak": "shishapangma",
+ "marks": [
+  {
+   "id": "abc",
+   "name": "Advance Base Camp",
+   "lat": 28.4411293,
+   "lon": 85.775874,
+   "source": "OpenStreetMap node/11345538457"
+  }
+ ],
+ "anchors": [
+  {
+   "name": "Advance Base Camp",
+   "lat": 28.4411293,
+   "lon": 85.775874
+  },
+  {
+   "name": "foot of the snow slopes",
+   "lat": 28.389504,
+   "lon": 85.763878,
+   "alt": [
+    5900,
+    6200
+   ],
+   "kind": "glacier",
+   "sure": "fair",
+   "basis": "The camp is a mapped point. One glacier leads from it to the north side of the mountain",
+   "sources": [
+    "OpenStreetMap node/11345538457",
+    "ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/"
+   ]
+  },
+  {
+   "name": "snow basin above Camp 2",
+   "lat": 28.374341,
+   "lon": 85.76643,
+   "alt": [
+    6800,
+    7300
+   ],
+   "kind": "glacier",
+   "sure": "weak",
+   "basis": "Broad snow slopes rise to a wide basin. The guide puts Camp 2 at 6,800 m, below this point, and Camp 3 at 7,300 m. Nothing on the slopes fixes the line",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/"
+   ]
+  },
+  {
+   "name": "saddle on the north ridge",
+   "lat": 28.3683222,
+   "lon": 85.7801222,
+   "alt": [
+    7000,
+    7300
+   ],
+   "kind": "glacier",
+   "sure": "fair",
+   "basis": "An unnamed mapped saddle where the basin meets the ridge",
+   "sources": [
+    "OpenStreetMap node/3355624210",
+    "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/"
+   ]
+  },
+  {
+   "name": "central summit",
+   "lat": 28.3555094,
+   "lon": 85.7778761,
+   "kind": "ridge",
+   "sure": "fair",
+   "basis": "The 1964 line keeps to the north ridge and passes over the central summit. Saddle and central summit are both mapped, and one crest joins them",
+   "sources": [
+    "OpenStreetMap node/11779974068",
+    "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/"
+   ]
+  },
+  {
+   "name": "main summit",
+   "at": "summit",
+   "kind": "ridge",
+   "sure": "fair",
+   "basis": "A knife-edged ridge of about 250 m between the two mapped summits. According to the guide, parties aiming for the true top now often cross lower down",
+   "sources": [
+    "ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/",
+    "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/",
+    "OpenStreetMap summit node"
+   ]
+  }
+ ],
+ "left_out": [
+  "The listed positions of Camps 1 to 3 have no source and are not used"
+ ],
+ "summit_at": [
+  28.352222,
+  85.779722
+ ],
+ "summit_decided": "Wikipedia's published point, chosen by the creative director on 30 December 2026"
+}

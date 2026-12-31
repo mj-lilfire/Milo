@@ -104,7 +104,7 @@ def test_credits_are_readable():
     import glob, json, re
     lum = lambda v: float(np.dot(np.where(v / 255 <= .04045, v / 255 / 12.92, ((v / 255 + .055) / 1.055) ** 2.4), [.2126, .7152, .0722]))
     for f in sorted(glob.glob("shots/*first*-plan.json") + [f for f in glob.glob("shots/*-plan.json") if "first" not in f]):
-        p = json.load(open(f, encoding="utf-8")); s = json.load(open(re.sub(r"(-clear-sky)?-plan|-16x9|-9x16", "", f))); k = next(q for q in p["captions"] if q["kind"] == "credit")
+        p = json.load(open(f, encoding="utf-8")); s = json.load(open(re.sub(r"(-clear-sky|-without-dashes)?-plan|-16x9|-9x16", "", f))); k = next(q for q in p["captions"] if q["kind"] == "credit")
         up = min(k["end"] - .5, s["seconds"]) - (k["start"] + .5); assert up >= 2.5 - 1e-6, (f, up)
         c = cam([-12, 0, 7], [0, 0, 8.5]); c["width"], c["height"] = (1080, 1920) if "9x16" in f else (1920, 1080); v = o.Overlay(c, dict(peak=p["peak"], captions=[dict(k, start=-9, end=99)])); a = np.asarray(v.frame(0), float); b = [int(q) for q in v.boxes["credit"]]
         r = a[b[1] + 4:b[3] - 4, b[0] + 8:b[2] - 8]; over = r[..., :3] * r[..., 3:] / 255 + 255 * (1 - r[..., 3:] / 255); y = over.mean(-1); back, text = np.median(over.reshape(-1, 3), 0), over.reshape(-1, 3)[y.argmax()]
@@ -226,7 +226,9 @@ def test_summit_points_agree():
         if dec: assert np.hypot(X - a[0], Y - a[1]).flat[t.at(X, Y).argmax()] < .12, n          # a decided published point: our highest ground is right beside it
         else: assert t.at(X, Y).max() - t.at(*a) < .006, n
         dot = next(c["p"] for c in o.route(q["route"], t)[2] if c["id"] == "summit"); assert np.hypot(*(dot[:2] - a)) < .1, n
-        if q["approx"]: assert np.hypot(*(o.approximate(q["route"], t, 0)[0][-1][0][-1][:2] - a)) < .05, n
+        short = q["approx"] and json.load(open(f"approx/{q['route']}.anchors.json", encoding="utf-8")).get("ends_below_summit")          # allowed only when both captions say so
+        if short: assert all("oute above" in x for x in q["note"]), n
+        elif q["approx"]: assert np.hypot(*(o.approximate(q["route"], t, 0)[0][-1][0][-1][:2] - a)) < .05, n
 
 def test_words_wait_for_the_line_and_camps_come_in_order():
     """the note appears with the line, not before it; a higher camp does not come up seconds before a lower one"""
@@ -278,6 +280,45 @@ def test_shared_stretch_stops_before_the_bend():
     t = o.Terrain("lhotse"); p, _, c = o.route("lhotse-west-face", t); P = p[-1][0]; E = np.concatenate([q for q, _ in o.route("everest-south-col", t)[0]]); assert max(np.hypot(*(E[:, :2] - v[:2]).T).min() for v in P[-40:]) < .02
     bend = np.array([float(v) for v in t.local(27.9671996, 86.9236243)]); gap = np.hypot(*(P[-1][:2] - bend)); assert .008 < gap < .04, gap
     a = o.approximate("lhotse-west-face", t, 0)[0]; assert np.hypot(*(a[0][0][0][:2] - P[-1][:2])) < .03
+
+def test_plan_without_dashes_is_the_same_film():
+    """the spare plan leaves out the dashed part and the words about it, and nothing else"""
+    import json
+    for sh in ("16x9", "9x16"):
+        a, b = (json.load(open(f"shots/annapurna-{sh}{x}-plan.json", encoding="utf-8")) for x in ("", "-without-dashes")); assert a["route"].pop("approximate") and "approximate" not in b["route"]
+        for p in (a, b):
+            for c in p["captions"]:
+                if p is b: assert "ashed" not in c.get("text", ""), sh
+                [c.pop(k, None) for k in ("text", "x", "y")]
+        assert a == b, sh
+
+def test_summits_come_from_the_shared_field():
+    """films and app use one summit point; only a disputed summit keeps the mapped one"""
+    import json, films
+    P = json.load(open("../data/peaks.json", encoding="utf-8")); P = {p["id"]: p for p in (P if isinstance(P, list) else P["peaks"])}
+    for n, q in films.FILMS.items():
+        s = P[q["peak"]]["summit"]; assert (films.node(q["route"]) == (s["lat"], s["lon"])) == (s["kind"] != "earlier-point"), n
+
+def test_manaslu_shows_every_camp():
+    """five labels in the wide view, each camp beside its own mark: no label sits above that of a higher camp"""
+    import json, make_camera as m
+    c, _ = m.build(json.load(open("shots/manaslu.json", encoding="utf-8")), "16x9"); v = o.Overlay(dict(c, width=960, height=540), json.load(open("shots/manaslu-16x9-plan.json", encoding="utf-8")))
+    for T in np.arange(22, 32.6, .75):
+        v.frame(int(T * 24)); d = dict(v.drawn); assert {"c1", "c2", "c3", "c4", "summit"} <= set(d), (T, list(d)); y = [d[k][1] for k in ("c4", "c3", "c2", "c1")]; assert y == sorted(y), (T, y)
+
+def test_no_label_touches_another():
+    """every quarter second while the summit's label comes up, in every film that names a neighbour"""
+    import json, make_camera as m
+    for n, q in share(json.load(open("films.json", encoding="utf-8")).items()):
+        if not q.get("neighbours"): continue
+        for sh in ("16x9", "9x16"):
+            c, _ = m.build(json.load(open(f"shots/{n}.json", encoding="utf-8")), sh); v = o.Overlay(dict(c, width=c["width"] // 4, height=c["height"] // 4), json.load(open(f"shots/{n}-{sh}-plan.json", encoding="utf-8"))); a = v.plan["summit_label"]["start"]
+            top, t0, t1 = v._neighbour_time(v.plan["neighbours"][0]); own = next(k["p"] for k in v.camps if k["id"] == "summit"); assert sh == "9x16" or t0 < 30, (n, sh, "the neighbour is never named")
+            for T in np.arange(t0, min(t1, 99), .5): k = o.Camera(v.cam["frames"][int(T * 24)], v.cam["space"], v.W, v.H); assert abs(k.project(top)[0][0] - k.project(own)[0][0]) > .09 * v.W, (n, sh, float(T), "the name would seem to be the subject's")
+            for T in np.r_[np.arange(a - .5, a + 3, .25), np.arange(a + 3, v.plan["route"]["end"], 1.5)]:
+                v.frame(int(T * 24)); d = v.drawn
+                for i in range(len(d)):
+                    for j in range(i): e, f = d[i][1], d[j][1]; assert not (e[0] < f[2] - .5 and f[0] < e[2] - .5 and e[1] < f[3] - .5 and f[1] < e[3] - .5), (n, sh, float(T), d[i][0], d[j][0])
 
 if __name__ == "__main__":
     n = 0

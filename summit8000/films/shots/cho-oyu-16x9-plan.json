@@ -37,8 +37,8 @@
    "kind": "note",
    "start": 14.5,
    "end": 34.699999999999996,
-   "text": "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
-   "y": 0.9288,
+   "text": "Dashed: approximate, not mapped. Route below 6,400 m not shown.\nLeast certain of all our routes. Not for navigation.",
+   "y": 0.9003,
    "size": 22,
    "with_line": true,
    "x": 0.5
@@ -48,6 +48,14 @@
    "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
    "start": 34.949999999999996,
    "end": 38.6
+  }
+ ],
+ "neighbours": [
+  {
+   "name": "Gyachung Kang",
+   "lat": 28.09799,
+   "lon": 86.74217,
+   "source": "https://en.wikipedia.org/wiki/Gyachung_Kang gives 28 05 53 N, 86 44 32 E, 7,952 m"
   }
  ]
 }

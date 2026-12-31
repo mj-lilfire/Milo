@@ -1,59 +1,93 @@
 {
  "peak": "cho-oyu",
+ "summit_at": [
+  28.094167,
+  86.660833
+ ],
+ "summit_decided": "Wikipedia's published point, chosen by the creative director on 30 December 2026",
  "anchors": [
   {
-   "name": "shoulder at Camp 1 height",
-   "lat": 28.107287,
-   "lon": 86.627706
+   "name": "shoulder of the snowfield, Camp 1 height",
+   "lat": 28.106565,
+   "lon": 86.626178
   },
   {
-   "name": "level section, Camp 2 height",
-   "lat": 28.10142,
-   "lon": 86.641962,
-   "alt": [
-    7000,
-    7200
-   ],
+   "name": "steep step below Camp 2",
+   "lat": 28.106023,
+   "lon": 86.636157,
    "kind": "ridge",
    "sure": "weak",
-   "basis": "Described as going from 6,400 m over an ice cliff at about 6,700 to 6,800 m to a flat section at 7,000 to 7,100 m. One broad crest on the northwest side has a level section at that height. The ice cliff itself is not visible on our ground",
+   "basis": "Guiding companies' published plans, not measured. Camp 1 is given at 6,400 m on the shoulder of a broad snowfield, with an ice cliff 20 to 30 m high between it and Camp 2. Two ridges lead up on this side. Only the northern one has a level shoulder at 6,400 m, and only there is the steep step above it 20 to 30 m high on our ground. No page gives the cliff's height above sea level",
    "sources": [
-    "Himalayan Database notes and a 1998 expedition account (verified/cho-oyu.md)"
+    "Alpenglow Expeditions, https://alpenglowexpeditions.com/blog/guide-the-northwest-ridge-on-cho-oyu",
+    "Himalaya King, https://himalayaking.com/blogs/cho-oyu-expedition-route-explained-base-camp-to-summit",
+    "Satori Adventures, https://www.satoriadventuresnepal.com/trip/cho-oyu-expedition"
    ]
   },
   {
-   "name": "below the Yellow Band, Camp 3 height",
-   "lat": 28.100698,
-   "lon": 86.64909,
+   "name": "broad snow face, Camp 2 height",
+   "lat": 28.102052,
+   "lon": 86.642165,
    "alt": [
-    7350,
-    7550
+    7000,
+    7100
    ],
    "kind": "face",
    "sure": "weak",
-   "basis": "An even slope to the described height",
+   "basis": "Guiding companies' published plans, not measured. Camp 2 is given at 7,000 to 7,100 m on a broad snow face above the cliff. One gentle place of that height lies on the only broad snow face here",
    "sources": [
-    "Himalayan Database notes and a 1998 expedition account (verified/cho-oyu.md)"
+    "Alpenglow Expeditions, https://alpenglowexpeditions.com/blog/guide-the-northwest-ridge-on-cho-oyu",
+    "Himalaya King, https://himalayaking.com/blogs/cho-oyu-expedition-route-explained-base-camp-to-summit",
+    "Satori Adventures, https://www.satoriadventuresnepal.com/trip/cho-oyu-expedition"
+   ]
+  },
+  {
+   "name": "upper basin below the Yellow Band, Camp 3 height",
+   "lat": 28.103045,
+   "lon": 86.651635,
+   "alt": [
+    7450,
+    7500
+   ],
+   "kind": "face",
+   "sure": "weak",
+   "basis": "Guiding companies' published plans, not measured. Camp 3 is given at 7,450 to 7,500 m, across the snow of the upper basin and just below the Yellow Band. One gentle basin of that height lies above Camp 2's place, with steeper ground over it",
+   "sources": [
+    "Alpenglow Expeditions, https://alpenglowexpeditions.com/blog/guide-the-northwest-ridge-on-cho-oyu",
+    "Himalaya King, https://himalayaking.com/blogs/cho-oyu-expedition-route-explained-base-camp-to-summit",
+    "Satori Adventures, https://www.satoriadventuresnepal.com/trip/cho-oyu-expedition"
+   ]
+  },
+  {
+   "name": "edge of the summit plateau",
+   "lat": 28.09763,
+   "lon": 86.656523,
+   "alt": [
+    7950,
+    8100
+   ],
+   "kind": "face",
+   "sure": "weak",
+   "basis": "Guiding companies' published plans, not measured. A short rock and snow step at the Yellow Band, then long steep snow to a gently sloping plateau from about 8,000 m. The ground above the basin steepens and then eases onto the plateau near that height. The line through the band itself is not known",
+   "sources": [
+    "Himalaya King, https://himalayaking.com/blogs/cho-oyu-expedition-route-explained-base-camp-to-summit",
+    "Satori Adventures, https://www.satoriadventuresnepal.com/trip/cho-oyu-expedition"
    ]
   },
   {
    "name": "summit",
    "at": "summit",
    "kind": "face",
-   "sure": "weak",
-   "basis": "Described as the Yellow Band, then slopes to a wide flat summit plateau at about 8,100 m, then the true summit on its far side. The plateau is there; the line to it is not fixed by anything",
+   "sure": "fair",
+   "basis": "Guiding companies' published plans, not measured. The true summit is described as the far side of the plateau. Our ground is one wide, gentle plateau up to the published summit",
    "sources": [
-    "Himalayan Database notes and a 1998 expedition account (verified/cho-oyu.md)"
+    "Himalaya King, https://himalayaking.com/blogs/cho-oyu-expedition-route-explained-base-camp-to-summit",
+    "Wikipedia, https://en.wikipedia.org/wiki/Cho_Oyu"
    ]
   }
  ],
  "left_out": [
-  "Everything below about 6,400 m: no camp there has a position",
+  "Everything below about 6,400 m. The plans say along the Gyabrag Glacier and up steep scree, but Advance Base Camp has no position and the scree slope can be climbed in several places",
   "The listed positions of the camps have no source and are not used"
- ],
- "summit_at": [
-  28.094167,
-  86.660833
- ],
- "summit_decided": "Wikipedia's published point, chosen by the creative director on 30 December 2026"
+ ]
 }

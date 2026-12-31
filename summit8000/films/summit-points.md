@@ -38,3 +38,5 @@ Manaslu's mapped line ends 6 m from the mapped summit, after passing within 20 m
 - The film stays on hold until a guide or a better source settles it.
 
 The scene's ground is a survey model, not the true height, so "highest ground" can itself be tens of metres off.
+
+Since the evening of 30 December 2026 the films read each summit from `summit` in `data/peaks.json`, as the app does. No film's point moved. Broad Peak keeps the mapped point while its summit is disputed.

@@ -1,29 +1,14 @@
-# DRAFT: can Cho Oyu's line be placed without the Himalayan Database?
+# Cho Oyu: how the line was found again
 
-Prepared 30 December 2026. **Cho Oyu is not to be rendered until this is settled.**
+30 December 2026. The earlier line and its notes are withdrawn. This one uses only three guiding companies' published plans (not measured), the published summit and our own ground, which is measured 8 m data almost everywhere here.
 
-## Answer
+| Step in the plans | What our ground shows | How many places fit |
+|---|---|---|
+| Camp 1 at 6,400 m, on the shoulder of a snowfield | a level shoulder at 6,400 m on the northern of two ridges; the southern one is not level until about 6,560 m | one |
+| Ice cliff, 20 to 30 m high, between Camps 1 and 2 | a steep step above the northern shoulder, 23 to 32 m high; above the southern one it is over 200 m high | one |
+| Camp 2 at 7,000 to 7,100 m on a broad snow face | one gentle place of that height on the only broad face | one |
+| Camp 3 at 7,450 to 7,500 m in the upper basin, below the Yellow Band | one gentle basin of that height, with steeper ground above | one |
+| Plateau from about 8,000 m to the summit | one wide plateau, easing at about 8,000 m | one |
+| Advance Base Camp to Camp 1, up steep scree | no position for the camp, and one even slope that can be climbed anywhere | several: left out |
 
-**Probably yes, still marked least certain throughout, but one source has to be checked first.** Placed again from the start without any Himalayan Database height, the line comes out close to the present one: half of it lies within 41 m, nine tenths within 196 m, and the furthest point is 316 m away.
-
-## What it would rest on
-
-| Feature | Height given | Source | On our ground |
-|---|---|---|---|
-| Normal route on the northwest side | - | ExplorersWeb and Wikipedia, read again 30 December | one broad crest there |
-| Camp 1 | about 6,280 m (20,600 ft) | climber's account, 1998 | a level patch at 6,272 m beside the crest |
-| Ice cliff | above 6,650 m; about 6,706 m (22,000 ft) | Wikipedia on 1952; climber's account | cannot be seen |
-| Flat section | about 7,010 m (23,000 ft) | climber's account | only one sizeable flat patch near that height, at 7,063 m |
-| Camp 3 | 7,500 m; about 7,470 m | ExplorersWeb; climber's account | even slope, nothing fixes it |
-| Edge of the summit plateau | about 8,110 m (26,600 ft) | climber's account | plateau present |
-
-## What is weak
-
-- The start and the flat section, which fix the line, rest on **one person's account** of a 1998 climb: https://www.alanarnette.com/alans-climbs/cho-oyu/. It was read for the project's notes on 29 December. On 30 December the page refused automated reading, so those heights have **not been checked again**. Someone should open it in a browser and confirm them.
-- Without that account, ExplorersWeb and Wikipedia give only the side of the mountain, the ice cliff and one Camp 3 height. That is not enough to place a line, and it should then be left out.
-- The two new anchor points were found by looking for level ground near the published heights. I had already seen the present line, so this is not a fully independent test.
-- Two other pages that might help could not be reached from here: a 1999 expedition's route sketch (bielefeldt.de) and an operator's page (360-expeditions.com).
-
-## If it is accepted
-
-Move the start to the level patch at 6,272 m and the flat section to 7,063 m, change the sources, and rebuild the film plan and its checks. The caption stays "Lower route not shown: position not certain".
+The line starts at Camp 1's height and is about 4.2 km long, 6,400 to 8,188 m: about 70 percent of the height from Advance Base Camp. The line through the Yellow Band is not known. No height is given for the ice cliff, because no page states one.

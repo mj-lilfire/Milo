@@ -27,11 +27,16 @@ MAP_TAGS = {  # what the map itself says about each solid line, from our copies 
  "annapurna-north-face": "source=Strava Heatmap, no name and no climbing tag. That it is the north face route is our inference"}
 
 def node(route):
-    """the mapped OpenStreetMap summit. Never use lat/lon in data/peaks.json for this: it is only the centre of the ground tiles, up to 405 m away"""
+    """the summit marker: `summit` in data/peaks.json. Never lat/lon there, which is only the centre of the ground tiles, up to 405 m away.
+    Where that field says the summit is disputed (Broad Peak, on hold), the mapped OpenStreetMap point stays until it is settled."""
+    P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]
+    peak = next(q["peak"] for q in FILMS.values() if q["route"] == route)          # some route files do not name their peak
     for f in glob.glob(os.path.join(o.CAMPS, "*.json")):
         d = json.load(open(f, encoding="utf-8"))["routes"].get(route)
-        if d: w = next(w for w in d["waypoints"] if w["id"] == "summit")["proposal"]; return w["lat"], w["lon"]
-    raise SystemExit(f"{route}: no mapped summit")
+        if not d: continue
+        w = next(w for w in d["waypoints"] if w["id"] == "summit")["proposal"]; s = next((p.get("summit") for p in P if p["id"] == peak), None)
+        return (s["lat"], s["lon"]) if s and s["kind"] != "earlier-point" else (w["lat"], w["lon"])
+    raise SystemExit(f"{route}: no summit")
 
 def make(i):
     q = FILMS[i]; name = q["title"]; P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]; p = next(z for z in P if z["id"] == q["peak"]); ter = o.Terrain(q["peak"])
@@ -47,6 +52,7 @@ def make(i):
     if "when_end" in q: s["sun_stands_for"] += f", moving on to {q['when_end'][11:]} by the end"
     if q.get("on_hold"): s = dict(on_hold=q["on_hold"], **s)
     if q.get("plume"): s["plume"] = q["plume"]
+    if "plume_length" in q: s["plume_length_m"] = q["plume_length"]
     if "plume_toward" in q: s["plume_toward_degrees"] = q["plume_toward"]          # where the snow blows to, not where the wind comes from
     if q.get("cloud_layers"): s["cloud_layers"] = q["cloud_layers"]
     if "arc" in q: s["arc"] = dict(zip(("from", "to"), q["arc"])); s["test_stills_seconds"] = q["stills"]
@@ -60,7 +66,7 @@ def make(i):
         if q.get("summit_shape"): cr += ("\n" if v else " ") + q["summit_shape"]
         a, b = q["draw"]; end = T - 3.1; assert end - .5 - a - b >= 4 - 1e-6, (i, "the whole route must stay up four seconds")
         pl = dict(peak=q["peak"], title=dict(text=name, start=.2 if v else 1.0, end=5.5 if v else 7.5, reveal=1.2 if v else 2.5, width=W[sh], foot=foot, light=q["tone"], **({"plume": True} if q.get("title_plume") else {})), summit_label=dict(text=q["label"], start=a + b, end=T + .4),
-                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {}), **({"heights": q["heights"]} if q.get("heights") else {}), **({} if q.get("summit_fixed") else {"climbing_order": True}), **({"on_line": q["on_line"]} if q.get("on_line") else {})),
+                  route=dict(id=q["route"], start=a, draw_seconds=b, end=end, camps=q["camps"], **({"approximate": True} if q["approx"] else {}), **({"hidden": q["hidden"]} if q.get("hidden") else {}), **({"heights": q["heights"]} if q.get("heights") else {}), **({} if q.get("summit_fixed") else {"climbing_order": True}), **({"on_line": q["on_line"]} if q.get("on_line") else {}), **({"one_more": 1} if q.get("one_more") else {}), **({"side": q["side"]} if q.get("side") else {})),
                   captions=[hc, dict(kind="note", start=a, end=end - .2, text=q["note"][1 if v else 0], y=.6, size=28 if v else 22, **({} if q.get("summit_fixed") else {"with_line": True})), dict(kind="credit", text=cr, start=end + .05, end=T + .6, **({"y": round(.645 - cr.count("\n") * 25 * 1.4 / 1920, 4)} if v else {}))])
         if q.get("neighbours"): pl["neighbours"] = q["neighbours"]
         if q.get("hidden"): pl["captions"].insert(2, dict(kind="faint", start=a, end=end - .2, text=o.FAINT, y=.55))
@@ -71,6 +77,13 @@ def make(i):
                 for z_ in w:
                     if (z_["kind"], z_["text"]) == (c["kind"], c["text"]): c.update({k_: z_[k_] for k_ in ("x", "y")})
         json.dump(pl, open(os.path.join(o.HERE, "shots", f"{i}-{sh}-plan.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+        if q.get("note_without_dashes"):                              # the same film with its dashed part left out: use this plan file instead, nothing else changes
+            pw = json.loads(json.dumps(pl)); pw["route"].pop("approximate", None); f2 = os.path.join(o.HERE, "shots", f"{i}-{sh}-without-dashes-plan.json"); was = {c["kind"]: c for c in json.load(open(f2, encoding="utf-8"))["captions"]} if os.path.exists(f2) else {}
+            for c in pw["captions"]:
+                if c["kind"] == "note": c["text"] = q["note_without_dashes"][1 if v else 0]
+                if c["kind"] == "credit": c["text"] = c["text"].replace(" Dashed line: our approximation.", "").replace("Dashed line: our approximation. ", "")
+                if c["kind"] in ("note", "faint"): [c.pop(k_, None) for k_ in ("x",)]; c.update({k_: was[c["kind"]][k_] for k_ in ("x", "y") if was.get(c["kind"], {}).get("text") == c["text"] and k_ in was[c["kind"]]})
+            json.dump(pw, open(f2, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     a = os.path.join(o.HERE, "approx", q["route"] + ".json"); L = [f"# {q['label']}: where the route line comes from", "", f"Film `{i}`, route `{q['route']}`. For films only, not for navigation.", ""]; pc, km, _ = o.route(q["route"], ter)
     L += [f"- **Solid, mapped:** {km:.1f} km on the map, OpenStreetMap, as fetched for `camp-positions/`. Community-mapped, not surveyed."] if pc else ["- **Solid, mapped:** none. No open map of this route was found."]
     if q["route"] in MAP_TAGS and pc: L += [f"- **What the map says about the solid line:** {MAP_TAGS[q['route']]}."]

@@ -38,11 +38,11 @@
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
-   "text": "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
-   "y": 0.0871,
+   "text": "Dashed: approximate, not mapped. Lower route not shown. Above about 7,600 m\nthe real way may be some 500 m to one side. Not for navigation.",
+   "y": 0.4624,
    "size": 22,
    "with_line": true,
-   "x": 0.5
+   "x": 0.2729
   },
   {
    "kind": "faint",
