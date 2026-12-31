@@ -94,7 +94,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "BC(07/04,5400m)",
+          "usedFor": "base camp in the team's camp list: 7 April, 5400 m",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
       ],
@@ -136,7 +136,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "BC(09/04,5350m)",
+          "usedFor": "base camp in the team's camp list: 9 April, 5350 m",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -799,7 +799,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "1st summit bid (only one expected) started at 11:30 pm of 9th from C4",
+          "usedFor": "the start from C4, 11:30 pm on the 9th, for the only summit bid expected",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
@@ -845,7 +845,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "At midnight of 9th/10th May summit party set out from col for top",
+          "usedFor": "the start from the col at midnight between 9 and 10 May",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
       ],
@@ -881,7 +881,7 @@
       "sources": [
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "left 12:30 am and on top 3:00 pm",
+          "usedFor": "his times: start at 12:30 am, summit at 3:00 pm",
           "note": "Himalayan Database expedition record EVER-961-01 (Taiwanese expedition); reached by POST ExpList=EVER961011996 from Online/getexp.html"
         },
         {
@@ -925,12 +925,12 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "turned back after 2 hrs when",
+          "usedFor": "the return after two hours",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "\"intuitively had a bad feeling\"",
+          "usedFor": "the bad feeling he had, by intuition",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -1015,8 +1015,8 @@
           "part": "front-runners (one client and the sirdar)",
           "waypointId": "balcony",
           "altM": null,
-          "description": "The front-runners were on the crest: the Himalayan Database record's words are 'SE Ridge (c.8300m)', not 'Balcony'; the timeline has the team's lead Sherpa at the Balcony. The record puts them an hour and a half ahead of the expedition leader, whose position is not given.",
-          "basis": "reached SE Ridge (c.8300m) at dawn"
+          "description": "The front-runners were on the crest: the Himalayan Database record's words are the SE Ridge at about 8300 m, not the Balcony; the timeline has the team's lead Sherpa at the Balcony. The record puts them an hour and a half ahead of the expedition leader, whose position is not given.",
+          "basisNote": "the front-runners' place at dawn: the SE Ridge, about 8300 m"
         },
         {
           "teamId": "mountain-madness",
@@ -1045,7 +1045,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "who told them to wait for others",
+          "usedFor": "the leader's order to wait for the rest",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -1279,7 +1279,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "An hour lost in delay fixing rope from S Summit up",
+          "usedFor": "the hour lost while rope was fixed from the South Summit up",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -1352,7 +1352,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "From the South Summit upward",
-            "basis": "An hour lost in delay fixing rope from S Summit up"
+            "basisNote": "the hour lost while rope was fixed from the South Summit up"
           }
         ]
       },
@@ -1389,7 +1389,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "said not their job - had not been properly instructed",
+          "usedFor": "the refusal to fix rope: not their task, and no proper instructions",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -1468,7 +1468,7 @@
           "waypointId": "summit",
           "altM": null,
           "description": null,
-          "basis": "on top, clouds coming up from below"
+          "basisNote": "his place on the summit, with cloud rising from below"
         }
       ],
       "kind": "movement",
@@ -1480,12 +1480,12 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "wind had blown up (steady 20-30 knot wind) plume coming off summit",
+          "usedFor": "the wind of 20-30 knots, steady by then, and the plume at the summit",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "clouds coming up from below",
+          "usedFor": "the cloud rising from below",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -1796,7 +1796,7 @@
           "waypointId": "summit",
           "altM": null,
           "description": null,
-          "basis": "and his 2 Sherpas were on summit"
+          "basisNote": "the leader and his two Sherpas on the summit"
         }
       ],
       "kind": "movement",
@@ -1808,12 +1808,12 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "and his 2 Sherpas were on summit",
+          "usedFor": "the leader and his two Sherpas on the summit",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "between 1:30 pm and 2:30 pm the summit of Mt Everest was reached by",
+          "usedFor": "the span in which the team's climbers were on the summit, 1:30 to 2:30 pm",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -1943,7 +1943,7 @@
         }
       ],
       "kind": "weather",
-      "event": "Snow begins to fall and the light fades, by one account; another has cloud covering the upper slopes by 3 p.m.",
+      "event": "Snow begins to fall and the light fades, by one account; another has the upper slopes in cloud by 3 p.m.",
       "sources": [
         {
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
@@ -1951,14 +1951,14 @@
         },
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "By 3 pm, clouds began to cover the upper slopes of Everest."
+          "usedFor": "cloud on the upper slopes from about 3 pm"
         }
       ],
       "disputeAbout": [
         "time",
         "event"
       ],
-      "disputeNote": "What the weather was at 3 p.m. and when snow began: snow falling at 15:00 (main article), cloud covering the upper slopes by 3 p.m. (ExplorersWeb), snowfall from 4 p.m. (Himalayan Database)."
+      "disputeNote": "What the weather was at 3 p.m. and when snow began: snow falling at 15:00 (main article), the upper slopes in cloud by 3 p.m. (ExplorersWeb), snowfall from 4 p.m. (Himalayan Database)."
     },
     {
       "time": "1996-05-10T15:00",
@@ -2028,7 +2028,7 @@
           "waypointId": "summit",
           "altM": null,
           "description": null,
-          "basis": "left 12:30 am and on top 3:00 pm"
+          "basisNote": "his times: start at 12:30 am, summit at 3:00 pm"
         }
       ],
       "kind": "movement",
@@ -2036,7 +2036,7 @@
       "sources": [
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "left 12:30 am and on top 3:00 pm",
+          "usedFor": "his times: start at 12:30 am, summit at 3:00 pm",
           "note": "Himalayan Database expedition record EVER-961-01 (Taiwanese expedition); reached by POST ExpList=EVER961011996 from Online/getexp.html"
         },
         {
@@ -2109,7 +2109,7 @@
           "waypointId": "summit",
           "altM": null,
           "description": null,
-          "basis": "radioed c. 3:15 pm - extremely tired at summit"
+          "basisNote": "the radio call at about 3:15 pm from the summit, and how tired he was"
         }
       ],
       "kind": "movement",
@@ -2129,7 +2129,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "radioed c. 3:15 pm - extremely tired at summit",
+          "usedFor": "the radio call at about 3:15 pm from the summit, and how tired he was",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
       ],
@@ -2156,7 +2156,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Near the Hillary Step, where the client's oxygen ran out",
-            "basis": "oxygen ran out at Hillary Step"
+            "basisNote": "the place where the oxygen ran out, the Hillary Step"
           },
           {
             "role": "to",
@@ -2184,7 +2184,7 @@
       "sources": [
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "oxygen ran out at Hillary Step",
+          "usedFor": "the place where the oxygen ran out, the Hillary Step",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
@@ -2262,7 +2262,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "Storm brewed up about 5:00 pm with snowfall at 4:00",
+          "usedFor": "snow from 4:00 and the storm from about 5:00 pm",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
       ],
@@ -2364,7 +2364,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Top of the Hillary Step (base camp letter, 4:15 p.m.)",
-            "basis": "was heard calling for oxygen from the top of the"
+            "basisNote": "the call for oxygen from the top of the Hillary Step"
           },
           {
             "role": null,
@@ -2383,8 +2383,8 @@
           "part": "expedition leader and one client",
           "waypointId": null,
           "altM": null,
-          "description": "Top of the Hillary Step by the base camp letter; 'above the South Summit' by the timeline. No single waypoint is set because the entry's place is recorded as alternatives (see place.options).",
-          "basis": "was heard calling for oxygen from the top of the"
+          "description": "Top of the Hillary Step by the base camp letter; above the South Summit by the timeline. No single waypoint is set because the entry's place is recorded as alternatives (see place.options).",
+          "basisNote": "the call for oxygen from the top of the Hillary Step"
         },
         {
           "teamId": "base-camp-coordination",
@@ -2405,12 +2405,12 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "was heard calling for oxygen from the top of the",
+          "usedFor": "the call for oxygen from the top of the Hillary Step",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "We were unable to communicate with anyone who could bring oxygen to",
+          "usedFor": "nobody who could carry oxygen up could be reached",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -2445,7 +2445,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Near Camp 4 on the South Col, where early reports had him last seen",
-            "basis": "having last been seen very close to the tents at the South Col (c4) in whiteout conditions"
+            "basisNote": "the early report that he was last seen near the tents at the South Col, in a whiteout"
           }
         ]
       },
@@ -2456,7 +2456,7 @@
           "part": "one guide",
           "waypointId": null,
           "altM": null,
-          "description": "Setting off from the South Summit by the main article; early reports in the Himalayan Database had him last seen close to the tents at the South Col (see place.options).",
+          "description": "Setting off from the South Summit by the main article; early reports in the Himalayan Database had him last seen near Camp 4 on the col (see place.options).",
           "basis": "carrying supplementary oxygen and water, began climbing alone from the South Summit"
         }
       ],
@@ -2481,7 +2481,7 @@
         "place",
         "outcome"
       ],
-      "disputeNote": "Time: attached to the 4:30 p.m. call (timeline) or 17:30 (main article). Place and outcome: later accounts have him climbing back from the South Summit, reaching the leader and then going missing; early reports in the Himalayan Database had him last seen close to the tents at the South Col."
+      "disputeNote": "Time: attached to the 4:30 p.m. call (timeline) or 17:30 (main article). Place and outcome: later accounts have him climbing back from the South Summit, reaching the leader and then going missing; early reports in the Himalayan Database had him last seen near Camp 4 on the col."
     },
     {
       "time": "1996-05-10T17:00",
@@ -2571,11 +2571,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "the real storm didn’t hit until 5 pm"
+          "usedFor": "the arrival of the storm proper at 5 pm"
         },
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "What started as light snow quickly turned into a total whiteout with hurricane-force winds of over 100kph."
+          "usedFor": "the change from light snow to whiteout, with wind of over 100 km/h"
         },
         {
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
@@ -2657,7 +2657,7 @@
           "part": "one guide and two clients",
           "waypointId": "balcony",
           "altM": null,
-          "description": "The Balcony by the timeline, which names it for this meeting and for the client's wait through the day; the guide's telephone report in the Himalayan Database gives a height for the meeting instead, 'about 8500m', and names no other landmark.",
+          "description": "The Balcony by the timeline, which names it for this meeting and for the client's wait through the day; the guide's telephone report in the Himalayan Database gives a height for the meeting instead, about 8500 m, and names no other landmark.",
           "basis": "coming down, arrived at the Balcony where"
         },
         {
@@ -2683,7 +2683,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "had to short rope him down",
+          "usedFor": "the short rope used to bring him down",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -2758,7 +2758,7 @@
           "waypointId": "hillary-step",
           "altM": null,
           "description": "On the Hillary Step by the base camp letter; the timeline's last position for them is just above it.",
-          "basis": "his last transmission was at 5:45 pm as he was […] down the Hillary Step"
+          "basisNote": "the last transmission, at 5:45 pm, from the Hillary Step on the way down"
         },
         {
           "teamId": "mountain-madness",
@@ -2788,7 +2788,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "his last transmission was at 5:45 pm as he was",
+          "usedFor": "the time of his last transmission, 5:45 pm",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
@@ -2914,7 +2914,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "got to C4 at 6:00-6:30 pm with strong wind",
+          "usedFor": "his arrival at C4 between 6:00 and 6:30 pm, in strong wind",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
@@ -2978,7 +2978,7 @@
         },
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "a group of 11 people became lost in the whiteout"
+          "usedFor": "the 11 people lost in the whiteout"
         }
       ],
       "disputeAbout": [],
@@ -3005,7 +3005,7 @@
           "waypointId": null,
           "altM": 8300,
           "description": null,
-          "basis": "Down to 8300m and bivouacked there with oxygen almost finished and alone"
+          "basisNote": "the bivouac at 8300 m, alone and nearly out of oxygen"
         }
       ],
       "kind": "incident",
@@ -3013,7 +3013,7 @@
       "sources": [
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "bivouacked there with oxygen almost finished and alone while Sherpas went down 7:30 pm",
+          "usedFor": "the bivouac, alone and nearly out of oxygen, and the Sherpas' descent at 7:30 pm",
           "note": "Himalayan Database expedition record EVER-961-01 (Taiwanese expedition); reached by POST ExpList=EVER961011996 from Online/getexp.html"
         }
       ],
@@ -3055,7 +3055,7 @@
             "altM": 8300,
             "altRangeM": null,
             "description": "8300 m, the Taiwanese leader's bivouac height in the Himalayan Database record of his expedition",
-            "basis": "Down to 8300m and bivouacked there"
+            "basisNote": "the bivouac height, 8300 m"
           },
           {
             "role": null,
@@ -3083,7 +3083,7 @@
           "waypointId": null,
           "altM": null,
           "description": "Where the leader stopped; the accounts give different heights (see place.options).",
-          "basis": "left him at bivouac perch after trying to warm"
+          "basisNote": "the statement that the leader was left at the bivouac place, after an effort to warm him"
         },
         {
           "teamId": "taiwanese-expedition",
@@ -3108,7 +3108,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "left him at bivouac perch after trying to warm",
+          "usedFor": "the statement that the leader was left at the bivouac place, after an effort to warm him",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
       ],
@@ -3139,7 +3139,7 @@
           "waypointId": "bc",
           "altM": null,
           "description": null,
-          "basis": "By 8:30 pm a combined team of Base Camp staff from NZ, British, South"
+          "basisNote": "the joint work of base camp staff from several expeditions, by 8:30 pm"
         },
         {
           "teamId": "other-expeditions",
@@ -3148,7 +3148,7 @@
           "waypointId": "bc",
           "altM": null,
           "description": null,
-          "basis": "By 8:30 pm a combined team of Base Camp staff from NZ, British, South"
+          "basisNote": "the joint work of base camp staff from several expeditions, by 8:30 pm"
         }
       ],
       "kind": "rescue",
@@ -3156,12 +3156,12 @@
       "sources": [
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "By 8:30 pm a combined team of Base Camp staff from NZ, British, South",
+          "usedFor": "the joint work of base camp staff from several expeditions, by 8:30 pm",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "nil visibility, high winds and exhaustion of most people of the South",
+          "usedFor": "what stopped help: no visibility, strong wind, and the exhaustion of nearly all on the South Col",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -3285,11 +3285,11 @@
         },
         {
           "url": "https://explorersweb.com/weekend-warmup-revisiting-1996-mount-everest-disaster/",
-          "quote": "it was a group decision that I should head off to find Camp 4 because I was the strongest both mentally and physically"
+          "usedFor": "the guide's statement: the group decided that he, as the strongest, should look for Camp 4"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "found it 1:00 am",
+          "usedFor": "the time at which he came to the camp, 1:00 am",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -3572,7 +3572,7 @@
           "waypointId": "south-summit",
           "altM": null,
           "description": null,
-          "basis": "radioing from the South Summit at 4:45"
+          "basisNote": "the radio call from the South Summit at 4:45"
         },
         {
           "teamId": "base-camp-coordination",
@@ -3597,7 +3597,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "radioing from the South Summit at 4:45",
+          "usedFor": "the radio call from the South Summit at 4:45",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
@@ -3606,7 +3606,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "was forced to bivouac in the open at 8750m, without tent or sleeping bag",
+          "usedFor": "the night in the open at 8750 m with no tent and no sleeping bag",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -3679,7 +3679,7 @@
           "waypointId": null,
           "altM": null,
           "description": "The base camp statement says the search was on the South Col; no account read says where on the Col the two were found or how far from camp.",
-          "basis": "a search contined for the missing climbers on the South Col"
+          "basisNote": "the search on the South Col for those still missing"
         }
       ],
       "kind": "decision",
@@ -3691,11 +3691,11 @@
         },
         {
           "url": "https://explorersweb.com/weekend-warmup-revisiting-1996-mount-everest-disaster/",
-          "quote": "the fatigued rescuers judged them too close to death for a successful rescue and returned to Camp 4 alone"
+          "usedFor": "the tired searchers' judgement that the two were too near death to be saved, and their return to Camp 4 without them"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "so near death left them",
+          "usedFor": "the state of the two, near death, and that they were left",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -3775,7 +3775,7 @@
           "waypointId": "bc",
           "altM": null,
           "description": null,
-          "basis": "Every expedition team at BC is currently involved in this epic rescue"
+          "basisNote": "the part all teams at base camp took in the rescue"
         },
         {
           "teamId": "adventure-consultants",
@@ -3810,12 +3810,12 @@
       "sources": [
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "while at midnight the total of climbers above the col was 21,",
+          "usedFor": "the count at midnight: 21 climbers above the col",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "by 8:40 this morning that number had reduced to 10",
+          "usedFor": "the count at 8:40 that morning: 10",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -3924,7 +3924,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "rescue was mounted for him after early morning winds",
+          "usedFor": "the start of the rescue after the early wind",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -3957,7 +3957,7 @@
             "altM": null,
             "altRangeM": null,
             "description": "Their high point: on the Southeast Ridge some 200 m below the leader (base camp statement)",
-            "basis": "on the SE ridge, some 200m below him and descended to the South Col fearing for their own lives"
+            "basisNote": "the high point on the SE ridge, about 200 m below him, and the return to the South Col in fear for their lives"
           }
         ]
       },
@@ -3981,7 +3981,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "on the SE ridge, some 200m below him and descended to the South Col fearing for their own lives",
+          "usedFor": "the high point on the SE ridge, about 200 m below him, and the return to the South Col in fear for their lives",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -4064,7 +4064,7 @@
         }
       ],
       "kind": "outcome",
-      "event": "The Adventure Consultants client left for dead on the Col walks into Camp 4 unaided, with severe frostbite to hands and face. He is given oxygen and warmed. One line of the Himalayan Database record has him arriving about 5 a.m.; its base camp statement says he had been in the open almost 20 hours.",
+      "event": "The Adventure Consultants client left for dead on the Col walks into Camp 4 unaided, with severe frostbite to hands and face. He is given oxygen and warmed. One line of the Himalayan Database record has him arriving about 5 a.m.; its base camp statement says he had been in the open for close to 20 hours.",
       "sources": [
         {
           "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
@@ -4072,18 +4072,18 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "After being out in the open for almost 20 hours he got up and walked into camp.",
+          "usedFor": "almost 20 hours in the open before he stood up and walked to camp",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://explorersweb.com/weekend-warmup-revisiting-1996-mount-everest-disaster/",
-          "quote": "somehow made it to Camp 4 the next afternoon"
+          "usedFor": "his arrival at Camp 4 on the following afternoon"
         }
       ],
       "disputeAbout": [
         "time"
       ],
-      "disputeNote": "When he walked into camp: 4:30 p.m. on 11 May (timeline; 'the next afternoon', ExplorersWeb) or about 5 a.m. in one line of the Himalayan Database record."
+      "disputeNote": "When he walked into camp: 4:30 p.m. on 11 May (timeline; the following afternoon, ExplorersWeb) or about 5 a.m. in one line of the Himalayan Database record."
     },
     {
       "time": "1996-05-11T17:00",
@@ -4151,7 +4151,7 @@
           "waypointId": "bc",
           "altM": null,
           "description": "Base camp, relaying the calls.",
-          "basis": "was informed from BC that the Sherpas performing the rescue had to turn back"
+          "basisNote": "the message from base camp that the Sherpas sent to rescue him had turned back"
         }
       ],
       "kind": "outcome",
@@ -4163,12 +4163,12 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "took the news stoically that rescue wouldn't happen until the following day",
+          "usedFor": "his calm at the news that no rescue would come before the next day",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "After a call to his wife he turned off his radio and was not heard from again.",
+          "usedFor": "the call to his wife, after which nothing more was heard from him",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -4263,7 +4263,7 @@
           "part": null,
           "waypointId": null,
           "altM": null,
-          "description": "The report gives a wind speed for 'that evening' without a place, and does not say where the guide who gave it was.",
+          "description": "The report gives a wind speed for the evening without a place, and does not say where the guide who gave it was.",
           "basis": null
         },
         {
@@ -4286,16 +4286,16 @@
         }
       ],
       "kind": "weather",
-      "event": "Wind strengthens again on the evening of 11 May, by the report of an Adventure Consultants guide in a telephone interview on 15 May, who put it at 80-100 km/h. (The record's words are \"that evening\", following a sentence about 11 May.)",
+      "event": "Wind strengthens again on the evening of 11 May, by the report of an Adventure Consultants guide in a telephone interview on 15 May, who put it at 80-100 km/h. (The record gives only the evening, after a sentence about 11 May.)",
       "sources": [
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "Wind even worse that evening 80-100 km/hr",
+          "usedFor": "the wind of 80-100 km/h that evening, worse than before",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "15 May 96 (by telephone)",
+          "usedFor": "the date of the telephone interview, 15 May 1996",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -4369,7 +4369,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "mounted by climbers currently at C2 and C3 and will take place over",
+          "usedFor": "the rescue put together by climbers then at C2 and C3",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
@@ -4441,7 +4441,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "from the top of the notoriously difficult and dangerous Khumbu Icefall",
+          "usedFor": "the place of the landing: above the Khumbu Icefall, known as difficult and dangerous",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ],
@@ -4575,7 +4575,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "clouds coming up from below",
+          "usedFor": "the cloud rising from below",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
@@ -4604,7 +4604,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "wind had blown up (steady 20-30 knot wind) plume coming off summit",
+          "usedFor": "the wind of 20-30 knots, steady by then, and the plume at the summit",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
@@ -4613,7 +4613,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "(NZ guide) at Everest Base Camp - 13 May 1996",
+          "usedFor": "the source of the statement: a New Zealand guide at base camp, 13 May 1996",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ]
@@ -4690,12 +4690,12 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "We were unable to communicate with anyone who could bring oxygen to",
+          "usedFor": "nobody who could carry oxygen up could be reached",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "He could not be pursuaded to leave the",
+          "usedFor": "the failure to persuade him to leave",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
@@ -4724,7 +4724,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "reached col asking someone to go up to him",
+          "usedFor": "the sirdar's request at the col that somebody go up to the leader",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         },
         {
@@ -4749,7 +4749,7 @@
         },
         {
           "url": "https://explorersweb.com/weekend-warmup-revisiting-1996-mount-everest-disaster/",
-          "quote": "it was a group decision that I should head off to find Camp 4 because I was the strongest both mentally and physically"
+          "usedFor": "the guide's statement: the group decided that he, as the strongest, should look for Camp 4"
         }
       ]
     },
@@ -4761,11 +4761,11 @@
       "sources": [
         {
           "url": "https://explorersweb.com/weekend-warmup-revisiting-1996-mount-everest-disaster/",
-          "quote": "the fatigued rescuers judged them too close to death for a successful rescue and returned to Camp 4 alone"
+          "usedFor": "the tired searchers' judgement that the two were too near death to be saved, and their return to Camp 4 without them"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "After being out in the open for almost 20 hours he got up and walked into camp.",
+          "usedFor": "almost 20 hours in the open before he stood up and walked to camp",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
@@ -4774,14 +4774,14 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "so near death left them",
+          "usedFor": "the state of the two, near death, and that they were left",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ]
     }
   ],
   "weather": {
-    "summary": "A gale blew at the South Col on the afternoon of 9 May and teams attempting the summit that day turned back; it eased by about 10 p.m. The morning of 10 May was clear. By the time the first climbers reached the South Summit a steady 20-30 knot wind and a summit plume were noted; cloud rose from below from about 1 p.m., snow began between 3 and 4 p.m., and a blizzard with whiteout reached the upper mountain between 5 and 6 p.m. and continued, with one clearing near midnight, through the night. The main article cites about -30 C and winds over 20 m/s near the summit, a wind chill of at least -51 C; wind rose again on the evening of 11 May (80-100 km/h by one guide's report). A meteorological review states that the summit pressure fell during the storm by an amount similar to an earlier estimated 10 hPa event and that wind chill approached winter values. One author documented that forecasts of the storm reached the expedition leaders beforehand; another account calls the storm unannounced.",
+    "summary": "A gale blew at the South Col on the afternoon of 9 May and teams attempting the summit that day turned back; it eased by about 10 p.m. The morning of 10 May was clear. By the time the first climbers reached the South Summit a steady 20-30 knot wind and a summit plume were noted; cloud rose from below from about 1 p.m., snow began between 3 and 4 p.m., and a blizzard with whiteout reached the upper mountain between 5 and 6 p.m. and continued, with one clearing near midnight, through the night. The main article cites about -30 C and winds over 20 m/s near the summit, a wind chill of at least -51 C; wind rose again on the evening of 11 May (80-100 km/h by one guide's report). A meteorological review states that the summit pressure fell during the storm by an amount similar to an earlier estimated 10 hPa event and that wind chill approached winter values. One author documented that forecasts of the storm reached the expedition leaders beforehand; another account says that the storm came without warning.",
     "sources": [
       {
         "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
@@ -4793,17 +4793,17 @@
       },
       {
         "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-        "quote": "wind had blown up (steady 20-30 knot wind) plume coming off summit",
+        "usedFor": "the wind of 20-30 knots, steady by then, and the plume at the summit",
         "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
       },
       {
         "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-        "quote": "Storm brewed up about 5:00 pm with snowfall at 4:00",
+        "usedFor": "snow from 4:00 and the storm from about 5:00 pm",
         "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
       },
       {
         "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-        "quote": "the real storm didn’t hit until 5 pm"
+        "usedFor": "the arrival of the storm proper at 5 pm"
       },
       {
         "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
@@ -4815,7 +4815,7 @@
       },
       {
         "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-        "quote": "Wind even worse that evening 80-100 km/hr",
+        "usedFor": "the wind of 80-100 km/h that evening, worse than before",
         "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
       },
       {
@@ -4832,7 +4832,7 @@
       },
       {
         "url": "https://explorersweb.com/weekend-warmup-revisiting-1996-mount-everest-disaster/",
-        "quote": "when a major, multiple-day storm blew in unannounced"
+        "usedFor": "a major storm of several days, which came without warning"
       }
     ]
   },
@@ -4863,7 +4863,7 @@
         },
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "Everyone was supposed to turn around by 2 pm to return to the high camp before dark, but many ignored this rule."
+          "usedFor": "the 2 pm rule, and that many did not keep it"
         }
       ]
     },
@@ -4880,11 +4880,11 @@
         },
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "simple issues like not fixing ropes on time at the Balcony and the Hillary Step caused a chain reaction of delays"
+          "usedFor": "the delays that followed when rope was late at the Balcony and at the Hillary Step"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "An hour lost in delay fixing rope from S Summit up",
+          "usedFor": "the hour lost while rope was fixed from the South Summit up",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ]
@@ -4937,7 +4937,7 @@
         },
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "the pressure to succeed was already affecting people’s judgment"
+          "usedFor": "the effect of the pressure to succeed on judgement"
         }
       ]
     },
@@ -4964,11 +4964,11 @@
       ]
     },
     {
-      "factor": "Lack of coordination between the teams sharing the route.",
+      "factor": "Too little coordination among the teams on the route.",
       "sources": [
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "the lack of coordination between the teams would be a problem"
+          "usedFor": "the missing co-ordination between the teams, seen as a problem to come"
         }
       ]
     },
@@ -5002,7 +5002,7 @@
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "clearly seriously disoriented by cerebral edema",
+          "usedFor": "the record's view that cerebral oedema had left him badly disoriented",
           "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
         }
       ]
@@ -5029,11 +5029,11 @@
       ]
     },
     {
-      "factor": "The Sherpa asked to fix rope above the South Summit had not, by the Himalayan Database record, been properly instructed that it was their task.",
+      "factor": "The Sherpa asked to fix rope above the South Summit had not, by the Himalayan Database record, been given proper instructions that it was their task.",
       "sources": [
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "said not their job - had not been properly instructed",
+          "usedFor": "the refusal to fix rope: not their task, and no proper instructions",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ]
@@ -5065,7 +5065,7 @@
       ]
     },
     {
-      "factor": "Experience level of clients: one participant-author suggested commercialisation allowed under-qualified climbers to attempt the summit; the 30-year retrospective describes a mix of elite guides and clients of differing experience.",
+      "factor": "Experience level of clients: one participant-author suggested commercialisation allowed under-qualified climbers to attempt the summit; the 30-year retrospective describes elite guides together with clients of differing experience.",
       "sources": [
         {
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
@@ -5073,7 +5073,7 @@
         },
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "The mix of elite guides and clients with different levels of experience created a difficult situation."
+          "usedFor": "the difficulty of a group in which elite guides and clients differed in experience"
         }
       ]
     }
@@ -5171,11 +5171,11 @@
       ]
     },
     {
-      "lesson": "Ropes not fixed on time at the Balcony and the Hillary Step set off a chain of delays, in the words of the 30-year retrospective; the main article attributes the delays mostly to the two teams not securing ropes beforehand.",
+      "lesson": "Rope that was late at the Balcony and at the Hillary Step led to one delay after another, by the 30-year retrospective; the main article attributes the delays mostly to the two teams not securing ropes beforehand.",
       "sources": [
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "simple issues like not fixing ropes on time at the Balcony and the Hillary Step caused a chain reaction of delays"
+          "usedFor": "the delays that followed when rope was late at the Balcony and at the Hillary Step"
         },
         {
           "url": "https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster",
@@ -5197,24 +5197,24 @@
       ]
     },
     {
-      "lesson": "The summit is the halfway point, as the 30-year retrospective puts it.",
+      "lesson": "The summit is only half of the way, as the 30-year retrospective says.",
       "sources": [
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "The summit is still only the halfway point"
+          "usedFor": "the summit as only half of the way"
         }
       ]
     },
     {
-      "lesson": "The same retrospective notes what changed afterwards (continuous fixed rope from Camp 4 to the summit, managed oxygen, detailed forecasts) and that the risk remains.",
+      "lesson": "The same retrospective notes what changed afterwards (rope without a gap from Camp 4 to the summit, managed oxygen, detailed forecasts) and that the risk remains.",
       "sources": [
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "Today, fixed ropes form a continuous line from Camp 4 to the summit."
+          "usedFor": "the fixed rope of today, without a gap from Camp 4 to the summit"
         },
         {
           "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-          "quote": "However, the risk is still there."
+          "usedFor": "the risk that remains"
         }
       ]
     },
@@ -5223,12 +5223,12 @@
       "sources": [
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "All of the expeditions on the mountain halted their climbing to provide assistance",
+          "usedFor": "every expedition on the mountain stopped climbing to help",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         },
         {
           "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-          "quote": "Only one expedition of the eleven on the mountain carried on with their climb while all others pitched in.",
+          "usedFor": "the one team of eleven that went on with its climb",
           "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
         }
       ]
@@ -5260,7 +5260,7 @@
             },
             {
               "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-              "quote": "called it poor guiding that left less experienced climbers vulnerable"
+              "usedFor": "the criticism that this was poor guiding, which left climbers with less experience exposed"
             }
           ]
         },
@@ -5290,7 +5290,7 @@
             },
             {
               "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-              "quote": "He later made three solo trips into the storm, saving several lives"
+              "usedFor": "his three trips alone into the storm, which saved several people"
             }
           ]
         }
@@ -5326,7 +5326,7 @@
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "to bring up the rear and enforce summit off time",
+              "usedFor": "the leader's part at the rear, with the task of enforcing the summit cut-off",
               "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
             }
           ]
@@ -5372,11 +5372,11 @@
           ]
         },
         {
-          "account": "The Himalayan Database record: an hour lost above the South Summit because the Sherpa there said rope fixing was not their job and had not been properly instructed.",
+          "account": "The Himalayan Database record: an hour lost above the South Summit because the Sherpa there said that rope was not their task and that they had no proper instructions.",
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "said not their job - had not been properly instructed",
+              "usedFor": "the refusal to fix rope: not their task, and no proper instructions",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5391,7 +5391,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "1st summit bid (only one expected) started at 11:30 pm of 9th from C4",
+              "usedFor": "the start from C4, 11:30 pm on the 9th, for the only summit bid expected",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             },
             {
@@ -5428,7 +5428,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "and his 2 Sherpas were on summit",
+              "usedFor": "the leader and his two Sherpas on the summit",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5438,7 +5438,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "between 1:30 pm and 2:30 pm the summit of Mt Everest was reached by",
+              "usedFor": "the span in which the team's climbers were on the summit, 1:30 to 2:30 pm",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5448,7 +5448,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "was still on summit waiting for a tired",
+              "usedFor": "the leader's wait on the summit for a tired client",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5472,16 +5472,16 @@
           ]
         },
         {
-          "account": "The team's base camp letter has the leader still on the summit at 2:30 p.m. waiting for this client, and calling for oxygen from the top of the Hillary Step at 4:15 p.m.",
+          "account": "The team's base camp letter has the leader still on the summit at 2:30 p.m. waiting for this client, and asking for oxygen by radio at 4:15 p.m., from the top of the Hillary Step",
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "was still on summit waiting for a tired",
+              "usedFor": "the leader's wait on the summit for a tired client",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "was heard calling for oxygen from the top of the",
+              "usedFor": "the call for oxygen from the top of the Hillary Step",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5500,7 +5500,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "between 1:30 pm and 2:30 pm the summit of Mt Everest was reached by",
+              "usedFor": "the span in which the team's climbers were on the summit, 1:30 to 2:30 pm",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5524,7 +5524,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "radioed c. 3:15 pm - extremely tired at summit",
+              "usedFor": "the radio call at about 3:15 pm from the summit, and how tired he was",
               "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
             }
           ]
@@ -5534,7 +5534,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "who left about 4:00 and no one from Nepal reported seeing anyone coming up",
+              "usedFor": "the sirdar's departure at about 4:00, and that nobody from the Nepal side had seen anyone come up after that",
               "note": "Himalayan Database expedition record EVER-961-10 (Indo-Tibetan Border Police expedition, north side); reached by POST ExpList=EVER961101996 from Online/getexp.html"
             }
           ]
@@ -5549,7 +5549,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "left 12:30 am and on top 3:00 pm",
+              "usedFor": "his times: start at 12:30 am, summit at 3:00 pm",
               "note": "Himalayan Database expedition record EVER-961-01 (Taiwanese expedition); reached by POST ExpList=EVER961011996 from Online/getexp.html"
             }
           ]
@@ -5582,11 +5582,11 @@
           "sources": [
             {
               "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-              "quote": "By 3 pm, clouds began to cover the upper slopes of Everest."
+              "usedFor": "cloud on the upper slopes from about 3 pm"
             },
             {
               "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-              "quote": "the real storm didn’t hit until 5 pm"
+              "usedFor": "the arrival of the storm proper at 5 pm"
             }
           ]
         },
@@ -5595,7 +5595,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "Storm brewed up about 5:00 pm with snowfall at 4:00",
+              "usedFor": "snow from 4:00 and the storm from about 5:00 pm",
               "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
             }
           ]
@@ -5637,11 +5637,11 @@
           ]
         },
         {
-          "account": "The storm arrived unannounced.",
+          "account": "The storm came without warning.",
           "sources": [
             {
               "url": "https://explorersweb.com/weekend-warmup-revisiting-1996-mount-everest-disaster/",
-              "quote": "when a major, multiple-day storm blew in unannounced"
+              "usedFor": "a major storm of several days, which came without warning"
             }
           ]
         }
@@ -5668,12 +5668,12 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "having last been seen very close to the tents at the South Col (c4) in whiteout conditions",
+              "usedFor": "the early report that he was last seen near the tents at the South Col, in a whiteout",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "crampon marks seen heading for Lhotse face",
+              "usedFor": "crampon marks in the direction of the Lhotse Face",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5688,7 +5688,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "were caught by nightfall above the South Summit and consequently ran out of bottled oxygen",
+              "usedFor": "the nightfall above the South Summit, and the end of the bottled oxygen",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             },
             {
@@ -5702,12 +5702,12 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "at base of Step very near",
+              "usedFor": "the place, close by at the foot of the Hillary Step",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "between Hillary Step and S Summit - probably died early night of 10th",
+              "usedFor": "the place, from the Hillary Step to the South Summit, and a probable time early in the night of the 10th",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5731,12 +5731,12 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "12:30-1:00 am clouds descend and able to get bearing",
+              "usedFor": "the clearing between 12:30 and 1:00 am, which showed them the way",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "found it 1:00 am",
+              "usedFor": "the time at which he came to the camp, 1:00 am",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5760,7 +5760,7 @@
           "sources": [
             {
               "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-              "quote": "They were only 300m from Camp 4"
+              "usedFor": "the distance to Camp 4, 300 m"
             }
           ]
         },
@@ -5769,7 +5769,7 @@
           "sources": [
             {
               "url": "https://explorersweb.com/weekend-warmup-revisiting-1996-mount-everest-disaster/",
-              "quote": "500m above Camp 4"
+              "usedFor": "the distance, 500 m above Camp 4"
             }
           ]
         }
@@ -5787,7 +5787,7 @@
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "turned back after 2 hrs when",
+              "usedFor": "the return after two hours",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5801,13 +5801,13 @@
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "got to C4 at 6:00-6:30 pm with strong wind",
+              "usedFor": "his arrival at C4 between 6:00 and 6:30 pm, in strong wind",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
         },
         {
-          "account": "Arrival of the frostbitten client at Camp 4 on 11 May: 4:30 p.m. in the timeline; \"c5:00 am\" in one line of the Himalayan Database record, whose base camp statement also says almost 20 hours in the open.",
+          "account": "Arrival of the frostbitten client at Camp 4 on 11 May: 4:30 p.m. in the timeline; about 5:00 am in one line of the Himalayan Database record, whose base camp statement also says close to 20 hours in the open.",
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Timeline_of_the_1996_Mount_Everest_disaster",
@@ -5815,7 +5815,7 @@
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "After being out in the open for almost 20 hours he got up and walked into camp.",
+              "usedFor": "almost 20 hours in the open before he stood up and walked to camp",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5829,7 +5829,7 @@
             },
             {
               "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-              "quote": "30 people trying for the summit on the same day"
+              "usedFor": "the count of 30 people on the summit route that day"
             }
           ]
         },
@@ -5842,7 +5842,7 @@
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "BC(07/04,5400m)",
+              "usedFor": "base camp in the team's camp list: 7 April, 5400 m",
               "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
             }
           ]
@@ -5852,12 +5852,12 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "bivouacked there with oxygen almost finished and alone",
+              "usedFor": "the bivouac, alone and nearly out of oxygen",
               "note": "Himalayan Database expedition record EVER-961-01 (Taiwanese expedition); reached by POST ExpList=EVER961011996 from Online/getexp.html"
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "probably shared",
+              "usedFor": "the view that the bivouac was probably a shared one",
               "note": "Himalayan Database expedition record EVER-961-13 (Mountain Madness); reached by POST ExpList=EVER961131996 from Online/getexp.html"
             },
             {
@@ -5879,7 +5879,7 @@
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "on the SE ridge, some 200m below him",
+              "usedFor": "the high point on the SE ridge, about 200 m below him",
               "note": "Himalayan Database expedition record EVER-961-15 (Adventure Consultants); reached by POST ExpList=EVER961151996 from Online/getexp.html"
             }
           ]
@@ -5946,7 +5946,7 @@
           "sources": [
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "They probably stopped, thinking they were at top, at a bump or ledge at about 8700m",
+              "usedFor": "a probable stop at about 8700 m, on a bump or ledge mistaken for the top",
               "note": "Himalayan Database expedition record EVER-961-10 (Indo-Tibetan Border Police expedition, north side); reached by POST ExpList=EVER961101996 from Online/getexp.html"
             },
             {
@@ -5969,7 +5969,7 @@
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "of not going to rescue of any Indian summiters who were still alive",
+              "usedFor": "the charge that Indian climbers still alive were not helped",
               "note": "Himalayan Database expedition record EVER-961-10 (Indo-Tibetan Border Police expedition, north side); reached by POST ExpList=EVER961101996 from Online/getexp.html"
             }
           ]
@@ -5983,7 +5983,7 @@
             },
             {
               "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-              "quote": "this charge later withdrawn",
+              "usedFor": "the withdrawal of the charge",
               "note": "Himalayan Database expedition record EVER-961-10 (Indo-Tibetan Border Police expedition, north side); reached by POST ExpList=EVER961101996 from Online/getexp.html"
             }
           ]
@@ -5996,12 +5996,12 @@
     "sources": [
       {
         "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-        "quote": "the 7-man party left their highest camp only at 8:00 am (Indian time, or 8:15 NST)",
+        "usedFor": "the late start of the party of seven, 8:00 am Indian time or 8:15 Nepal time",
         "note": "Himalayan Database expedition record EVER-961-10 (Indo-Tibetan Border Police expedition, north side); reached by POST ExpList=EVER961101996 from Online/getexp.html"
       },
       {
         "url": "https://www.himalayandatabase.com/scripts/getexprecrd.php",
-        "quote": "Four in this party turned back at 8500m because of the stormy weather and their exhaustion.",
+        "usedFor": "the return of four at 8500 m, because of the storm and their exhaustion",
         "note": "Himalayan Database expedition record EVER-961-10 (Indo-Tibetan Border Police expedition, north side); reached by POST ExpList=EVER961101996 from Online/getexp.html"
       },
       {
@@ -6014,11 +6014,11 @@
       },
       {
         "url": "https://explorersweb.com/1996-everest-tragedy-30-years-later/",
-        "quote": "On the way down, the darkness and the blizzard trapped them, and the three died while trying to descend."
+        "usedFor": "the darkness and blizzard on the way down, in which the three died"
       },
       {
         "url": "https://www.himalayandatabase.com/scripts/seasexp.php",
-        "quote": "N Col-NE Ridge",
+        "usedFor": "the route in the record: North Col and Northeast Ridge",
         "note": "Himalayan Database season expeditions report, Everest spring 1996; reached by POST Peak_ID=EVER, Pk_Year=1996, Season=1 from Online/seasexp.html"
       },
       {

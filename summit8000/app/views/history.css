@@ -55,7 +55,7 @@ html[data-layout="phone"] .hs-gapsbelow { display: block; padding-top: 28px; }
 .hist .hs-src__link { color: var(--text-2); }
 .hist .hs-src__link:hover { color: var(--text-1); }
 .hs-src__site { font-size: 13.5px; line-height: 28px; }
-.hs-src__about { font-size: 12.5px; color: var(--text-2); padding-bottom: 8px; }
+.hs-src__about, .hs-src__used { font-size: 12.5px; color: var(--text-2); padding-bottom: 8px; }
 .hs-named { font-size: 12.5px; color: var(--text-2); padding: 6px 0 10px; }
 
 /* ---------- firsts ---------- */

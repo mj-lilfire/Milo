@@ -256,7 +256,7 @@
         {
           "type": "avalanche",
           "severity": 2,
-          "note": "Avalanche and blast exposure from Everest's West Shoulder and the north flank of Nuptse; has dusted Camp 1 and flattened tents at Camp 2 (May 2021)"
+          "note": "Open to avalanches and blast that come off Everest's West Shoulder and the north flank of Nuptse; has dusted Camp 1 and flattened tents at Camp 2 (May 2021)"
         }
       ],
       "hoursUp": {
@@ -275,7 +275,7 @@
         {
           "type": "fall",
           "severity": 2,
-          "note": "Lhotse Face: about 1,125 m of steep, hard ice at 40-50 degrees with steeper bulges; fatal falls are not uncommon; stay clipped to the fixed line at all times, including in Camp 3"
+          "note": "Lhotse Face: about 1,125 m of steep, hard ice at 40-50 degrees with steeper bulges; fatal falls are not uncommon; never unclip from the rope, not even in Camp 3"
         },
         {
           "type": "rockfall",

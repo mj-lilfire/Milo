@@ -11,7 +11,7 @@
       "teamId": "austrian-expedition",
       "roleLabel": "the expedition leader",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
-      "quote": "Leadership { Wolfgang Nairz }"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p2",
@@ -22,7 +22,7 @@
       "teamId": "no-oxygen-pair",
       "roleLabel": "one of the two members of the expedition attempting the summit without supplemental oxygen (the no-oxygen pair)",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
-      "quote": "Reinhold Messner and Peter Habeler reached Camp 4 (South Col, 7986m) today without oxygen and are trying to get to the summit tomorrow"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p3",
@@ -33,7 +33,7 @@
       "teamId": "no-oxygen-pair",
       "roleLabel": "one of the two members of the expedition attempting the summit without supplemental oxygen (the no-oxygen pair)",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
-      "quote": "Reinhold Messner and Peter Habeler reached Camp 4 (South Col, 7986m) today without oxygen and are trying to get to the summit tomorrow"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p4",
@@ -44,7 +44,7 @@
       "teamId": "first-summit-team",
       "roleLabel": "the sirdar",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197815",
-      "quote": "Ang Phu Sherpa EVER-781-02 Everest(8849m)"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p5",
@@ -53,7 +53,7 @@
       "teamId": "first-summit-team",
       "roleLabel": "one of the two members in the first summit team (with the expedition leader and the sirdar)",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197802",
-      "quote": "Horst Bergmann EVER-781-02 Everest(8849m)"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p6",
@@ -62,7 +62,7 @@
       "teamId": "first-summit-team",
       "roleLabel": "one of the two members in the first summit team (with the expedition leader and the sirdar)",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197813",
-      "quote": "Hans Robert Schauer EVER-781-02 Everest(8849m)"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p7",
@@ -71,7 +71,7 @@
       "teamId": "cameraman",
       "roleLabel": "British cameraman of the expedition film crew who accompanied the pair to the South Col",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197806",
-      "quote": "Eric Jones EVER-781-02 Everest(8849m)"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p8",
@@ -80,7 +80,7 @@
       "teamId": "expedition-sherpas",
       "roleLabel": "A Sherpa of the expedition who died in the Khumbu Icefall on 18 April",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197816",
-      "quote": "Dawa Nuru Sherpa EVER-781-02 Everest(8849m)"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p9",
@@ -92,7 +92,7 @@
       "teamId": "later-oxygen-teams",
       "roleLabel": "an expedition doctor; one of the two further members who reached the summit on 11 May",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
-      "quote": "Dr. Oswald Oelz, one of the expedition's doctors believes Messner can succeed."
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p10",
@@ -103,7 +103,7 @@
       "teamId": "later-oxygen-teams",
       "roleLabel": "one of the two further members who reached the summit on 11 May",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197807",
-      "quote": "Reinhard Karl EVER-781-02 Everest(8849m)"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p11",
@@ -114,7 +114,7 @@
       "teamId": "later-oxygen-teams",
       "roleLabel": "the one further member who reached the summit on 14 May",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197812",
-      "quote": "Franz Oppurg EVER-781-02 Everest(8849m)"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p12",
@@ -126,7 +126,7 @@
       "teamId": "later-oxygen-teams",
       "roleLabel": "member of the next oxygen group that went up to Camp 3 on 4 May",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
-      "quote": "The next group, Dr Margreiter, H. Schell and H. Hagner went up to C3 on May 4"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p13",
@@ -137,7 +137,7 @@
       "teamId": "later-oxygen-teams",
       "roleLabel": "member of the next oxygen group that went up to Camp 3 on 4 May",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
-      "quote": "The next group, Dr Margreiter, H. Schell and H. Hagner went up to C3 on May 4"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p14",
@@ -149,7 +149,7 @@
       "teamId": "later-oxygen-teams",
       "roleLabel": "member of the next oxygen group that went up to Camp 3 on 4 May",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
-      "quote": "The next group, Dr Margreiter, H. Schell and H. Hagner went up to C3 on May 4"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p15",
@@ -161,7 +161,7 @@
       "teamId": "later-oxygen-teams",
       "roleLabel": "member of the following oxygen group that moved up to Camp 1 on 7 May",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getmbrrecrd.php#POST:MbrList=EVER78102197808",
-      "quote": "Josef (Josl) Knoll EVER-781-02 Everest(8849m)"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p16",
@@ -170,7 +170,7 @@
       "teamId": null,
       "roleLabel": "the correspondent whose dispatches of 28 April and 8 May are recorded in the Himalayan Database notes",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
-      "quote": "Everest BC May 8 from Ronald Faux"
+      "usedFor": "the name and the role given here"
     },
     {
       "id": "p17",
@@ -179,7 +179,7 @@
       "teamId": null,
       "roleLabel": "the journalist whose letter from Base Camp of 7 May is recorded in the Himalayan Database notes",
       "sourceUrl": "https://www.himalayandatabase.com/scripts/getexprecrd.php#POST:ExpList=EVER781021978",
-      "quote": "Letter from Werner Kopacka - May 7th, 1978"
+      "usedFor": "the name and the role given here"
     }
   ],
   "timelineRefs": [

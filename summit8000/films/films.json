@@ -106,6 +106,7 @@
   "when": "2025-10-12T06:55",
   "camps": [
    "c1",
+   "c2",
    "c3",
    "c4"
   ],
@@ -116,8 +117,8 @@
   "light": "A low, warm morning sun, 10 to 14 degrees high. It stands to the left of the camera at the title and moves right round to the side, so every ridge throws a long blue shadow across the glacier and the northeast face.",
   "cloud": "A thick sea of cloud in the valleys to about 4,000 m, lit from the side; blue haze between the far ranges, deeper with distance. No summit plume: a westerly wind would blow it straight at the camera and across the upper route. Nothing on the northeast face. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Route: OpenStreetMap contributors. Approximate. Not for navigation.",
-   "Approximate route.\nNot for navigation."
+   "Solid: from OpenStreetMap. Not for navigation.",
+   "Solid: from OpenStreetMap.\nNot for navigation."
   ],
   "keys": [
    {
@@ -218,6 +219,7 @@
   },
   "heights": {
    "c1": 5500,
+   "c2": 6250,
    "c3": 6800,
    "c4": 7500
   },
@@ -232,7 +234,11 @@
     "lon": 84.56658,
     "source": "https://en.wikipedia.org/wiki/Ngadi_Chuli gives 28 30 12 N, 84 34 07 E, 7,871 m; placed on the top of our ground beside it"
    }
-  ]
+  ],
+  "one_more": true,
+  "side": {
+   "c2": -1
+  }
  },
  "broad-peak": {
   "peak": "broad-peak",
@@ -980,8 +986,8 @@
   "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
   "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Upper line follows the classic ridge; some teams now cross lower down. Not for navigation.",
-   "Dashed: approximate, not mapped.\nUpper line: the classic ridge.\nSome teams now cross lower.\nNot for navigation."
+   "Dashed: approximate, not mapped. Gap: middle part not shown, position not certain. Not for navigation.",
+   "Dashed: approximate, not mapped.\nGap: middle part not shown,\nposition not certain.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1099,8 +1105,8 @@
   "light": "The last hour of sun on the great white northwest side, off to the left at the title, turning from cream to rose, with soft blue in every hollow.",
   "cloud": "A smooth veil of high cloud above the summit plateau catching pink light, and calm mist in the valleys toward the Nangpa La. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation."
+   "Dashed: approximate, not mapped. Route below 6,400 m not shown.\nLeast certain of all our routes. Not for navigation.",
+   "Dashed: approximate, not mapped.\nRoute below 6,400 m not shown.\nLeast certain. Not for navigation."
   ],
   "keys": [
    {
@@ -1197,7 +1203,14 @@
     "density": 0.3
    }
   ],
-  "on_hold": "DO NOT RENDER: on hold since 30 December 2026 until its heights are confirmed from a source we may use. See drafts/cho-oyu-without-the-database.md"
+  "neighbours": [
+   {
+    "name": "Gyachung Kang",
+    "lat": 28.09799,
+    "lon": 86.74217,
+    "source": "https://en.wikipedia.org/wiki/Gyachung_Kang gives 28 05 53 N, 86 44 32 E, 7,952 m"
+   }
+  ]
  },
  "nanga-parbat": {
   "peak": "nanga-parbat",
@@ -1219,8 +1232,8 @@
   "light": "Sunset on the Diamir Face from the right: orange with long shadows at the start, deep red at the end.",
   "cloud": "Ragged evening cloud boiling up behind the summit ridge from the Rupal side, never crossing it. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Least certain in the gullies and near the summit. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLeast certain in the gullies\nand near the summit.\nNot for navigation."
+   "Dashed: approximate, not mapped. In the gullies and near the summit\nthe real way may be some 450 m to one side. Not for navigation.",
+   "Dashed: approximate, not mapped.\nIn places the real way may be\nsome 450 m to one side.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1328,8 +1341,8 @@
   "light": "Heavy pre-monsoon light: a warm shaft of afternoon sun from the west on the southwest face, with the Great Shelf shining and the rest dimmed.",
   "cloud": "Towering cumulus to the south and east, lit cream on one side and slate on the other; a bank of cloud filling the Yalung valley below 5,000 m. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Dashed: approximate, not mapped. Lower route not shown: position not certain. Not for navigation.",
-   "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation."
+   "Dashed: approximate, not mapped. Lower route not shown. Above about 7,600 m\nthe real way may be some 500 m to one side. Not for navigation.",
+   "Dashed: approximate, not mapped.\nLower route not shown. Above 7,600 m\nit may be some 500 m to one side.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1585,8 +1598,8 @@
   "light": "Sunrise from the east-northeast. The Northeast Ridge catches fire first, then the light spills down the North Ridge as the camera turns toward it; the Great Couloir stays blue.",
   "cloud": "A short, thin summit plume from a westerly wind, blowing toward 110 degrees, no longer than about 500 m: a longer one would run across the left half of the title, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Route: OpenStreetMap. A 118 m gap is left open. Not for navigation.",
-   "A 118 m gap in the map\nis left open.\nNot for navigation."
+   "Solid: from OpenStreetMap. A 118 m gap is left open. Not for navigation.",
+   "Solid: from OpenStreetMap.\nA 118 m gap is left open.\nNot for navigation."
   ],
   "keys": [
    {
@@ -1842,7 +1855,11 @@
    ],
    "m": 8839,
    "why": "already rendered or accepted: do not move"
-  }
+  },
+  "note_next_redraw": [
+   "Solid: from OpenStreetMap. Not for navigation.",
+   "Solid: from OpenStreetMap.\nNot for navigation."
+  ]
  },
  "gasherbrum-ii-b": {
   "peak": "gasherbrum-ii",

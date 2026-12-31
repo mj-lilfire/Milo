@@ -10,6 +10,8 @@ const data = (id, names = true) => JSON.parse(fs.readFileSync(new URL(`${names ?
 const ready = (page) => page.waitForSelector('.hist[data-ready]');
 const tab = async (page, id) => { await page.click(`.hs-tabs [data-seg="${id}"]`); await settle(page, 120); };
 const count = (page, sel) => page.locator(sel).count();
+/** What the list of sources prints for one: its quotation, or for a site that is not quoted what the page is used for. */
+const said = (d, i) => d.src[i][1] ?? `Used for: ${d.src[i][2]}`;
 
 /** Lowest contrast of the text on screen, against the pixels drawn behind it. */
 async function contrast(page) {
@@ -87,7 +89,7 @@ run('history view', async (browser) => {
   const first = page.locator('.hs-first').first();
   await first.locator('.hs-srcbtn', { hasText: 'source' }).click();
   const link = first.locator('.hs-src__link').first();
-  check('one tap shows the quotation and the link of a first', (await first.locator('.hs-src__quote').first().innerText()).includes(ev.src[ev.firsts[0].s[0]][1].slice(0, 40)) && await link.getAttribute('href') === ev.urls[ev.src[ev.firsts[0].s[0]][0]] && await link.getAttribute('rel') === 'noopener noreferrer');
+  check('one tap shows the quotation, or what the page is used for, and the link of a first', (await first.locator('.hs-src__quote, .hs-src__used').first().innerText()).includes(said(ev, ev.firsts[0].s[0]).slice(0, 40)) && await link.getAttribute('href') === ev.urls[ev.src[ev.firsts[0].s[0]][0]] && await link.getAttribute('rel') === 'noopener noreferrer');
 
   // ---- filters ----
   await page.selectOption('#hs-f-status', 'attempted');
@@ -106,7 +108,7 @@ run('history view', async (browser) => {
   await page.keyboard.press('Enter');
   const detail = await words(page, '.hs-detail');
   const r4 = ev.routes[3];
-  check('Enter opens a route: line, first ascent, sources with a quotation, repeats, notable points', [r4.desc.slice(0, 60), r4.fa.people[0][0], ev.src[r4.fa.s[0]][1].slice(0, 30), 'First winter ascent', 'Repeats', 'Notable points'].every((t) => detail.includes(t)));
+  check('Enter opens a route: line, first ascent, sources with a quotation or a note, repeats, notable points', [r4.desc.slice(0, 60), r4.fa.people[0][0], said(ev, r4.fa.s[0]).slice(0, 30), 'First winter ascent', 'Repeats', 'Notable points'].every((t) => detail.includes(t)));
   check('a route without a line says so', detail.includes('No mapped line, so it is not drawn on the terrain'));
   check('focus is on the route\u2019s name', await page.evaluate(() => document.activeElement.tagName === 'H2'));
   await layoutOk(page, 'desk, route open');
@@ -164,7 +166,7 @@ run('history view', async (browser) => {
     const html = await page.locator('.hist').innerHTML();
     seen.push(...inPage(html));
     if (/https?:\/\/(?!www\.w3\.org)/.test(html)) seen.push('an address');
-    if (await count(page, '.hist blockquote')) seen.push('a quotation');
+    if (await count(page, '.hist blockquote, .hist .hs-src__used')) seen.push('a quotation or a note');
   }
   check('names off: no name, quotation or address anywhere in the page', seen.length === 0 && names.length > 60, [...new Set(seen)].slice(0, 6).join(', '));
   check('names off: people are counted instead', (await page.locator('.hs-first').first().innerText()).includes('2 climbers') && bare.routes.length === ev.routes.length);

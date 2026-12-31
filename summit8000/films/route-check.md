@@ -81,6 +81,7 @@ Points on the map:
 | Does the line pass the Eiger rock wall on the correct side? | | | |
 | Does it follow the ridge correctly from the Northeast Col to Camp 3? | | | |
 | Is it fair to say teams now cross the face below the ridge we draw? | | | |
+| Where do they leave the ridge? On our ground a second way parts near 7,350 m, at S, and meets the ridge again near 8,030 m. | | | |
 
 **Sources:** OpenStreetMap points 3493062146 and 5612192646; ExplorersWeb, https://explorersweb.com/dhaulagiri-climbing-guide/; Wikipedia, https://en.wikipedia.org/wiki/Dhaulagiri.
 
@@ -162,13 +163,14 @@ Points on the map:
 4. across the Bazhin Basin
 5. summit
 
-**Least certain:** The gullies between Camps 1 and 2, the basin crossing and the summit gully.
+**Least certain:** The gully between points 1 and 2, and everything above point 3. In both, our ground allows a second way: up to about 290 m off in the gully, and up to about 440 m off near the summit.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Is Camp 1 near point 1? | | | |
-| Is this the gully that leads to the Kinshofer Wall? | | | |
+| Two ways part at G, near 5,140 m, and meet again near 5,960 m. Is ours the gully that leads to the Kinshofer Wall? | | | |
 | Does the route cross the Bazhin Basin about where we show it? | | | |
+| Two ways part at S, near 7,340 m, and meet again near 8,000 m. Is ours the right one? | | | |
 
 **Sources:** OpenStreetMap point 6332718653; Wikipedia, https://en.wikipedia.org/wiki/Nanga_Parbat; ExplorersWeb, https://explorersweb.com/nanga-parbat-climbers-positions-on-the-diamir-and-rupal-faces/; ExplorersWeb, https://explorersweb.com/nanga-parbat-first-summit-push-unsuccessful-next-try-and-attempts-to-reach-c2-on-kinshofer-route-2016-07-11-6345/; ExplorersWeb, https://explorersweb.com/nanga-parbat-towards-c4-and-setting-the-stage-for-one-final-battle-2016-02-25-1466/; OpenStreetMap point 5338705650; ExplorersWeb, https://explorersweb.com/bad-weather-thwarts-k2-summit-attempt-bulgarians-on-nanga-parbat-summit-push-2016-07-13-64641/.
 
@@ -190,6 +192,7 @@ Points on the map:
 | Does the line start on the plateau used for Camp 2? | | | |
 | Is the Great Shelf where point 2 is? | | | |
 | Does the Gangway start near point 2? | | | |
+| Two ways part at S, near 7,640 m, and meet again near 8,500 m, up to about 470 m apart. Is ours the right one? | | | |
 
 **Sources:** ExplorersWeb, https://explorersweb.com/kangchenjunga-a-climbers-guide/; Wikipedia, https://en.wikipedia.org/wiki/1955_British_Kangchenjunga_expedition.
 
@@ -200,22 +203,46 @@ Points on the map:
 Points on the map:
 
 1. foot of the snow slopes
-2. snow basin above Camp 2
-3. saddle on the north ridge
-4. central summit
-5. main summit
+2. saddle on the north ridge
+3. central summit
+4. main summit
 
-**Least certain:** The snow slopes between points 1 and 2. We draw the classic ridge; some teams now cross lower down.
+**Least certain:** The gap between point 1 and the snow basin. We draw the classic ridge; some teams now cross lower down.
 
 | Question | Yes | No | Don't know |
 |---|---|---|---|
 | Does the route use this glacier from Advance Base Camp? | | | |
-| Does the classic route pass the saddle at point 3? | | | |
+| Is Camp 1 on the wide flat at about 28.380 N, 85.752 E, or on the small shelf about 1.2 km east of it? | | | |
+| Does the classic route pass the saddle at point 2? | | | |
 | Is it fair to say some teams now cross lower than the ridge? | | | |
-| Is point 5 the main summit? | | | |
+| Is point 4 the main summit? | | | |
 | Is point B the main summit instead? Two published positions are about 160 m apart, and our ground cannot tell which is right. | | | |
 
-**Sources:** OpenStreetMap point 11345538457; ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/; ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/; OpenStreetMap point 3355624210; OpenStreetMap point 11779974068; OpenStreetMap point for the summit; Wikipedia, https://en.wikipedia.org/wiki/Shishapangma (point 5); Wikipedia, https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth (point B).
+**Sources:** OpenStreetMap point 11345538457; ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/; OpenStreetMap point 3355624210; ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/; OpenStreetMap point 11779974068; OpenStreetMap point for the summit; Wikipedia, https://en.wikipedia.org/wiki/Shishapangma (point 4); Wikipedia, https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth (point B).
+
+## Cho Oyu
+
+![Cho Oyu](route-check/cho-oyu-nw-ridge.jpg)
+
+Points on the map:
+
+1. steep step below Camp 2
+2. broad snow face, Camp 2 height
+3. upper basin below the Yellow Band, Camp 3 height
+4. edge of the summit plateau
+5. summit
+
+**Least certain:** All of it: this is the least certain of our routes. The way through the Yellow Band, between points 3 and 4, most of all. The part below 6,400 m is left out.
+
+| Question | Yes | No | Don't know |
+|---|---|---|---|
+| Does the route cross the Yellow Band about where our line does, between points 3 and 4? | | | |
+| From point 4, does it cross the plateau this way to the true summit at point 5? | | | |
+| Is Camp 1 on the level shoulder where our line starts? | | | |
+| Is the ice cliff just below point 1? | | | |
+| Are Camps 2 and 3 near points 2 and 3? | | | |
+
+**Sources:** Alpenglow Expeditions, https://alpenglowexpeditions.com/blog/guide-the-northwest-ridge-on-cho-oyu; Himalaya King, https://himalayaking.com/blogs/cho-oyu-expedition-route-explained-base-camp-to-summit; Satori Adventures, https://www.satoriadventuresnepal.com/trip/cho-oyu-expedition; Wikipedia, https://en.wikipedia.org/wiki/Cho_Oyu.
 
 ## Annapurna I
 
@@ -234,11 +261,10 @@ Points on the map:
 | Does it end a little above Camp 2, at about 5,700 m? | | | |
 | Could you mark which rib is the Dutch Rib on this map? | | | |
 | Does the German line reach the summit ridge at the pass marked 1, between the main and central summits? | | | |
+| In the gap, two ways part near 6,060 m, at S, and meet again near 7,350 m, up to about 540 m apart. Which side does the route take? | | | |
 
 **Sources:** ExplorersWeb, https://explorersweb.com/annapurna-a-climbers-guide/.
 
 ## Not on this list
-
-Cho Oyu is held back while its sources are checked.
 
 Everest (both sides) and Manaslu are drawn only from mapped lines, with one 118 m gap left open on Everest's north side.

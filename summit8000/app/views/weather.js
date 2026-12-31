@@ -2,6 +2,7 @@
 // windows as the core words them, a per-model strip, conditions up the route and apparent summit
 // altitude from pressure. It describes model output; it gives no verdict.
 
+import { faultNote } from '../known-faults.js';
 import {
   el, svg, clear, fill, label, stat, limitsDetails, bandChartGeometry,
   fmtNum, fmtClock, fmtDay,
@@ -524,6 +525,10 @@ function mount(host, ctx) {
   renderWind();
   renderProfile();
 
+  const faults = faultNote(store);
+  headWell.append(faults.node);
+  s.stopFaults = faults.stop;
+
   s.unsubscribe = store.subscribe((now, prev) => {
     if (state !== s) return;
     const seriesChanged = now.weatherSeries !== prev.weatherSeries;
@@ -557,7 +562,7 @@ function unmount() {
   const s = state;
   state = null;
   if (!s) return;
-  s.unsubscribe?.();
+  s.unsubscribe?.(); s.stopFaults?.();
   clearInterval(s.ageTimer);
   s.float?.stop();
   try { s.view?.dispose(); } catch { /* already gone */ }

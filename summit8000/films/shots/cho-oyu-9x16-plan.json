@@ -35,8 +35,8 @@
    "kind": "note",
    "start": 14.5,
    "end": 34.699999999999996,
-   "text": "Dashed: approximate, not mapped.\nLower route not shown:\nposition not certain.\nNot for navigation.",
-   "y": 0.2854,
+   "text": "Dashed: approximate, not mapped.\nRoute below 6,400 m not shown.\nLeast certain. Not for navigation.",
+   "y": 0.3034,
    "size": 28,
    "with_line": true,
    "x": 0.3532
@@ -47,6 +47,14 @@
    "start": 34.949999999999996,
    "end": 38.6,
    "y": 0.5539
+  }
+ ],
+ "neighbours": [
+  {
+   "name": "Gyachung Kang",
+   "lat": 28.09799,
+   "lon": 86.74217,
+   "source": "https://en.wikipedia.org/wiki/Gyachung_Kang gives 28 05 53 N, 86 44 32 E, 7,952 m"
   }
  ]
 }

@@ -117,3 +117,5 @@ the browser, not in `data/`) and checks every tab for the words, the dashes, and
 data, a model that falls silent, an old fetch, windows that are over, the sample limit, the sample sign,
 a turnaround on the next day and oxygen nobody entered; then the docked panels and two phone sizes. It
 answers the forecast request itself and also checks that good data brings no warning.
+
+`27-known-faults.js`: the warning about known faults in Live, Plan and Weather (app/known-faults.js): when it shows, that it cannot be closed, and that it is in view on a desk, on phones and in docked panels. It goes together with that file.

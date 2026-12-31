@@ -245,7 +245,7 @@
         {
           "type": "rockfall",
           "severity": 2,
-          "note": "Constant rockfall from a rock face above the snow ramps below Camp 1, described first-hand as the most dangerous part of the climb; worse in hot, dry seasons. Parties go early and move fast."
+          "note": "Constant rockfall from a rock face above the snow ramps below Camp 1, which a climber who was there calls the climb's most dangerous part; worse in hot, dry seasons. Parties go early and move fast."
         }
       ],
       "hoursUp": null,
@@ -261,7 +261,7 @@
         {
           "type": "rockfall",
           "severity": 1,
-          "note": "Dry sections prone to rockfall between Camp 1 and Camp 2 in hot, dry seasons; steep fixed gullies, and ice under thin sugar snow"
+          "note": "Rockfall on the dry parts between Camp 1 and Camp 2 in hot, dry seasons; steep fixed gullies, and ice under thin sugar snow"
         }
       ],
       "hoursUp": null,
@@ -424,7 +424,7 @@
     "elevation-variant: main summit 8,051 m in most lists and 8,047 m in others",
     "operator-figures: the camp-altitude bounds not read at source (Base Camp 4,900 m, Camp 2 6,600 m, Camp 4 7,500 m) come from operator pages; attribution of individual numbers is approximate",
     "gap: camp-to-camp times not found for Broad Peak; fixed rope beyond the col rests on one 2019 account, so col-to-rocky-summit and rocky-summit-to-summit stay null",
-    "season-2026 [read at source; trigger unverified]: on 30 July 2026 at about 9:30 am Pakistan time an avalanche struck ten climbers from four teams at about 6,600 m between Camp 2 and Camp 3 on the normal route; there were no survivors. The trigger is not established",
+    "season-2026 [read at source; trigger unverified]: on 30 July 2026 at about 9:30 am Pakistan time an avalanche struck ten climbers from four teams at about 6,600 m on the normal route, above Camp 2 and below Camp 3; there were no survivors. The trigger is not established",
     "c2-altitude: Camp 2 at 6,100 m (min and typical) was read at source; the 6,600 m upper bound is an operator figure not found at source. Other normal-route figures read: 6,300 m (winter 2013) and 21,000 ft / about 6,400 m",
     "summit-window: restated from summit dates read at source; the earlier wording \"late July to mid August (Baltoro window)\" was not found on any page read",
     "summit-day-length: the 10-14 h round trip is an operator figure not found at source. First-hand accounts read: about 10-15 h ascent from Camp 3 and over 30 h for the whole push from a low Camp 3 at 6,900 m (2019); 20 h ascent from Camp 3 on a variation line (19 July 2026); about 12 h ascent from Camp 4 at 7,400 m in winter 2013. Treat 10-14 h as optimistic.",

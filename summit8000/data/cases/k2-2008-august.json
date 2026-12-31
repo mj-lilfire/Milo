@@ -1163,7 +1163,7 @@
         },
         {
           "url": "https://explorersweb.com/what-will-happen-on-k2-this-season/",
-          "quote": "The subsequent avalanche cut the ropes and stranded several climbers on the upper sections as night fell."
+          "usedFor": "the loss of the ropes by the avalanche at nightfall, with climbers held high on the mountain"
         }
       ],
       "disputeAbout": [],
@@ -1281,7 +1281,7 @@
         },
         {
           "url": "https://explorersweb.com/sure-enough-crowds-of-rookies-on-k2/",
-          "quote": "It left them with the choice of trying to descend without ropes in the dark, or waiting for help in the serac’s danger zone."
+          "usedFor": "the choice they had: down by night without a rope, or a wait in the danger zone of the serac"
         }
       ],
       "disputeAbout": [],
@@ -2273,7 +2273,7 @@
         },
         {
           "url": "https://explorersweb.com/what-will-happen-on-k2-this-season/",
-          "quote": "there were crowds, delays, slow progress. Then a piece of the Great Serac broke off."
+          "usedFor": "the crowding and delays before a part of the Great Serac came down"
         }
       ]
     },
@@ -2317,39 +2317,39 @@
       "sources": [
         {
           "url": "https://explorersweb.com/sure-enough-crowds-of-rookies-on-k2/",
-          "quote": "critics were fierce about too many climbers on the route, which delayed progress, and the overuse of personal Sherpas or guides on a peak that had previously been only for highly experienced, self-sufficient climbers"
+          "usedFor": "the critics' view: too many climbers, and too much use of guides or personal Sherpas on a mountain once left to very experienced, independent climbers"
         }
       ]
     }
   ],
   "lessonsCitedBySources": [
     {
-      "lesson": "Later ExplorersWeb commentary, which cites the 2008 event as its example: climbers traditionally relied on speed when traversing under the serac, and speed is impossible when there is a long line on the ropes. (General commentary written years later, not an analysis of this accident.)",
+      "lesson": "Later ExplorersWeb commentary, which cites the 2008 event as its example: climbers used to count on being fast under the serac, and nobody can be fast in a long queue. (General commentary written years later, not an analysis of this accident.)",
       "sources": [
         {
           "url": "https://explorersweb.com/what-will-happen-on-k2-this-season/",
-          "quote": "Traditionally, K2 climbers assumed speed was their best option when traversing under the serac."
+          "usedFor": "speed as the old protection under the serac"
         },
         {
           "url": "https://explorersweb.com/what-will-happen-on-k2-this-season/",
-          "quote": "But speed is impossible when there is a long line on the ropes"
+          "usedFor": "a long queue on the ropes makes speed impossible"
         },
         {
           "url": "https://explorersweb.com/what-will-happen-on-k2-this-season/",
-          "quote": "On Aug. 1-2, 2008, there were crowds, delays, slow progress."
+          "usedFor": "the crowding, delays and slow progress of 1 and 2 August 2008"
         }
       ]
     },
     {
-      "lesson": "Later ExplorersWeb commentary on the event: the serac collapse did not only strike those beneath it but took away the fixed ropes, stranding climbers on the slopes above, and another collapse happened the following day. (General commentary written years later, not an analysis of this accident.)",
+      "lesson": "Later ExplorersWeb commentary on the event: the serac collapse did not only strike those beneath it but also removed the ropes, so that climbers higher up could not get down, and more ice fell a day later. (General commentary written years later, not an analysis of this accident.)",
       "sources": [
         {
           "url": "https://explorersweb.com/sure-enough-crowds-of-rookies-on-k2/",
-          "quote": "it took away the fixed ropes, which stranded climbers on the slopes above"
+          "usedFor": "the loss of the ropes, with climbers held on the slopes higher up"
         },
         {
           "url": "https://explorersweb.com/sure-enough-crowds-of-rookies-on-k2/",
-          "quote": "Indeed, another collapse happened the following day."
+          "usedFor": "the second fall of ice, a day later"
         }
       ]
     },

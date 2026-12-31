@@ -89,8 +89,9 @@ test('positionsAtStep lists each team once: on the map, in words only, not place
         assert.ok(item.at === 'entry-place' || item.at === 'elsewhere', where);
         assert.ok(item.waypointId !== null || item.altM !== null, where);
         assert.equal(caseData.teams.find((x) => x.id === t.teamId).located, true, where);
-        assert.equal(t.basis, item.basis, where);
-        assert.ok(t.basis.length > 3, where);
+        assert.equal(t.basis, item.basis ?? null, where);
+        assert.equal(t.basisNote, item.basisNote ?? null, where);
+        assert.ok((t.basis ?? t.basisNote).length > 3, where);
         assert.equal(t.part, item.part, where);
         assert.ok(Number.isFinite(t.xKm) && Number.isFinite(t.yKm), where);
       }
@@ -160,7 +161,7 @@ test('markers: the place by its certainty, then only the teams this entry\'s acc
       for (const mk of teams) {
         assert.equal(mk.kind, mk.part ? 'team-part' : 'team');
         assert.match(mk.label, /^[A-Z]\d?$/); // the team's letter; a part is told by the kind and the title
-        assert.match(mk.title, /Words of the account: \u201c.+\u201d$/);
+        assert.match(mk.title, /Words of the account: \u201c.+\u201d$|What the account says, in our own words: .+$/);
         if (mk.part) { assert.match(mk.title, /part of it only \(/); seen.part++; } else seen.team++;
         assert.ok(!mk.estimated);
       }
@@ -203,7 +204,7 @@ test('Everest 1996: curated places and team places on entries 9, 12, 47, 51, 53,
   p = posOf(e96, 53);
   assert.deepEqual(labels(p), ['A/team-part']);
   assert.equal(p.onMap[0].where, 'Hillary Step');
-  assert.match(p.onMap[0].basis, /down the Hillary Step$/);
+  assert.match(p.onMap[0].basisNote, /from the Hillary Step on the way down$/);
   assert.deepEqual(ids(p.inWords), ['mountain-madness']);
   assert.equal(p.inWords[0].at, 'elsewhere');
   assert.deepEqual(ids(p.notPlaced), ['base-camp-coordination']); // an aggregate label is never drawn, even where an item names base camp

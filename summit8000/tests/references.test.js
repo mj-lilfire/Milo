@@ -22,7 +22,7 @@ test('every address in the routes, cases and histories is in the list', () => {
   for (const f of files('data/routes')) { const r = read(f); r.sources.forEach((u) => has(u)); for (const w of r.waypoints) for (const k of ['positionSource', 'positionDerived', 'positionCrossCheck']) if (w[k]?.url) has(w[k].url); }
   for (const f of files('data/history')) for (const u of read(f).urls ?? []) has(u);
   for (const f of files('data/cases')) (function walk(o) { if (o && typeof o === 'object') { if (typeof o.url === 'string') has(o.url, o.note ?? ''); Object.values(o).forEach(walk); } }(read(f)));
-  for (const f of files('data/cases/names')) for (const p of read(f).people) has(p.sourceUrl, p.quote);
+  for (const f of files('data/cases/names')) for (const p of read(f).people) has(p.sourceUrl);
   assert.ok(n > 3000, `${n}`);
 });
 
@@ -76,7 +76,10 @@ test('credit lines are the words of the files, and every licence note has an ent
   // What was never read on the provider's page is not shown as confirmed.
   for (const id of ['glo30', 'glo90', 'osm', 'hdb', 'gfs', 'icon', 'megascans']) assert.equal(c[id].wording, 'unread', id);
   for (const id of ['hma', 'ecmwf']) assert.equal(c[id].wording, 'part', id);
-  assert.deepEqual(full.conditions.map((x) => x.id), ['consent', 'permission', 'noncommercial', 'sharealike', 'quotations', 'unreal', 'unknown']);
+  assert.deepEqual(full.conditions.map((x) => x.id), ['consent', 'permission', 'noncommercial', 'sharealike', 'ownwords', 'quotations', 'unreal', 'unknown']);
+  // The two notices are told in our own words, and the page says that these five sites are not quoted.
+  for (const x of full.conditions) assert.doesNotMatch(x.t, /[\u201c\u201d"]/, x.id);
+  assert.match(full.conditions.find((x) => x.id === 'ownwords').t, /holds no quotations from these sites.*in our own words, with a link/);
 });
 
 test('without names: no person of the names files or histories in a label, an address or a text', () => {

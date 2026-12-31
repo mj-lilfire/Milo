@@ -3,6 +3,7 @@
 // scenario-clock scrubber. It shows facts, ranges and the user's own threshold; it never
 // states a verdict.
 
+import { faultNote } from '../known-faults.js';
 import {
   el, clear, fill, chip, sampleChip, barRow, bandChart, limitsDetails, waypointStatusList,
   fmtNum, fmtRange, fmtClock, fmtDate, fmtDayNear, fmtDuration, NO_VALUE, MINUS,
@@ -118,6 +119,8 @@ function mount(container, ctx) {
   track.region.querySelector('.wp-status').open = false; // the not-placed count is in its closed line
   const trackWell = el('div', { class: 'glass-well-thick live__well live__well--fold', hidden: true }, track.region);
   track.button.addEventListener('click', () => { trackWell.hidden = track.region.hidden; if (!trackWell.hidden) trackWell.scrollIntoView({ block: 'nearest' }); });
+  const faults = faultNote(store, { tracks: true });
+  m.unsub.push(faults.stop);
   const rail = el('aside', { class: 'live__rail', 'aria-label': 'Team' },
     el('div', { class: 'glass-well-thick live__teamwrap' },
       el('div', { class: 'live__teamhead' }, teamTitle, teamHead, teamSample, track.button),
@@ -246,7 +249,7 @@ function mount(container, ctx) {
   const dockCol = el('div', { class: 'live__dock' });
   const sheet = createSheet({ label: 'Live panels', onHeight: () => frameMap() });
   root.append(mapHost, rail, side, dockCol, sheet.root);
-  Object.assign(m, { teamTitle, clockBtn, importBox, trackWell, track, setWind, teamSample, rail, side, band, dockCol, sheet, tabs, hazardBox, hazardSay, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, limitWord, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
+  Object.assign(m, { faults: faults.node, teamTitle, clockBtn, importBox, trackWell, track, setWind, teamSample, rail, side, band, dockCol, sheet, tabs, hazardBox, hazardSay, turnHead, turnCount, teamHead, teamList, sourceText, turnBox, fcBox, logList, chartBox, bandNote, bandShort, bandNow, bandAt, bandChips, bandHead, toSeriesBtn, resetBtn, hazardNote, thresholdInput, limitWord, slider, plot, clockOut, layerBar, mapHost, addBtn, tab: 'turn' });
   tabs.show('turn');
   if (!inPanel) {
     m.ownPanel = createOwnPanel({
@@ -319,15 +322,16 @@ function arrange() {
     side.insertBefore(turnHead, side.children[1] ?? null);
     band.prepend(el('div', { class: 'live__docklayers' }, layerBar, hazardNote));
     // Each docked panel is a page of its own: the alert stands whole in every one that has room for it.
-    ({ right: side, bottom: band }[document.documentElement.dataset.panel] ?? rail).prepend(m.sosBox);
+    ({ right: side, bottom: band }[document.documentElement.dataset.panel] ?? rail).prepend(m.sosBox, m.faults);
     root.append(rail, side, band);
   } else if (floating) {
     side.insertBefore(turnHead, side.children[1] ?? null);
     dockCol.append(hazardNote, layerBar, band);
     root.append(rail, side, dockCol);
+    rail.prepend(m.sosBox, m.faults);
     if (strip) root.append(strip);
   } else {
-    sheet.head.append(turnHead);
+    sheet.head.append(m.faults, turnHead);
     sheet.body.append(rail, side, layerBar, hazardNote, band);
     if (strip) sheet.over.append(strip);
     sheet.over.append(m.hazardSay);

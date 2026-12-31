@@ -236,7 +236,7 @@ It is a **reconstruction** from published accounts, not a record made at the tim
 
 ### References
 
-Every source, credit and licence. Press **References**, or the small page button, at the top right, or **More**, then **References** on a phone. **Reuse** gives the conditions. **Not read** lists what could not be opened.
+Every source, credit and licence. Press **References**, or the small page button, at the top right, or **More**, then **References** on a phone. **Reuse** gives the conditions. **Not read** lists what could not be opened. The project holds no quotations from the American Alpine Journal, ExplorersWeb, the Himalayan Database, 8000ers.com or Alan Arnette's site: the entries are in our own words, with links.
 
 ## 5. The combined app (Windows PC only)
 

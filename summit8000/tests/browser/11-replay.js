@@ -182,13 +182,13 @@ run('replay', async (browser) => {
     const entries = await page.evaluate(() => [...document.querySelectorAll('.rp-entry')].map((e) => ({
       step: e.dataset.step, certainty: e.dataset.certainty,
       word: e.querySelector('.rp-entry__head .rp-cert')?.textContent ?? '',
-      links: e.querySelectorAll('.rp-src a[href^="http"]').length, quotes: e.querySelectorAll('.rp-src .rp-quote').length,
+      links: e.querySelectorAll('.rp-src a[href^="http"]').length, quotes: e.querySelectorAll('.rp-src .rp-quote, .rp-src .rp-src__used').length,
       teams: e.querySelector('.rp-entry__meta:not(.rp-entry__dnote)')?.textContent ?? '', event: e.querySelector('.rp-entry__event')?.textContent ?? '',
       entry: Number(e.dataset.entry), dispute: e.querySelector('.rp-entry__dispute')?.textContent ?? '', dnote: e.querySelector('.rp-entry__dnote [data-from-case]')?.textContent ?? '',
       placeCertainty: e.dataset.placeCertainty, placeLine: e.querySelector('.rp-entry__place')?.textContent ?? '',
     })));
     const noSource = entries.filter((e) => e.links < 1 || e.quotes < 1);
-    check(`${id}: every entry has at least one source link with its quote`, noSource.length === 0, noSource.map((e) => e.step).join(','));
+    check(`${id}: every entry has at least one source link with its quote, or what the page is used for`, noSource.length === 0, noSource.map((e) => e.step).join(','));
     const badWord = entries.filter((e) => !new RegExp(`time: ${e.certainty}`, 'i').test(e.word));
     check(`${id}: certainty is written in words on every entry`, badWord.length === 0 && entries.every((e) => /^(reported|approximate|disputed)$/.test(e.certainty)), badWord.map((e) => `${e.step}:${e.word}`).slice(0, 3).join(' '));
     const disputedN = data.timeline.filter((e) => e.timeCertainty === 'disputed').length;
@@ -217,7 +217,7 @@ run('replay', async (browser) => {
     const first = page.locator('.rp-entry').first();
     await first.locator('.rp-entry__head').click();
     await first.locator('.rp-entry__more > .rp-src summary').click();
-    check(`${id}: an opened source list shows the quote and the link`, await first.locator('.rp-entry__more > .rp-src a[href^="http"]').first().isVisible() && await first.locator('.rp-entry__more > .rp-src .rp-quote').first().isVisible());
+    check(`${id}: an opened source list shows the quote, or what the page is used for, and the link`, await first.locator('.rp-entry__more > .rp-src a[href^="http"]').first().isVisible() && await first.locator('.rp-entry__more > .rp-src').locator('.rp-quote, .rp-src__used').first().isVisible());
 
     check(`${id}: one entry is open at a time, and what is not sure stays on every closed one`, await page.evaluate(() => { const v = (e) => e.getClientRects().length > 0; const all = [...document.querySelectorAll('.rp-entry')]; return all.filter((e) => v(e.querySelector('.rp-entry__more'))).length === 1 && all.every((e) => v(e.querySelector('[data-time-chip]')) && (!e.dataset.dispute || v(e.querySelector('.rp-entry__dispute')))); }));
     check(`${id}: "Reconstruction" is in view`, await page.locator('.rp-ctl .glass-label-safety', { hasText: 'Reconstruction' }).isVisible());
@@ -260,7 +260,7 @@ run('replay', async (browser) => {
       if (teamMarkers !== s.onMap || s.onMapTeams.some((t) => !drawable.includes(t)) || s.onMapTeams.length > drawable.length) teamsOk = false;
       const mustNot = e.teamPlaces.filter((t) => t.at === 'not-stated' || !located.get(t.teamId)).map((t) => t.teamId);
       if (mustNot.some((t) => !s.notPlacedTeams.includes(t)) || s.notPlacedTeams.length !== mustNot.length) teamsOk = false;
-      if (s.markerTitles.some((t, i) => /^team/.test(s.markerKinds[i]) && !/Words of the account: \u201c.+\u201d$/.test(t))) teamsOk = false;
+      if (s.markerTitles.some((t, i) => /^team/.test(s.markerKinds[i]) && !/Words of the account: \u201c.+\u201d$|What the account says, in our own words: .+$/.test(t))) teamsOk = false;
       if (/Estimated position|Last placed|carried forward to/i.test(s.posText) || /\bStated:/.test(s.posText)) noCarry = false;
     };
     look(prev);
@@ -291,7 +291,7 @@ run('replay', async (browser) => {
 
     // Panels.
     await tab(page, 'disputed');
-    const disp = await page.evaluate(() => [...document.querySelectorAll('#rp-panel [data-disputed]')].map((d) => ({ versions: d.querySelectorAll('.rp-versions > li').length, sourced: [...d.querySelectorAll('.rp-versions > li')].every((v) => v.querySelector('a[href^="http"]') && v.querySelector('.rp-quote')) })));
+    const disp = await page.evaluate(() => [...document.querySelectorAll('#rp-panel [data-disputed]')].map((d) => ({ versions: d.querySelectorAll('.rp-versions > li').length, sourced: [...d.querySelectorAll('.rp-versions > li')].every((v) => v.querySelector('a[href^="http"]') && v.querySelector('.rp-quote, .rp-src__used')) })));
     check(`${id}: the Disputed panel lists each point with every version and its source`, disp.length === data.disputed.length && disp.every((d, i) => d.versions === data.disputed[i].versions.length && d.sourced), `${disp.length}/${data.disputed.length}`);
     for (const [tid, key, re] of [['factors', 'factorsCitedBySources', /what the cited sources say/i], ['lessons', 'lessonsCitedBySources', /what the cited sources say/i]]) {
       await tab(page, tid);
@@ -305,11 +305,11 @@ run('replay', async (browser) => {
     const people = await page.evaluate(() => [...document.querySelectorAll('#rp-panel [data-person]')].map((li) => ({
       name: li.querySelector('.rp-people__name')?.textContent ?? '', role: li.querySelector('.rp-people__role [data-role-label]')?.textContent ?? '', roleLine: li.querySelector('.rp-people__role')?.textContent ?? '', fromCase: li.querySelectorAll('.rp-people__role [data-from-case]').length,
       how: li.querySelector('[data-source-how]')?.textContent ?? '', note: li.querySelector('[data-source-note]')?.textContent ?? '', unlinked: Boolean(li.querySelector('[data-unlinked]')), variants: li.querySelector('.rp-people__var')?.textContent ?? '', id: li.dataset.person,
-      team: li.closest('.rp-people')?.querySelector('.rp-people__team')?.textContent ?? '', href: li.querySelector('a[href^="http"]')?.getAttribute('href') ?? '', quote: li.querySelector('.rp-quote')?.textContent ?? '',
+      team: li.closest('.rp-people')?.querySelector('.rp-people__team')?.textContent ?? '', href: li.querySelector('a[href^="http"]')?.getAttribute('href') ?? '', quote: li.querySelector('.rp-quote, .rp-src__used')?.textContent ?? '',
     })));
     const nm = names[id];
     check(`${id}: the People panel lists each named person with role wording, team and a source link (${nm.people.length})`,
-      people.length === nm.people.length && nm.people.every((p) => people.some((q) => q.name === p.name && q.role === p.roleLabel && q.href === p.sourceUrl && q.quote.includes(p.quote) && q.team.length > 3)), `${people.length}/${nm.people.length}`);
+      people.length === nm.people.length && nm.people.every((p) => people.some((q) => q.name === p.name && q.role === p.roleLabel && q.href === p.sourceUrl && q.quote.includes(p.quote ?? p.usedFor) && q.team.length > 3)), `${people.length}/${nm.people.length}`);
     // The role line is the names file's description, not case text; a record its address does not open says how to reach it.
     const linkedIds = new Set([...nm.timelineRefs, ...nm.otherRefs].flatMap((r) => r.links.map((l) => l.personId)));
     const badPeople = people.filter((q) => {
@@ -404,7 +404,7 @@ run('replay', async (browser) => {
     kinds(e) === '48a/event-option 48b/event-option' && e.markerTitles.every((t) => /^One version of the place of entry 48, [ab]: .*the tool does not choose between them\.$/.test(t))
     && e.place === 'alternatives' && /Accounts differ on the place\. 2 versions/.test(e.placeText) && e.onMap === 0 && e.inWordsTeams.join() === 'adventure-consultants', `${kinds(e)} / ${e.placeText.slice(0, 90)}`);
   check('Everest 1996 entry 47: tagged "Disputed: time, place and outcome" with the note on what differs',
-    e.dispute === 'Disputed: time, place and outcome' && /early reports in the Himalayan Database had him last seen close to the tents/.test(e.disputeNote), e.dispute);
+    e.dispute === 'Disputed: time, place and outcome' && /early reports in the Himalayan Database had him last seen near Camp 4 on the col/.test(e.disputeNote), e.dispute);
   e = await atEntry(51);
   check('Everest 1996 entry 51 (the Balcony): one stated place, with a part of each commercial team at it and no dispute tag',
     kinds(e) === '52/event A/team-part B/team-part' && e.place === 'stated' && e.dispute === '', kinds(e));
@@ -415,10 +415,10 @@ run('replay', async (browser) => {
     && /Never drawn: this label covers several separate parties/.test(e.posText), `${kinds(e)} / ${e.markerTitles[0]}`);
   // The words of the account a placing rests on are there on demand: closed until opened.
   const basis = page.locator('.rp-onmap .rp-pos li[data-team="adventure-consultants"] details.rp-basis');
-  const closed = await basis.locator('.rp-quote').isVisible();
+  const said = basis.locator('.rp-quote, .rp-src__note'), closed = await said.isVisible();
   await basis.locator('summary').click();
-  check('Everest 1996 entry 53: the words of the account a team place rests on open on demand',
-    !closed && await basis.locator('.rp-quote').isVisible() && /down the Hillary Step/.test(await basis.locator('.rp-quote').innerText()), await basis.locator('.rp-quote').innerText());
+  check('Everest 1996 entry 53: what the account says about a team place opens on demand, in our own words for a site that is not quoted',
+    !closed && await said.isVisible() && /from the Hillary Step on the way down/.test(await said.innerText()) && /in our own words/.test(await basis.locator('summary').innerText()), await said.innerText());
   e = await atEntry(74);
   check('Everest 1996 entry 74 (radio call): the leader on the South Summit as a part of his team; the base camp staff are not put on the ridge',
     kinds(e) === '75/event A/team-part' && /Part of the team only: expedition leader\./.test(e.posText) && e.notPlacedTeams.join() === 'base-camp-coordination', kinds(e));
@@ -666,7 +666,7 @@ run('replay', async (browser) => {
     !k21Off.html && /address can contain a person\u2019s name, so addresses are neither printed nor linked while names are hidden/.test(k21Off.note), k21Off.note.slice(-140));
   await chooseCase(page, index.cases.find((c) => c.id === 'k2-2022-july-22'));
   const q15 = await page.evaluate(() => { const li = document.querySelector('.rp-entry[data-entry="14"]'); return li.textContent; });
-  check('names off: K2 2022 entry 15 no longer prints the first name of the client in a source quote', /gave \[the client\] water/.test(q15) && !/\bAli\b/.test(q15));
+  check('names off: K2 2022 entry 15 no longer prints the first name of the client in a source note', /gave him water/.test(q15) && !/\bAli\b/.test(q15));
   // The choice survives a reload: names stay hidden and the names file is still not read.
   await page.reload();
   await page.evaluate(() => window.__summit.ready);

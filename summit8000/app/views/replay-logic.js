@@ -150,7 +150,7 @@ export function placeAtStep(step) {
   const disputed = (step.disputeAbout ?? []).includes('place');
   const marks = [];
   const parts = options.map((o) => ({
-    letter: letter(o.index), role: o.role, roleWord: o.role ? ROLE_WORDS[o.role] : null, description: o.description, basis: o.basis,
+    letter: letter(o.index), role: o.role, roleWord: o.role ? ROLE_WORDS[o.role] : null, description: o.description, basis: o.basis, basisNote: o.basisNote,
     drawn: Boolean(o.position || o.rangePositions),
     where: o.position ? positionLabel(o.position) : o.rangePositions ? `${altText(o.altRangeM.min)} to ${altText(o.altRangeM.max)} along the route` : null,
     notDrawnReason: o.position || o.rangePositions ? null : o.noPositionReason,
@@ -247,7 +247,7 @@ export function positionsAtStep(replay, stepIndex) {
   const notPlaced = [];
   for (const tp of step.teamPlaces) {
     const t = replay.teams.find((x) => x.id === tp.teamId);
-    const base = { ...team(t), at: tp.at, part: tp.part, description: tp.description, basis: tp.basis };
+    const base = { ...team(t), at: tp.at, part: tp.part, description: tp.description, basis: tp.basis, basisNote: tp.basisNote };
     if (tp.placed) {
       // A point placed by altitude says so in the row and in the marker title, as the event marker does.
       onMap.push({ ...base, xKm: tp.position.xKm, yKm: tp.position.yKm, altM: tp.position.altM, where: pointLabel(tp.position), approximate: !tp.position.waypointId, positionBasis: tp.positionBasis,
@@ -255,7 +255,7 @@ export function positionsAtStep(replay, stepIndex) {
     } else if (tp.located && tp.at !== 'not-stated') {
       inWords.push({ ...base, text: `${tp.at === 'elsewhere' ? 'The account puts this team away from the place of this entry' : 'The account puts this team at the place of this entry'}. Not drawn: ${tp.notPlacedReason}.` });
     } else {
-      notPlaced.push({ ...base, basis: null, located: tp.located, locatedNote: tp.located ? null : tp.locatedNote,
+      notPlaced.push({ ...base, basis: null, basisNote: null, located: tp.located, locatedNote: tp.located ? null : tp.locatedNote,
         text: tp.located ? 'Named in this entry. The account does not say where this team was.' : 'Named in this entry. Never drawn: this label covers several separate parties and has no single position.' });
     }
   }
@@ -285,8 +285,8 @@ export function markersFor(positions) {
     // ring and the word "part" under it (replay.css), and said in the title and in the list.
     label: t.code,
     kind: t.part ? 'team-part' : 'team',
-    teamId: t.teamId, part: t.part, basis: t.basis,
-    title: `Team ${t.code}${t.part ? `, part of it only (${t.part})` : ''}: placed by the account ${t.at === 'elsewhere' ? 'away from the place of this entry, ' : ''}at ${t.where}. Words of the account: \u201c${t.basis}\u201d`,
+    teamId: t.teamId, part: t.part, basis: t.basis, basisNote: t.basisNote,
+    title: `Team ${t.code}${t.part ? `, part of it only (${t.part})` : ''}: placed by the account ${t.at === 'elsewhere' ? 'away from the place of this entry, ' : ''}at ${t.where}. ${t.basis ? `Words of the account: \u201c${t.basis}\u201d` : `What the account says, in our own words: ${t.basisNote}`}`,
   }));
   return [...place.marks.map(({ dashed, ...mk }) => ({ ...mk, oneReading: dashed })), ...teams];
 }

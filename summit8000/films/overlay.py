@@ -236,7 +236,7 @@ class Overlay:
                 c["alt"] = r["heights"][c["id"]]
                 if c["estimated"] and c["alt"] and self.pieces: L = np.concatenate([p for p, _ in self.pieces]); up = np.flatnonzero(L[:, 2] * 1000 >= c["alt"]); c["p"] = L[up[0]].copy() if len(up) else c["p"]     # an estimated camp sits where the line reaches that height
         if r and r.get("approximate"): q, self.total = approximate(r["id"], self.ter, self.total); self.pieces = self.pieces + q; self.sure = approximate.sure
-        self.u = min(self.W, self.H) / 1080.0; self.side = {}; self.drawn = []
+        self.u = min(self.W, self.H) / 1080.0; self.side = dict((plan.get("route") or {}).get("side", {})); self.drawn = []          # "side": -1 asks for a camp's label on the left
         if r and r.get("hidden") and not any(k["kind"] == "faint" and k["text"].replace("\n", " ") == FAINT for k in plan.get("captions", [])): raise ValueError(f"a plan that shows hidden parts needs a caption of kind 'faint' saying '{FAINT}'")
 
     def frame(self, i):
@@ -244,10 +244,10 @@ class Overlay:
         c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), W, H)
         c.t = t; im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn = []
         r = self.plan.get("route"); q = self.plan.get("summit_label"); self.held = []; self.extra = 0          # extra: neighbours' names, which do not use up one of the four places
+        for k in (self.plan.get("neighbours", []) if r else []): self._neighbour(d, c, k, t, S)          # first, so that every other label keeps off it
         if q and q["start"] < t < q["end"]: self._labels(d, c, fade(t, q["start"], q["end"], .5, .3), self.total, S, None, summit=q["text"])
         if r:
             a = fade(t, r["start"], r["end"]); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); f = f * f * (3 - 2 * f)
-            for q in self.plan.get("neighbours", []): self._neighbour(d, c, q, t, S)
             if a > 0: self._route(d, c, a, f * self.total, S)
         k = self.plan.get("title")
         if k and k["start"] < t < k["end"]: self._title(im, c, k, fade(t, k["start"], k["end"], k.get("reveal", 2.5), 1.3), i, S)
@@ -262,10 +262,11 @@ class Overlay:
         """(first, last) second at which a neighbour's name is up: once title and height have gone and its top is in the picture, until the route goes"""
         if not hasattr(self, "_nt"): self._nt = {}
         if q["name"] not in self._nt:
-            x, y = (float(v) for v in self.ter.local(q["lat"], q["lon"])); g = np.linspace(-.15, .15, 31); X, Y = np.meshgrid(x + g, y + g); Z = self.ter.at(X, Y); j = int(Z.argmax()); top = np.array([X.flat[j], Y.flat[j], Z.flat[j]]); T = []; x0, y0, x1, y1 = safe_box(self.W, self.H); r = self.plan["route"]
+            x, y = (float(v) for v in self.ter.local(q["lat"], q["lon"])); g = np.linspace(-.15, .15, 31); X, Y = np.meshgrid(x + g, y + g); Z = self.ter.at(X, Y); j = int(Z.argmax()); top = np.array([X.flat[j], Y.flat[j], Z.flat[j]]); T = []; x0, y0, x1, y1 = safe_box(self.W, self.H); r = self.plan["route"]; own = next((k["p"] for k in self.camps if k["id"] == "summit"), None)
             for t in np.arange((self.plan.get("title") or {}).get("end", 0), r["end"], .25):
                 c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), self.W, self.H); u, v, ok = c.project(top + [0, 0, .012])
-                if ok[0] and .02 * self.W < u[0] < .98 * self.W and y0 + .03 * self.H < v[0] < y1 and c.visible(top, self.ter)[0]: T.append(float(t))
+                if ok[0] and .02 * self.W < u[0] < .98 * self.W and y0 + .03 * self.H < v[0] < y1 and c.visible(top, self.ter)[0]  and (own is None or abs(u[0] - c.project(own)[0][0]) > (.10 if T else .15) * self.W): T.append(float(t))          # not while it only peeps out beside the subject: the name would seem to be the subject's
+                else: T = []
             self._nt[q["name"]] = (top, T[0], r["end"]) if T else (top, 1e9, 1e9)
         return self._nt[q["name"]]
 
@@ -429,7 +430,7 @@ class Overlay:
         if cand: az, el, _ = horizon(c, self.ter, 400); hx, hy = direction_to_pixel(c, az, el); q = np.argsort(hx); hx, hy = hx[q] * S, hy[q] * S
         f1, f2 = font(33 * self.u * S, 700, 100), font(30 * self.u * S, 500, 100); m = 10 * self.u * S
 
-        for s, cp, x, y in cand[-max(1, min(MAX_LABELS["wide" if self.W > self.H else "tall"], r.get("max_labels", 9)) - len(self.held) + self.extra):][::-1]:   # newest first: it wins the space
+        for s, cp, x, y in cand[-max(1, min(MAX_LABELS["wide" if self.W > self.H else "tall"] + (r.get("one_more", 0) if self.W > self.H else 0), r.get("max_labels", 9)) - len(self.held) + self.extra):][::-1]:   # newest first: it wins the space
             alt = f"{cp['alt']:,.0f} m" if cp["alt"] and (cp["id"] == "summit" or s <= self.mapped + 1e-6) else ""     # beside a dashed line: name only
             if cp.get("say"): alt = cp["say"]                       # a described camp on our own dashed line: "about", and a hollow ring
             elif cp["estimated"]: alt = (alt + "  estimated").strip()

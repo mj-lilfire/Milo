@@ -4,6 +4,7 @@
 // attaches to a figure is shown beside that figure: warnings and labels in view, the working out
 // behind "How this is worked out". The mountain with the planned line stands behind the panels.
 
+import { faultNote } from '../known-faults.js';
 import { el, svg, fill, chip, sampleChip, limitsDetails, waypointStatusList, bandChart, fmtNum } from '../ui.js';
 import { fold, segments, layout } from '../glass.js';
 import { floating, option, stripFor } from '../float.js';
@@ -158,6 +159,8 @@ function mount(host, ctx) {
   const dock = el('section', { class: 'fl-shell pl-dock', 'aria-label': 'Playback of the planned summit day' });
   const full = el('section', { class: 'fl-shell pl-full', 'aria-label': 'Compare two variants' });
   let float = null, linkNote = null;
+  const faults = faultNote(store);
+  disposers.push(faults.stop);
   function arrange() {
     const desk = layout() === 'desk';
     const playable = Boolean(S.playback.ui);
@@ -170,6 +173,7 @@ function mount(host, ctx) {
     left.hidden = right.hidden = desk && S.comparing;
     dock.hidden = desk && (S.comparing || !playable);
     full.hidden = desk && !S.comparing;
+    if (desk && S.comparing) full.prepend(faults.node); else if (desk) headWell.append(faults.node); else headWell.prepend(faults.node);
     placeDock();
     showTab(editSeg.bar);
     showTab(resultsEl.querySelector('.pl-restabs'));

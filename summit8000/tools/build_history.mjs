@@ -6,15 +6,22 @@
 //
 // In:   research_notes/.../route-history/<peakId>.json   (fourteen files, written by several hands)
 // Out:  data/history/index.json            counts per peak
-//       data/history/<peakId>.json         everything the view shows, with names, quotes and links
+//       data/history/<peakId>.json         everything the view shows, with names, links, and a quotation or a note for each source
 //       data/history/unnamed/<peakId>.json the same entries with no name, no quote and no address
 //
 // The view fetches one of the two files of a peak: with "Show names" off, nothing that holds a
-// name is loaded. Research bookkeeping (who added a line, earlier values, checker notes) is left
+// name is loaded.
+// Five sites are not quoted (American Alpine Journal, ExplorersWeb, Himalayan Database, 8000ers.com
+// and Alan Arnette's site). Where a source is one of them, the research holds a note in our own
+// words in place of a quotation: `usedFor` says what the page supports, `alsoThere` what else it
+// states, and `passage` counts the passages used on one page, so that two of them stay two sources. Such a
+// source is [address, null, note, 1] in the data; the 1 says that a passage was read for it.
+// Research bookkeeping (who added a line, earlier values, checker notes) is left
 // out. A field this script does not know stops the build, so nothing is dropped in silence.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { UNQUOTED_SITES } from '../core/cases.js';
 import { maskText, unknownCapitals } from './history_names.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -86,18 +93,27 @@ const SOURCE_LABEL = {
   dateSource: 'date', nationalitySource: 'nationality', nationalitySources: 'nationality', nameSource: 'name', gradeSource: 'grade', gradeSources: 'grade', gradeNoteSources: 'grade', gradeAlsoSupportedBy: 'grade', descriptionSources: 'line',
 };
 
-/** The sources of one peak, each URL and quote once. add() returns the place of a source. */
+/** What a source without a quotation supports, in our own words; null when the research has no note. */
+function noteOf(o, about) {
+  if (!o.usedFor) return !o.quote && SOURCE_LABELS.has(about) ? `the ${about}` : about;
+  const said = o.supports ? o.supports.replace(/^[a-z]+$/, 'the $&') : null; // "line" is "the line"
+  const first = said ?? (SOURCE_LABELS.has(about) && !o.usedFor.includes(about) ? `the ${about}, with ${o.usedFor}` : o.usedFor);
+  return o.alsoThere ? `${first.replace(/\.$/, '')}. Also there: ${o.alsoThere}` : first;
+}
+const SOURCE_LABELS = new Set(Object.values(SOURCE_LABEL));
+
+/** The sources of one peak, each URL and quote (or passage) once. add() returns the place of a source. */
 function sourceTable() {
   const urls = [], list = [], at = new Map();
   return {
     urls, list,
-    add(url, quote, about = null) {
+    add(url, quote, about = null, passage = null) {
       if (!/^https:\/\//.test(url)) throw new Error(`source address is not https: ${url}`);
-      const q = quote ? plainQuote(quote) : null, key = `${url}\n${q ?? ''}`;
+      const q = quote ? plainQuote(quote) : null, key = `${url}\n${passage ? `#${passage}` : q ?? ''}`;
       if (!at.has(key)) {
         let u = urls.indexOf(url);
         if (u < 0) u = urls.push(url) - 1;
-        at.set(key, list.push(about ? [u, q, plainText(about)] : [u, q]) - 1);
+        at.set(key, list.push(about ? [u, q, plainText(about), ...(passage ? [1] : [])] : [u, q]) - 1);
       }
       return at.get(key);
     },
@@ -109,7 +125,7 @@ function collect(v, src, out, about = null) {
   if (Array.isArray(v)) { for (const x of v) collect(x, src, out, about); return out; }
   if (!isObj(v)) return out;
   const url = v.url ?? v.sourceUrl;
-  if (url) out.push(src.add(url, v.quote, v.supports ?? about));
+  if (url) out.push(src.add(url, v.quote, noteOf(v, v.supports ?? about), v.passage));
   for (const k of SOURCE_KEYS) if (v[k] && typeof v[k] === 'object') collect(v[k], src, out, SOURCE_LABEL[k] ?? about);
   return out;
 }
@@ -117,8 +133,8 @@ const uniq = (a) => [...new Set(a)];
 /** Reads all source fields of an object and marks them as read. */
 function sourcesOf(r, o, src) {
   const out = [];
-  if (r.get('sourceUrl')) out.push(src.add(o.sourceUrl, r.get('quote')));
-  r.get('quote');
+  if (r.get('sourceUrl')) out.push(src.add(o.sourceUrl, o.quote, noteOf(o, null), o.passage));
+  for (const k of ['quote', 'usedFor', 'alsoThere', 'passage']) r.get(k);
   for (const k of SOURCE_KEYS) if (r.has(k) && typeof o[k] === 'object') { collect(r.get(k), src, out, SOURCE_LABEL[k] ?? null); }
   return uniq(out);
 }
@@ -319,21 +335,21 @@ function route(o, peakId, i, src) {
 // ---------- seasons ----------
 const URL_RE = /https?:\/\/[^\s;,)\]]+/g;
 /** A paragraph that carries its addresses in the text: they become sources and leave the text. */
-function paragraph(text, src, fallback = []) {
-  const s = [...text.matchAll(URL_RE)].map((m) => src.add(m[0].replace(/[.]$/, ''), null));
+function paragraph(text, src, fallback = [], about = 'this note on the seasons') {
+  const s = [...text.matchAll(URL_RE)].map((m) => src.add(m[0].replace(/[.]$/, ''), null, UNQUOTED_SITES.test(m[0]) ? about : null));
   const t = plainText(text.replace(/\s*Sources?:\s*(?=https?:|Himalayan|ExplorersWeb)[\s\S]*$/, '').replace(/\s*[([]\s*(?:https?:\/\/[^\s)\]]+[\s;,]*)+[)\]]/g, '').replace(URL_RE, '').replace(/\s*[;,]\s*(?=[.)]|$)/g, ''));
   const named = SITES.filter(([, label]) => new RegExp(`${label.replace(/\u2019s site/, '').replace('American Alpine Journal', 'AAJ|American Alpine Journal|Hawley').replace('Himalayan Database', 'Himalayan Database|HDB').replace('Alan Arnette', 'Arnette|alanarnette')}`).test(text)).map(([, l]) => l);
   return clean({ t, s: s.length ? uniq(s) : fallback, named: s.length ? [] : named });
 }
 /** Notes about how the research was done are not about the mountain. */
-const PROCESS_NOTE = /^Checker note|carries the notice|quotes joined with|^The Himalayan Database covers|column|two figures per route/i;
+const PROCESS_NOTE = /^Checker note|carries the notice|nothing on the site may be copied|quotes joined with|^The Himalayan Database covers|column|two figures per route/i;
 function seasons(o, peakId, src, winterSources) {
   const where = `${peakId}.seasons`, r = reader(o, where);
   const usual = r.get('usualSeasons').map((u, i) => {
     const ur = reader(u, `${where}.usualSeasons[${i}]`), out = clean({ season: plainText(ur.get('season')), key: seasonKey(u.season), months: plainText(ur.get('months')), note: plainText(ur.get('note')), s: sourcesOf(ur, u, src) });
     ur.done(); return out;
   });
-  const winter = paragraph(r.get('winter'), src);
+  const winter = paragraph(r.get('winter'), src, [], 'the account of winter climbing');
   winter.s = uniq([...(winter.s ?? []), ...collect(r.get('winterSources'), src, []), ...winterSources]);
   const listed = (k) => split2(additions(r.get(k), src, '', `${where}.${k}`));
   const split2 = (l) => l.filter((x) => !x.only).map((x) => clean({ t: x.t, s: x.s })).concat(l.filter((x) => x.only && x.label).map((x) => ({ t: x.label, s: x.s })));
@@ -348,7 +364,7 @@ function seasons(o, peakId, src, winterSources) {
 // Kept: gaps in what is known about the mountain. Left out: notes on how pages were reached or
 // checked, and questions a later reading answered.
 const ANSWERED = /^\[(Resolved|Answered)|^\[aaj-pass\] Answered/i;
-const PROCESS = /redirect|^American Alpine Journal: read in the|online query pages were not used|for .manaslu. \(222|most short journal notes give|was not read in this pass|route-diagram pages|not recorded here by design|quoted as shown without|proxy|refused by the network|host refused|HTTP \d|HTTP 429|^Checker: (every|route list|no climbed|comparison)|^Checker comparison|re-fetched|has now been read|now read:|^\[aaj-pass\] Not read|^\[aaj-pass\] Dates of AAJ notes|hosts? (outside|not reachable)|carries the notice|could not be fetched|returned an empty result|not applicable|covers Nepal|does not cover Pakistan|was not used|himalayandatabase\.com serves|Column headings|was not downloaded|pages that do not exist|photo-topo|not reproduced|route index used for|download id=|Himalayan Journal|cited sources|\bnotFound\b.*answers|site search|were not needed for any entry|for the (route )?omission check|taken from the volume year|Years for several AAJ|was (read by|not located)|where a note prints no year/i;
+const PROCESS = /redirect|^American Alpine Journal: read in the|online query pages were not used|for .manaslu. \(222|most short journal notes give|was not read in this pass|route-diagram pages|not recorded here by design|quoted as shown without|proxy|refused by the network|host refused|HTTP \d|HTTP 429|^Checker: (every|route list|no climbed|comparison)|^Checker comparison|re-fetched|has now been read|now read:|^\[aaj-pass\] Not read|^\[aaj-pass\] Dates of AAJ notes|hosts? (outside|not reachable)|carries the notice|nothing on the site may be copied|could not be fetched|returned an empty result|not applicable|nothing on the site may be copied|covers Nepal|does not cover Pakistan|was not used|himalayandatabase\.com serves|Column headings|was not downloaded|pages that do not exist|photo-topo|not reproduced|route index used for|download id=|Himalayan Journal|cited sources|\bnotFound\b.*answers|site search|were not needed for any entry|for the (route )?omission check|taken from the volume year|Years for several AAJ|was (read by|not located)|where a note prints no year/i;
 export const keptGap = (t) => !ANSWERED.test(t) && !PROCESS.test(t);
 
 /** Whether a later answer is about this open question: its words are nearly all in it. */
@@ -462,7 +478,7 @@ export function unnamed(full) {
 }
 
 export const countsOf = (p) => ({
-  routes: p.routes.length, climbed: p.routes.filter((r) => r.status === 'climbed').length, timeline: p.timeline.length, disputes: p.disputes.length, gaps: p.gaps.length, sources: p.urls.length, quotes: p.src.filter((s) => s[1]).length,
+  routes: p.routes.length, climbed: p.routes.filter((r) => r.status === 'climbed').length, timeline: p.timeline.length, disputes: p.disputes.length, gaps: p.gaps.length, sources: p.urls.length, quotes: p.src.filter((s) => s[1]).length, noted: p.src.filter((s) => s[3]).length,
 });
 
 /** Every file of data/history as text, keyed by its path below that folder. */

@@ -75,11 +75,17 @@ function timeChip(step) {
     title: part ? `${c?.title ?? ''} The case also marks a dispute about the time of this entry; what differs is written under the entry.` : c?.title }, R.timeChipText(step));
 }
 
+// What a source says: its words, or for a site that is not quoted what it is used for, in our own.
+function sourceWords(s, mark) {
+  return s.quote ? el('blockquote', { class: 'rp-quote', [mark]: '' }, `\u201c${s.quote}\u201d`)
+    : el('p', { class: 'rp-src__note rp-src__used', [mark]: '' }, `Used for: ${s.usedFor}`);
+}
+
 function sourceList(sources, summary = null) {
   return el('details', { class: 'rp-src' },
     el('summary', {}, summary ?? `Sources (${sources.length})`),
     el('ul', {}, sources.map((s) => el('li', {},
-      fromCase('blockquote', 'rp-quote', `\u201c${s.quote}\u201d`),
+      sourceWords(s, 'data-from-case'),
       s.note && fromCase('p', 'rp-src__note', s.note),
       sourceLink(s.url)))));
 }
@@ -565,11 +571,12 @@ function stopPlay() {
   if (m.playBtn) m.playBtn.textContent = 'Play';
 }
 
-// The words of the account a placing rests on, opened on demand.
-function basisDetails(basis) {
-  return basis && el('details', { class: 'rp-src rp-basis' },
-    el('summary', {}, 'Words of the account this rests on'),
-    fromCase('blockquote', 'rp-quote', `\u201c${basis}\u201d`));
+// What a placing rests on, opened on demand: the words of the account, or what it says in our own.
+function basisDetails({ basis, basisNote }) {
+  if (!basis && !basisNote) return null;
+  return el('details', { class: 'rp-src rp-basis' },
+    el('summary', {}, basis ? 'Words of the account this rests on' : 'What the account says, in our own words'),
+    basis ? fromCase('blockquote', 'rp-quote', `\u201c${basis}\u201d`) : fromCase('p', 'rp-src__note', basisNote));
 }
 
 function teamRow(t, codeClass) {
@@ -580,7 +587,7 @@ function teamRow(t, codeClass) {
       t.text,
       t.description && [' In the case file: ', el('span', { 'data-from-case': '' }, t.description), /[.!?]$/.test(t.description) ? '' : '.'],
       t.locatedNote && [' ', el('span', { 'data-from-case': '' }, t.locatedNote)]),
-    basisDetails(t.basis));
+    basisDetails(t));
 }
 
 function renderPositions() {
@@ -601,7 +608,7 @@ function renderPositions() {
     el('span', { class: 'rp-opts__text' },
       o.roleWord && el('strong', {}, `${o.roleWord}: `), el('span', { 'data-from-case': '' }, o.description),
       o.drawn ? (map ? ` \u00b7 drawn dashed at ${o.where}` : ` \u00b7 ${o.where}`) : (map ? ` \u00b7 not drawn: ${o.notDrawnReason}` : ` \u00b7 no point: ${o.notDrawnReason}`)),
-    basisDetails(o.basis))));
+    basisDetails(o))));
   const inWordsOnly = [' In the words of the case file: ', el('span', { 'data-from-case': '' }, p.description), '.'];
   const none = map ? 'No marker: ' : 'No point: ';
   const k = p.parts.length;
@@ -807,7 +814,7 @@ const PANELS = {
           p.linkCount === 0 && el('span', { class: 'rp-people__role', 'data-unlinked': '' }, 'Listed by the names file only: no wording in the case text is linked to this name, so it appears nowhere else in the replay.'),
           el('details', { class: 'rp-src' },
             el('summary', {}, 'Source for this name'),
-            el('ul', {}, el('li', {}, el('blockquote', { class: 'rp-quote', 'data-name': '' }, `\u201c${p.quote}\u201d`), sourceLink(p.sourceUrl, p.sourceNote))))))))),
+            el('ul', {}, el('li', {}, sourceWords(p, 'data-name'), sourceLink(p.sourceUrl, p.sourceNote))))))))),
     ];
   },
   whatif: whatIfPanel,

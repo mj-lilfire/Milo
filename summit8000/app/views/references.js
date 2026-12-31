@@ -141,11 +141,12 @@ function checksPane() {
     block('How each source was read', table(m.data.read.map((r, i) => [R.READ_WORDS[r].word, n(t.read[i]), R.READ_WORDS[r].note])),
       line('hs-note', `${n(t.mixed)} of the sources read directly also support figures that were taken from a search extract. Their entries say so.`)),
     block('Tallies from the records', table([
-      ['Cases checked a second time', n(c.cases.cases)], ['Quotations looked for on the page again', n(c.cases.quotes), `${n(c.cases.notFoundQuotes)} were not there word for word and were rewritten`],
+      ['Cases checked a second time', n(c.cases.cases)], ['Quotations looked for on the page again', n(c.cases.quotes), `${n(c.cases.notFoundQuotes)} were not there word for word and were rewritten. Five sites are no longer quoted; notes in our own words took the place of their quotations`],
       ['Timeline entries checked', n(c.cases.entries), `${n(c.cases.entriesCorrected)} were corrected`], ['Case statements removed', n(c.cases.removed)],
       ['Routes with values read on the page and re-checked', `${n(c.routes)} of ${n(m.data.refs.filter((x) => x[2] >= 0).length - c.cases.cases)}`],
       ['Waypoint positions', n(p.waypoints), `${n(p.sourced)} from a cited page or map object, ${n(p.derived)} worked out on a mapped line, ${n(p.none)} with no source found`],
-      ['Quotations kept in the route histories', n(c.history.quotes), `for ${n(c.history.routes)} routes, with ${n(c.history.disputes)} points on which sources differ`],
+      ['Quotations kept in the route histories', n(c.history.quotes), 'all of them from Wikipedia'], ['Passages told in our own words there', n(c.history.noted), 'each with a link to its page'],
+      ['Points on which sources differ', n(c.history.disputes), `for ${n(c.history.routes)} routes`],
     ])),
     block('Limits', el('ul', { class: 'hs-points' }, [
       'Finding a quotation on a page shows that the page says it. It does not show that the page is right.',

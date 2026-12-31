@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildAll, plainText, plainQuote, seasonKey, oxygenOf, gradeScope, statusKey, keptGap } from '../tools/build_history.mjs';
+import { UNQUOTED_SITES } from '../core/cases.js';
 import { isPlain, maskText, PLACES } from '../tools/history_names.mjs';
 
 const OUT = new URL('../data/history/', import.meta.url);
@@ -38,17 +39,19 @@ test('all fourteen peaks, every route, item and dispute of the research', () => 
 });
 
 const events = (d) => [...d.firsts.filter((f) => !f.none), ...d.other, ...d.routes.flatMap((r) => [r.fa, r.winter, r.claim, r.down, ...(r.seasons ?? [])].filter(Boolean))];
-test('every entry shown has a source with an https address, and nearly all a quotation', () => {
+// A source is a quotation, or for a site that is not quoted a note that says what its page is used for.
+const says = (d, i) => { const [u, quote, note, read] = d.src[i]; return UNQUOTED_SITES.test(d.urls[u]) ? !quote && read === 1 && note.length > 5 : Boolean(quote); };
+test('every entry shown has a source with an https address, and a quotation or a note in our own words', () => {
   each((id, d) => {
     const ok = (s, what) => { assert.ok(s?.length, `${id}: no source for ${what}`); for (const i of s) assert.match(d.urls[d.src[i][0]], /^https:\/\//); };
     for (const e of events(d)) ok(e.s, e.what ?? e.kind ?? e.date);
     for (const r of d.routes) { ok(r.s, r.name); for (const v of r.variations ?? []) ok(v.s, v.name); }
     for (const t of d.timeline) ok(t.s, t.title);
-    for (const x of d.disputes) for (const v of x.versions) { ok(v.s, v.c); assert.ok(v.s.every((i) => d.src[i][1]), `${id}: a disputed version without a quotation`); }
+    for (const x of d.disputes) for (const v of x.versions) { ok(v.s, v.c); assert.ok(v.s.every((i) => says(d, i)), `${id}: a disputed version whose source says nothing`); }
     for (const u of d.seasons.usual) ok(u.s, u.season);
     ok(d.seasons.winter.s, 'winter');
     for (const n of d.seasons.notes ?? []) assert.ok(n.s?.length || n.named?.length, `${id}: a season note with no source: ${n.t}`);
-    for (const e of [...events(d).filter((x) => x.s), ...d.timeline]) assert.ok(e.s.some((i) => d.src[i][1]), `${id}: ${e.title ?? e.what ?? e.date} has no quotation`);
+    for (const e of [...events(d).filter((x) => x.s), ...d.timeline]) assert.ok(e.s.some((i) => says(d, i)), `${id}: ${e.title ?? e.what ?? e.date} has neither a quotation nor a note`);
   });
 });
 
@@ -59,6 +62,8 @@ test('quotations are the research\u2019s, word for word', () => {
     for (const [, q] of d.src) if (q) assert.ok(quotes.has(q), `${id}: ${q.slice(0, 80)}`);
   });
   assert.equal(plainQuote('6.30&nbsp;am'), '6.30 am');
+  each((id, d) => { for (const [u, q] of d.src) if (q) assert.doesNotMatch(d.urls[u], UNQUOTED_SITES, id); });
+  each((id, d) => { for (const [u, , note] of d.src) if (UNQUOTED_SITES.test(d.urls[u])) assert.ok(note?.length > 5, `${id}: no note says what ${d.urls[u]} is used for`); });
 });
 
 test('disputed and not found are kept as the research has them', () => {

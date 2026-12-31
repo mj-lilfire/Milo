@@ -21,6 +21,7 @@
   "end": 32.9,
   "camps": [
    "c1",
+   "c2",
    "c3",
    "c4"
   ],
@@ -29,13 +30,18 @@
   },
   "heights": {
    "c1": 5500,
+   "c2": 6250,
    "c3": 6800,
    "c4": 7500
   },
   "climbing_order": true,
   "on_line": [
    "c3"
-  ]
+  ],
+  "one_more": 1,
+  "side": {
+   "c2": -1
+  }
  },
  "captions": [
   {
@@ -49,19 +55,19 @@
    "kind": "note",
    "start": 14.5,
    "end": 32.699999999999996,
-   "text": "Approximate route.\nNot for navigation.",
-   "y": 0.6125,
+   "text": "Solid: from OpenStreetMap.\nNot for navigation.",
+   "y": 0.3145,
    "size": 28,
    "with_line": true,
-   "x": 0.2431
+   "x": 0.6359
   },
   {
    "kind": "faint",
    "start": 14.5,
    "end": 32.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.3363,
-   "x": 0.6559
+   "y": 0.2789,
+   "x": 0.5
   },
   {
    "kind": "credit",

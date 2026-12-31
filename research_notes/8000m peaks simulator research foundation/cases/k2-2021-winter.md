@@ -1,4 +1,7 @@
 # K2 winter 2020-21 (case id k2-2021-winter): working notes
+
+> Quotations from americanalpineclub.org, explorersweb.com, himalayandatabase.com, 8000ers.com and alanarnette.com are not kept in this file. Where one stood, the note says in our own words what the page says. The quotes that this file says were checked word for word against the pages were later taken out of the case file for these five sites; the checks and their dates stand. Quotations from Wikipedia and other open sources stay.
+
 Research date: 2026-12-29. Case file: `summit8000/data/cases/k2-2021-winter.json`.
 Conventions: roles and team labels only. No individual is named in these notes or in the case file. The source URLs are given verbatim and several of them contain personal names in their slugs; that is unavoidable if the URL is to be recorded. Quotes in the case file were chosen or trimmed so that they contain no personal names, and each was machine-checked as an exact substring of the fetched page text.
 Team labels: team A = three-person Nepali team; team B = Nepali group of a leader and five Sherpa on the commercial permit; team C = the large commercial expedition; team D = the Icelandic-Pakistani three-person team; "no-o2" = the Spanish, Chilean and Italian climbers on the commercial permit climbing without supplemental oxygen. The summit team of 16 January was teams A and B plus one Sherpa of team C.
@@ -166,124 +169,124 @@ One of these, an early news item, read a tracker as reaching 8,073 m at 4:44 pm 
 ## Conflicts between sources
 ### Start time and starting camp of the 16 January summit push
 - Announced beforehand: start at 01:00 from Camps 3 and 4 simultaneously.
-  - "The push to the summit of winter K2 begins at 1 am Pakistan time (3 pm Eastern, 8 pm GMT today)." (https://explorersweb.com/k2-summit-night-theyre-off/)
-  - "will start up from Camps 3 and 4 simultaneously" (https://explorersweb.com/k2-summit-night-theyre-off/)
+  - Used for: announced start: 1 am Pakistan time, 8 pm GMT the evening before (https://explorersweb.com/k2-summit-night-theyre-off/)
+  - Used for: announced starting places: Camps 3 and 4 together (https://explorersweb.com/k2-summit-night-theyre-off/)
 - Leader of team A afterwards: left Camp 3 around 02:30.
-  - "They left Camp 3 around 2:30 am on Saturday, January 16, 2021 in good weather." (https://www.alanarnette.com/2021/01/20/winter-k2-update-exclusive-interview-with-mingma-g/)
-  - "He left one hour later than the others and caught up with the team fixing ropes at the Bottleneck." (https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/)
-- A later summary: the whole group pushed from Camp 3; the leader of team A rested at Camp 4 and left one hour later than the others, catching up at the Bottleneck. (The "one hour later" passage follows the account of his rest at Camp 4, so it is not a statement about when he left Camp 3.)
-  - "The group pushed for the summit from Camp 3" (https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/)
+  - Used for: start from Camp 3 at about 2:30 am, in good weather (https://www.alanarnette.com/2021/01/20/winter-k2-update-exclusive-interview-with-mingma-g/)
+  - Used for: the team A leader's hour of delay and his catching up at the Bottleneck (https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/)
+- A later summary: the whole group pushed from Camp 3; the leader of team A rested at Camp 4 and left one hour later than the others, catching up at the Bottleneck. (The one hour later passage follows the account of his rest at Camp 4, so it is not a statement about when he left Camp 3.)
+  - Used for: Camp 3 as the starting place (https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/)
 ### Supplemental oxygen on the first winter ascent
 - Leader of team B: he climbed without supplemental oxygen; a team-mate says this was planned in advance for one member.
-  - "Job done! K2 winter with no supplementary oxygen!" (https://explorersweb.com/purja-confirms-no-oxygen-on-k2/)
-  - "This was planned in advance" (https://explorersweb.com/mingma-david-sherpa-on-winter-k2/)
+  - Used for: the team B leader's own claim, made two days after the summit (https://explorersweb.com/purja-confirms-no-oxygen-on-k2/)
+  - Used for: a team-mate's statement that it was planned (https://explorersweb.com/mingma-david-sherpa-on-winter-k2/)
 - Leader of team A: he intended to climb without oxygen but used it from Camp 4 on summit day; a commentator believes the other eight Sherpa also used it.
-  - "when I asked him, he said he did use supplemental oxygen" (https://www.alanarnette.com/2021/01/19/winter-k2-update-oxygen-update-next-chapter-in-winter-k2/)
-  - "I am not 100% sure, but I strongly believe so did the other 8 Sherpas on the summit team." (https://www.alanarnette.com/2021/01/19/winter-k2-update-oxygen-update-next-chapter-in-winter-k2/)
+  - Used for: the team A leader's reply that he used oxygen (https://www.alanarnette.com/2021/01/19/winter-k2-update-oxygen-update-next-chapter-in-winter-k2/)
+  - Used for: the commentator's belief, given as strong but not certain, about the other eight (https://www.alanarnette.com/2021/01/19/winter-k2-update-oxygen-update-next-chapter-in-winter-k2/)
 - A journalist: no reason to doubt the no-oxygen claim, but no detailed account of it was given; advocates of oxygen-free climbing note the support of a team using oxygen.
-  - "While there is no reason to doubt his word, such a remarkable achievement" (https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/)
-  - "even if any of the climbers reached the top and descended without O2, they were supported by a strong team that did" (https://explorersweb.com/k2-photos-details-and-reactions-to-an-epic-climb/)
+  - Used for: the journalist's view that the claim itself is not in doubt (https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/)
+  - Used for: the point that a team on oxygen was there to help (https://explorersweb.com/k2-photos-details-and-reactions-to-an-epic-climb/)
 - A commentator: finds it odd that the claims are questioned without evidence.
-  - "I find it odd that the climbing community continues to question their claims citing transparency." (https://www.alanarnette.com/2021/02/17/winter-k2-update-search-update/)
+  - Used for: the commentator's surprise at the repeated questions (https://www.alanarnette.com/2021/02/17/winter-k2-update-search-update/)
 ### Whether team D was told about, or misled about, the 16 January summit plan
 - A client of the commercial team: the leader of team D said he had asked and was told the Nepali climbers were only going to check tents at Camp 3.
-  - "that they were not going for the summit, but just to check the tents at Camp 3" (https://explorersweb.com/tomaz-rotar-its-time-to-tell-the-truth-about-k2/)
+  - Used for: the answer reported to the client: tents at Camp 3 were to be checked, no summit (https://explorersweb.com/tomaz-rotar-its-time-to-tell-the-truth-about-k2/)
 - Leader of team A: he never spoke with the leader of team D; the plan was kept secret as a competitive strategy; team D’s forecast was wrong and it was windier at their camp.
-  - "We never visited each other’s respective camps." (https://explorersweb.com/mingma-g-answers-k2-summit-questions/)
-  - "the team and the coach always keep the strategy secret to make those wishes possible" (https://explorersweb.com/mingma-g-answers-k2-summit-questions/)
+  - Used for: his statement that the two teams did not go to each other's camps (https://explorersweb.com/mingma-g-answers-k2-summit-questions/)
+  - Used for: secrecy as a normal part of a race (https://explorersweb.com/mingma-g-answers-k2-summit-questions/)
 - Survivor of team D, through spokespeople: the team knew nothing of the plan until he returned from the lower Camp 3.
-  - "too far away to join the push" (https://explorersweb.com/k2-sajid-sadparas-story/)
+  - Used for: distance as the reason why team D could not join (https://explorersweb.com/k2-sajid-sadparas-story/)
 ### Where the 16 January fatal fall happened
 - Between Camp 1 and Advanced Base Camp.
-  - "has suffered a fall between Camp 1 and Advanced Base Camp" (https://explorersweb.com/k2-breaking-news-sergi-mingote-injured-rescue-ongoing/)
+  - Used for: the place in the first report (https://explorersweb.com/k2-breaking-news-sergi-mingote-injured-rescue-ongoing/)
 - Between the higher and lower Camp 1 sites, shortly before the lower ("Japanese") Camp 1, by the account of the partner who was ahead of him.
-  - "between the higher and lower Camp 1’s" (https://explorersweb.com/k2-the-eyewitness-to-sergi-mingotes-fatal-fall-reveals-what-happened/)
+  - Used for: the place by the partner's account (https://explorersweb.com/k2-the-eyewitness-to-sergi-mingotes-fatal-fall-reveals-what-happened/)
 - A five-year retrospective: between Camp 2 and Camp 1.
-  - "fell to his death between Camp 2 and Camp 1 as he returned to Base Camp from an acclimatization trip" (https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/)
+  - Used for: the place in the retrospective, on the way down from an acclimatisation trip (https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/)
 ### When the two summiters who descended ahead of the others reached Base Camp
 - They reached Base Camp the night after the summit in a 36-hour push.
-  - "reached BC in a marathon 36-hour push, while the other eight decided to rest at Camp 3" (https://explorersweb.com/k2-all-summiters-back-in-base-camp/)
+  - Used for: the 36 hours, and the other eight at Camp 3 (https://explorersweb.com/k2-all-summiters-back-in-base-camp/)
 - All ten stayed at Camp 3 on the night of the 16th and the two reached Base Camp on the afternoon of the 17th.
-  - "We now understand all 10 have stayed at Camp 3." (https://explorersweb.com/k2-first-summit-photo/)
-  - "continued to Base Camp and reached it this afternoon" (https://explorersweb.com/k2-two-summiters-safely-back-in-base-camp-others-rest-in-c3/)
+  - Used for: all ten at Camp 3 that night (https://explorersweb.com/k2-first-summit-photo/)
+  - Used for: arrival of the two in the afternoon (https://explorersweb.com/k2-two-summiters-safely-back-in-base-camp-others-rest-in-c3/)
 ### Conditions at Camp 3 on the night of 4 February
 - A Greek client: no tents were found, climbers stood outside at about -40 C trying to work out how to survive, and he was refused entry to a tent.
-  - "We all stayed outside and tried to figure out how to survive." (https://explorersweb.com/the-mess-on-k2-interview-with-antonios-sykaris/)
+  - Used for: the Greek client's account of the night outside (https://explorersweb.com/the-mess-on-k2-interview-with-antonios-sykaris/)
 - Another member of the same team, an Everest guide: nobody was left outside and sharing tents at that altitude is normal.
-  - "Nobody was left outside, everybody got into a tent. To me, it wasn’t that bad." (https://explorersweb.com/noel-hanna-on-k2-camp-3-was-not-that-bad/)
+  - Used for: the guide's account, by which everyone had a tent and it was not so bad (https://explorersweb.com/noel-hanna-on-k2-camp-3-was-not-that-bad/)
 - A Slovenian client: he was twice refused entry to a tent before being let in, and the tent then held seven people.
-  - "When I entered, there were six other people inside." (https://explorersweb.com/tomaz-rotar-its-time-to-tell-the-truth-about-k2/)
+  - Used for: the six people already in the tent (https://explorersweb.com/tomaz-rotar-its-time-to-tell-the-truth-about-k2/)
 ### When team D reached Camp 3 on 4 February
 - News report from the tracker: after 18:00.
-  - "reached the spot after 6 pm today, so they have made at most a couple of hours’ rest" (https://explorersweb.com/k2-away-they-go-but-lunger-descending/)
+  - Used for: arrival after 6 pm, with two hours of rest at most (https://explorersweb.com/k2-away-they-go-but-lunger-descending/)
 - Later tracker analysis: the leader’s tracker passed 7,298 m at 14:33.
-  - "At 14:33h, he passed by 7,298m" (https://explorersweb.com/k2-rescuers-refuse-to-quit-is-it-worth-it/)
+  - Used for: the tracker point: 7,298 m at 14:33 (https://explorersweb.com/k2-rescuers-refuse-to-quit-is-it-worth-it/)
 - A team member who arrived at 17:00 to 17:30 thought the older Pakistani member was possibly already there.
-  - "I reached Camp 3 at 5, 5:30 pm, and it was already dark" (https://explorersweb.com/noel-hanna-on-k2-camp-3-was-not-that-bad/)
+  - Used for: arrival at 5 to 5:30 pm, after dark (https://explorersweb.com/noel-hanna-on-k2-camp-3-was-not-that-bad/)
 ### Oxygen use by team D and the Chilean climber on 5 February
 - Before the push: the team stocked oxygen for emergencies but was trying without; the leader was undecided and the team had lost its masks.
-  - "We stock oxygen in the [higher] camps for emergencies" (https://explorersweb.com/k2-new-summit-push-looms/)
-  - "but the team’s oxygen masks were blown away by the wind last week" (https://explorersweb.com/k2-away-they-go-some-already-behind-schedule/)
+  - Used for: oxygen kept in the higher camps for an emergency (https://explorersweb.com/k2-new-summit-push-looms/)
+  - Used for: masks lost to the wind the week before (https://explorersweb.com/k2-away-they-go-some-already-behind-schedule/)
 - Survivor, through spokespeople: the leader and the father each carried and used two bottles; he climbed without and carried one emergency bottle plus a spare for the leader.
-  - "Both used supplementary O2 — each carried two bottles." (https://explorersweb.com/k2-sajid-sadparas-story/)
+  - Used for: two bottles each for the leader and the father, both used (https://explorersweb.com/k2-sajid-sadparas-story/)
 - Survivor on television two days after: he was out of oxygen on reaching the Bottleneck and the regulator leaked when he tried to use the bottle he was carrying.
-  - "Unfortunately I was out of oxygen when we reached the Bottleneck." (https://explorersweb.com/breaking-sajid-speaks/)
+  - Used for: the empty bottle at the Bottleneck (https://explorersweb.com/breaking-sajid-speaks/)
 - Encyclopedia summary: the group was attempting the summit without supplementary oxygen.
   - "while attempting to summit K2 without supplementary oxygen" (https://en.wikipedia.org/wiki/2021_K2_disaster)
 - The Chilean climber was climbing without oxygen.
-  - "followed them without O2" (https://explorersweb.com/k2-third-body-found/)
+  - Used for: the Chilean climber's lack of oxygen (https://explorersweb.com/k2-third-body-found/)
 ### The crevasse above Camp 3 on the night of 4-5 February
 - A Slovenian client: a huge crevasse near 8,000 m with no way across and a slack, unsafe rope 150 m to the right.
-  - "until we reached that huge crevasse near 8,000m. In the night, we saw no way to pass it." (https://explorersweb.com/tomaz-rotar-its-time-to-tell-the-truth-about-k2/)
+  - Used for: the crevasse near 8,000 m, for which no crossing was found by night (https://explorersweb.com/tomaz-rotar-its-time-to-tell-the-truth-about-k2/)
 - Survivor of team D: about 2.5 m wide at around 7,800 m; the four jumped it without rope, and he jumped it again on the way down.
-  - "there was no rope and that the jump was very long and “pretty scary”." (https://explorersweb.com/k2-sajid-sadparas-story/)
-  - "unpassable crevasse 2.5m wide” at around 7,800m" (https://explorersweb.com/k2-sajid-sadparas-story/)
+  - Used for: the long jump without a rope, which he called frightening (https://explorersweb.com/k2-sajid-sadparas-story/)
+  - Used for: width 2.5 m, height about 7,800 m (https://explorersweb.com/k2-sajid-sadparas-story/)
 - Leader of team A: in January his group could not pass the crevasse on the Abruzzi line, went back almost to Camp 3, passed it further left toward the Cesen route, and fixed rope across it.
-  - "They found a passage around the crevasse with a very steep ramp on the other side." (https://explorersweb.com/k2-sajid-sadparas-story/)
-  - "He also remarked that the crevasse was fixed with rope." (https://explorersweb.com/k2-sajid-sadparas-story/)
+  - Used for: the way round it, by a very steep ramp on the far side (https://explorersweb.com/k2-sajid-sadparas-story/)
+  - Used for: the rope across it (https://explorersweb.com/k2-sajid-sadparas-story/)
 - A guide the following summer: had seen no photograph of the crevasse and found no crevasses above Camp 3 in summer.
-  - "In summer, there are no crevasses at all above C3" (https://explorersweb.com/i-found-one-of-the-bodies-on-k2-an-exclusive-report/)
+  - Used for: the guide's statement about summer (https://explorersweb.com/i-found-one-of-the-bodies-on-k2-an-exclusive-report/)
 ### Time, height and circumstances of the survivor’s turnaround on 5 February
 - Relayed from Base Camp the same day: at the Bottleneck (8,200 m) at around 10:00, turned back because the regulator was not working.
-  - "His oxygen regulator wasn’t working so he came back from the Bottleneck." (https://explorersweb.com/breaking-sajid-sadpara-back-in-camp-3/)
+  - Used for: the broken regulator as the reason for turning back (https://explorersweb.com/breaking-sajid-sadpara-back-in-camp-3/)
 - Television interview: left at about 12:00 and reached Camp 3 at 17:00.
-  - "I left around 12 pm, and when I reached Camp 3, it was 5 pm." (https://explorersweb.com/breaking-sajid-speaks/)
+  - Used for: departure at about noon, Camp 3 at 5 pm (https://explorersweb.com/breaking-sajid-speaks/)
 - An analyst citing him: at 8,150 m at 10:00.
-  - "they were at 8,150m at 10 am on February 5" (https://explorersweb.com/k2-helicopter-search-begins-sajid-sadpara-down-to-camp-1/)
+  - Used for: 8,150 m at 10 am (https://explorersweb.com/k2-helicopter-search-begins-sajid-sadpara-down-to-camp-1/)
 - Later reports: he was confused by hypoxia; he said he turned around higher up the Bottleneck than where the bodies were reported.
-  - "he was also confused from hypoxia, so many possibilities exist from the moment that the missing climbers left Camp 3" (https://explorersweb.com/k2-looking-for-answers/)
-  - "said that he had turned around higher up the Bottleneck, above where the bodies have reportedly turned up" (https://explorersweb.com/k2-third-body-found/)
+  - Used for: the survivor's confusion from lack of oxygen, which leaves much open (https://explorersweb.com/k2-looking-for-answers/)
+  - Used for: the turning point, higher in the Bottleneck than the reported place of the bodies (https://explorersweb.com/k2-third-body-found/)
 ### Cause of the fatal fall below Camp 3 on 5 February
 - First report from a Pakistani operator: a fixed rope snapped.
-  - "has fallen while descending from Camp 3 when a fixed rope snapped" (https://explorersweb.com/k2-atanas-skatov-missing-after-fall/)
+  - Used for: the rope as the first reported cause (https://explorersweb.com/k2-atanas-skatov-missing-after-fall/)
 - Leader of the commercial team: an error while changing from one rope to the next; the ropes were new and did not break.
-  - "While changing from one rope to the other, [it] seems some errors occurred and he fell." (https://explorersweb.com/k2-skatov-confirmed-dead/)
+  - Used for: the error at a change of ropes, by the team leader (https://explorersweb.com/k2-skatov-confirmed-dead/)
 - A Greek client who was descending with him: the ropes on the steep section were buried under snow and he was descending without an ice axe.
-  - "I saw him go down without an ice ax." (https://explorersweb.com/the-mess-on-k2-interview-with-antonios-sykaris/)
+  - Used for: the missing ice axe, seen by the Greek client (https://explorersweb.com/the-mess-on-k2-interview-with-antonios-sykaris/)
 - An American member of the commercial team, writing afterwards: he was rappelling a section just below Camp 3 while the Sherpa with him was filming and had panned the camera away.
-  - "he was rappeling down a section with" (https://explorersweb.com/k2-an-earthquake-and-an-accusation/)
+  - Used for: the abseil below Camp 3 (https://explorersweb.com/k2-an-earthquake-and-an-accusation/)
 - A five-year retrospective: he was walking ahead of the Sherpa, not yet attached to a rope, when he slipped.
-  - "not yet fixed to a rope, when he suddenly slipped and fell down the Black Pyramid section" (https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/)
+  - Used for: the slip without a rope, on the Black Pyramid (https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/)
 ### Whether the fixed ropes above Camp 4 were removed after the first ascent
 - A senior Pakistani mountaineer accused the summit team of removing the ropes from the Bottleneck.
-  - "accusing the K2 Nepali summiters of removing the fixed ropes from the Bottleneck" (https://explorersweb.com/k2-an-earthquake-and-an-accusation/)
+  - Used for: the accusation itself (https://explorersweb.com/k2-an-earthquake-and-an-accusation/)
 - Leader of team A: he was last down and all ropes were left in place.
-  - "I was the last one rappeling down so I know all the ropes were left" (https://explorersweb.com/mingma-g-answers-k2-summit-questions/)
+  - Used for: his statement that he was last down and that every rope stayed (https://explorersweb.com/mingma-g-answers-k2-summit-questions/)
 - The survivor reported ropes at the Bottleneck when he turned around; the two higher bodies were found attached to those ropes and the ropes were in place the following summer.
-  - "because there were ropes at the Bottleneck" (https://explorersweb.com/k2-sajid-sadparas-story/)
-  - "(Besides, the ropes seemed to be in place the following summer.)" (https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/)
+  - Used for: the ropes the survivor saw at the Bottleneck (https://explorersweb.com/k2-sajid-sadparas-story/)
+  - Used for: the ropes seen in place the next summer (https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/)
 ### Whether the three climbers reached the summit on 5 February
 - The survivor believed they summited and had an accident while descending in strong wind.
-  - "I think that they summited, and while they were descending, they had an accident, as the wind was very strong at that time." (https://explorersweb.com/breaking-sajid-speaks/)
+  - Used for: the survivor's belief, with strong wind as the reason (https://explorersweb.com/breaking-sajid-speaks/)
 - After the bodies were found: all three were descending, but it is not clear whether from the summit or from a lower turnaround point.
-  - "it was not clear whether they were back from the summit or had retreated at some point" (https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/)
+  - Used for: the open question of summit or earlier turn-round (https://explorersweb.com/winter-k2s-deadly-anniversary-when-triumph-turned-to-tragedy/)
 - The agreed call from the summit never came.
-  - "The agreed-upon call from the summit never came" (https://explorersweb.com/k2-sajid-sadparas-story/)
+  - Used for: the missing summit call (https://explorersweb.com/k2-sajid-sadparas-story/)
 ### Date of the meeting at about 7,000 m where teams A and B first shared rope
 - 29 December 2020.
-  - "Then on December 29," (https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/)
+  - Used for: 29 December as the date (https://explorersweb.com/top-10-expeditions-of-2021-2-the-first-winter-ascent-of-k2/)
 - 30 December 2020.
-  - "It was December 30, 2020." (https://explorersweb.com/mingma-david-sherpa-on-winter-k2/)
+  - Used for: 30 December 2020 as the date (https://explorersweb.com/mingma-david-sherpa-on-winter-k2/)
 
 Other inconsistencies noted but not entered as disputes:
 - Camp 3 height: 7,350 m (14 January report), 7,300 m (most February reports), 7,330 m, 7,400 m and 7,440 m in individual accounts. The case file uses the route waypoint c3 and records the altitude each source gives.
@@ -299,7 +302,7 @@ Other inconsistencies noted but not entered as disputes:
 - Clock time of the 16 January fatal fall (first report published 16:54 local; one retrospective says "morning").
 - Clock time of the 5 February fatal fall below Camp 3 (first report published 14:25 local; accounts say morning descent).
 - Individual start times from Camp 3 for each of the ten summiters on 16 January, and which of them, if any, started from Camp 4.
-- Time the ten summiters left the summit and the time they reached Camp 3 on 16 January (only "passed Camp 4 and made it to Camp 3" in a report published 22:07 local).
+- Time the ten summiters left the summit and the time they reached Camp 3 on 16 January (only the arrival at Camp 3, past Camp 4, in a report published 22:07 local).
 - Oxygen flow rates and bottle counts for the first-ascent team.
 - A detailed first-hand account by the leader of team B of the oxygen-free ascent.
 - The full summit-day account the leader of team A gave to another outlet on 23 January (host not permitted); only excerpts quoted on fetched pages were used.
@@ -316,8 +319,8 @@ Other inconsistencies noted but not entered as disputes:
 Method: all 62 cited URLs were fetched again and each of the 266 quotes was searched for in the page text; all 266 were found verbatim. Each entry was then read against the passage around its quote for date, team, place, time and units. No individual's name was found in the case file or in these notes outside the URLs. No timeline entry was removed and no decision-point index changed.
 
 Corrections made to the case file:
-- timeline[4] (15 January, team D): the cited page says "Camp 2, below the Black Pyramid" and does not say which Camp 2 site, so the place is now the c2 waypoint with no altitude, replacing "lower Camp 2, below House’s Chimney, 6,500 m". The lower site at the base of House’s Chimney is sourced only for 3-4 February.
-- timeline[43] (6 February): "he reached Base Camp by evening" and "two volunteer climbers ... climbed to Camp 1" are not on the cited pages. The entry now says he was reported at Camp 1 with two Sherpa sent to Advanced Base Camp to help, and that the two volunteers were aboard a helicopter intending to climb as high as possible.
+- timeline[4] (15 January, team D): the cited page has them at Camp 2 under the Black Pyramid and does not say which Camp 2 site, so the place is now the c2 waypoint with no altitude, replacing "lower Camp 2, below House’s Chimney, 6,500 m". The lower site at the base of House’s Chimney is sourced only for 3-4 February.
+- timeline[43] (6 February): *he reached Base Camp by evening* and *two volunteer climbers ... climbed to Camp 1* are not on the cited pages. The entry now says he was reported at Camp 1 with two Sherpa sent to Advanced Base Camp to help, and that the two volunteers were aboard a helicopter intending to climb as high as possible.
 - timeline[44] (8 February): "the search was suspended" replaced by what the page says, that no further flights were expected until the weather improved.
 - timeline[31] (night of 4 February): reworded so that each climber's reason is the one the source gives. The Everest guide says he had been considering turning around and did not try to go above Camp 3; the Italian climber said shortly before Camp 3 that she was too cold and decided that night to retreat.
 - timeline[0], [14], [36]: place descriptions and one source added so the entry text is covered by its own citations (the third location version of the 16 January fall; the 8,150 m figure).
@@ -325,7 +328,7 @@ Corrections made to the case file:
 - factor 13 (radio): now gives both accounts, which differ (no walkie-talkie; two radios unsuited to the mountain). Factor 16 (rockfall): "injured several people" replaced by the one serious injury the cited page reports.
 - lessons 2, 3, 4, 5, 9, 10: reworded from general rules into what the named role actually said, since the sources describe what was done or observed and do not state a rule. Lesson 10's instruction to spend as little time as possible in the rockfall zone was the researcher's inference and is gone.
 - lesson 8: the quote about old ropes being hard to tell apart at night describes an incident on another mountain and was removed, with the clause that relied on it.
-- disputed, start of the 16 January push: the "one hour later than the others" passage moved from the 02:30 version to the later-summary version, with its context.
+- disputed, start of the 16 January push: the passage on the hour's delay moved from the 02:30 version to the later-summary version, with its context.
 - disputed, 5 February fall: "team-mate at Base Camp" changed to "a member of the commercial team, writing afterwards", which is what the page supports.
 - notFound: three items added (the survivor's arrival at Base Camp, the height the two volunteers reached, which Camp 2 site team D used on 15 January).
 
