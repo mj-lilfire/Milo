@@ -5,7 +5,7 @@
 // person and an entered one never lend each other a figure. Kept in this browser only.
 // Pure but for the storage handed in: no DOM, no clock of its own.
 
-import { mergeAlerts, isSos, signalId, fitKey } from './fit-alerts.js';
+import { mergeAlerts, isFit, signalId, fitKey } from './fit-alerts.js';
 import { createPlan, toMs } from '../core/plan.js';
 
 export const OWN_KEY = 'summit8000.expedition.v1';
@@ -175,6 +175,11 @@ function checkAlert(a) {
     member: a.member, raisedAt: at(a.raisedAt), clockKind: kind(a.clockKind), notLogged: a.notLogged === true, changed: words(a.changed, 40) ?? '',
     dismissed: isObj(a.dismissed) ? { at: at(a.dismissed.at), clockKind: kind(a.dismissed.clockKind) } : null,
   };
+  if (a.kind === 'drop') {
+    const drop = { fromTime: at(a.fromTime), toTime: at(a.toTime), fromM: n(a.fromM), toM: n(a.toM), dropM: n(a.dropM), minutes: n(a.minutes) };
+    if (Object.values(drop).some((v) => v === null)) bad('An alert has no height.');
+    return [Object.freeze({ kind: 'drop', ...base, name: words(a.name, 80) ?? '', id: words(a.id, 60) ?? drop.fromTime, imported: words(a.imported, 40) ?? '', ...drop, after: ['still', 'moving'].includes(a.after) ? a.after : 'unknown', confirmed: a.confirmed === true, before: isObj(a.before) ? { at: at(a.before.at), clockKind: kind(a.before.clockKind) } : null })];
+  }
   if (a.kind === 'sos') {
     const count = (v, least = 0) => (Number.isInteger(v) && v >= least ? v : least), deg = (v) => num(v, 'An alert', -180, 180);
     const says = (v) => (Array.isArray(v) ? v : []).slice(-6).map((q) => ({ event: words(q?.event), text: words(q?.text, 1000) }));
@@ -287,7 +292,7 @@ export function keepOwn(storage, route, own, { mergeLog = false, people = null, 
     if (kept.alerts.length) out = { ...out, alerts: mergeAlerts(out.alerts, kept.alerts) };
     if (more.length) out = { ...out, log: [...out.log, ...more].slice(0, OWN_LIMITS.log) };
   } catch { /* not readable: ours replaces it */ }
-  if (people) out = { ...out, alerts: (out.alerts ?? []).filter((a) => people.has(a.member) || (isSos(a) && !a.dismissed)) };
+  if (people) out = { ...out, alerts: (out.alerts ?? []).filter((a) => people.has(a.member) || (!isFit(a) && !a.dismissed)) };
   const routes = { ...all };
   // The real clock goes with the user's own team; on the sample alone it is not kept.
   if (touched(out) || out.log.length || out.alerts?.length) routes[route.id] = touched(out) ? out : { ...out, clock: 'scenario' }; else delete routes[route.id];
@@ -301,7 +306,7 @@ const usesBar = (o) => Boolean(o && !o.none && (o.unit === 'bar' || o.sizeL !== 
 export function ownFile(own, route, { savedAt, names = true }) {
   const members = names ? own.members : own.members.map((m, i) => ({ ...m, name: `Member ${i + 1}`, role: '' }));
   return JSON.stringify({ kind: OWN_KIND, version: members.some((m) => usesBar(m.oxygen)) ? OWN_VERSION : 1, savedAt, note: FILE_NOTE, route: route.id, names: names ? 'included as entered' : 'left out, and the log with them',
-    members, removed: own.removed, push: own.push && !names ? { ...own.push, setBy: '' } : own.push, log: names ? own.log : [], ...(own.alerts?.length ? { alerts: names ? own.alerts : own.alerts.map((a) => (isSos(a) ? { ...a, name: '', id: '', text: null, says: [], mention: a.mention === null ? null : 'words left out of this file' } : a)) } : {}) }, null, 2);
+    members, removed: own.removed, push: own.push && !names ? { ...own.push, setBy: '' } : own.push, log: names ? own.log : [], ...(own.alerts?.length ? { alerts: names ? own.alerts : own.alerts.map((a) => (a.kind === 'drop' ? { ...a, name: '' } : a.kind === 'sos' ? { ...a, name: '', id: '', text: null, says: [], mention: a.mention === null ? null : 'words left out of this file' } : a)) } : {}) }, null, 2);
 }
 /** { ok, own, savedAt } or { ok: false, error }. routeName(id) names a route the tool has, or gives null. */
 export function readOwnFile(body, route, { routeName = () => null } = {}) {

@@ -95,7 +95,10 @@ html[data-glass="solid"] .alertbar.glass { background-color: var(--glass-solid);
 .alertbar__go:hover { background: var(--fill); }
 .alertbar__go--sos { border-left-color: var(--alert); font-size: 14px; }
 .alertbar__go--sos strong { color: var(--alert); }
-.alertbar__go--fit { border-left-color: var(--alert); }
+.alertbar__go--fit, .alertbar__go--drop { border-left-color: var(--alert); }
+.alertbar__go--drop { font-size: 14px; }
+.alertbar__go--drop strong { color: var(--alert); }
+.alertbar__go--watch { border-left-color: var(--accent); }
 .alertbar__go--missing { color: var(--text-2); }
 .alertbar :focus-visible { outline-offset: -3px !important; }
 /* While the page waits for the 3D host it covers everything but this. */

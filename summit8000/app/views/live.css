@@ -303,6 +303,9 @@ html[data-layout="dock"] .live__bandwell { flex: 1 0 auto; }
 html:not([data-layout="phone"]) .live__rail:has(> .live-sos:not([hidden])), html[data-layout="dock"] .live__side:has(> .live-sos:not([hidden])) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
 html:not([data-layout="phone"]) .live__rail:has(> .live-sos:not([hidden])) > *, html[data-layout="dock"] .live__side:has(> .live-sos:not([hidden])) > * { flex: none; }
 .live__rail:has(> .live-sos:not([hidden])) .live__railscroll { overflow: visible; }
+.live__nobodybox[hidden] { display: none; }
+.live__nobody { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px 0 14px; border-top: 1px solid var(--hairline); }
+.live__nobody + .fold { padding: 0 14px 10px; }
 .live-sos__undo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 14px; font-size: 12.5px; line-height: 1.45; }
 .live-sos__undo p { flex: 1 1 150px; }
 .live-end { display: flex; flex-direction: column; gap: 8px; }

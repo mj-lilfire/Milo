@@ -4,12 +4,12 @@
 
 import { el, fill } from './ui.js';
 import { relayout } from './glass.js';
-import { openAlerts, mergeAlerts, isSos, flagShort, fitKey, misfitWords, CHECK_WORDS, SOS_WORDS } from './fit-alerts.js';
+import { openAlerts, mergeAlerts, isSos, isDrop, isFit, isTop, dropWords, afterWords, oneReadingWords, flagShort, fitKey, misfitWords, CHECK_WORDS, SOS_WORDS } from './fit-alerts.js';
 import { readOwn, withOwn, emptyOwn, OWN_KEY } from './own-team.js';
 
 /** Views with the mountain in them. The others show the emergency flags alone. */
 export const PICTURE_VIEWS = new Set(['live', 'view3d', 'hazards', 'plan', 'weather']);
-const MAX_SOS = 3; // lines of their own; the rest are counted
+const MAX_SOS = 4; // lines of their own; the rest are counted
 const isNum = Number.isFinite;
 const short = (t) => String(t ?? '').replace(/\s*\(.*\)\s*$/, '').split(' / ')[0];
 
@@ -35,31 +35,33 @@ export function notDrawnWords(list) {
 }
 
 /**
- * What the bar says, first things first: [{ kind: 'sos'|'fit'|'missing', key, lead, rest, say, routeId, member }].
- * sos: [{ routeId, routeName (null for the route on screen), alert, label }]; fits: [{ alert, label }]; missing: notDrawn().
+ * What the bar says, first things first: [{ kind: 'sos'|'drop'|'watch'|'fit'|'missing', key, lead, rest, say, routeId, member }].
+ * sos: emergency flags and drops, [{ routeId, routeName (null for the route on screen), alert, label }]; watch: [{ id, label, reading }], one low reading waiting for the next; fits: [{ alert, label }]; missing: notDrawn().
  */
-export function noticesOf({ sos, fits = [], missing = [], routeId, when, nowMs }) {
+export function noticesOf({ sos, watch = [], fits = [], missing = [], routeId, when, nowMs }) {
   const out = [], people = new Map(); // a person's signals are one line, the latest in words
-  for (const s of sos) { const k = `${s.routeId} ${s.alert.member}`; if (!people.has(k)) people.set(k, []); people.get(k).push(s); }
-  const at = (s) => (s.alert.time === null ? Infinity : Date.parse(s.alert.time)), all = [...people].map(([k, list]) => ({ k, list: list.sort((a, b) => at(b) - at(a)) }));
+  for (const s of sos) { const k = `${s.routeId} ${s.alert.member} ${s.alert.kind}`; if (!people.has(k)) people.set(k, []); people.get(k).push(s); }
+  const at = (s) => (isDrop(s.alert) ? Date.parse(s.alert.toTime) : s.alert.time === null ? Infinity : Date.parse(s.alert.time)), rank = (q) => (isSos(q.list[0].alert) ? 0 : q.list.some((s) => isTop(s.alert)) ? 1 : 2);
+  const all = [...people].map(([k, list]) => ({ k, list: list.sort((a, b) => at(b) - at(a)) })).sort((a, b) => rank(a) - rank(b));
   const keyOf = ({ k, list }) => `${k} ${list.map((s) => `${s.alert.id} ${s.alert.imported}`).sort().join('|')}`;
   for (const one of all.slice(0, MAX_SOS)) {
-    const s = one.list[0], n = one.list.length;
-    out.push({ kind: 'sos', key: keyOf(one), lead: `${s.label}${s.routeName ? `, ${s.routeName}` : ''}`, rest: `${flagShort(s.alert, (t) => when(t, s.routeId), nowMs)}${n > 1 ? ` And ${n - 1} more.` : ''}`, say: SOS_WORDS, routeId: s.routeId, member: s.alert.member });
+    const drop = isDrop(one.list[0].alert), s = (drop && one.list.find((q) => isTop(q.alert))) || one.list[0], n = one.list.length, t = (iso) => when(iso, s.routeId);
+    out.push({ kind: drop ? 'drop' : 'sos', key: keyOf(one), lead: `${s.label}${s.routeName ? `, ${s.routeName}` : ''}`, rest: `${drop ? `${dropWords(s.alert)}, ${t(s.alert.fromTime)} to ${t(s.alert.toTime)}. ${afterWords(s.alert)}` : flagShort(s.alert, t, nowMs)}${n > 1 ? ` And ${n - 1} more.` : ''}`, say: drop ? 'Check with the climber.' : SOS_WORDS, alert: s.alert, routeId: s.routeId, member: s.alert.member });
   }
   const more = all.slice(MAX_SOS);
-  if (more.length) out.push({ kind: 'sos', key: `more ${more.map(keyOf).join()}`, lead: `${more.length} more with an emergency flag`, rest: more.map((q) => q.list[0].label).join(', '), say: '', routeId: more[0].list[0].routeId, member: more[0].list[0].alert.member });
+  if (more.length) out.push({ kind: 'sos', key: `more ${more.map(keyOf).join()}`, lead: `${more.length} more ${more.length === 1 ? 'alert' : 'alerts'}`, rest: more.map((q) => q.list[0].label).join(', '), say: '', routeId: more[0].list[0].routeId, member: more[0].list[0].alert.member });
+  for (const w of watch) out.push({ kind: 'watch', key: `watch ${w.id} ${w.reading.toTime}`, lead: w.label, rest: oneReadingWords(w.reading), say: '', routeId, member: w.id });
   if (fits.length) out.push({ kind: 'fit', key: fits.map((q) => `${q.alert.member} ${fitKey(q.alert)}`).join('|'), lead: fits.length === 1 ? fits[0].label : `${fits.length} people: ${fits.map((q) => q.label).join(', ')}`, rest: fits.length === 1 ? misfitWords(fits[0].alert).replace('Position does not fit the route: ', 'Does not fit the route: ') : 'Do not fit the route.', say: CHECK_WORDS, routeId, member: fits[0].alert.member });
   if (missing.length) { const w = notDrawnWords(missing); out.push({ kind: 'missing', key: JSON.stringify(missing), ...w, say: '', routeId, member: missing[0].id }); }
   return out;
 }
 
-/** Every emergency flag not dismissed, on any route: what is on screen first, then what this browser keeps. */
+/** Every emergency flag and every drop not dismissed, on any route: what is on screen first, then what this browser keeps. */
 export function openSos({ state, routes, keptOwn }) {
   const out = [];
   for (const id of new Set([state.route?.id, ...Object.keys(routes)].filter(Boolean))) {
     const here = id === state.route?.id, kept = here ? null : keptOwn(routes[id]), session = here ? state.scenario?.own : state.routeSessions?.[id]?.scenario?.own, own = session ?? kept;
-    for (const alert of openAlerts({ alerts: here ? own?.alerts : mergeAlerts(session?.alerts, kept?.alerts) }).filter(isSos)) {
+    for (const alert of openAlerts({ alerts: here ? own?.alerts : mergeAlerts(session?.alerts, kept?.alerts) }).filter((a) => !isFit(a))) {
       const person = here ? state.scenario?.team.find((t) => t.id === alert.member) : own.members.find((t) => t.id === alert.member);
       out.push({ routeId: id, routeName: here ? null : short(routes[id].name), alert, label: alert.name || person?.name || 'Somebody' });
     }
@@ -78,7 +80,8 @@ export function createAlertBar({ store, storage, routes, view, embed, teamOf, se
   const header = document.getElementById('topbar');
   // A docked panel has no top bar of its own, but for the one that is it.
   if (embed.mode === 'panel' && embed.panel !== 'top') document.getElementById('view').before(node); else header.append(node);
-  const said = new Set();
+  const said = new Set(), waiting = [];
+  let speak = null;
   let shown = null, raf = 0, cache = new Map(), raw = null;
 
   // Read again only when what is kept has changed.
@@ -96,14 +99,15 @@ export function createAlertBar({ store, storage, routes, view, embed, teamOf, se
     if (!all) return [];
     // A docked panel with room for it has the whole alert at its top.
     let sos = openSos({ state: st, routes: all, keptOwn });
-    if (embed.mode === 'panel' && embed.panel !== 'top') sos = sos.filter((s) => s.routeName !== null);
-    let fits = [], missing = [];
-    if (st.route && st.scenario && PICTURE_VIEWS.has(at)) {
+    if (embed.mode === 'panel' && embed.panel !== 'top') sos = sos.filter((s) => s.routeName !== null || !isTop(s.alert));
+    let fits = [], missing = [], watch = [];
+    if (st.route && st.scenario) {
       const team = teamOf(st);
-      fits = openAlerts(st.scenario.own).filter((a) => !isSos(a)).flatMap((alert) => { const v = team.find((t) => t.id === alert.member); return v ? [{ alert, label: v.label }] : []; });
-      if (watches()) missing = notDrawn(team, { sent: sentIds(st, team), onTerrain: onTerrain(st) });
+      watch = team.filter((v) => v.oneReading && !v.alarm).map((v) => ({ id: v.id, label: v.label, reading: v.oneReading }));
+      if (PICTURE_VIEWS.has(at)) fits = openAlerts(st.scenario.own).filter(isFit).flatMap((alert) => { const v = team.find((t) => t.id === alert.member); return v ? [{ alert, label: v.label }] : []; });
+      if (PICTURE_VIEWS.has(at) && watches()) missing = notDrawn(team, { sent: sentIds(st, team), onTerrain: onTerrain(st) });
     }
-    return noticesOf({ sos, fits, missing, routeId: st.route?.id ?? null, when, nowMs: st.now ? Date.parse(st.now) : Date.now() });
+    return noticesOf({ sos, watch, fits, missing, routeId: st.route?.id ?? null, when, nowMs: st.now ? Date.parse(st.now) : Date.now() });
   }
 
   function room() {
@@ -128,7 +132,8 @@ export function createAlertBar({ store, storage, routes, view, embed, teamOf, se
     if (focused) node.querySelector(`[data-notice="${focused}"]`)?.focus({ preventScroll: true });
     const fresh = notices.filter((n) => n.kind !== 'missing' && !said.has(n.key));
     for (const n of fresh) said.add(n.key);
-    if (fresh.length && speaks()) say.textContent = fresh.map((n) => `${n.lead}. ${n.rest} ${n.say}`).join(' '); else if (!notices.length) say.textContent = '';
+    // What comes within a moment is said together: a second text would cut the first one off.
+    if (fresh.length && speaks()) { waiting.push(...fresh.map((n) => `${n.lead}. ${n.rest} ${n.say}`.trim())); clearTimeout(speak); speak = setTimeout(() => { say.textContent = waiting.splice(0).join(' '); }, 300); } else if (!notices.length) say.textContent = '';
     header.classList.toggle('has-alert', notices.length > 0);
     room();
   }
@@ -147,7 +152,7 @@ export function takeKept(store, storage) {
   const kept = readOwn(storage, st.route).own;
   if (!kept) return;
   const own = st.scenario.own ?? emptyOwn(), ids = new Set(st.scenario.team.map((t) => t.id)), have = new Set(own.log.filter((e) => e.enteredBy === 'tool').map((e) => e.text));
-  const alerts = mergeAlerts(own.alerts, kept.alerts).filter((a) => ids.has(a.member) || (isSos(a) && !a.dismissed)), log = [...own.log, ...kept.log.filter((e) => e.enteredBy === 'tool' && !have.has(e.text))];
+  const alerts = mergeAlerts(own.alerts, kept.alerts).filter((a) => ids.has(a.member) || (!isFit(a) && !a.dismissed)), log = [...own.log, ...kept.log.filter((e) => e.enteredBy === 'tool' && !have.has(e.text))];
   if (log.length === own.log.length && JSON.stringify(alerts) === JSON.stringify(own.alerts ?? [])) return;
   store.set({ scenario: withOwn(st.scenario, { ...own, alerts, log }, st.route) });
 }

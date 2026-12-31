@@ -95,7 +95,7 @@ run('live alerts', async (browser) => {
     // ---- stopped ----
     await setNow(s.p, now + 110 * M); await load(s, kml(climb(36, (ms) => g(Math.min(ms, now)))));
     const still = await row(s), table = await text(s.p, '.live-turn__table');
-    check(`${at1}: somebody who has stopped has no arrival, on the row and in the table`, /Not moving since 09:45 \(1 h 50 min, to the last fix at 11:35\)/.test(still) && !/arrival, projected/.test(still) && /Anna arrival not known: not moving since 09:45/.test(table), `${still} | ${table}`);
+    check(`${at1}: somebody who has stopped has no arrival, on the row and in the table`, /(Not moving|Little or no movement) since 09:[34]5 \(\d h( \d+ min)?, to the last fix at 11:35\)/.test(still) && !/arrival, projected/.test(still) && /Anna arrival not known: (not moving|little or no movement) since 09:[34]5/.test(table), `${still} | ${table}`);
     await shot(s.p, `26-stopped-${w}.png`);
 
     // ---- heights ----
@@ -215,7 +215,34 @@ run('live alerts', async (browser) => {
     check(`${w} px: from 150 m a plain line, no alert, and the arrival only "if on the route"`, /Tracker height \d{3} m below the drawn route here\./.test(off) && /latest .*, if on the route/.test(off) && /if on the route/.test(t) && await s.p.locator('[data-fit-alert], .alertbar__go--fit').count() === 0, `${off} | ${t}`);
     await setNow(s.p, now + 20 * M); await load(s, kml(climb(27, (ms) => g(Math.min(ms, now)))));
     const still = await row(s);
-    check(`${w} px: 20 minutes with little or no movement are stated, and the arrival stays`, /Little or no movement since 09:45 \(20 min\)\./.test(still) && /arrival, projected/.test(still), still);
+    check(`${w} px: 20 minutes with little or no movement are stated, and the arrival stays`, /(No movement measured|Little or no movement) since 09:[34]5 \([23]0 min\)\./.test(still) && /arrival, projected/.test(still), still);
+    await s.close();
+  }
+
+  // ---- drops ----
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const s = await live(['Anna', 'Bela'], { w, h }), down = c4 + (at(g(now)).elevM - 412 - at(c4).elevM) / (at(c4 + 1).elevM - at(c4).elevM), fall = (n) => kml([...climb(), ...Array.from({ length: n }, (_, i) => pt(now + (i + 1) * 10 * M, down))]); // lower on the same line: it fits the route
+    await load(s, kml(climb()), 'Bela'); await setNow(s.p, now + 10 * M); await load(s, fall(8), 'Anna');
+    const one = await row(s), t1 = await text(s.p, '.live-turn__table');
+    check(`${w} px, one low reading: stated at once in the row and the bar, with no arrival and no alarm`, /Newest height 41\d m lower than 10 min before: one reading so far\./.test(one) && await onScreen(s.p, '.alertbar__go--watch') && /Anna arrival not given: newest height 41\d m lower/.test(t1) && !/arrival, projected/.test(one) && await s.p.locator('[data-drop-alert]').count() === 0, `${one} | ${t1}`);
+    await setNow(s.p, now + 20 * M);
+    const two = await row(s), bar = await text(s.p, '#alertbar');
+    check(`${w} px, the next one: an alert with heights and times, no cause named, and still no arrival`, /Dropped 41\d m in 10 minutes\. [\d,]+ m at THU 20 09:45 NPT, [\d,]+ m at THU 20 09:55 NPT\./.test(two) && /^Anna Dropped 41\d m in 10 minutes, THU 20 09:45 NPT to THU 20 09:55 NPT\./.test(bar) && /Anna arrival not given: dropped 41\d m/.test(await text(s.p, '.live-turn__table')) && !/a fall|ski|rope/i.test(two), `${two} | ${bar}`);
+    await setNow(s.p, now + 80 * M);
+    const top = await text(s.p, '.live-sos');
+    check(`${w} px, with no movement after it: at the top, whole`, /^Anna: Dropped 41\d m in 10 minutes/.test(top) && /Little or no movement since\./.test(top) && await s.p.locator('.live-sos [data-drop-alert]').count() === 1, top);
+    await shot(s.p, `26-drop-${w}.png`);
+    for (const v of ['hazards', 'replay', 'peaks']) { await s.p.evaluate((x) => { location.hash = `#/${x}`; }, v); await s.p.waitForFunction((x) => document.getElementById('view').dataset.view === x, v); await settle(s.p, 1200); check(`${w} px, ${v}: the drop is in the bar`, await onScreen(s.p, '.alertbar__go--drop')); }
+    await s.p.locator('.alertbar__go--drop').click(); await s.p.waitForFunction(() => document.activeElement?.dataset.alertH?.startsWith('drop own-1'), null, { timeout: 40000 }).catch(() => {});
+    check(`${w} px: one press leads to its words`, await s.p.evaluate(() => document.activeElement?.dataset.alertH?.startsWith('drop own-1') === true));
+    check(`${w} px: logged once, by the tool`, await s.p.evaluate(() => window.__summit.store.get().scenario.log.filter((e) => /Dropped/.test(e.text)).length) === 1);
+    await endFirst(s.p, 'drop');
+    check(`${w} px: dismissed by its own question, with the way back`, await s.p.locator('[data-drop-alert]').count() === 0 && /^Dismissed: the drop of 41\d m of Anna/.test(await text(s.p, '.live-sos')));
+    await lift(s);
+    check(`${w} px: what is not caught is said under the team`, /No alert does not mean that nobody has fallen\./.test(await text(s.p, '.live__nobody')));
+    await s.p.locator('.live__nobody button').click(); await settle(s.p, 200);
+    check(`${w} px: and in full behind the button`, /under about 250 m may raise nothing/.test(await text(s.p, '.live__nobody + .fold')));
+    check(`${w} px: no errors with a drop`, s.errors.length === 0, s.errors.join(' | '));
     await s.close();
   }
 

@@ -53,7 +53,6 @@ export const DEFAULTS = Object.freeze({
   heightJumpM: 300, // tool convention: a change between two fixes that is stated
   heightJumpMinutes: 30,
   stoppedMinutes: 45, // tool convention: no movement for this long is said, and no arrival is given; how it is judged: MOVEMENT
-  stoppedKm: 0.05, stoppedM: 30, // no longer used: only the note in app/views/live.js still prints them, until it says STILL_NOTE
   longSpanRecentShare: 0.25, // share of a long-span change that must lie in its later half, see FLAGS
 });
 

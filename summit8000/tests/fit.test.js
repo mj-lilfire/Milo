@@ -133,7 +133,9 @@ const climb = (q, more = []) => { const w = [leg(q, 4, 0.05), leg(q, 4, 0.3), le
 const fallen = fixAt(South, 35, upper.x, upper.y, upperM - 1200);
 
 test('a person who does not fit the route has no arrival; what was known before is kept, and the other person is unchanged', () => {
-  const alone = views(South, team(South, climb(South), climb(South)), 40), both = views(South, team(South, climb(South, [fallen]), climb(South)), 40);
+  // Far above: far below, right after a fix that fits, no earlier arrival is given either, as it can be a drop.
+  const risen = fixAt(South, 35, upper.x, upper.y, upperM + 1200);
+  const alone = views(South, team(South, climb(South), climb(South)), 40), both = views(South, team(South, climb(South, [risen]), climb(South)), 40);
   assert.deepEqual(both[1], alone[1]);
   const v = both[0];
   assert.equal(v.projection, null); assert.equal(v.planDeltaMinutes, null); assert.equal(v.reached, null); assert.equal(v.noProjection.code, 'height');
@@ -142,13 +144,13 @@ test('a person who does not fit the route has no arrival; what was known before 
   assert.equal(L.markersFor(both)[0].kind, 'alert');
   assert.equal(v.lastArrival.time, iso(25));
   assert.equal(v.lastArrival.projection.marginMinutes, view(South, team(South, climb(South)), 25).projection.marginMinutes);
-  assert.equal(L.trackOnRoute(South.route, climb(South, [fallen]), South.origin, South.placement).length, 4, 'it is no part of the track along the route');
+  assert.equal(L.trackOnRoute(South.route, climb(South, [risen]), South.origin, South.placement).length, 4, 'it is no part of the track along the route');
 });
 
 test('late before, unknown now: each way of losing the arrival keeps what was known', () => {
   const late = { ...PUSH, turnaroundAt: iso(120) };
-  const far = fixAt(South, 35, upper.x + 5, upper.y + 5, 7000);
-  for (const [name, fixes, now] of [['height', climb(South, [fallen]), 40], ['off-route', climb(South, [far]), 40], ['stale', climb(South), 100]]) {
+  const far = fixAt(South, 35, upper.x + 5, upper.y + 5, 8200);
+  for (const [name, fixes, now] of [['height', climb(South, [fixAt(South, 35, upper.x, upper.y, upperM + 1200)]), 40], ['off-route', climb(South, [far]), 40], ['stale', climb(South), 100]]) {
     const v = view(South, team(South, fixes, null, late), now);
     assert.equal(v.noProjection.code, name); assert.equal(v.projection, null);
     assert.ok(v.lastArrival.projection.projectedAfterTurnaround, name);

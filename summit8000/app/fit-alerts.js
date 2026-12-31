@@ -6,7 +6,8 @@
 // A signal (kind 'sos') is one alert for one person: { kind, member, name, id, imported, ...what the file says }.
 // id is what the signal is, whatever file it came in; imported names the import that brought it. A dismissal
 // holds for that import only, so a new file raises it again. A position that does not fit (no kind) is one
-// alert for a person, about every fix in keys, and names the largest and the latest difference.
+// alert for a person, about every fix in keys, and names the largest and the latest difference. A height lost
+// faster than on foot (kind 'drop', core/movement.js) is one alert for each, and names no cause.
 // changed is the device's time of the last thing done to an alert: of two copies the later one counts.
 
 import { misfitsOf } from '../core/tracking.js';
@@ -22,6 +23,10 @@ const short = (name) => String(name ?? '').replace(/\s*\(.*\)\s*$/, '');
 const clip = (v, n) => (typeof v === 'string' ? v.slice(0, n) : null);
 export const fitKey = (f) => `${f.fixTime ?? f.time}|${Math.round(f.altM)}`;
 export const isSos = (a) => a.kind === 'sos';
+export const isDrop = (a) => a.kind === 'drop';
+export const isFit = (a) => !isSos(a) && !isDrop(a);
+/** What stands at the top of Live: an emergency flag, and a drop after which nobody seems to have moved. */
+export const isTop = (a) => isSos(a) || (isDrop(a) && a.after === 'still');
 export const openAlerts = (own) => (own?.alerts ?? []).filter((a) => !a.dismissed);
 
 const stamper = (tz) => (t) => `${formatLocal(t, tz.utcOffsetMinutes).slice(0, 16).replace('T', ' ')} ${tz.label}`;
@@ -66,7 +71,7 @@ export function raiseAlerts(own, { team, fixesOf, route, origin, placement, offR
     if (!fixes?.length) continue;
     const bad = misfits(fixes, route, { origin, placement, offRouteThresholdKm }).filter((f) => Date.parse(f.time) <= nowMs);
     if (!bad.length) continue;
-    const was = alerts.find((a) => !isSos(a) && a.member === who.id) ?? null, open = was && !was.dismissed;
+    const was = alerts.find((a) => isFit(a) && a.member === who.id) ?? null, open = was && !was.dismissed;
     const known = new Set([...(was?.handled ?? []), ...(open ? was.keys : [])]), fresh = bad.filter((f) => !known.has(fitKey(f))).map(factsOf);
     if (!fresh.length) continue;
     const largest = fresh.reduce(larger, open ? factsOf(was) : fresh[0]), latest = fresh.reduce(newer, open ? was.latest : fresh[0]);
@@ -141,19 +146,59 @@ export function raiseSos(own, { team, reportOf, clock, tz, maxLog = 2000 }) {
   return same(own, alerts, log);
 }
 
+// ---------- a height lost faster than on foot ----------
+
+/** What is not found, for the page and the guide. */
+export const NOT_CAUGHT = 'With a fix every 10 minutes a drop under about 250 m may raise nothing, and one of 150 m is not found. With fixes 30 minutes or more apart even 400 m is not.';
+export const NOBODY_SAID = 'No alert does not mean that nobody has fallen.';
+const minutesWords = (min) => { const m = Math.max(1, Math.round(min)); return `${m} minute${m === 1 ? '' : 's'}`; };
+/** "Dropped 412 m in 10 minutes" */
+export const dropWords = (d) => `Dropped ${m0(d.dropM)} in ${minutesWords(d.minutes)}`;
+export const afterWords = (d) => ({ still: 'Little or no movement since.', moving: 'Movement since.' }[d.after] ?? 'What came after is not known yet.');
+/** "7,079 m at 05:33, 6,667 m at 05:43." when(iso) gives a time. */
+export const dropFacts = (d, when) => `${m0(d.fromM)} at ${when(d.fromTime)}, ${m0(d.toM)} at ${when(d.toTime)}.`;
+export const oneReadingWords = (d) => `Newest height ${m0(d.dropM)} lower than ${Math.max(1, Math.round(d.minutes))} min before: one reading so far.`;
+const overlaps = (a, b) => a.fromTime < b.toTime && b.fromTime < a.toTime;
+const DROP_FACTS = ['fromTime', 'toTime', 'fromM', 'toM', 'dropM', 'minutes', 'after', 'confirmed'];
+
+/** The user's entries with an alert for every drop not alerted before, or the same object. dropsOf(person): core fastDrops up to the clock; importedOf(person): the time of the import. */
+export function raiseDrops(own, { team, dropsOf, importedOf = () => '', clock, tz, maxLog = 2000 }) {
+  let alerts = own.alerts ?? [], log = own.log;
+  const stamp = stamper(tz);
+  for (const who of team) {
+    const imported = importedOf(who) ?? '';
+    for (const d of (dropsOf(who) ?? []).filter((x) => x.kind === 'drop').slice(-MAX_SIGNALS)) {
+      // A later fix can make a drop longer: it is the same one while the two share time.
+      const was = alerts.find((a) => isDrop(a) && a.member === who.id && overlaps(a, d)) ?? null, facts = { imported, ...Object.fromEntries(DROP_FACTS.map((k) => [k, d[k]])) };
+      if (was?.dismissed && was.imported >= imported) continue;
+      if (was && !was.dismissed) {
+        // With the clock put back less is known: what was found stays.
+        if (was.imported > imported || (was.imported === imported && was.confirmed && !d.confirmed) || Object.keys(facts).every((k) => was[k] === facts[k])) continue;
+        alerts = alerts.map((a) => (a === was ? Object.freeze({ ...was, ...facts, changed: clock.wall }) : a));
+        continue;
+      }
+      const same1 = was && DROP_FACTS.slice(0, 5).every((k) => was[k] === facts[k]), before = same1 ? was.dismissed : null;
+      const put = logged(log, `${who.name}: ${dropWords(d)}. ${dropFacts(d, stamp)} ${afterWords(d)} ${[beforeWords({ before }, stamp, clock.real), 'Check with the climber.'].filter(Boolean).join(' ')}${was ? ` Imported ${imported ? utc(imported) : 'before'}.` : ''}`, clock, maxLog);
+      log = put.log;
+      alerts = [...alerts.filter((a) => a !== was), Object.freeze({ kind: 'drop', member: who.id, name: who.name, id: d.fromTime, ...facts, before, raisedAt: clock.now, clockKind: clock.real ? 'real' : 'scenario', changed: clock.wall, dismissed: null, notLogged: put.full })];
+    }
+  }
+  return same(own, alerts, log);
+}
+
 // ---------- dismissing, and bringing back ----------
 
 /** The key of an alert among all of a route. */
-export const alertKey = (a) => (isSos(a) ? `sos ${a.member} ${a.id}` : `fit ${a.member}`);
+export const alertKey = (a) => (isFit(a) ? `fit ${a.member}` : `${a.kind} ${a.member} ${a.id}`);
 /** What an alert is about, to ask and to log: "the emergency flag of Anna, 2027-05-20 09:48 NPT". stamp(iso) gives a time. */
-export const aboutWords = (a, name, stamp) => (isSos(a) ? `the ${a.mention ? `possible emergency (\u201c${a.mention}\u201d)` : 'emergency flag'} of ${name}, ${a.time === null ? 'without a readable time' : stamp(a.time)}` : `the alert that the position of ${name} does not fit the route, ${stamp(a.fixTime)}`);
+export const aboutWords = (a, name, stamp) => (isDrop(a) ? `the drop of ${m0(a.dropM)} of ${name}, ${stamp(a.toTime)}` : isSos(a) ? `the ${a.mention ? `possible emergency (\u201c${a.mention}\u201d)` : 'emergency flag'} of ${name}, ${a.time === null ? 'without a readable time' : stamp(a.time)}` : `the alert that the position of ${name} does not fit the route, ${stamp(a.fixTime)}`);
 const change = (own, a, next, text, clock, maxLog) => ({ ...own, log: logged(own.log, text, clock, maxLog).log, alerts: own.alerts.map((x) => (x === a ? Object.freeze(next) : x)) });
 
 /** Dismisses one alert, and records it. */
 export function dismissAlert(own, key, name, { clock, tz, maxLog = 2000 }) {
   const a = (own.alerts ?? []).find((x) => alertKey(x) === key && !x.dismissed);
   if (!a) return own;
-  const next = { ...a, changed: clock.wall, dismissed: { at: clock.now, clockKind: clock.real ? 'real' : 'scenario' }, ...(isSos(a) ? {} : { handled: [...new Set([...a.handled, ...a.keys])].slice(-MAX_KEYS) }) };
+  const next = { ...a, changed: clock.wall, dismissed: { at: clock.now, clockKind: clock.real ? 'real' : 'scenario' }, ...(!isFit(a) ? {} : { handled: [...new Set([...a.handled, ...a.keys])].slice(-MAX_KEYS) }) };
   return change(own, a, next, `Dismissed at ${utc(clock.wall)}: ${aboutWords(a, name, stamper(tz))}.`, clock, maxLog);
 }
 
@@ -161,7 +206,7 @@ export function dismissAlert(own, key, name, { clock, tz, maxLog = 2000 }) {
 export function restoreAlert(own, key, name, { clock, tz, maxLog = 2000 }) {
   const a = (own.alerts ?? []).find((x) => alertKey(x) === key && x.dismissed);
   if (!a) return own;
-  const mine = new Set(a.keys ?? []), next = { ...a, changed: clock.wall, dismissed: null, ...(isSos(a) ? {} : { handled: a.handled.filter((k) => !mine.has(k)) }) };
+  const mine = new Set(a.keys ?? []), next = { ...a, changed: clock.wall, dismissed: null, ...(!isFit(a) ? {} : { handled: a.handled.filter((k) => !mine.has(k)) }) };
   return change(own, a, next, `Brought back at ${utc(clock.wall)}: ${aboutWords(a, name, stamper(tz))}.`, clock, maxLog);
 }
 
@@ -193,7 +238,7 @@ export function mergeAlerts(mine = [], other = []) {
   const out = new Map(mine.map((a) => [alertKey(a), a]));
   for (const b of other) {
     const k = alertKey(b), a = out.get(k);
-    if (!a) out.set(k, b); else if (JSON.stringify(a) !== JSON.stringify(b)) out.set(k, isSos(a) ? joinSignals(a, b) : joinFits(a, b));
+    if (!a) out.set(k, b); else if (JSON.stringify(a) !== JSON.stringify(b)) out.set(k, isFit(a) ? joinFits(a, b) : joinSignals(a, b));
   }
   return [...out.values()];
 }

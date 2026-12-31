@@ -10,7 +10,7 @@ import { toLocalKm } from '../../core/routes.js';
 import { hasHeight, typicalM } from '../../core/height.js';
 import { leadReference, dataAttribution } from './weather-model.js';
 import { touched, missingForProjection, supplyOf, litresOf } from '../own-team.js';
-import { openAlerts, isSos } from '../fit-alerts.js';
+import { openAlerts, isSos, isDrop, dropWords, oneReadingWords } from '../fit-alerts.js';
 
 export { leadReference, dataAttribution };
 
@@ -71,7 +71,7 @@ function prepOf(fixes) {
     if (ms === null) untimed.push(f); else timed.push({ ms, f });
   }
   timed.sort((a, b) => a.ms - b.ms);
-  p = { timed, untimed, seen: null, tracks: [], reports: [], arrival: null };
+  p = { timed, untimed, seen: null, tracks: [], reports: [], arrival: null, drops: null };
   prepared.set(fixes, p);
   return p;
 }
@@ -94,6 +94,48 @@ function seenOf(p, nowMs) {
   p.seen = { n, list: [...p.timed.slice(from, n).map((t) => t.f), ...p.untimed] };
   return p.seen.list;
 }
+
+/**
+ * core/movement.js fastDrops for the fixes at or before the clock. The whole track is looked at once for every new fix,
+ * and again with the clock only while one reading waits for the next.
+ */
+export function dropsOf(fixes, nowMs) {
+  if (!fixes?.length) return NO_DROPS;
+  const p = prepOf(fixes), n = countTo(p.timed, nowMs), kept = p.drops;
+  if (kept && kept.n === n && (!kept.waits || kept.nowMs === nowMs)) return kept.list;
+  const upTo = kept?.n === n ? kept.upTo : p.timed.slice(0, n).map((t) => t.f), list = tracking.fastDrops(upTo, { now: nowMs });
+  p.drops = { n, nowMs, upTo, list, waits: list.some((d) => d.kind === 'one-reading') };
+  return list;
+}
+const NO_DROPS = [];
+
+/** The most a height may scatter before a change means nothing, from how far each reading lies off its neighbours: three times over. */
+function scatterM(timed, to) {
+  const h = [];
+  for (let i = to - 1; i >= 0 && h.length < 41; i--) if (isNum(timed[i].f.elevM) && timed[i].f.validGpsFix !== false) h.push(timed[i].f.elevM);
+  const off = h.slice(1, -1).map((v, i) => Math.abs(v - (h[i] + h[i + 2]) / 2) / 1.22).sort((a, b) => a - b);
+  return off.length < 5 ? 0 : 3 * Math.SQRT2 * 1.48 * off[off.length >> 1];
+}
+/**
+ * A change of height that is no alert but is stated: the largest within the last hour of fixes. Down from 100 m, at 10 m
+ * a minute or more; up from core's heightJumpM. { changeM, minutes, fromTime, toTime } or null.
+ */
+function heightChange(prep, nowMs, drops) {
+  const n = countTo(prep.timed, nowMs), all = [];
+  for (let i = n - 1; i >= 0 && prep.timed[n - 1].ms - prep.timed[i].ms <= HOUR_MS + 30 * MIN_MS; i--) { const { ms, f } = prep.timed[i]; if (isNum(f.elevM) && f.validGpsFix !== false && f.sample !== true) all.unshift({ ms, h: f.elevM }); }
+  if (all.length < 2) return null;
+  const least = Math.max(HEIGHT_CHANGE_M, scatterM(prep.timed, n)), end = all[all.length - 1].ms, D = tracking.DEFAULTS;
+  let best = null;
+  for (let i = 1; i < all.length; i++) {
+    const a = all[i - 1], b = all[i], min = (b.ms - a.ms) / MIN_MS, d = b.h - a.h;
+    if (end - b.ms > HOUR_MS || !(min > 0) || min > D.heightJumpMinutes) continue;
+    if (d < 0 ? !(-d >= least && -d >= 10 * min) : !(d >= D.heightJumpM)) continue;
+    if (drops.some((q) => a.ms < plan.toMs(q.toTime) + 1 && plan.toMs(q.fromTime) < b.ms) || drops.some((q) => q.kind === 'odd-reading' && a.ms === plan.toMs(q.toTime))) continue; // said as what it is
+    if (!best || Math.abs(d) > Math.abs(best.changeM)) best = { changeM: d, minutes: min, fromTime: new Date(a.ms).toISOString(), toTime: new Date(b.ms).toISOString() };
+  }
+  return best;
+}
+export const HEIGHT_CHANGE_M = 100;
 
 /**
  * Valid, timed fixes snapped to the route chords, oldest first:
@@ -330,13 +372,15 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
   const progress = tracking.progressFor(seen, route, { now: nowMs, origin, placement, utcOffsetMinutes, offRouteThresholdKm: OFF_ROUTE_KM });
   const planMember = thePlan.team.find((m) => m.id === member.id) ?? { id: member.id, oxygen: null };
   const offRoute = isOffRoute(progress);
-  const misfit = progress.heightMisfit ?? null, still = stillFrom(progress, noPlan ? null : plan.toMs(thePlan.startTime));
+  const misfit = progress.heightMisfit ?? null, invented = track.some((f) => f?.sample === true); // the sample's own movement says nothing about anybody
+  const still = invented ? NOT_STILL : stillFrom(progress, noPlan ? null : plan.toMs(thePlan.startTime)), drops = invented ? NO_DROPS : dropsOf(track, nowMs);
   const held = member.status === 'holding' && member.holdingAt ? route.waypoints.find((w) => w.id === member.holdingAt) ?? null : null;
   const heldNotPlaced = Boolean(held && placement?.notPlacedIds?.has(held.id));
   const out = {
     id: member.id, number: member.number, name: member.name,
     // The name, with the number on the map where two people have the same one.
     label: label ?? member.name,
+    alarm, // an emergency or a drop nobody has dismissed, in words
     role: member.role, status: member.status, note: member.note ?? null,
     // A person the user entered is never sample; neither is one whose fixes the user imported. Beside the
     // user's own people (besideOwn) a sample person is called so even where no position is shown.
@@ -363,12 +407,13 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     // A section with no height behind it, and one that was chosen with the help of the height.
     byMapOnly: progress.hasFix && !offRoute && progress.heightStatus === 'no-height' && !progress.progressUnavailable,
     chosenByHeight: progress.heightStatus === 'chosen-by-height',
-    heightJump: progress.heightJump ?? null,
+    // Heights: drops, readings that came back, silences with height lost, and a change that is none of these.
+    drops, oneReading: drops.length && drops[drops.length - 1].kind === 'one-reading' ? drops[drops.length - 1] : null, heightChange: heightChange(prep, nowMs, drops),
     // A height between the quiet limit and the alarm: { byM, link }.
     heightOff: !offRoute ? progress.heightOff ?? null : null,
     // Not said of somebody who is meant to be holding.
-    stillSince: member.status !== 'holding' ? still.since : null,
-    stoppedSince: null, stoppedSure: false, near: null, laterFixes: null,
+    stillSince: member.status !== 'holding' ? still.since : null, stillSure: still.sure,
+    stoppedSince: member.status !== 'holding' && still.stopped ? still.since : null, stoppedSure: still.sure, stoppedText: null, near: null, laterFixes: null,
     lastArrival: null,
     // Plan says holding at a camp but the fixes are somewhere else.
     // Not judged against a camp that is not placed: its listed position is not used.
@@ -429,9 +474,11 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
       else if (member.status === 'climbing') {
         const history = routeHistory(thePlan, route, track, origin, placement, nowMs);
         out.reached = history.reached; out.near = history.near;
-        out.stoppedSince = still.stopped ? still.since : null; out.stoppedSure = still.sure;
         try {
-          if (history.reached || history.movedDown) {
+          if (out.stoppedSince && !history.reached) {
+            // Before anything else: scatter alone can look like moving down.
+            out.noProjection = { code: 'stopped', text: stoppedText(out, utcOffsetMinutes) };
+          } else if (history.reached || history.movedDown) {
             // No ascent remains to project, whatever core's 30-minute state says.
             out.projection = plan.projectArrival(thePlan, { ...progress, ...(history.reached ? { reachedTarget: true } : { direction: 'down' }) }, nowMs, { utcOffsetMinutes });
           } else if (history.near && history.near.lastTime === progress.lastFixTime) {
@@ -439,8 +486,6 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
             out.noProjection = { code: 'near-target', text: nearText(history.near, shortName(route.waypoints.find((w) => w.id === thePlan.targetWaypointId)?.name ?? 'the target')) };
           } else if (out.stale) {
             out.noProjection = { code: 'stale', text: `the last fix is ${fmtAge(out.fixAgeMinutes)} old` };
-          } else if (out.stoppedSince) {
-            out.noProjection = { code: 'stopped', text: stoppedText(out, utcOffsetMinutes) };
           } else {
             out.paceBaseline = paceBaselineFor(thePlan, route, track, origin, placement, nowMs);
             const input = out.paceBaseline ? { ...progress, paceBaseline: out.paceBaseline } : progress;
@@ -460,11 +505,14 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     }
   }
 
-  // Beside an emergency nobody has dismissed no arrival is given, and none of before.
-  if (alarm && member.status === 'climbing' && !out.reached) { out.projection = null; out.noProjection = { code: 'sos', text: alarm }; out.planDeltaMinutes = null; out.planDeltaRange = null; }
+  // Beside an emergency or a drop nobody has dismissed no arrival is given, and none of before. Nor while one low reading waits for the next.
+  if (!alarm && out.oneReading && member.status === 'climbing' && !out.reached && !out.noProjection) { out.projection = null; out.noProjection = { code: 'one-reading', text: oneReadingWords(out.oneReading).replace(/^N/, 'n').replace(/\.$/, '') }; out.planDeltaMinutes = null; out.planDeltaRange = null; }
+  if (alarm && member.status === 'climbing' && !out.reached) { out.projection = null; out.noProjection = { code: 'alarm', text: alarm }; out.planDeltaMinutes = null; out.planDeltaRange = null; }
+
+  if (out.stoppedSince) out.stoppedText = stoppedText(out, utcOffsetMinutes);
 
   // An arrival that was known at an earlier fix is not forgotten because the later ones give none.
-  if (lookBack && !noPlan && !alarm && member.status === 'climbing' && (out.noProjection || !progress.hasFix)) {
+  if (lookBack && !noPlan && !alarm && !out.oneReading && member.status === 'climbing' && (out.noProjection || !progress.hasFix)) {
     // It changes only with a new fix, so it is worked out once for each.
     const kept = prep.arrival;
     if (kept && kept.done === done && kept.thePlan === thePlan && kept.placement === placement && kept.route === route) out.lastArrival = kept.value;
@@ -514,12 +562,12 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
 }
 
 /** Since when somebody has not moved, counted from the planned start: waiting for it at camp is no stop. */
+const NOT_STILL = Object.freeze({ since: null, stopped: false, sure: false });
 function stillFrom(progress, startMs) {
-  const none = { since: null, stopped: false, sure: false };
-  if (!progress.stillSince) return none;
-  const last = plan.toMs(progress.lastFixTime), raw = plan.toMs(progress.stillSince), from = startMs === null ? raw : Math.max(raw, startMs), min = (last - from) / MIN_MS;
-  if (from === raw) return { since: progress.stillSince, stopped: progress.stoppedSince !== null, sure: progress.stillSure === true };
-  return min < tracking.DEFAULTS.stillMinutes ? none : { since: new Date(from).toISOString(), stopped: min >= tracking.DEFAULTS.stoppedMinutes, sure: progress.stillSure === true };
+  const m = progress.movement;
+  if (!m?.since) return NOT_STILL;
+  const last = plan.toMs(progress.lastFixTime), raw = plan.toMs(m.since), from = startMs === null ? raw : Math.max(raw, startMs), min = (last - from) / MIN_MS;
+  return min < tracking.MOVEMENT.minStillMinutes ? NOT_STILL : { since: new Date(from).toISOString(), stopped: min >= tracking.DEFAULTS.stoppedMinutes, sure: m.answer === 'still' };
 }
 
 /** "50 min", "1 h 50 min" */
@@ -633,9 +681,10 @@ function teamOf({ scenario, route, peak, now, placement }) {
   const fixesOf = (m) => { const f = scenario.fixes?.[m.id] ?? []; return scenario.realClock && !m.entered ? f.filter((x) => x?.sample !== true) : f; };
   const names = new Map();
   for (const t of scenario.team) names.set(t.name.trim().toLowerCase(), (names.get(t.name.trim().toLowerCase()) ?? 0) + 1);
-  const alarms = new Set(openAlerts(scenario.own).filter(isSos).map((a) => a.member));
+  const alarms = new Map();
+  for (const a of openAlerts(scenario.own)) if (isSos(a)) alarms.set(a.member, 'emergency flag'); else if (isDrop(a) && !alarms.has(a.member)) alarms.set(a.member, dropWords(a).replace(/^D/, 'd'));
   return scenario.team.map((member) => memberView({
-    member, alarm: alarms.has(member.id) ? 'emergency flag' : null, report: scenario.trackerFiles?.[member.id] ?? null, target: member.entered ? scenario.own?.push?.target ?? null : null, label: names.get(member.name.trim().toLowerCase()) > 1 ? `${member.name} (${member.number})` : null, thePlan: member.entered ? scenario.ownPlan ?? scenario.plan : scenario.plan, route, peak, nowMs, placement,
+    member, alarm: alarms.get(member.id) ?? null, report: scenario.trackerFiles?.[member.id] ?? null, target: member.entered ? scenario.own?.push?.target ?? null : null, label: names.get(member.name.trim().toLowerCase()) > 1 ? `${member.name} (${member.number})` : null, thePlan: member.entered ? scenario.ownPlan ?? scenario.plan : scenario.plan, route, peak, nowMs, placement,
     noPlan: member.entered ? (scenario.ownPlan ? null : missingForProjection(scenario.own?.push)) : mine ? 'a sample person is not set against your own figures' : null,
     fixes: fixesOf(member), besideOwn: mine || scenario.realClock === true,
     oxygenLog: scenario.oxygenLog?.[member.id] ?? [],
@@ -646,7 +695,7 @@ function teamOf({ scenario, route, peak, now, placement }) {
 /** Marker list for terrainView.setMarkers. Status is carried by kind (shape) and title text. */
 export function markersFor(team) {
   return team.filter((m) => m.position).map((m) => {
-    const kind = m.tracker?.inEmergency || m.tracker?.file?.flags.length || m.offRoute || m.misfit ? 'alert' : m.stale ? 'stale'
+    const kind = m.tracker?.inEmergency || m.tracker?.file?.flags.length || m.offRoute || m.misfit || m.oneReading || m.alarm ? 'alert' : m.stale ? 'stale'
       : m.status === 'holding' ? 'holding' : m.progress.state === 'stationary' ? 'stationary' : 'member';
     const bits = [m.name, m.words];
     if (m.tracker?.inEmergency) bits.push('tracker reports emergency');

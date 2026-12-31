@@ -134,7 +134,7 @@ An emergency flag anywhere in the file is shown at the top of Live, even if a la
 
 To end an alert, press **Dismiss**, then **Yes, dismiss it**. Each signal is dismissed by itself. **Bring it back** takes the last one back, and it is also in the person's row. Loading a file again raises its emergencies again. The alert then says when you dismissed it before.
 
-If someone has not moved for 45 minutes (within 50 m on the map and 30 m in height, the tool's own figures), the row says so and no arrival is given.
+If someone has not moved for 45 minutes, the row says so and no arrival is given. A height lost faster than a person goes down on foot is an alert of its own. "The limits Live uses", below, says how both are judged and what is not caught.
 
 **The bar at the top of every screen** shows an emergency flag nobody has dismissed. On the screens with the mountain it also shows a height that does not fit the route, and who is not drawn in the picture and why. Press it to go to that person in Live. An alert can be dismissed only there.
 
@@ -147,13 +147,19 @@ If someone has not moved for 45 minutes (within 50 m on the map and 30 m in heig
 | Height 150 m or more from the drawn route | A plain line says so. An arrival is given only "if on the route". |
 | Height 300 m from a mapped line, or 300 m outside the section's listed heights | Alert: "Position does not fit the route". No section and no arrival. |
 | Height 800 m from a straight link between two places | The same alert. The limit is wider because the real way can be far from a straight link. |
-| Height changed by 300 m or more between two fixes at most 30 minutes apart | The change is stated. |
+| Height lost faster than on foot: more than 30 m in 2 minutes, 90 m in 6, 100 m in 10, 250 m in 20, 400 m in 30 or 850 m in 60, plus a margin of 60 m, or more where the heights scatter | Alert: "Dropped 412 m in 10 minutes", with the times and heights. No arrival. If there is little or no movement after it, it stands at the top beside an emergency flag. The tool does not know the cause. |
+| The newest height is that low and nothing has come after it | "One reading so far". No arrival until the next reading. |
+| A height that comes back faster than a person can | Counted and shown as an odd height reading. No alert. |
+| Height lost of 200 m or more, at 250 m an hour or more, over 30 minutes to 3 hours without a height | A plain line. No alert. |
+| Height down by 100 m or more, at 10 m a minute or more, and no alert; or up by 300 m or more within 30 minutes | A plain line, for an hour. |
 | More than 1 km from the route on the map | "Off the route line". No section and no arrival. |
-| Little or no movement for 20 minutes (within 25 m, height included) | A plain line says since when. The arrival stays. |
-| No movement for 45 minutes (within 50 m on the map and 30 m in height) | "Not moving since", or "Little or no movement since" where that is less sure. No arrival. Time before the planned start does not count. |
+| No movement for 20 minutes | "No movement measured since", or "Little or no movement since" where a very slow climb (under 35 m an hour) cannot be excluded. The arrival stays. |
+| No movement for 45 minutes | "Not moving since", or "Little or no movement since". No arrival. Time before the planned start does not count. |
 | Within 30 m of the target on the map and 150 m in height, in a fix at most 30 minutes old | "Reached". An older fix is "last fix near", with its age. |
 | Last fix more than 30 minutes old | "Stale". No arrival, and the marker stays where it was. |
 | Forecast fetched more than 12 hours ago | It is called old. |
+
+**What is not caught.** With a fix every 10 minutes a drop under about 250 m may raise nothing, and one of 150 m is not found. With fixes 30 minutes or more apart even 400 m is not. **No alert does not mean that nobody has fallen.**
 
 ### Hazards
 
