@@ -7,6 +7,7 @@
 
 import { UE_BINDING_NAME, UE_SEND_FUNCTION, UE_RECEIVE_GLOBAL, BROADCAST_CHANNEL_NAME, PANELS } from '../bridge.js';
 import { MockFlight } from './mock-flight.js';
+import { MockWeather } from './mock-weather.js';
 
 const MAX_CHARS = 1024 * 1024;
 const MAX_SEQ = 2 ** 50;      // highest seq a message may carry
@@ -29,7 +30,7 @@ const STATE_KEYS = ['peakId', 'routeId', 'now', 'selectedMemberId', 'layers', 'c
  *   liftM                     how far this host's finer ground lifts a flight, in metres
  *   refuseHazards             answer every hazardCells message with an `error`, and keep none
  */
-export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass', 'hazardNotes', 'cloudLook', 'flight'];
+export const MOCK_CAPABILITIES = ['pick', 'cameraChanged', 'viewportRect', 'glassRects', 'glassBlur', 'hazardClass', 'hazardNotes', 'cloudLook', 'weatherLook', 'flight'];
 export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards = false, liftM = 0, level = null, loadMs = 0, missing = [], saysLevel = false, send, relay = () => {}, now = Date.now, sourceId = 'mock-unreal', onEvent = () => {}, onChange = () => {} }) {
   let seq = 0;
   // Names that arrive in messages (sources, state keys) are data. They are only ever used as Map
@@ -39,8 +40,9 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
   const caps = saysLevel ? [...capabilities, 'level'] : [...capabilities];
   const LEVEL_OF = (id) => (id === 'lhotse' ? 'everest' : id);
   let standing = level, loading = null, inbox = [], cameraGiven = false; // the level open; the one being opened
-  const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, glassRects: null, cloudLook: null, flights: [], peers: new Map() };
+  const model = { state: Object.create(null), route: null, markers: null, hazardCells: null, viewportRect: null, glassRects: null, cloudLook: null, weather: null, flights: [], peers: new Map() };
   const flight = new MockFlight(), flies = capabilities.includes('flight');
+  const weather = new MockWeather();
   let deaf = false, sinceCamera = 0, settled = true; // settled: its level is ready, as LevelWatch says; not so just after a start
 
   function post(type, payload = {}) {
@@ -95,6 +97,7 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
   }
   /** One frame of the host. Nothing is said while a level opens, as nothing is drawn then. */
   function advance(seconds) {
+    if (!deaf && loading === null) weather.advance(seconds);
     if (!flies || deaf || loading !== null) return;
     if (flight.hasCamera) {
       if (flight.peakId !== (model.state.peakId ?? flight.peakId) || !open(flight.peakId)) flight.stop('another mountain was chosen');
@@ -178,6 +181,11 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
       case 'route': case 'markers': case 'viewportRect': case 'glassRects': case 'cloudLook':
         model[m.type] = payload;
         break;
+      case 'weatherLook':
+        if (!capabilities.includes('weatherLook')) break;
+        if (!weather.receive(payload)) post('error', { code: 'invalid-payload', message: 'weatherLook refused whole' });
+        model.weather = weather.said();
+        break;
       case 'flight':
         if (flies) readFlight(payload);
         break;
@@ -208,6 +216,7 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
     receive,
     post,
     flight,
+    weather,
     advance,
     /** The user clicks the mountain or presses a flying key. */
     touch() { if (flight.hasCamera) flight.stop('user'); },
@@ -215,7 +224,7 @@ export function createMockHost({ capabilities = MOCK_CAPABILITIES, refuseHazards
     leave() { deaf = true; },
     /** readyMs: how long its level takes to be in place; a flight that comes before that is refused, as Unreal does. */
     comeBack({ readyMs = 600 } = {}) {
-      deaf = false; settled = readyMs <= 0; Object.assign(flight, new MockFlight());
+      deaf = false; settled = readyMs <= 0; Object.assign(flight, new MockFlight()); Object.assign(weather, new MockWeather()); model.weather = null;
       this.start({ status: settled ? 'ready' : 'opening' });
       if (!settled) setTimeout(() => { settled = true; if (!loading) sayLevel(standing, 'ready'); }, readyMs);
     },
@@ -280,10 +289,10 @@ function boot(doc, win) {
     }
   }
 
-  // ?blur=0: a host that knows where the glass is but cannot blur behind it. ?cloud=0: no cloud control.
+  // ?blur=0: a host that knows where the glass is but cannot blur behind it. ?cloud=0: no cloud control. ?weather=0: no changing weather.
   // ?hazardNotes=0: a host that does not write the hazard warning on its own screen.
   // ?hazardClass=0: a host from before the class of a hazard cell. ?refuse=hazardCells: one that refuses them.
-  const without = [params.get('blur') === '0' && 'glassBlur', params.get('hazardClass') === '0' && 'hazardClass', params.get('hazardNotes') === '0' && 'hazardNotes', params.get('cloud') === '0' && 'cloudLook', params.get('flight') === '0' && 'flight'];
+  const without = [params.get('blur') === '0' && 'glassBlur', params.get('hazardClass') === '0' && 'hazardClass', params.get('hazardNotes') === '0' && 'hazardNotes', params.get('cloud') === '0' && 'cloudLook', params.get('weather') === '0' && 'weatherLook', params.get('flight') === '0' && 'flight'];
   // ?flight=0: a host that does not fly by itself (?flight2=0: the second one). ?lift=<m>: its ground lifts a flight by so much.
   // ?peak=<id>: the level open at the start (Everest, as in Unreal). ?load=<ms>: how long a level takes. ?missing=<id>: no level
   // of it. ?says=level: the host says when a level is in place. ?late=<ms>: the host starts that long after the page. ?hosts=2: two of them.
@@ -306,6 +315,13 @@ function boot(doc, win) {
     if (params.get('late2')) second.leave(); // ?late2=1: the second is not there until comeBack() is called
   }
   const toHosts = (text, from) => { for (const h of hosts) h.receive(text, from); };
+
+  // The sky as this host would draw it, in words: "Storm: closed-in 70 %, snow 80 %, wind 70 % from 270, grey 90 %, 4.0 s to go".
+  function weatherLine(w) {
+    if (!w.set) return 'changing weather: not in force';
+    const v = w.shown, pc = (x) => `${Math.round(x * 100)} %`;
+    return `changing weather: ${w.set.phase}, ${w.set.look} ${pc(v.amount)}, snow ${pc(v.snow)}, wind ${pc(v.wind)} from ${w.set.windFromDeg}, grey ${pc(v.grey)}, ${w.held ? 'HELD' : w.left > 0 ? `${w.left.toFixed(1)} s to go` : 'there'}`;
+  }
 
   // What a host has to say about the layer: ground without colour must not read as "no hazard".
   function hazardLine(model) {
@@ -337,6 +353,7 @@ function boot(doc, win) {
       `on screen: ${host.standing ?? 'opening a level'}`,
       `peak ${s.peakId ?? '-'}  route ${s.routeId ?? '-'}  now ${s.now ?? '-'}`,
       `selected ${s.selectedMemberId ?? '-'}  weather ${s.weatherScenario ?? '-'}`,
+      weatherLine(host.weather),
       `cloud ${model.cloudLook ? JSON.stringify(model.cloudLook) : '-'}`,
       `layers ${s.layers ? Object.keys(s.layers).filter((k) => s.layers[k]).join(' ') || 'none' : '-'}`,
       `camera ${s.camera ? JSON.stringify(s.camera) : '-'}`,
@@ -427,7 +444,7 @@ function boot(doc, win) {
   });
   // The hosts' frames. A slow browser gives long ones; the time that has passed counts, as in Unreal.
   let before = performance.now();
-  setInterval(() => { const now = performance.now(), s = (now - before) / 1000; before = now; for (const h of hosts) h.advance(s); }, 40);
+  setInterval(() => { const now = performance.now(), s = (now - before) / 1000; before = now; for (const h of hosts) h.advance(s); if (host.weather.left > 0 && !host.weather.held) draw(host.model); }, 40);
   draw(host.model);
   win.__mockHost = host;
   win.__mockHosts = hosts;

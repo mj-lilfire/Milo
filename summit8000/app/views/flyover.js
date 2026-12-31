@@ -4,6 +4,7 @@
 
 import { el, fill, fmtRange } from '../ui.js';
 import { icon, layout, onLayout, segments } from '../glass.js';
+import { looksIllustrative } from '../weather-play.js';
 import { freeFrame } from '../camera.js';
 import { followParts, followPath, circlePath, easeAlong, timeAlong, aim, approach, passingAt, madeAt, FLY } from '../flyover-path.js';
 import { createHostFlight, posesOf, flightProblem, wayAt, FLIGHT, HOST_WORDS } from '../flight.js';
@@ -89,7 +90,7 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
   let frameNow = null;
   function measure() {
     const b = root.getBoundingClientRect();
-    const over = [...document.querySelectorAll('.topbar > .glass'), root.querySelector('.strip'), bar, panel].filter(seen).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+    const over = [...document.querySelectorAll('.topbar > .glass'), root.querySelector('.strip'), root.querySelector('.wplay'), bar, panel].filter(seen).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
     frameNow = { insets: freeFrame(b, over, { minShare: 0.2 }), aspect: b.width / b.height, fovDeg: fovDeg() };
   }
   const summitPoint = () => { const w = s.placement.waypoints.at(-1); return w?.placed ? { x: w.x, y: w.y, altM: w.altM } : { ...summitKm(peak), altM: peak.elevationM }; };
@@ -320,7 +321,9 @@ export function createFlyover({ root, view, store, peak, route, terrain, placeme
     C.handToBrowser(blob, name);
     return place.save === 'unsure' ? `${facts} ${SAVE_UNSURE}` : `Saved to your downloads. ${facts}`;
   }
-  const wordsFor = (withRoute) => C.captionWords({ peak, route, terrain, placement, withRoute, drawn: view.drawn() });
+  // A look or a play of weather is said on whatever is saved while it is in force.
+  const drawnNow = () => ({ ...view.drawn(), look: view.drawn().look || looksIllustrative(store.get()) });
+  const wordsFor = (withRoute) => C.captionWords({ peak, route, terrain, placement, withRoute, drawn: drawnNow() });
 
   // How the light is now, where a picture is about to be taken; it changes only when a light is pressed.
   const lightNotes = [];

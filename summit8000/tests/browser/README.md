@@ -119,3 +119,7 @@ a turnaround on the next day and oxygen nobody entered; then the docked panels a
 answers the forecast request itself and also checks that good data brings no warning.
 
 `27-known-faults.js`: the warning about known faults in Live, Plan and Weather (app/known-faults.js): when it shows, that it cannot be closed, and that it is in view on a desk, on phones and in docked panels. It goes together with that file.
+
+`28-weather-play.js`: weather that changes by itself in the 3D view (app/weather-play.js, unreal/EMBED.md section 8b), against the
+mock host on a fast clock: order and timing, what holds it and what ends it, the note on the picture and in a saved one, hosts that
+cannot, come late or start anew, the keyboard, phones, and less motion. `WEATHER_SHOTS=<folder>` keeps pictures.

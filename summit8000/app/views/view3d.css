@@ -43,3 +43,20 @@ html[data-layout="phone"] .sheet[data-height="low"] .v3d__mode,
 html[data-layout="phone"] .sheet[data-height="low"] .v3d-ro__sub,
 html[data-layout="phone"] .sheet[data-height="low"] .v3d-ro[data-readout="summit"],
 html[data-layout="phone"] .sheet[data-height="low"] .v3d-ro[data-readout="cursor"] { display: none; }
+
+/* ---------- weather that changes by itself (weather-control.js) ---------- */
+.wplay__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wplay__go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; padding: 0 16px 0 12px; white-space: nowrap; }
+.wplay__phase { font-size: 15px; font-weight: 600; min-width: 4.6em; }
+.wplay__box [hidden], .wplay [hidden], .wplay[hidden] { display: none; }
+.wplay { position: absolute; z-index: 5; left: 50%; top: var(--top); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 10px 7px; width: max-content; max-width: calc(100% - var(--left-w) - var(--right-w) - 2 * var(--edge) - 24px); }
+html[data-embed="overlay"] .wplay { top: calc(var(--top) + 32px); } /* under the camera readout */
+.wplay__why { font-size: 13.5px; font-weight: 600; text-align: center; }
+.wplay__note { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.is-flying .wplay { max-width: calc(100% - 2 * var(--edge)); }
+html:not([data-layout="desk"]) .wplay { max-width: calc(100% - 2 * var(--edge)); }
+html[data-layout="side"] .v3d:not(.is-flying) .wplay { left: calc((100% - 392px) / 2); max-width: calc(100% - 408px); }
+html[data-embed="overlay"][data-layout="phone"] .wplay, html[data-embed="overlay"][data-layout="side"] .wplay { top: calc(var(--top) + 44px); }
+html[data-layout="phone"] .wplay__go { min-width: 92px; }
+html[data-layout="phone"] .wplay__long { display: none; }
+html[data-layout="phone"] .wplay .glass-button:not(.wplay__go) { padding: 0 12px; }

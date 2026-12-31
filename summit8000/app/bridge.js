@@ -29,7 +29,7 @@ export const UE_RECEIVE_GLOBAL = 'summit8000Receive';
 export const BROADCAST_CHANNEL_NAME = 'summit8000-bridge-v1';
 
 export const MESSAGE_TYPES = Object.freeze([
-  'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook', 'flight', 'flightAt',
+  'hello', 'ready', 'state', 'route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook', 'weatherLook', 'flight', 'flightAt',
   'pick', 'cameraChanged', 'level', 'error', 'ping', 'pong',
 ]);
 export const SHARED_KEYS = Object.freeze([
@@ -39,7 +39,7 @@ export const PANELS = Object.freeze(['left', 'right', 'bottom', 'top']);
 
 // Types where only the newest message matters. The newest of each is kept and sent again to a
 // peer that joins or rejoins.
-const REPLACEABLE = new Set(['route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook']);
+const REPLACEABLE = new Set(['route', 'markers', 'hazardCells', 'viewportRect', 'glassRects', 'cloudLook', 'weatherLook']);
 
 export const LIMITS = Object.freeze({
   polylinePoints: 10000, routeLines: 200, waypoints: 500, markers: 500, hazardCells: 24000, layers: 32,
@@ -49,6 +49,7 @@ export const LIMITS = Object.freeze({
 export const WAYPOINT_POSITIONS = Object.freeze(['verified', 'derived', 'unverified']);
 export const WAYPOINT_PLACEMENTS = Object.freeze(['sourced', 'derived', 'unverified']);
 export const CLOUD_LOOK_NAMES = Object.freeze(['clear', 'wisps', 'collar', 'sea', 'closed-in']);
+export const WEATHER_PHASES = Object.freeze(['clear', 'building', 'storm', 'clearing']);
 export const HAZARD_CLASSES = Object.freeze(['avalanche', 'runout', 'fall', 'lee']);
 export const HAZARD_STATUSES = Object.freeze(['working', 'ready', 'failed']);
 export const ROUTE_LINE_KINDS = Object.freeze(['mapped', 'derived']);
@@ -315,6 +316,21 @@ const PAYLOADS = {
       out[key] = Math.round(p[key]);
     }
     return out;
+  },
+  // Added (additive): weather that changes by itself (unreal/EMBED.md, section 8b): the whole set, or { hold: true } to stay
+  // as it is, or {} to give the sky back. Refused whole when a value is wrong.
+  weatherLook(p) {
+    if (Object.keys(p).length === 0) return {};
+    if (p.hold !== undefined) return p.hold === true && Object.keys(p).length === 1 ? { hold: true } : INVALID;
+    const share = (v) => isNum(v) && v >= 0 && v <= 1, within = (v, max) => isNum(v) && v >= 0 && v <= max;
+    if (!WEATHER_PHASES.includes(p.phase) || !CLOUD_LOOK_NAMES.includes(p.look) || ![p.amount, p.snow, p.wind, p.grey].every(share)) return INVALID;
+    if (!within(p.windFromDeg, 360) || !within(p.overSeconds, 120)) return INVALID;
+    if (p.baseM !== undefined && (!isNum(p.baseM) || p.baseM < 1000 || p.baseM > 12000)) return INVALID;
+    const two = (v) => roundTo(v, 100);
+    return {
+      phase: p.phase, look: p.look, amount: two(p.amount), ...(p.baseM === undefined ? {} : { baseM: Math.round(p.baseM) }),
+      snow: two(p.snow), wind: two(p.wind), windFromDeg: Math.round(p.windFromDeg), grey: two(p.grey), overSeconds: roundTo(p.overSeconds, 10),
+    };
   },
   // Added (additive): a flyover the host flies by itself, and where it has got to (app/flight.js; unreal/EMBED.md, section 11).
   // Not kept for a host that joins later: a flight belongs to the moment it was asked for.
@@ -883,7 +899,7 @@ export function createBridge({
   }
 
   // Sent when a peer becomes ready. Every peer gets the state snapshot. The scene data (route,
-  // markers, hazardCells, viewportRect, glassRects, cloudLook) is for a 3D host only: sibling pages build their own from
+  // markers, hazardCells, viewportRect, glassRects, cloudLook, weatherLook) is for a 3D host only: sibling pages build their own from
   // the state, so re-sending it to each of them would only multiply large messages.
   function flush(withScene) {
     if (register.size) transmit('state', snapshotPayload());

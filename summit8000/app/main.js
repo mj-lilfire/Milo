@@ -19,6 +19,7 @@ import { observeGlassRects } from './glassRects.js';
 import { createTerrainLoader } from './terrainLoader.js';
 import { teamView, sampleParts, longStillWords, offRouteQuestion, hoursMinutes } from './views/live-logic.js';
 import { sampleOnScreen } from './views/wind-words.js';
+import { createWeatherPlay } from './weather-play.js';
 import { viewIdOf, readShare, sharePatch } from './share.js';
 import { routeHazardCells } from './views/hazards-logic.js';
 import * as routes from '../core/routes.js';
@@ -175,6 +176,7 @@ const ctx = {
     on: (fn) => { flightListeners.add(fn); return () => flightListeners.delete(fn); },
     holds: (on) => { flightOn = on; },
   },
+  weatherPlay: () => weatherPlay, // null without a 3D host
   allRoutes: () => dataset?.routes ?? {}, // plan files: saving all routes, and loading a plan of another one
   covers: () => cover !== null, flatGlobe: wanted.get('globe') === 'flat',
 };
@@ -182,6 +184,7 @@ const ctx = {
 const flightListeners = new Set();
 const hostLevels = new Map(); // source -> the peak it has said is open in it, since its last hello
 let flightOn = false;
+let weatherPlay = null;
 const hostPeers = () => (bridge?.peers() ?? []).filter((p) => p.role === 'viewer');
 let chosenRoute = null;
 let alertBar = null;
@@ -205,6 +208,8 @@ function startAlertBar() {
     // Inside a 3D host the host draws the people, from the markers it is sent.
     sentIds: (st, team) => (embed.embedded ? new Set(markersScene(team, { now: st.now }).markers.map((q) => q.id)) : null),
     onTerrain: (st) => { const pl = placementOf(st); return (x, y) => (pl?.groundAt ? pl.groundAt(x, y) !== null : Math.hypot(x, y) > 60 ? false : null); },
+    // What asks for somebody holds the weather (EMBED.md, 8b): only a click lets it go on.
+    fresh: (list) => { const n = list.find((q) => ['sos', 'drop', 'still', 'mention'].includes(q.kind)); if (n) weatherPlay?.pause(`alert (${n.people?.[0]?.label ?? n.lead})`); },
     when: (t, routeId) => { const r = dataset.routes[routeId], tz = localTimeFor(r, dataset.peaks.find((p) => p.id === r.peakId)); return `${fmtDayNear(t, store.get().now ?? t, tz.utcOffsetMinutes)} ${fmtClock(t, tz.utcOffsetMinutes)} ${tz.label}`; },
     at: shortTime,
     aside: (st, team) => {
@@ -526,7 +531,7 @@ function startBridge() {
     store, transport,
     role: embed.mode === 'panel' ? 'panel' : 'ui',
     sourceId: sourceIdFor(embed),
-    capabilities: ['route', 'markers', 'hazardCells', ...(embed.mode === 'overlay' ? ['viewportRect', 'glassRects', 'cloudLook'] : [])],
+    capabilities: ['route', 'markers', 'hazardCells', ...(embed.mode === 'overlay' ? ['viewportRect', 'glassRects', 'cloudLook', 'weatherLook'] : [])],
     // With the globe open no route is shown, and what the page holds is no choice of a peak yet.
     // While the host opens a level its silence about the camera is what tells the page when it is done: no camera from here.
     toShared: (st) => { if (st.globeOpen) return { routeId: null, layers: { ...st.layers, hazards: false } }; const all = toShared(st); if (cover?.waiting()) delete all.camera; return all; },
@@ -596,6 +601,7 @@ function startBridge() {
   bridge.on('hello', (p, msg) => { if (p.role !== 'viewer') return; if (!p.reply) hostLevels.delete(msg.source); toFlights({ joined: msg.source, again: p.reply === true }); });
   bridge.on('level', (p, msg) => { hostLevels.set(msg.source, p.status === 'ready' ? p.peakId : null); toFlights({ level: msg.source }); });
   bridge.on('flightAt', (at, msg) => toFlights({ at, source: msg.source }));
+  if (embed.mode === 'overlay') startWeatherPlay(hostCan);
   syncCloudLook({ store, send: (type, payload) => bridge.send(type, payload) });
   if (embed.mode === 'overlay') {
     // The host blurs its own picture under the shells once it knows where they are.
@@ -621,6 +627,23 @@ function startBridge() {
   watchHole();
   if (embed.mode === 'overlay') observeGlassRects((rects) => bridge.send('glassRects', rects), { hole: () => holeEl });
   updateHostStatus();
+}
+
+/** Weather that changes by itself, for a host that lists "weatherLook". Started before syncCloudLook, so that its {} goes out first. */
+function startWeatherPlay(hostCan) {
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
+  weatherPlay = createWeatherPlay({
+    send: (payload) => bridge.send('weatherLook', payload), baseM: () => store.get().cloudLook?.baseM, reduced: () => calm?.matches === true,
+    onChange: (state) => store.set({ weatherPlay: state }),
+  });
+  calm?.addEventListener?.('change', () => weatherPlay.calmChanged());
+  for (const type of ['hello', 'viewer']) bridge.on(type, () => {
+    store.set({ hostWeather: hostCan('weatherLook') });
+    if (!store.get().hostWeather) weatherPlay.pause('the 3D host has gone');
+  });
+  bridge.on('ready', () => weatherPlay.joined());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) weatherPlay.pause('the page was hidden'); });
+  store.subscribe((st, prev) => { if (st.peak !== prev.peak || st.cloudLook !== prev.cloudLook || st.weatherScenario !== prev.weatherScenario) weatherPlay.stop(); });
 }
 
 // ---------- start ----------

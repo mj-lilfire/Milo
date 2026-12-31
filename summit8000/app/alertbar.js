@@ -108,9 +108,10 @@ export function openSos({ state, routes, keptOwn }) {
 
 /**
  * The bar itself. Options: store, routes() by id, view() the id of the open view, embed, teamOf(state) rows of teamView,
- * aside(state, team): { still, off } for noticesOf, at(iso, routeId) a short time, sentIds(state, team) or null, onTerrain(state), when(iso, routeId), speaks() whether this page reads alerts out, open(notice).
+ * aside(state, team): { still, off } for noticesOf, at(iso, routeId) a short time, sentIds(state, team) or null, onTerrain(state), when(iso, routeId), speaks() whether this page reads alerts out, open(notice),
+ * fresh(notices): those not shown before.
  */
-export function createAlertBar({ store, storage, routes, view, embed, teamOf, sentIds, onTerrain, when, at = when, aside = () => ({ still: [], off: [] }), speaks, watches, open }) {
+export function createAlertBar({ store, storage, routes, view, embed, teamOf, sentIds, onTerrain, when, at = when, aside = () => ({ still: [], off: [] }), speaks, watches, open, fresh: tell = () => {} }) {
   const node = el('div', { class: 'alertbar glass', id: 'alertbar', role: 'region', 'aria-label': 'Alerts', hidden: true });
   const say = el('p', { class: 'sr', id: 'alert-say', role: 'alert' });
   document.body.append(say);
@@ -182,6 +183,7 @@ export function createAlertBar({ store, storage, routes, view, embed, teamOf, se
     if (focused) [...node.querySelectorAll('[data-notice]')].find((b) => focused === `${b.dataset.notice} ${b.dataset.member}`)?.focus({ preventScroll: true });
     const fresh = notices.filter((n) => n.kind !== 'missing' && !said.has(n.key));
     for (const n of fresh) said.add(n.key);
+    if (fresh.length) tell(fresh);
     // What comes within a moment is said together: a second text would cut the first one off.
     if (fresh.length && speaks()) { waiting.push(...fresh.map((n) => `${n.lead}. ${n.rest} ${n.say}`.trim())); clearTimeout(speak); speak = setTimeout(() => { say.textContent = waiting.splice(0).join(' '); }, 300); } else if (!notices.length) say.textContent = '';
     header.classList.toggle('has-alert', notices.length > 0);

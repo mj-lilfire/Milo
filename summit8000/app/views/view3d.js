@@ -9,6 +9,7 @@ import { segments } from '../glass.js';
 import { floating, stripFor, option } from '../float.js';
 import { LIMITS as SOLAR_LIMITS } from '../solar.js';
 import { createFlyover } from './flyover.js';
+import { createPlayControl } from './weather-control.js';
 import * as L from './view3d-logic.js';
 
 const CSS_ID = 'view3d-css';
@@ -17,7 +18,7 @@ const WEATHER = [
   { id: 'clear', label: 'Clear', enabled: true },
   { id: 'valley-cloud', label: 'Valley cloud', enabled: false },
   { id: 'jet-wind', label: 'Jet-stream wind', enabled: false },
-  { id: 'storm', label: 'Storm from forecast', enabled: false },
+  { id: 'storm', label: 'Storm', enabled: false },
 ];
 const LOS_TONE = { clear: null, blocked: 'alert', unsettled: 'sample', unknown: null }; // never green: it is geometry, not a verdict
 
@@ -204,11 +205,11 @@ function mount(host, ctx) {
   const weatherBtns = new Map();
   const showWeather = () => {
     const cur = store.get().weatherScenario ?? 'clear';
-    for (const [id, b] of weatherBtns) b.setAttribute('aria-pressed', String(id === cur && !store.get().cloudLook));
+    for (const [id, b] of weatherBtns) b.setAttribute('aria-pressed', String(id === cur && !store.get().cloudLook && !store.get().weatherPlay));
   };
   const weatherRow = el('div', { class: 'opts' }, WEATHER.filter((w) => w.enabled || embedded).map((w) => {
     const b = option(w.label, null, { class: 'v3d-btn', 'data-weather': w.id });
-    if (embedded) b.addEventListener('click', () => store.set({ weatherScenario: w.id, cloudLook: null }));
+    if (embedded) b.addEventListener('click', () => { ctx.weatherPlay?.()?.stop(); store.set({ weatherScenario: w.id, cloudLook: null }); });
     weatherBtns.set(w.id, b);
     return b;
   }));
@@ -218,7 +219,7 @@ function mount(host, ctx) {
   const cloud = buildCloud();
   function buildCloud() {
     const range = L.cloudHeightRange(peak.elevationM);
-    const looks = new Map(L.CLOUD_LOOKS.map((c) => [c.id, option(c.label, null, { 'data-cloud': c.id, onClick: () => store.set({ cloudLook: L.pickCloudLook(c.id) }) })]));
+    const looks = new Map(L.CLOUD_LOOKS.map((c) => [c.id, option(c.label, null, { 'data-cloud': c.id, onClick: () => { ctx.weatherPlay?.()?.stop(); store.set({ cloudLook: L.pickCloudLook(c.id) }); } })]));
     const amount = el('input', { id: 'v3d-cloud-amount', class: 'range', type: 'range', min: 0, max: 100, step: 5 });
     const height = el('input', { id: 'v3d-cloud-height', class: 'range', type: 'range', min: range.min, max: range.max, step: 50 });
     const amountOut = el('output', { for: 'v3d-cloud-amount' }), heightOut = el('output', { for: 'v3d-cloud-height' });
@@ -235,14 +236,14 @@ function mount(host, ctx) {
     const show = () => {
       const st1 = store.get(), cur = st1.cloudLook ?? null;
       box.hidden = st1.hostClouds !== true;
-      for (const [id, b] of looks) b.setAttribute('aria-pressed', String(cur?.look === id));
+      for (const [id, b] of looks) b.setAttribute('aria-pressed', String(cur?.look === id && !st1.weatherPlay));
       amount.disabled = height.disabled = !cur;
       amount.value = String(Math.round((cur?.amount ?? 0.5) * 100));
       amountOut.textContent = cur ? `${Math.round(cur.amount * 100)} %` : NO_VALUE;
       height.value = String(cur?.baseM ?? range.start);
       heightOut.textContent = !cur ? NO_VALUE : cur.baseM === undefined ? 'set by the look' : `${fmtNum(cur.baseM)} m`;
       height.setAttribute('aria-valuetext', cur?.baseM === undefined ? 'set by the look' : `${fmtNum(cur.baseM)} metres above sea level`);
-      says.textContent = cur ? 'Choosing a weather scenario below hands the cloud back to it.' : 'The cloud follows the weather scenario. Choose a look to set it yourself.';
+      says.textContent = st1.weatherPlay ? 'The play above has the sky now. A look, a slider or a scenario ends it.' : cur ? 'Choosing a weather scenario below hands the cloud back to it.' : 'The cloud follows the weather scenario. Choose a look to set it yourself.';
     };
     show();
     return { box, show };
@@ -263,7 +264,10 @@ function mount(host, ctx) {
     dateText, presetRow,
     el('div', { class: 'slide' }, el('label', { for: 'v3d-time' }, 'Local time'), timeOut, slider),
     sunTimes));
-  const paneWeather = pane('Cloud and weather', cloud.box, well(null, el('h2', { class: 'fl-h' }, 'Weather scenario'), weatherRow,
+  const player = createPlayControl({ store, play: () => ctx.weatherPlay?.() ?? null });
+  if (embedded) root.append(player.plate);
+  disposers.push(() => player.stop());
+  const paneWeather = pane('Cloud and weather', player.box, cloud.box, well(null, el('h2', { class: 'fl-h' }, 'Weather scenario'), weatherRow,
     el('p', { class: 'fine' }, embedded ? 'How the 3D host draws the sky. Illustrative, not a forecast.' : 'Only clear weather is drawn here. Valley cloud, jet-stream wind and storm are drawn by the Unreal viewer in the combined app.')));
 
   // ---------- line of sight ----------
@@ -422,7 +426,7 @@ function mount(host, ctx) {
     { id: 'light', label: 'Light', pane: paneLight }, { id: 'weather', label: 'Weather', pane: paneWeather },
     { id: 'sight', label: 'Sight line', pane: paneSight }, { id: 'notes', label: 'Notes', pane: paneNotes },
   ], { label: 'Light, weather, sight line and notes', onChange: (id) => { tab = id; updateLos(); } });
-  const showCloud = () => { cloud.show(); seg.setLabel('weather', store.get().hostClouds === true ? 'Cloud' : 'Weather'); };
+  const showCloud = () => { cloud.show(); player.show(); seg.setLabel('weather', store.get().hostClouds === true || store.get().hostWeather === true ? 'Cloud' : 'Weather'); };
 
   const left = el('aside', { class: 'fl-shell v3d__left', 'aria-label': 'Viewpoint and readouts' });
   const right = el('aside', { class: 'fl-shell v3d__right', 'aria-label': 'Light, weather, sight line and notes' });
@@ -567,8 +571,8 @@ function mount(host, ctx) {
 
   disposers.push(store.subscribe((next, prev) => {
     if (next.now !== prev.now) buildDay();
-    if (next.weatherScenario !== prev.weatherScenario) showWeather();
-    if (next.cloudLook !== prev.cloudLook || next.hostClouds !== prev.hostClouds) { showCloud(); showWeather(); }
+    if (next.weatherScenario !== prev.weatherScenario) { showWeather(); player.show(); }
+    if (next.cloudLook !== prev.cloudLook || next.hostClouds !== prev.hostClouds || next.hostWeather !== prev.hostWeather || next.weatherPlay !== prev.weatherPlay) { showCloud(); showWeather(); }
     // A sun this control did not set came from the 3D host or another page: show it as given.
     const sun = next.sun;
     if (sun !== prev.sun && sun && (sun.azimuthDeg !== state.ownSun?.azimuthDeg || sun.elevationDeg !== state.ownSun?.elevationDeg)) {

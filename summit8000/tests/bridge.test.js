@@ -143,6 +143,7 @@ test('every message type in the protocol has a payload validator', () => {
     viewportRect: { x: 320, y: 56, width: 1280, height: 800, dpr: 1.5, windowWidth: 1920, windowHeight: 1080, visible: true },
     glassRects: { windowWidth: 1920, windowHeight: 1080, rects: [{ x: 24, y: 24, width: 860, height: 56, radius: 28, blur: true }], notes: { x: 24, y: 1056 } },
     cloudLook: { look: 'collar', amount: 0.5, baseM: 6811, depthM: 1000 },
+    weatherLook: { phase: 'storm', look: 'closed-in', amount: 0.7, baseM: 6400, snow: 0.8, wind: 0.6, windFromDeg: 270, grey: 0.9, overSeconds: 6 },
     flight: { id: 'follow-k2-1', action: 'pause', fromT: 3 },
     flightAt: { id: 'follow-k2-1', t: 3, state: 'paused' },
     pick: { positionKm: [1, 2], altM: 6000 },
@@ -186,6 +187,15 @@ test('cloudLook: a named look with its amount, heights only in range, or nothing
   for (const bad of [{ look: 'fog', amount: 0.5 }, { look: 'sea' }, { look: 'sea', amount: 1.2 }, { look: 'sea', amount: '1' }, { baseM: 5000 }, { look: 'sea', amount: 1, baseM: 20 }, { look: 'sea', amount: 1, depthM: NaN }]) assert.equal(read(bad).ok, false, JSON.stringify(bad));
 });
 
+test('weatherLook: the whole set, a hold, or nothing; refused whole when one value is wrong', () => {
+  const read = (p) => sanitizePayload('weatherLook', p), good = { phase: 'storm', look: 'closed-in', amount: 0.7, snow: 0.8, wind: 0.6, windFromDeg: 270, grey: 0.9, overSeconds: 6 };
+  assert.deepEqual(read({}).payload, {});
+  assert.deepEqual(read({ hold: true }).payload, { hold: true });
+  assert.deepEqual(read({ ...good, baseM: 6400.4, more: 1 }).payload, { ...good, baseM: 6400 });
+  for (const bad of [{ hold: false }, { hold: true, snow: 1 }, { ...good, hold: true }, { phase: 'storm' }, { ...good, phase: 'hail' }, { ...good, look: 'fog' }, { ...good, snow: 1.1 }, { ...good, wind: -0.1 }, { ...good, grey: '1' }, { ...good, amount: NaN },
+    { ...good, windFromDeg: 361 }, { ...good, overSeconds: 121 }, { ...good, overSeconds: -1 }, { ...good, baseM: 20 }, ...['amount', 'snow', 'wind', 'windFromDeg', 'grey', 'overSeconds', 'look'].map((k) => { const q = { ...good }; delete q[k]; return q; })]) assert.equal(read(bad).ok, false, JSON.stringify(bad));
+});
+
 test('glassRects: the newest one is kept and sent to a host that joins later', () => {
   const t = manualTransport();
   const bridge = createBridge({ store: createStore(START), transport: t, sourceId: 'ui-a', timers: fakeTimers() }).start();
@@ -196,6 +206,18 @@ test('glassRects: the newest one is kept and sent to a host that joins later', (
   t.receiveMsg('hello', { role: 'viewer', protocol: 1 }, { seq: 1 });
   t.receiveMsg('ready', {}, { seq: 2 });
   assert.deepEqual(t.sent.filter((m) => m.type === 'glassRects').map((m) => m.payload.rects[0].x), [2]);
+  bridge.stop();
+});
+
+test('weatherLook: only the newest is kept for a host that joins later', () => {
+  const t = manualTransport();
+  const bridge = createBridge({ store: createStore(START), transport: t, sourceId: 'ui-a', timers: fakeTimers() }).start();
+  const set = { phase: 'clear', look: 'clear', amount: 0.5, snow: 0, wind: 0.2, windFromDeg: 270, grey: 0, overSeconds: 12 };
+  bridge.send('weatherLook', set);
+  bridge.send('weatherLook', { ...set, phase: 'building', look: 'collar' });
+  t.receiveMsg('hello', { role: 'viewer', protocol: 1 }, { seq: 1 });
+  t.receiveMsg('ready', {}, { seq: 2 });
+  assert.deepEqual(t.sent.filter((m) => m.type === 'weatherLook').map((m) => m.payload.look), ['collar']);
   bridge.stop();
 });
 
