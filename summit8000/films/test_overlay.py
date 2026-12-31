@@ -180,6 +180,11 @@ def _pictures():
     import glob, json, picture as pc
     D = os.path.join(o.ROOT, "unreal", "Exports", "pictures"); N = json.load(open(D + "/names.json", encoding="utf-8")); return [(n, pc.load_camera(f"{D}/{n}.json", n), N.get(n, [])) for n in share([os.path.basename(f)[:-5] for f in glob.glob(D + "/*.json") if os.path.basename(f)[:-5] in pc.FILM])]
 
+def test_no_title_is_misread():
+    """films: no letter of a title loses the part that tells it from another one (an L without its foot is an I) for more than half of the time it stands, or in its last clear second"""
+    import json, title_check as c
+    for n in share(list(json.load(open("films.json", encoding="utf-8")))): r = c.film_misread(n); assert not any(r.values()), (n, r)
+
 def test_pictures_are_clean():
     """the single pictures: title and height placed, at most 35% of the letters hidden and none by other mountains, no two texts on each other, none on the route or on a summit, all inside the picture, words true to what is drawn"""
     import picture as pc

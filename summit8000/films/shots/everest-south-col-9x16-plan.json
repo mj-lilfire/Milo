@@ -6,8 +6,9 @@
   "end": 5.5,
   "reveal": 1.2,
   "width": 0.76,
-  "foot": 0.413,
-  "light": "sunset"
+  "light": "sunset",
+  "x": 0.49,
+  "foot": 0.403
  },
  "summit_label": {
   "text": "Everest",

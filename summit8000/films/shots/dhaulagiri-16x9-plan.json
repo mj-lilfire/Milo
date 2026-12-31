@@ -6,8 +6,9 @@
   "end": 7.5,
   "reveal": 2.5,
   "width": 0.6,
-  "foot": 0.408,
-  "light": "day"
+  "light": "day",
+  "x": 0.47,
+  "foot": 0.408
  },
  "summit_label": {
   "text": "Dhaulagiri",
@@ -39,7 +40,7 @@
    "start": 2.6,
    "end": 7.0,
    "y": 0.408,
-   "x": 0.831,
+   "x": 0.801,
    "align": "left",
    "size": 21
   },

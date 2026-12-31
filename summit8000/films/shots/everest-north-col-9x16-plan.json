@@ -6,9 +6,10 @@
   "end": 5.5,
   "reveal": 1.2,
   "width": 0.76,
-  "foot": 0.413,
   "light": "day",
-  "plume": true
+  "plume": true,
+  "x": 0.48,
+  "foot": 0.403
  },
  "summit_label": {
   "text": "Everest",

@@ -6,8 +6,9 @@
   "end": 5.5,
   "reveal": 1.2,
   "width": 0.76,
-  "foot": 0.413,
-  "light": "sunset"
+  "light": "sunset",
+  "x": 0.48,
+  "foot": 0.393
  },
  "summit_label": {
   "text": "Gasherbrum II",
@@ -41,7 +42,7 @@
    "text": "8,035 METRES",
    "start": 1.0,
    "end": 5.2,
-   "y": 0.338,
+   "y": 0.318,
    "shade": "letters"
   },
   {

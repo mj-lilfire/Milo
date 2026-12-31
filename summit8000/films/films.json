@@ -366,7 +366,17 @@
    "c2": 6100,
    "c3": 7100
   },
-  "on_hold": "DO NOT RENDER: on hold since 30 December 2026 until the main summit is settled. Open sources give two points about 430 m apart. See summit-points.md"
+  "on_hold": "DO NOT RENDER: on hold since 30 December 2026 until the main summit is settled. Open sources give two points about 430 m apart. See summit-points.md",
+  "title_at": {
+   "16x9": {
+    "x": 0.49,
+    "foot": 0.393
+   },
+   "9x16": {
+    "x": 0.47,
+    "foot": 0.393
+   }
+  }
  },
  "lhotse": {
   "peak": "lhotse",
@@ -635,6 +645,16 @@
   "approx_side": {
    "16x9": 1,
    "9x16": 1
+  },
+  "title_at": {
+   "16x9": {
+    "x": 0.47,
+    "foot": 0.408
+   },
+   "9x16": {
+    "x": 0.49,
+    "foot": 0.393
+   }
   }
  },
  "makalu": {
@@ -882,6 +902,16 @@
    "9x16": {
     "y": 0.338
    }
+  },
+  "title_at": {
+   "16x9": {
+    "x": 0.49,
+    "foot": 0.398
+   },
+   "9x16": {
+    "x": 0.48,
+    "foot": 0.393
+   }
   }
  },
  "gasherbrum-ii": {
@@ -1022,6 +1052,16 @@
   },
   "approx_side": {
    "9x16": 1
+  },
+  "title_at": {
+   "16x9": {
+    "x": 0.49,
+    "foot": 0.403
+   },
+   "9x16": {
+    "x": 0.48,
+    "foot": 0.393
+   }
   }
  },
  "shishapangma": {
@@ -1567,6 +1607,16 @@
     "y": 0.338,
     "shade": "letters"
    }
+  },
+  "title_at": {
+   "16x9": {
+    "x": 0.51,
+    "foot": 0.398
+   },
+   "9x16": {
+    "x": 0.51,
+    "foot": 0.398
+   }
   }
  },
  "annapurna": {
@@ -1849,6 +1899,16 @@
    "c1": {
     "9x16": "above"
    }
+  },
+  "title_at": {
+   "16x9": {
+    "x": 0.49,
+    "foot": 0.403
+   },
+   "9x16": {
+    "x": 0.48,
+    "foot": 0.403
+   }
   }
  },
  "everest-south-col": {
@@ -2019,7 +2079,13 @@
   ],
   "steady": [
    "9x16"
-  ]
+  ],
+  "title_at": {
+   "9x16": {
+    "x": 0.49,
+    "foot": 0.403
+   }
+  }
  },
  "gasherbrum-ii-b": {
   "peak": "gasherbrum-ii",
@@ -2162,6 +2228,16 @@
   },
   "side": {
    "summit": "above right"
+  },
+  "title_at": {
+   "16x9": {
+    "x": 0.49,
+    "foot": 0.403
+   },
+   "9x16": {
+    "x": 0.48,
+    "foot": 0.393
+   }
   }
  }
 }
