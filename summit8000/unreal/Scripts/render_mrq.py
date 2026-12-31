@@ -66,6 +66,51 @@ def dress(clean):
             a.set_actor_hidden_in_game(clean and (os.environ.get("S8K_ROUTE") != "1" or os.environ.get("S8K_CLEAN") == "1"))
 
 
+MASK = os.environ.get("S8K_MASK") == "1"        # how much light gets through the cloud: every lamp off, ground and a far backdrop glowing white
+
+
+def mask_level():
+    """Turn the open level into a cloud mask scene. The caller must put the level's file back afterwards (Tools/cloud_mask.sh)."""
+    assert (os.environ.get("S8K_MAP") or "").endswith("_Test"), "the cloud mask works in a test level only"
+    mel = unreal.MaterialEditingLibrary; path = "/Game/Materials/S8K_M_MaskWhite"
+    mat = unreal.EditorAssetLibrary.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+    if not mat:
+        mat = unreal.AssetToolsHelpers.get_asset_tools().create_asset("S8K_M_MaskWhite", "/Game/Materials", unreal.Material, unreal.MaterialFactoryNew())
+        mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT); mat.set_editor_property("two_sided", True)
+        k = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -300, 0); k.set_editor_property("constant", unreal.LinearColor(1000.0, 1000.0, 1000.0, 1.0))
+        mel.connect_material_property(k, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR); mel.recompile_material(mat); unreal.EditorAssetLibrary.save_asset(path)
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); n = [0, 0]
+    # The cloud's material in the level belongs to the sky controller, which goes: give the cloud a copy with the same settings.
+    ctl = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.S8KSkyController)][0]; g = ctl.get_editor_property; ip = "/Game/Materials/S8K_MI_MaskCloud"
+    mi = unreal.EditorAssetLibrary.load_asset(ip) if unreal.EditorAssetLibrary.does_asset_exist(ip) else unreal.AssetToolsHelpers.get_asset_tools().create_asset("S8K_MI_MaskCloud", "/Game/Materials", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    mel.set_material_instance_parent(mi, unreal.EditorAssetLibrary.load_asset("/Game/Materials/" + os.environ["S8K_CLOUD_NAME"]))
+    sm = g("summit_km")
+    for q, x in (("Cloud_GlobalCoverage", -0.4 + 1.15 * g("cloud_amount")), ("Collar", g("cloud_collar")), ("CollarRadiusM", g("collar_radius_km") * 1000.0), ("SummitXM", sm.x * 1000.0), ("SummitYM", -sm.y * 1000.0)):
+        mel.set_material_instance_scalar_parameter_value(mi, q, x)
+    mel.update_material_instance(mi)
+    for a in eas.get_all_level_actors():
+        if isinstance(a, unreal.VolumetricCloud):
+            a.get_component_by_class(unreal.VolumetricCloudComponent).set_editor_property("material", mi)
+        if isinstance(a, unreal.DirectionalLight):                 # the engine draws no cloud without a sun and an air: keep both, next to nothing
+            a.light_component.set_editor_property("intensity", 1e-4)
+        elif isinstance(a, unreal.SkyAtmosphere):
+            k = a.get_component_by_class(unreal.SkyAtmosphereComponent)
+            for q in ("rayleigh_scattering_scale", "mie_scattering_scale", "mie_absorption_scale", "other_absorption_scale"):
+                k.set_editor_property(q, 1e-3)          # not nought: the cloud then divides by it
+        elif isinstance(a, (unreal.S8KSkyController, unreal.Light, unreal.SkyLight, unreal.ExponentialHeightFog)):
+            eas.destroy_actor(a); n[0] += 1
+        elif isinstance(a, unreal.LandscapeProxy):
+            a.set_editor_property("landscape_material", mat); n[1] += 1
+        elif isinstance(a, unreal.StaticMeshActor):
+            for i in range(a.static_mesh_component.get_num_materials()):
+                a.static_mesh_component.set_material(i, mat)
+            n[1] += 1
+    b = eas.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0)); b.set_actor_label("S8K_MaskBackdrop")
+    b.static_mesh_component.set_static_mesh(unreal.EditorAssetLibrary.load_asset("/Engine/BasicShapes/Sphere"))
+    b.static_mesh_component.set_material(0, mat); b.set_actor_scale3d(unreal.Vector(900000.0, 900000.0, 900000.0))      # 450 km away: beyond the depth pass's far limit, so still sky there
+    log("cloud mask scene: %d lights and airs removed, %d grounds white" % tuple(n))
+
+
 state = {"handle": None, "executor": None, "out": None, "log": [], "started": False, "ticks": 0}
 
 
@@ -270,7 +315,7 @@ def add_job(queue, shot, seq_path, out_dir, depth=False):
     job.map = unreal.SoftObjectPath(c.MAP_PATH + "." + c.MAP_PATH.split("/")[-1])
     job.sequence = unreal.SoftObjectPath(seq_path + "." + seq_path.split("/")[-1])
     cfg = job.get_configuration()
-    path_trace = bool(os.environ.get("S8K_PATHTRACE")) and not depth
+    path_trace = bool(os.environ.get("S8K_PATHTRACE")) and not depth and not MASK
     pas = cfg.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPass_PathTracer if path_trace
                                            else unreal.MoviePipelineDeferredPassBase)
     if depth:                                    # distance along the view axis in centimetres, 32-bit EXR, no picture
@@ -281,6 +326,9 @@ def add_job(queue, shot, seq_path, out_dir, depth=False):
         pas.set_editor_property("additional_post_process_materials", [pp])
         # The main pass must stay on: switching it off also drops the extra materials.
         cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_EXR).set_editor_property("multilayer", False)
+    elif MASK:
+        cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_EXR).set_editor_property("multilayer", False)
+        cfg.find_or_add_setting_by_class(unreal.MoviePipelineColorSetting).set_editor_property("disable_tone_curve", True)
     else:
         cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_PNG)
     if FLY and path_trace and "mblur" in FLY_QUALITY:
@@ -344,7 +392,7 @@ def tick(dt):
         if not sub.is_rendering():
             files = sorted(os.listdir(state["out"]))
             log("files: %s" % files)
-            finish("OK" if any(f.endswith(".png") for f in files) else "FAILED (no images written)")
+            finish("OK" if any(f.endswith(".exr" if MASK else ".png") for f in files) else "FAILED (no images written)")
     except Exception:
         log(traceback.format_exc())
         finish("FAILED")
@@ -355,6 +403,8 @@ def main():
         les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
         assert les.load_level(c.MAP_PATH), "could not load level"
         dress(True)
+        if MASK:
+            mask_level()
         state["out"] = next_version_dir()
         sub = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
         queue = sub.get_queue()
