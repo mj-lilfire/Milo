@@ -379,7 +379,7 @@ async function loadLive() {
       throw new Error(`the response held no wind that can be interpolated to ${fmtNum(altM)} m${series.flags?.length ? ` (${series.flags.join('; ')})` : ''}`);
     }
     fill(s.loadMsg, el('p', { class: 'wx-notice', role: 'status' },
-      `Live forecast for ${peak.name} loaded. Its response shape is unverified (never checked against a live request); see the limits listed under \u201cHow to read this\u201d.`));
+      `Live forecast for ${peak.name} loaded. How its answers are read was ${s.core.weather.SHAPE_CHECK}. See the limits listed under \u201cHow to read this\u201d.`));
     // app/main.js works out from the new series whether anything on screen is still sample data.
     // The fetch time stays with the series: lead times are counted from it on every tab.
     s.store.set({ weatherSeries: { ...series, meta: { ...series.meta, fetchedAt: new Date().toISOString() } } });

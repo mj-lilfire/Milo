@@ -38,7 +38,7 @@ const lost = {
 for (const [name, body] of Object.entries(lost)) test(`1. an SOS ${name} is found, raised and logged, with its event and text`, async () => {
   const { q, sc, v } = live(body());
   assert.equal(q.report?.flags.length, 1); assert.equal(q.report.flags[0].event, 'SOS'); assert.equal(q.report.flags[0].text, 'broken leg');
-  assert.ok(!/^No emergency flag/.test(v.tracker.noFlagNote ?? ''), 'and the row does not say there is none');
+  assert.ok(!/^No SOS flag/.test(v.tracker.noFlagNote ?? ''), 'and the row does not say there is none');
   const own = await raised(sc);
   assert.equal(own.alerts.length, 1); assert.equal(own.log.length, 1); assert.equal(own.log[0].enteredBy, 'tool');
   assert.match(own.log[0].text, /This file has an emergency flag/); assert.match(own.log[0].text, /Event: SOS\. Message: .broken leg/);
@@ -70,7 +70,7 @@ test('1. an SOS in a file nothing can be imported from is still found', () => {
 });
 test('1. "No emergency flag" is said only of a file read whole that has the field everywhere; else it does not say', () => {
   const note = (list) => live(kml(list)).v.tracker.noFlagNote;
-  assert.match(note(climb()), /^No emergency flag/);
+  assert.equal(note(climb()), 'No SOS flag in this file. That does not mean no emergency.');
   const without = climb(); delete without[3].d['In Emergency'];
   const lostOne = climb(); delete lostOne[3].d.Latitude;
   for (const list of [without, lostOne]) assert.equal(note(list), L.NOT_SAID_NOTE ?? 'missing');
@@ -191,7 +191,7 @@ test('r2: words of an emergency in any field, event, status or message are shown
   for (const [d, words] of [[{ 'Emergency State': 'Declared' }, 'Emergency State: Declared'], [{ 'In Emergency': 'Vrai' }, 'In Emergency: Vrai'], [{ Status: 'SOS pending' }, 'Status: SOS pending'], [{ 'In Emergency': 'False', Event: 'SOS initiated from device.' }, 'Event: SOS initiated from device.'],
     [{ 'In Emergency': 'False', Text: 'avalanche, need rescue' }, 'Text: avalanche, need rescue'], [{ Text: 'No emergency before. MAYDAY now' }, 'Text: No emergency before. MAYDAY now'], [{ Distress: 'yes' }, 'Distress: yes']]) {
     const q = rep([D(d, 1)]);
-    assert.equal(q.flags.length, 1, words); assert.equal(q.flags[0].mention, words); assert.equal(q.clear, false);
+    assert.equal(q.flags.length, 1, words); assert.equal(/SOS/.test(words) ? q.flags[0].said : q.flags[0].mention, words); assert.equal(q.clear, false);
   }
   for (const d of [{ 'In Emergency': 'False', Text: 'no emergency. yes all ok' }, { 'In Emergency': 'False', Text: 'all well at camp' }, { 'In Emergency': 'False', SOS: 'off' }, { 'In Emergency': 'No' }]) { const q = rep([D(d, 1)]); assert.equal(q.flags.length, 0, JSON.stringify(d)); assert.equal(q.clear, true); }
   const deep = L.parseTrackerText(JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [86.93, 27.97, 6700] }, properties: { time: iso(now), device: { state: [{ code: 'DISTRESS' }] } } }] })).report;
@@ -265,7 +265,7 @@ test('a drop: one reading is stated at once with no arrival, the next makes it a
   assert.equal(first.v.projection, null); assert.equal(first.v.lastArrival, null); assert.equal(await dropped(first.sc, now + 10 * M), first.sc.own, 'not an alarm yet');
   const second = live(body, now + 20 * M), own = await dropped(second.sc, now + 20 * M), a = F.openAlerts(own)[0];
   assert.equal(a.kind, 'drop'); assert.match(F.dropWords(a), /^Dropped 41\d m in 10 minutes$/); assert.equal(own.log.length, 1);
-  assert.match(own.log[0].text, /^Anna: Dropped 41\d m in 10 minutes\. [\d,]+ m at 2027-05-20 09:45 NPT, [\d,]+ m at 2027-05-20 09:55 NPT\. .* Check with the climber\.$/);
+  assert.match(own.log[0].text, /^Anna: Dropped 41\d m in 10 minutes\. From [\d,]+ m to [\d,]+ m, 09:45 to 09:55 NPT, 2027-05-20\. .* Check with the climber\.$/);
   assert.doesNotMatch(own.log[0].text, /fall|fell|ski|rope|safe/i);
   const later = await dropped(live(body, now + 40 * M).sc, now + 40 * M, own);
   assert.equal(F.openAlerts(later).length, 1); assert.equal(later.log.length, 1, 'the same one, logged once');
@@ -273,7 +273,7 @@ test('a drop: one reading is stated at once with no arrival, the next makes it a
   const v = L.teamView({ scenario: { ...second.sc, own }, route: r, peak, now: iso(now + 20 * M) })[0];
   assert.equal(v.projection, null); assert.equal(v.lastArrival, null); assert.match(v.noProjection.text, /^dropped 41\d m in 10 minutes$/);
 });
-test('a drop with no movement after it stands at the top; it is kept, dismissed by itself, brought back, and raised by a new import', async () => {
+test('a drop with no movement after it stands at the top; it is kept, dismissed by itself, brought back, and not raised by a new import', async () => {
   const F = await import('../app/fit-alerts.js'), body = kml(then(Array(12).fill(H0 - 500))), { sc } = live(body, now + 120 * M), own = await dropped(sc, now + 120 * M), a = F.openAlerts(own)[0], tz = { utcOffsetMinutes: 345, label: 'NPT' }, by = (h) => ({ clock: { now: iso(now), real: false, wall: iso(now + h * H) }, tz });
   assert.equal(a.after, 'still'); assert.equal(F.isTop(a), true); assert.equal(F.isTop({ ...a, after: 'moving' }), false);
   const box = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
@@ -281,12 +281,12 @@ test('a drop with no movement after it stands at the top; it is kept, dismissed 
   const shut = F.dismissAlert(own, F.alertKey(a), 'Anna', by(3));
   assert.match(shut.log.at(-1).text, /the drop of 500 m of Anna, 2027-05-20 09:55 NPT/); assert.equal(await dropped(sc, now + 120 * M, shut), shut);
   assert.equal(F.openAlerts(F.restoreAlert(shut, F.alertKey(a), 'Anna', by(4))).length, 1);
-  const again = F.raiseDrops(shut, { team: sc.team, dropsOf: () => L.dropsOf(sc.fixes['own-1'], now + 120 * M), importedOf: () => iso(now + 5 * H), ...by(5) });
-  assert.equal(F.openAlerts(again).length, 1); assert.ok(F.openAlerts(again)[0].before);
+  const later = (drops, own2 = shut) => F.raiseDrops(own2, { team: sc.team, dropsOf: () => drops, importedOf: () => iso(now + 5 * H), ...by(5) }), same = L.dropsOf(sc.fixes['own-1'], now + 120 * M);
+  assert.equal(later(same), shut, 'the same drop in a later file stays dismissed');
   assert.equal(F.openAlerts(O.keepOwn(box, r, { ...own, members: [] }, { people: new Set() }).own).length, 1, 'also of somebody taken out');
 });
 test('old drops after which somebody moved on are one line and one log entry; a still or unknown one stays an alert', async () => {
-  const F = await import('../app/fit-alerts.js'), day = 24 * H, d = (h, after = 'moving') => ({ kind: 'drop', fromTime: iso(now - h * H - 10 * M), toTime: iso(now - h * H), fromM: 7000, toM: 6588, dropM: 412, minutes: 10, after, confirmed: true });
+  const F = await import('../app/fit-alerts.js'), day = 24 * H, d = (h, after = 'moving') => ({ kind: 'drop', fromTime: iso(now - h * H - 10 * M), toTime: iso(now - h * H), fromM: 7000, toM: 6588, dropM: 412, minutes: 10, after, movedAt: after === 'moving' ? iso(now - h * H + 20 * M) : null, confirmed: true });
   const sc = scenario(), put = (drops, own = sc.own, imported = iso(start)) => F.raiseDrops(own, { team: sc.team, dropsOf: () => drops, importedOf: () => imported, newestOf: () => iso(now), clock: { now: iso(now), real: false, wall: iso(now) }, tz: { utcOffsetMinutes: 345, label: 'NPT' } });
   const own = put([d(200), d(100), d(50)]);
   assert.equal(F.openAlerts(own).length, 0); assert.equal(own.log.length, 1);
@@ -324,7 +324,7 @@ test('scatter while somebody has stopped is not "moving down": the stop comes fi
 });
 test('the bar: what is missing from the picture, and why; the SOS first', async () => {
   const B = await import('../app/alertbar.js');
-  const v = (id, more) => ({ id, label: id, entered: true, position: { xKm: 0, yKm: 0, altM: 8000 }, laterFixes: null, ...more });
+  const v = (id, more) => ({ id, label: id, entered: true, tracker: { file: {} }, position: { xKm: 0, yKm: 0, altM: 8000 }, laterFixes: null, ...more });
   const none = v('Anna', { position: { xKm: 0, yKm: 0, altM: null } }), lost = v('Bela', { position: null }), gone = v('Cira', { position: { xKm: 900, yKm: 0, altM: 8000 } }), fine = v('Dana'), sample = v('Lead', { entered: false, sample: true, position: null });
   const onTerrain = (x) => x < 20, sent = new Set(['Dana']);
   assert.deepEqual(B.notDrawn([none, fine, sample], { sent, onTerrain }).map((p) => p.why), ['tracker gives no height']);
@@ -333,9 +333,10 @@ test('the bar: what is missing from the picture, and why; the SOS first', async 
   assert.equal(B.notDrawnWords(B.notDrawn([none, lost, gone, v('Emil')], { sent, onTerrain })).rest, 'Anna (tracker gives no height), Bela (no fix), Cira (the fix is off the terrain), Emil (the marker could not be sent)');
   const alert = (member) => ({ kind: 'sos', member, id: member, imported: '', count: 1, mention: null, time: iso(now), lastTime: iso(now), event: 'SOS', text: null, placed: false, lat: null, lon: null }), when = () => '09:45 NPT';
   const list = B.noticesOf({ sos: ['a', 'b', 'c', 'd', 'e', 'h'].map((m) => ({ routeId: 'x', routeName: m === 'b' ? 'K2' : null, alert: alert(m), label: m })), fits: [{ label: 'f', alert: { member: 'f', fixTime: iso(now), altM: 7000, byM: -1200, by: 'section' } }], missing: [{ id: 'g', label: 'g', why: 'no fix' }], routeId: 'x', when, nowMs: now });
-  assert.deepEqual(list.map((n) => n.kind), ['sos', 'sos', 'sos', 'sos', 'sos', 'fit', 'missing']);
-  assert.equal(list[0].rest, 'Emergency flag at 09:45 NPT (without a position).'); assert.equal(list[1].lead, 'b, K2'); assert.equal(list[4].lead, '2 more alerts');
-  assert.equal(list[5].rest, 'Does not fit the route: 1,200 m below this section.');
+  assert.deepEqual(list.map((n) => n.kind), ['sos', 'sos', 'sos', 'sos', 'sos', 'sos', 'fit', 'missing'], 'every one of them has a line');
+  assert.equal(list[0].rest, 'Emergency flag at 09:45 NPT (without a position).'); assert.equal(list[1].lead, 'b, K2');
+  assert.deepEqual(B.notDrawn([v('Neu', { tracker: { file: null }, position: null })]), [], 'nobody is missed for whom no tracker was ever loaded');
+  assert.equal(list[6].rest, 'Does not fit the route: 1,200 m below this section.');
 });
 test('good data raises nothing: a clean track on every route, with GPS scatter and rests, and the sample team', async () => {
   const F = await import('../app/fit-alerts.js');

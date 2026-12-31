@@ -24,7 +24,10 @@ test('A: 7,079 to 6,667 m in ten minutes and then still is a drop, and stays one
     assert.deepEqual([d.kind, d.fromM, d.toM, d.dropM, d.minutes, d.fromTime, d.toTime, more.length], ['drop', 7079, 6667, 412, 10, iso(20), iso(30), 0], `${end} min`);
   }
   assert.equal(drops(fx, 90)[0].after, 'still');
-  assert.equal(drops(fx, 40)[0].after, 'unknown', 'ten minutes after it nothing can be said yet');
+  assert.equal(drops(fx, 40)[0].after, 'unknown', 'one fix ten minutes on is too little to say no movement');
+  assert.equal(drops(fx, 50)[0].after, 'still');
+  assert.equal(drops([...fx.slice(0, 4), fix(40, 400, 0, 6500)], 40)[0].after, 'moving', 'movement shows at once');
+  assert.equal(drops(fx.slice(0, 4), 60)[0].after, 'unknown', 'no fix since');
 });
 
 test('A: the newest reading alone is not yet a drop; the next one decides, or time does', () => {
@@ -153,10 +156,81 @@ test('B: the 45 minute state comes from the same function', () => {
   assert.equal(early.stoppedSince, null);
 });
 
+// ---------- third review: the whole of a stillness, and what came after a drop ----------
+
+/** Up for four hours, then still at 0, 0, 6888 from minute 240 on. off(m): no fix then. */
+const longStill = (end, off = () => false, R = null, sMap = 0, sH = 0, step = 10) => track(steps(0, end, step).filter((m) => !off(m)), (m) => (m <= 240 ? [(m - 240) * 3, 0, 6888 + (m - 240) * 3.7] : [0, 0, 6888]), R, sMap, sH);
+
+test('A4: after 5, 9, 14 and 60 hours still, the start stays where it was', () => {
+  for (const hours of [5, 9, 14, 60]) {
+    const end = 240 + hours * 60, r = T.noMovement(longStill(end), { now: iso(end) });
+    assert.deepEqual([r.since, r.minutes, r.answer, r.gapMinutes, r.atLeast], [iso(240), hours * 60, 'still', 0, false], `${hours} h`);
+  }
+});
+
+test('A4: across a night with the device off, when both sides are the same place; the silence is told', () => {
+  const end = 240 + 26 * 60, night = (m) => m > 600 && m < 1200, r = T.noMovement(longStill(end, night), { now: iso(end) });
+  assert.deepEqual([r.since, r.minutes, r.gapMinutes, r.atLeast], [iso(240), 26 * 60, 600, false]);
+  const two = T.noMovement(longStill(240 + 50 * 60, (m) => night(m) || (m > 2040 && m < 2640)), { now: iso(240 + 50 * 60) });
+  assert.deepEqual([two.since, two.gapMinutes], [iso(240), 1200]);
+  // The other side of the night is elsewhere: the start lies somewhere in the silence.
+  const moved = track(steps(0, end, 10).filter((m) => !night(m)), (m) => (m <= 600 ? [-400, 0, 6700] : [0, 0, 6888])), q = T.noMovement(moved, { now: iso(end) });
+  assert.deepEqual([q.since, q.gapMinutes, q.atLeast], [iso(1200), 0, true]);
+});
+
+test('A4: a file that begins in the stillness gives "at least"; one that was left and come back to begins at the return', () => {
+  const from = longStill(1200).filter((f) => f.time >= iso(300)), r = T.noMovement(from, { now: iso(1200) });
+  assert.deepEqual([r.since, r.atLeast], [iso(300), true]);
+  const back = track(steps(0, 1500, 10), (m) => (m >= 500 && m < 700 ? [(m < 600 ? m - 500 : 700 - m) * 5, 0, 6888] : [0, 0, 6888])), q = T.noMovement(back, { now: iso(1500) });
+  assert.ok(q.since >= iso(690) && q.since <= iso(710) && !q.atLeast, q.since);
+});
+
+test('A4, statistics: in every scatter the start of 14 hours is found to within half an hour, and never drifts', () => {
+  for (const [sMap, sH] of MODELS) for (const step of [10, 2]) {
+    const R = rng(1234567); let bad = 0, none = 0;
+    for (let k = 0; k < 60; k++) {
+      const r = T.noMovement(longStill(240 + 14 * 60, () => false, R, sMap, sH, step), { now: iso(240 + 14 * 60) });
+      if (!r) none++; else if (Math.abs(Date.parse(r.since) - Date.parse(iso(240))) > 30 * M) bad++;
+    }
+    assert.ok(none <= 1 && bad <= (step === 2 ? 1 : 5), `${sMap}/${sH} m, every ${step}: none ${none}, off ${bad} of 60`);
+  }
+});
+
+test('A6: what came after a drop is judged from the hours after it, whatever the file shows days later', () => {
+  // Down 600 m in ten minutes, an hour of rest, then on; six days of camp life after it.
+  const at = (m) => (m <= 60 ? [0, 0, 7200] : m <= 130 ? [300, 0, 6600] : m <= 330 ? [300 + (m - 130) * 6, 0, 6600 - (m - 130) * 2.5] : [1500, 0, 6100]);
+  const six = drops(track(steps(0, 6 * 1440, 10), at, rng(5), 8, 12), 6 * 1440)[0];
+  assert.deepEqual([six.kind, six.after], ['drop', 'moving']);
+  assert.ok(six.movedAt > iso(130) && six.movedAt < iso(180), six.movedAt);
+  // Still for the whole of those hours, and left two days later: it has moved, and since when is told.
+  const late = drops(track(steps(0, 5760, 10), (m) => (m <= 60 ? [0, 0, 7200] : m <= 2880 ? [300, 0, 6600] : [2000, 0, 6000]), rng(5), 8, 12), 5760)[0];
+  assert.equal(late.after, 'moving');
+  assert.ok(Math.abs(Date.parse(late.movedAt) - Date.parse(iso(2890))) <= 20 * M, late.movedAt);
+  const stays = drops(track(steps(0, 5760, 10), (m) => (m <= 60 ? [0, 0, 7200] : [300, 0, 6600]), rng(5), 15, 25), 5760)[0];
+  assert.deepEqual([stays.after, stays.movedAt], ['still', null], 'four days at the same place are not movement');
+});
+
+test('A6: drops that follow each other are one, with the total and its parts', () => {
+  const ski = (m) => (m <= 60 ? [0, 0, 6500] : m < 100 ? [(m - 60) * 60, 0, 6500 - (m - 60) * 30] : [2400, 0, 5300]);
+  const all = drops(track(steps(0, 300, 10), ski), 301), [d] = all;
+  assert.deepEqual([all.length, d.kind, d.fromTime, d.toTime, d.dropM, d.minutes, d.parts.length], [1, 'drop', iso(60), iso(100), 1200, 40, 4]);
+  assert.equal(d.parts.reduce((n, p) => n + p.dropM, 0), 1200);
+  assert.deepEqual(Object.keys(d.parts[0]), ['fromTime', 'toTime', 'fromM', 'toM', 'dropM', 'minutes']);
+  // Two with an hour between them stay two, and a single one has no parts.
+  const two = drops(track(steps(0, 300, 10), (m) => [0, 0, m <= 60 ? 7500 : m <= 130 ? 7000 : 6500]), 301);
+  assert.deepEqual(two.map((q) => [q.dropM, q.parts]), [[500, undefined], [500, undefined]]);
+});
+
+test('B, statistics: 35 m an hour for five hours, a fix every ten minutes: "unsure" at most, never "still"', () => {
+  const R = rng(9), seen = {};
+  for (let k = 0; k < 400; k++) { const a = T.movement(track(steps(0, 300, 10), (m) => [m * 0.6, 0, 6500 + m * 35 / 60], R, 10, 15), { now: iso(300) }).answer; seen[a] = (seen[a] ?? 0) + 1; }
+  assert.equal(seen.still ?? 0, 0, JSON.stringify(seen));
+});
+
 test('both are quick enough for every redraw with 5,000 fixes', () => {
   const R = rng(9), fx = track(steps(0, 9998, 2), () => [0, 0, 7000], R, 10, 15), best = { drops: Infinity, movement: Infinity };
   T.fastDrops(fx); // the first reading of a file parses its times, once
-  for (let k = 0; k < 8; k++) {
+  for (let k = 0; k < 25; k++) {
     const again = fx.slice(); // a new list, as a redraw makes one
     let a = performance.now(); T.fastDrops(again); best.drops = Math.min(best.drops, performance.now() - a);
     a = performance.now(); T.movement(again); best.movement = Math.min(best.movement, performance.now() - a);

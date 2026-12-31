@@ -127,7 +127,7 @@ run('weather view', async (browser) => {
   const msg = await page.locator('#view .wx-loadmsg').innerText();
   check('a live series names its models and says the service gives no issue time', /^Models: .*issue time not given by the service.*free-air wind at 8,849/s.test(await page.locator('#view .wx-facts').innerText()));
   check('a successful response replaces the series and is labelled as an Open-Meteo response', /Open-Meteo response/.test(src) && /loaded/.test(msg), src.replace(/\n/g, ' ').slice(0, 140));
-  check('the loaded forecast is flagged as unverified in shape', /unverified/.test(msg));
+  check('the message says how far the reading of the answers was checked, and what was not yet seen', /checked once against a real answer, 31 Dec 2026; missing hours in a real answer not yet seen/.test(msg) && !/unverified/.test(msg), msg);
   check('the request went to the forecast host with the peak\u2019s coordinates', requests === 4
     && /latitude=27\.98/.test(await page.evaluate(() => window.__summit.store.get().weatherSeries.meta?.url ?? '')));
   check('the top-bar Sample data chip stays: plan, team and clock are still sample', await page.locator('#sample-chip').isVisible() && /still sample/i.test(src));

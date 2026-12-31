@@ -130,8 +130,8 @@ run('review fixes', async (browser) => {
     const off = await row(page, 'climber-a');
     check('a fix 12 km from the route is called off the route line in text', /Off the route line/i.test(off) && /by 1\d\.\d km/.test(off), off.slice(0, 160));
     check('an off-route member gets no section name, plan comparison or arrival projection',
-      !/Icefall|Western Cwm|Lhotse/.test(off) && !/(ahead of|behind) plan/.test(off) && !/arrival, projected/.test(off) && !/Left after projected climb/.test(off));
-    check('the turnaround table gives no margin for an off-route member', (await turnRows(page)).some((r) => /Climber A arrival not known: the last fix is 1\d\.\d km from the route line/.test(r)));
+      !/Icefall|Western Cwm|Lhotse/.test(off.replace(/Nearer to .*? than to Everest/, '')) && !/(ahead of|behind) plan/.test(off) && !/arrival, projected/.test(off) && !/Left after projected climb/.test(off));
+    check('the turnaround table gives no margin for an off-route member', (await turnRows(page)).some((r) => /Climber A 1\d\.\d km off the route line: is this the right mountain\?.* Arrival not known\./.test(r)));
     await importFor(page, 'climber-a', kml(fix('2027-05-20T01:00:00Z', 86.9279, 27.983, 8500)));
     const swapped = await row(page, 'climber-a');
     check('swapped latitude and longitude are not shown as a place on the route', /Off the route line by [\d,]+ km/.test(swapped) && !/arrival, projected/.test(swapped), swapped.slice(0, 120));
@@ -240,7 +240,7 @@ run('review fixes', async (browser) => {
     check('Live: no literal "false" appears after a non-sample forecast is loaded', !/\bfalse\b/.test(await page.locator('#view').innerText()), head.replace(/\n/g, ' '));
     check('Live: the wind heading gives the real span of the loaded series', /Summit wind . 23 hours/i.test(head) && !/5 days/i.test(head), head.replace(/\n/g, ' '));
     check('Live: the wind band and Forecast now both say where the series came from',
-      /Loaded forecast . unverified shape/i.test(head) && /Loaded forecast . unverified shape/i.test(await page.locator('.live__side').innerText()) && !/Sample data/i.test(head));
+      /Loaded forecast/i.test(head) && /Loaded forecast/i.test(await page.locator('.live__side').innerText()) && !/unverified shape/i.test(head) && !/Sample data/i.test(head));
     const liveLevels = [...noteIn.matchAll(/model agreement (low|moderate|higher)/g)].map((m) => m[1]);
     check('Live and Weather give the same candidate windows and agreement level for the same series',
       wxLevels.length >= 1 && liveLevels.join(',') === wxLevels.slice(0, 3).join(','), `weather ${wxLevels.join(',')} | live ${liveLevels.join(',')}`);

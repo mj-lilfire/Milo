@@ -10,7 +10,7 @@ import { toLocalKm } from '../../core/routes.js';
 import { hasHeight, typicalM } from '../../core/height.js';
 import { leadReference, dataAttribution } from './weather-model.js';
 import { touched, missingForProjection, supplyOf, litresOf } from '../own-team.js';
-import { openAlerts, isSos, isDrop, dropWords, oneReadingWords } from '../fit-alerts.js';
+import { openAlerts, isSos, isDrop, isMention, isCalledOff, alertOrder, BASE_HEIGHT_M, dropWords, oneReadingWords } from '../fit-alerts.js';
 
 export { leadReference, dataAttribution };
 
@@ -289,14 +289,16 @@ export function atHeldWaypoint(progress, wp, origin) {
  */
 /** Beside a tracked member whose feed shows no emergency flag: the absence says nothing. */
 export const NOT_SAID_NOTE = 'This file does not say whether there is an emergency.';
-export const NO_FLAG_NOTE = 'No emergency flag on these fixes. That must never be read as \u201cno emergency\u201d: a published source says SOS-mode messages are left out of these feeds (unverified against Garmin\u2019s own documentation).';
+export const NO_FLAG_NOTE = 'No SOS flag in this file. That does not mean no emergency.';
+/** Behind the button of the row. */
+export const NO_FLAG_WHY = 'A published source says that SOS-mode messages are left out of these feeds (unverified against Garmin\u2019s own documentation), so a file with no flag says nothing about an emergency.';
 export const FLAG_FIELD_NOTE = 'The feed\u2019s "In Emergency" field is true on the latest fix. The field name was checked against Garmin MapShare KML exports from 2018; a current device has not been checked.';
 
 /** What a file says about an emergency (core/tracking.js emergencyOf), or the same worked out from fixes alone. */
 export function emergencyReport(fixes, report = null) {
   if (report) return report;
   const own = (fixes ?? []).filter((f) => f && f.sample !== true && (f.userSupplied || f.source === 'inreach-kml' || f.source === 'geojson'));
-  return own.length ? tracking.emergencyOf(own.map((f) => ({ time: safeMs(f.time) === null ? null : new Date(safeMs(f.time)).toISOString(), flag: f.inEmergency ?? null, event: f.event ?? null, text: f.text ?? null, placed: f.validGpsFix !== false, lat: f.lat ?? null, lon: f.lon ?? null, read: safeMs(f.time) !== null }))) : null;
+  return own.length ? tracking.emergencyOf(own.map((f) => ({ time: safeMs(f.time) === null ? null : new Date(safeMs(f.time)).toISOString(), flag: f.inEmergency ?? null, said: f.said ?? null, over: f.over ?? null, event: f.event ?? null, text: f.text ?? null, placed: f.validGpsFix !== false, lat: f.lat ?? null, lon: f.lon ?? null, read: safeMs(f.time) !== null }))) : null;
 }
 
 /** trackerReport for a clock, from the states of the file worked out once. */
@@ -370,13 +372,82 @@ function widenForFixAge(pr, ageMinutes) {
  * Fixes later than the clock are not used, so scrubbing back replays the day.
  */
 const NO_FIXES = [];
-export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, nowMs, utcOffsetMinutes = 0, placement = null, noPlan = null, besideOwn = false, lookBack = true, report = null, label = null, target = null, alarm = null }) {
-  const origin = originOf(peak);
+// Lying still for long. This project's own limits, none from a source.
+export const LONG_STILL_MINUTES = 120, CAMP_KM = 0.5, CAMP_HEIGHT_M = 150, BASE_KM = 2, HIGH_M = 7000, HIGH_CAMP_MINUTES = 720;
+
+/**
+ * The camp or base camp of the route a fix is at, else null: 0.5 km on the map and 150 m in height, at base camp and
+ * advanced base camp 2 km and 200 m, from the listed height or from the ground there. Where the camp is not placed on the terrain the two do not agree, so the map alone decides.
+ */
+const isBase = (w) => w.kind === 'basecamp' || /^advanced base camp/i.test(w.name ?? '');
+/** The height of base camp, or null. */
+export const baseCampM = (route) => route.waypoints.filter((w) => w.kind === 'basecamp').map(typicalM)[0] ?? null;
+function campAt({ progress, route, origin, placement }) {
+  const p = progress.position, h = progress.altitudeSource === 'fix' ? progress.altitudeM : null;
+  if (!progress.hasFix || !isNum(p?.x)) return null;
+  const within = (km, up, some) => route.waypoints.find((w) => {
+    if (!some(w)) return false;
+    if (!['camp', 'basecamp'].includes(w.kind) || !isNum(w.lat) || !isNum(w.lon)) return false;
+    const q = tracking.toLocalKm(w.lat, w.lon, origin), highs = [typicalM(w), placement?.groundAt?.(q.x, q.y) ?? null].filter(isNum);
+    return Math.hypot(p.x - q.x, p.y - q.y) <= km && ((km === CAMP_KM && placement?.notPlacedIds?.has(w.id)) || !isNum(h) || !highs.length || highs.some((high) => Math.abs(h - high) <= up));
+  }) ?? null;
+  return within(CAMP_KM, CAMP_HEIGHT_M, () => true) ?? within(BASE_KM, BASE_HEIGHT_M, isBase);
+}
+/** How far a fix is from the straight lines between all listed places of a route that has some not placed, as the drawn line leaves those out; else null. */
+function listedLineKm({ progress, route, origin, placement }) {
+  const p = progress.position;
+  if (!placement?.notPlacedIds?.size || !isNum(p?.x)) return null;
+  const pts = route.waypoints.filter((w) => isNum(w.lat) && isNum(w.lon)).map((w) => tracking.toLocalKm(w.lat, w.lon, origin));
+  return Math.min(...pts.map((b, i) => {
+    const a = pts[Math.max(0, i - 1)], dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+  }));
+}
+/**
+ * Somebody who has not moved for hours: { since, last, minutes, sure, atLeast, gapMinutes }, else null. From 2 h anywhere but at a
+ * camp or base camp of the route, or while holding; above 7,000 m from 12 h there too. Time before the planned start counts.
+ */
+function longStillOf({ progress, member, route, camp, everyMin }) {
+  const s = progress.movement;
+  if (!progress.hasFix || !s?.since || !(s.minutes >= LONG_STILL_MINUTES)) return null;
+  const h = progress.altitudeSource === 'fix' ? progress.altitudeM : null;
+  // Well below base camp: a town, or the way there.
+  const base = baseCampM(route);
+  if (isNum(h) && isNum(base) && h < base - 300) return null;
+  if (camp || member.status === 'holding') {
+    const high = h ?? (camp ? typicalM(camp) : null);
+    if (!(high > HIGH_M && s.minutes >= HIGH_CAMP_MINUTES)) return null;
+  }
+  return Object.freeze({ since: s.since, last: progress.lastFixTime, minutes: s.minutes, sure: s.answer === 'still', atLeast: s.atLeast === true, gapMinutes: s.gapMinutes ?? 0, everyMin: everyMin(s.since), camp: camp ? { id: camp.id, name: shortName(camp.name) } : null });
+}
+/** The minutes between the fixes from a time on, where they come evenly and seldom, as from a tracker set to one an hour; else null. */
+function everyMinutes(prep, nowMs, since) {
+  const t = prep.timed.slice(countTo(prep.timed, plan.toMs(since) - 1), countTo(prep.timed, nowMs)).map((q) => q.ms), gaps = t.slice(1).map((ms, i) => (ms - t[i]) / MIN_MS).sort((a, b) => a - b), mid = gaps[gaps.length >> 1];
+  return gaps.length >= 2 && mid > 30 && gaps.at(-1) <= 2.5 * mid ? mid : null;
+}
+const everyWords = (min) => { const h = Math.round(min / 60); return min < 50 ? `one fix every ${Math.round(min)} min` : h === 1 ? 'one fix an hour' : `one fix every ${h} h`; };
+/** "Not moving since 13:05 (4 h)", and to which fix where that is not a fresh one. when(iso) gives a time. */
+export function longStillWords(s, when, nowMs) {
+  const old = nowMs - plan.toMs(s.last) > tracking.DEFAULTS.staleAfterMinutes * MIN_MS;
+  return `${s.sure ? 'Not moving' : 'Little or no movement'} since ${s.atLeast ? 'at least ' : ''}${when(s.since)} (${hoursMinutes(s.minutes)}${s.everyMin ? `, ${everyWords(s.everyMin)}` : s.gapMinutes >= 1 ? `, of which ${hoursMinutes(s.gapMinutes)} without fixes` : ''}${old ? `, to the last fix at ${when(s.last)}` : ''})`;
+}
+
+/** "4.3 km off the route line: is this the right mountain?", with the nearest other summit where the fix is nearer to it and within OTHER_SUMMIT_KM; null on the route, and near a listed camp or stretch that the line leaves out because it is not placed. */
+export const OTHER_SUMMIT_KM = 20;
+export function offRouteQuestion(v, peak, peaks = []) {
+  if (!v.otherPlace || !v.position) return null;
+  const { lat, lon } = v.position, km = (p) => { const q = toLocalKm(p.lat, p.lon, lat, lon); return Math.hypot(q.x, q.y); };
+  const own = km(peak), near = (peaks ?? []).filter((p) => p.id !== peak.id && isNum(p.lat) && isNum(p.lon)).map((p) => ({ name: p.name, km: km(p) })).sort((a, b) => a.km - b.km)[0];
+  return `${offRouteText(v.otherPlace.km)} off the route line: is this the right mountain?${near && near.km < own && near.km <= OTHER_SUMMIT_KM ? ` Nearer to ${near.name} (${offRouteText(near.km)}) than to ${peak.name} (${offRouteText(own)}).` : ''}`;
+}
+export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, nowMs, utcOffsetMinutes = 0, placement = null, noPlan = null, besideOwn = false, lookBack = true, report = null, label = null, target = null, alert = null }) {
+  const origin = originOf(peak), alarm = alert && alarmWords(alert), grave = alert !== null && !isMention(alert);
   // A sample fix generated from the listed position of a waypoint that is not placed on the
   // terrain is not used: it would put a marker where the route data is known to be wrong.
   const withheld = withholdSampleFixes(fixes, route, placement);
   const track = withheld.fixes ?? NO_FIXES, prep = prepOf(track), seen = seenOf(prep, nowMs);
   const progress = tracking.progressFor(seen, route, { now: nowMs, origin, placement, utcOffsetMinutes, offRouteThresholdKm: OFF_ROUTE_KM });
+  const camp = campAt({ progress, route, origin, placement }), listed = listedLineKm({ progress, route, origin, placement });
   const planMember = thePlan.team.find((m) => m.id === member.id) ?? { id: member.id, oxygen: null };
   const offRoute = isOffRoute(progress);
   const misfit = progress.heightMisfit ?? null, invented = track.some((f) => f?.sample === true); // the sample's own movement says nothing about anybody
@@ -387,7 +458,7 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     id: member.id, number: member.number, name: member.name,
     // The name, with the number on the map where two people have the same one.
     label: label ?? member.name,
-    alarm, // an emergency or a drop nobody has dismissed, in words
+    alarm, alert, // the gravest emergency or drop nobody has dismissed, in words and whole
     role: member.role, status: member.status, note: member.note ?? null,
     // A person the user entered is never sample; neither is one whose fixes the user imported. Beside the
     // user's own people (besideOwn) a sample person is called so even where no position is shown.
@@ -421,7 +492,7 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     // Not said of somebody who is meant to be holding.
     stillSince: member.status !== 'holding' ? still.since : null, stillSure: still.sure,
     stoppedSince: member.status !== 'holding' && still.stopped ? still.since : null, stoppedSure: still.sure, stoppedText: null, near: null, laterFixes: null,
-    lastArrival: null,
+    lastArrival: null, otherPlace: !camp && (offRoute ? !(listed <= OFF_ROUTE_KM && listed !== null) : progress.hasFix && !isNum(progress.crossTrackKm) && listed > OFF_ROUTE_KM) ? { km: progress.crossTrackKm ?? listed } : null, longStill: invented ? null : longStillOf({ progress, member, route, camp, everyMin: (since) => everyMinutes(prep, nowMs, since) }),
     // Plan says holding at a camp but the fixes are somewhere else.
     // Not judged against a camp that is not placed: its listed position is not used.
     holdingAway: Boolean(held && !heldNotPlaced && progress.hasFix && !offRoute && !misfit && !progress.progressUnavailable && progress.atWaypointId !== held.id && !atHeldWaypoint(progress, held, origin)),
@@ -512,9 +583,16 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     }
   }
 
+  // Hours without movement away from a camp say more than a pace of before, also before the planned start; a night at a camp does not.
+  if (out.longStill && !out.longStill.camp && out.projection?.ascentProjection) {
+    const local = (t) => plan.formatLocal(t, utcOffsetMinutes).slice(11, 16);
+    out.projection = null; out.noProjection = { code: 'stopped', text: longStillWords(out.longStill, local, nowMs).replace(/^./, (c) => c.toLowerCase()) }; out.planDeltaMinutes = null; out.planDeltaRange = null;
+  }
+  // Whatever was reached before a flag or a drop comforts nobody now.
+  if (grave) { out.reached = null; out.near = null; }
   // Beside an emergency or a drop nobody has dismissed no arrival is given, and none of before. Nor while one low reading waits for the next.
   if (!alarm && out.oneReading && member.status === 'climbing' && !out.reached && !out.noProjection) { out.projection = null; out.noProjection = { code: 'one-reading', text: oneReadingWords(out.oneReading).replace(/^N/, 'n').replace(/\.$/, '') }; out.planDeltaMinutes = null; out.planDeltaRange = null; }
-  if (alarm && member.status === 'climbing' && !out.reached) { out.projection = null; out.noProjection = { code: 'alarm', text: alarm }; out.planDeltaMinutes = null; out.planDeltaRange = null; }
+  if (alarm && member.status === 'climbing') { out.projection = null; out.noProjection = { code: 'alarm', text: alarm }; out.planDeltaMinutes = null; out.planDeltaRange = null; }
 
   if (out.stoppedSince) out.stoppedText = stoppedText(out, utcOffsetMinutes);
 
@@ -584,6 +662,7 @@ function stoppedText(v, off) {
   const local = (t) => plan.formatLocal(t, off).slice(11, 16);
   return `${v.stoppedSure ? 'not moving' : 'little or no movement'} since ${local(v.stoppedSince)} (${hoursMinutes((plan.toMs(v.progress.lastFixTime) - plan.toMs(v.stoppedSince)) / MIN_MS)}, to the last fix at ${local(v.progress.lastFixTime)})`;
 }
+const alarmWords = (a) => (isCalledOff(a) ? `SOS ${a.ended.kind}, according to the file` : isMention(a) ? 'words of an emergency in the file' : isSos(a) ? (a.said ? 'SOS in the file' : 'emergency flag') : dropWords(a).replace(/^D/, 'd'));
 /** "last fix near Summit, 240 m from it on the map, no height from tracker" */
 export function nearText(near, name) {
   const d = Math.round(near.distanceM);
@@ -688,10 +767,10 @@ function teamOf({ scenario, route, peak, now, placement }) {
   const fixesOf = (m) => { const f = scenario.fixes?.[m.id] ?? []; return scenario.realClock && !m.entered ? f.filter((x) => x?.sample !== true) : f; };
   const names = new Map();
   for (const t of scenario.team) names.set(t.name.trim().toLowerCase(), (names.get(t.name.trim().toLowerCase()) ?? 0) + 1);
-  const alarms = new Map();
-  for (const a of openAlerts(scenario.own)) if (isSos(a)) alarms.set(a.member, 'emergency flag'); else if (isDrop(a) && !alarms.has(a.member)) alarms.set(a.member, dropWords(a).replace(/^D/, 'd'));
+  const alarms = new Map(); // the gravest of each
+  for (const a of openAlerts(scenario.own).filter((x) => isSos(x) || isDrop(x)).sort(alertOrder)) if (!alarms.has(a.member)) alarms.set(a.member, a);
   return scenario.team.map((member) => memberView({
-    member, alarm: alarms.get(member.id) ?? null, report: scenario.trackerFiles?.[member.id] ?? null, target: member.entered ? scenario.own?.push?.target ?? null : null, label: names.get(member.name.trim().toLowerCase()) > 1 ? `${member.name} (${member.number})` : null, thePlan: member.entered ? scenario.ownPlan ?? scenario.plan : scenario.plan, route, peak, nowMs, placement,
+    member, alert: alarms.get(member.id) ?? null, report: scenario.trackerFiles?.[member.id] ?? null, target: member.entered ? scenario.own?.push?.target ?? null : null, label: names.get(member.name.trim().toLowerCase()) > 1 ? `${member.name} (${member.number})` : null, thePlan: member.entered ? scenario.ownPlan ?? scenario.plan : scenario.plan, route, peak, nowMs, placement,
     noPlan: member.entered ? (scenario.ownPlan ? null : missingForProjection(scenario.own?.push)) : mine ? 'a sample person is not set against your own figures' : null,
     fixes: fixesOf(member), besideOwn: mine || scenario.realClock === true,
     oxygenLog: scenario.oxygenLog?.[member.id] ?? [],
@@ -702,11 +781,12 @@ function teamOf({ scenario, route, peak, now, placement }) {
 /** Marker list for terrainView.setMarkers. Status is carried by kind (shape) and title text. */
 export function markersFor(team) {
   return team.filter((m) => m.position).map((m) => {
-    const kind = m.tracker?.inEmergency || m.tracker?.file?.flags.length || m.offRoute || m.misfit || m.oneReading || m.alarm ? 'alert' : m.stale ? 'stale'
+    const kind = m.tracker?.inEmergency || m.tracker?.file?.flags.length || m.offRoute || m.misfit || m.oneReading || m.alarm || m.longStill || m.otherPlace ? 'alert' : m.stale ? 'stale'
       : m.status === 'holding' ? 'holding' : m.progress.state === 'stationary' ? 'stationary' : 'member';
     const bits = [m.name, m.words];
     if (m.tracker?.inEmergency) bits.push('tracker reports emergency');
     else if (m.tracker?.file?.flags.length) bits.push('emergency flag in the tracker file');
+    if (m.longStill) bits.push(`${m.longStill.sure ? 'not moving' : 'little or no movement'} for ${hoursMinutes(m.longStill.minutes)}`);
     if (m.stale) bits.push(`stale fix, ${fmtAge(m.fixAgeMinutes)} old`);
     return {
       id: m.id, xKm: m.position.xKm, yKm: m.position.yKm, altM: m.position.altM, label: String(m.number ?? ''),
@@ -834,7 +914,7 @@ export function forecastProvenance(series) {
   return {
     sample: false,
     label: `Loaded forecast${series.meta?.verifiedShape === true ? '' : ' \u00b7 unverified shape'}`,
-    title: 'Model output fetched from the forecast service. The response shape and model identifiers are unverified; it is not a professional forecast.',
+    title: `Model output fetched from the forecast service. How its answers are read was ${series.meta?.verifiedShape === true ? weather.SHAPE_CHECK : 'not checked against a real answer'}. It is not a professional forecast.`,
   };
 }
 
@@ -933,10 +1013,10 @@ export function clampClock(ms, range) {
 /** The report of a file, and where the parser found no flag but the text holds a set one: that, with all else missing. */
 function rawReport(report, body) {
   // Text that could not be taken apart: any words of an emergency in it are shown as they stand.
-  const mention = report ? null : tracking.mentionInRawText(body), set = tracking.flagInRawText(body);
-  if (report?.flags.length || (!set && !mention)) return report ?? { flags: [], entries: 0, unread: 1, newest: null, clear: false, others: [] };
+  const mention = report ? null : tracking.mentionInRawText(body), set = tracking.flagInRawText(body), said = set ? null : tracking.sosInRawText(body);
+  if (report?.flags.length || (!set && !said && !mention)) return report ?? { flags: [], entries: 0, unread: 1, newest: null, clear: false, others: [] };
   const r = report ?? { flags: [], entries: 0, unread: 0, newest: null, clear: false, others: [] };
-  return { ...r, flags: [{ time: null, lastTime: null, count: 1, event: null, text: null, says: [], placed: false, lat: null, lon: null, mention: set ? null : mention }], unread: r.unread + 1, clear: false };
+  return { ...r, flags: [{ time: null, lastTime: null, count: 1, event: null, text: null, says: [], placed: false, lat: null, lon: null, mention: set || said ? null : mention, ...(said ? { said, field: null } : {}) }], unread: r.unread + 1, clear: false };
 }
 
 export function parseTrackerText(text) {

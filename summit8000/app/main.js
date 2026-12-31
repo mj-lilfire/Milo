@@ -17,7 +17,7 @@ import { initReader, initLayout, bindPopover, icon } from './glass.js';
 import { createHostCover } from './hostCover.js';
 import { observeGlassRects } from './glassRects.js';
 import { createTerrainLoader } from './terrainLoader.js';
-import { teamView, sampleParts } from './views/live-logic.js';
+import { teamView, sampleParts, longStillWords, offRouteQuestion, hoursMinutes } from './views/live-logic.js';
 import { sampleOnScreen } from './views/wind-words.js';
 import { viewIdOf, readShare, sharePatch } from './share.js';
 import { routeHazardCells } from './views/hazards-logic.js';
@@ -197,6 +197,8 @@ function openPerson({ routeId, member, kind }) {
 }
 function startAlertBar() {
   const placementOf = (st) => (!st.terrain && st.scenePlacement?.routeId === st.route.id ? st.scenePlacement : null) ?? routes.routePlacement(st.route, st.peak, st.terrain ?? null);
+  // A time with little room: the day only where it is not the clock's own.
+  const shortTime = (t, routeId) => { const r = dataset.routes[routeId], off = localTimeFor(r, dataset.peaks.find((p) => p.id === r.peakId)).utcOffsetMinutes, now = store.get().now ?? t, day = fmtDayNear(t, now, off); return `${day === fmtDayNear(now, now, off) ? '' : `${day} `}${fmtClock(t, off)}`; };
   alertBar = createAlertBar({
     store, embed, storage: ownStorage, routes: () => dataset?.routes ?? null, view: () => (panelPart ? LIVE.id : viewEl.dataset.view),
     teamOf: (st) => teamView({ scenario: st.scenario, route: st.route, peak: st.peak, now: st.now, placement: placementOf(st) }),
@@ -204,6 +206,14 @@ function startAlertBar() {
     sentIds: (st, team) => (embed.embedded ? new Set(markersScene(team, { now: st.now }).markers.map((q) => q.id)) : null),
     onTerrain: (st) => { const pl = placementOf(st); return (x, y) => (pl?.groundAt ? pl.groundAt(x, y) !== null : Math.hypot(x, y) > 60 ? false : null); },
     when: (t, routeId) => { const r = dataset.routes[routeId], tz = localTimeFor(r, dataset.peaks.find((p) => p.id === r.peakId)); return `${fmtDayNear(t, store.get().now ?? t, tz.utcOffsetMinutes)} ${fmtClock(t, tz.utcOffsetMinutes)} ${tz.label}`; },
+    at: shortTime,
+    aside: (st, team) => {
+      const nowMs = Date.parse(st.now), clock = (t) => shortTime(t, st.route.id);
+      return {
+        still: team.filter((v) => v.longStill).map((v) => ({ id: v.id, label: v.label, key: v.longStill.since, camp: v.longStill.camp, text: longStillWords(v.longStill, clock, nowMs), brief: `${v.longStill.sure ? 'not moving' : 'little or no movement'} since ${v.longStill.atLeast ? 'at least ' : ''}${clock(v.longStill.since)} (${hoursMinutes(v.longStill.minutes)})` })),
+        off: team.filter((v) => !v.sample && offRouteQuestion(v, st.peak)).map((v) => ({ id: v.id, label: v.label, text: offRouteQuestion(v, st.peak, st.peaks), brief: offRouteQuestion(v, st.peak) })),
+      };
+    },
     // Of docked panels only the one that sends the people knows their tracks, and one voice is enough.
     speaks: () => embed.mode !== 'panel' || driver, watches: () => embed.mode !== 'panel' || driver,
     open: openPerson,

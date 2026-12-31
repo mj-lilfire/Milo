@@ -296,7 +296,7 @@ run('own team', async (browser) => {
     check(`${at}: nothing is flagged on the way up`, await p.locator('[data-fit-alert]').count() === 0 && await p.locator('.alertbar__go--fit').isHidden() && /Anna fix 22 min old \d\d:\d\d/.test(before), before.slice(0, 400));
     await low();
     await track(p, 'own-1', { fall: true, back: true }); await settle(p, 500);
-    check(`${at}: said in one line that is in view${w < 700 ? ', with the sheet at its lowest' : ''}`, await p.locator('.alertbar__go--fit').isVisible() && /Anna Does not fit the route: [\d,]+ m below this section\./.test((await p.locator('#alertbar').innerText()).replace(/\s+/g, ' ')));
+    check(`${at}: said in one line that is in view${w < 700 ? ', with the sheet at its lowest' : ''}`, await p.locator('.alertbar__go--fit').isVisible() && /Anna .*[Dd]oes not fit the route[:,] [\d,]+ m below this section/.test((await p.locator('#alertbar').innerText()).replace(/\s+/g, ' ')));
     await shot(p, `23-misfit-line-${w}.png`);
     await p.locator('.alertbar__go--fit').click(); await settle(p, 400);
     const said = await flat('Anna');
@@ -340,7 +340,7 @@ run('own team', async (browser) => {
     // An alert kept from before is in the team panel, whole, and in the turnaround panel, as one line.
     await p.evaluate(() => { const k = 'summit8000.expedition.v1', d = JSON.parse(localStorage.getItem(k)); d.routes['everest-south-col'].alerts = [{ member: 'own-1', fixTime: '2027-05-20T00:00:00.000Z', altM: 7300, byM: -1082, by: 'section', section: 'Balcony to South Summit', loM: 8382, hiM: 8750, lastFit: null, raisedAt: '2027-05-20T00:05:00.000Z', clockKind: 'scenario', dismissed: null, handled: ['2027-05-20T00:00:00.000Z|7300'] }]; sessionStorage.setItem('kept', JSON.stringify(d)); });
     await p.addInitScript(() => { const d = sessionStorage.getItem('kept'); if (d) localStorage.setItem('summit8000.expedition.v1', d); });
-    for (const [part, sel, words] of [['left', '.live__rail', /1,082 m below this section\. Check with the climber\..*No earlier fix fits\..*Dismiss/], ['right', '#alertbar', /Anna Does not fit the route: 1,082 m below this section/]]) {
+    for (const [part, sel, words] of [['left', '.live__rail', /1,082 m below this section\. Check with the climber\..*No earlier fix fits\..*Dismiss/], ['right', '#alertbar', /Anna Does not fit the route[:,] 1,082 m below this section/]]) {
       await p.goto(`${process.env.BASE ?? 'http://127.0.0.1:8747/'}summit8000/?embed=panel&panel=${part}&bridge=none`); await p.evaluate(() => window.__summit.ready); await settle(p, 700);
       const t = (await p.locator(sel).innerText()).replace(/\s+/g, ' ');
       check(`docked ${part}: a position that does not fit is in view`, words.test(t), t.slice(0, 400));

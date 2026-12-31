@@ -43,10 +43,13 @@ export const LICENCE_NOTES = Object.freeze({
   note: 'Re-check every term on the primary licence page before sharing or selling anything built on these feeds.',
 });
 
+/** How far the reading of the forecast service's answers has been checked. One answer: Everest, 7 days, 3 models; 504 values and the times agreed with a calculation by hand. */
+export const SHAPE_CHECK = 'checked once against a real answer, 31 Dec 2026; missing hours in a real answer not yet seen';
+
 export const FLAGS = Object.freeze([
-  'Open-Meteo request parameters (latitude, longitude, elevation, hourly, models, forecast_days 0-16, wind_speed_unit, temperature_unit, timezone) and the pressure-level variable names were checked against the documentation pages on 2026-12-29. The response shape was still not checked against a live request.',
+  'Open-Meteo request parameters (latitude, longitude, elevation, hourly, models, forecast_days 0-16, wind_speed_unit, temperature_unit, timezone) and the pressure-level variable names were checked against the documentation pages on 2026-12-29. The way an answer is read was checked once against a real answer, 31 Dec 2026 (Everest, 7 days): 504 values and the times agreed with a calculation by hand. Missing hours in a real answer were not yet seen.',
   'Open-Meteo model identifiers read from the docs model selector on 2026-12-29: ecmwf_ifs025, ecmwf_aifs025_single, ncep_gfs_seamless, dwd_icon_seamless. The older gfs_seamless and icon_seamless no longer appear in the docs; whether the API still accepts them was not tested.',
-  'The per-model key suffix convention (<variable>_<model>) in multi-model responses is from memory and unverified.',
+  'The per-model key suffix convention (<variable>_<model>) in multi-model responses is the one a real answer used on 31 Dec 2026, for ecmwf_ifs025, ncep_gfs_seamless and dwd_icon_seamless.',
   '350 hPa is not a documented level of the Open-Meteo forecast API (levels: 1000...500, 400, 300, 250...30) or of ECMWF open data; it is listed only on the GFS API page. Whether requesting an unlisted level returns nulls or an error was not tested.',
   "ECMWF models reach Open-Meteo as 3-hourly data (6-hourly after 144 h; AIFS 6-hourly throughout) and are interpolated to hourly, so short wind peaks can be smoothed. ECMWF's 06 and 18 UTC open-data runs stop at 144 h.",
   'Values at altitude are free-air estimates interpolated between pressure levels. Ridge-crest speed-up and lee effects mean real gusts can exceed them.',
@@ -287,7 +290,7 @@ export function parseOpenMeteo(json, { defaultModel = 'unspecified', kind = 'for
   return {
     times, timesMs, models,
     meta: {
-      kind, source: 'open-meteo', verifiedShape: false,
+      kind, source: 'open-meteo', verifiedShape: kind === 'forecast', // see SHAPE_CHECK; an answer of the archive was not checked
       lat: numOrNull(json.latitude), lon: numOrNull(json.longitude),
       // With an explicit or default `elevation` this is the downscaling height, not model terrain (WS s1).
       responseElevationM: numOrNull(json.elevation),

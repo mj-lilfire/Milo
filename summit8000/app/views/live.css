@@ -314,6 +314,10 @@ html:not([data-layout="phone"]) .live__rail:has(> .live-sos:not([hidden])) > *, 
 .live-sos[hidden] { display: none; }
 .live-sos__one { display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; border: 2px solid var(--alert); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
 .live-sos__h { font-size: 14px; line-height: 1.3; }
+.live-sos__words { padding: 0 14px; }
+.live-sos__words .live-sos__one { border-width: 1px; margin-bottom: 10px; }
+.live-sos__words > .fold { padding-bottom: 2px; }
+.live-sos__words > [hidden] { display: none; }
 .live-turn__fix { white-space: nowrap; }
 .live-import__feet { display: flex; flex-direction: column; gap: 6px; }
 .live-turn__day { display: block; font-weight: 600; color: var(--text-1); }
