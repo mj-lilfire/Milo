@@ -27,6 +27,7 @@
    "strength": 0.35
   },
   "climbing_order": true,
+  "approx_side": 1,
   "side": {
    "ne-col": "inside"
   }

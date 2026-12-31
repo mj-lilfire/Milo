@@ -32,7 +32,10 @@
    "c1": 5000,
    "c2": 5700
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "side": {
+   "summit": "above"
+  }
  },
  "captions": [
   {
@@ -58,7 +61,7 @@
    "end": 36.699999999999996,
    "text": "Faint line: behind the mountain",
    "y": 0.4796,
-   "x": 0.3753
+   "x": 0.4532
   },
   {
    "kind": "credit",

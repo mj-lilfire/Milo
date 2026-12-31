@@ -13,7 +13,7 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks, a cloud bank far behind that hides the foot of the distant range, and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
  "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
  "sun_stands_for": "2025-09-28T18:47 local time, moving on to 19:17 by the end",
  "sun": [
@@ -36,9 +36,10 @@
    "inner": 7,
    "outer": 30,
    "base": 5200,
-   "top": 6500,
+   "top": 7000,
    "amount": 0.8,
-   "density": 1
+   "density": 1,
+   "top_9x16": 8100
   },
   {
    "name": "front",
@@ -65,10 +66,10 @@
   {
    "t": 0,
    "km": 17.8,
-   "alt": 8650,
+   "alt": 7900,
    "hfov": {
     "16x9": 16,
-    "9x16": 9.4
+    "9x16": 10.8
    },
    "summit_at": {
     "16x9": [
@@ -84,10 +85,10 @@
   {
    "t": 8.5,
    "km": 17.8,
-   "alt": 8700,
+   "alt": 7950,
    "hfov": {
     "16x9": 16,
-    "9x16": 9.4
+    "9x16": 10.8
    },
    "summit_at": {
     "16x9": [

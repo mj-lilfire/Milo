@@ -26,7 +26,10 @@
   "hidden": {
    "strength": 0.35
   },
-  "climbing_order": true
+  "climbing_order": true,
+  "side": {
+   "summit": "above right"
+  }
  },
  "captions": [
   {
@@ -34,7 +37,8 @@
    "text": "8,027 METRES",
    "start": 1.0,
    "end": 5.2,
-   "y": 0.338
+   "y": 0.338,
+   "shade": "letters"
   },
   {
    "kind": "note",
