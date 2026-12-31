@@ -147,6 +147,21 @@ unless their own source says otherwise.
 - Axis mapping and the draping rule are in BRIDGE.md section 9.
 - Current state and re-fetch steps for licensed assets are in NOTES.md.
 
+## After the restart on 31 December 2026: how to carry on
+
+Written 01:05. The PC needs a restart: the store all open programs share for their windows ("desktop heap") is full, so Unreal and other programs die as they start on the normal desktop. The owner restarts it; nobody does it for them. Renders go on because `Tools/ue_desktop.py` gives them a hidden desktop of their own.
+
+- **In the night:** the queue `Tools/film_worker.sh` runs the scripts in `Generated/jobs/`, lowest name first. Makalu's film (to about 02:25), then stills: Gasherbrum I, Dhaulagiri, Shishapangma, Nanga Parbat, Kangchenjunga, Gasherbrum II (two lights), Annapurna, Everest North Col, Cho Oyu. A film the creative director approves goes in as `1x_<name>_film.sh` and runs first. Done scripts are in `Generated/jobs/done/`, the record in `Generated/jobs/worker.log`, each job's own log in `Generated/logs/job_<name>.txt`.
+- **In the morning:** `Generated/morning.sh` holds every film from 07:10 (moved to `Generated/jobs/held/`) and stops the queue at 08:45, so that a restart from 09:00 loses nothing. Before the restart: the last line of `worker.log` must say `JOB worker stopped`, and no `UnrealEditor.exe` may be running.
+- **To carry on after the restart**, in Git Bash:
+  1. `cd /c/Milo/summit8000/unreal`
+  2. A job that was cut off: delete nothing; look at what it left in the newest `Renders/v...` folder, then copy its script from `Generated/jobs/done/` back to `Generated/jobs/`. A film starts again from frame 0.
+  3. Move the films wanted from `Generated/jobs/held/` to `Generated/jobs/` (`11_makalu_film.sh` only if Makalu's film did not finish; `Renders/films/mkA_film` must then not exist).
+  4. `rm Generated/jobs/STOP`, then `bash Tools/film_worker.sh` (one only, left running).
+  5. Titles and music for a finished film: `bash Generated/film_finish.sh <shot> <prefix> <new movie name>`, for example `makalu mkA Makalu_northwest`. Never use an existing name.
+- **Then, on the normal desktop:** pull and build the app with the web session's safety fix, and check every changed level (see "Known faults to fix"). The check that counts is the one after the restart, because that is how the owner opens the app.
+- `Generated/` is not in the repo: these scripts are on this PC only.
+
 ## Known faults to fix
 
 - Gasherbrum I: since 30 December 2026 the ground here leaves out 49 doubtful cells (`DOUBTFUL` in `Tools/hma_terrain.py`), so its top is 8,028 m, about 10 m from OpenStreetMap's summit. The web tool's file (`terrain/hma/gasherbrum-i`) still has the old 8,059 m top: re-export it with `Tools/hma_web_export.py` in daytime. Labels keep the published 8,080 m.
