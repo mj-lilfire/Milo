@@ -27,7 +27,9 @@
    "strength": 0.35
   },
   "climbing_order": true,
-  "side": {}
+  "side": {
+   "summit": "inside"
+  }
  },
  "captions": [
   {

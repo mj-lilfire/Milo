@@ -102,6 +102,7 @@ def route(route_id, ter):
             if q and c["id"] == "summit":
                 x, y = (float(v) for v in ter.local(*q)); z = float(ter.at(x, y))
                 if A.get("summit_decided"): g = np.linspace(-.12, .12, 49); X, Y = np.meshgrid(x + g, y + g); z = float(ter.at(X, Y).max())     # a published point beside our highest ground: keep the point, take the height of the top next to it
+                if A.get("summit_drawn"): x, y = (float(v) for v in ter.local(*A["summit_drawn"]["at"])); z = A["summit_drawn"]["m"] / 1000     # where the top stands in the ground the film is rendered from, when that differs from our copy: the marker must touch the mountain
                 c["p"] = np.array([x, y, z])
     top = next((c["p"] for c in camps if c["id"] == "summit"), None)
     if top is not None and pieces and np.linalg.norm((pieces[0][0][0] - top)[:2]) < np.linalg.norm((pieces[-1][0][-1] - top)[:2]): pieces = [(P[::-1], start - q[::-1]) for P, q in pieces[::-1]]     # some mapped lines are stored downhill: always draw up
