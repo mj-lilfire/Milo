@@ -17,9 +17,14 @@ export const MOVEMENT = Object.freeze({
   maxGapMinutes: 180, // after a longer silence nothing is compared
   gapFromMinutes: 30, gapM: 200, gapMPerH: 250, // a silence this long with this much height lost is stated as a gap
   oddRun: 3, oddMinutes: 90, // so many readings in a row, within this time, can be odd ones that come back
+  joinDropsMinutes: 12, // drops that follow each other within this are one
+  afterMinutes: 240, // what came after a drop is judged over this long
+  leftMapM: 50, leftHeightM: 60, leftSd: 5, // three fixes together this far from the place are elsewhere
   confirmMinutes: 20, // a low reading with nothing after it for this long is no longer waited for
   // Standing still.
-  lookBackMinutes: 240,
+  lookBackMinutes: 240, // the trend is judged over this long at most; the start is then looked for further back
+  sameMinutes: 60, // hour by hour, by the middle of the fixes
+  silenceMinutes: 30, // a longer time without fixes is told as such
   binMinutes: 2, // fixes closer together share their error, so they count as one
   minStillMinutes: 20,
   slowMPerH: 35, // the slowest climb that must never be called still
@@ -106,25 +111,26 @@ function scatter(t, cols, usual, from = 0, to = t.length, skip = null) {
 // ---------- still or moving ----------
 
 /**
- * What the time up to the last fix shows: { answer: 'still' | 'unsure' | 'moving' | 'unknown', sinceMs, minutes }.
+ * What the time up to the last fix shows: { answer: 'still' | 'unsure' | 'moving' | 'unknown', sinceMs, minutes,
+ * gapMinutes, atLeast } (the last two: see startOf).
  * 'still': no trend in place or height, over a time in which the slowest climb (35 m an hour) would have shown.
  * 'unsure': little or no movement. An ordinary climb would have shown, a very slow one might not. It is not 'moving'.
  * 'unknown': too few fixes, or too short a time, to say any of these.
  * A trend over the whole time decides, never a single step.
  */
 function movementOf(c) {
-  const L = MOVEMENT, none = (answer) => ({ answer, sinceMs: null, minutes: null });
+  const L = MOVEMENT, none = (answer) => ({ answer, sinceMs: null, minutes: null, gapMinutes: 0, atLeast: false });
   if (c.n < 2) return none('unknown');
   const end = c.t[c.n - 1];
   let i0 = c.n - 1;
   while (i0 > 0 && end - c.t[i0 - 1] <= L.lookBackMinutes) i0--;
   // Bins, newest first; each is the middle of its fixes.
-  const t = [], ms = [], x = [], y = [], h = [];
+  const t = [], ms = [], x = [], y = [], h = [], first = [];
   for (let i = c.n - 1; i >= i0;) {
     let j = i;
     while (j > i0 && c.t[i] - c.t[j - 1] < L.binMinutes) j--;
     const mid = (v) => { if (j === i) return v[i]; const a = []; for (let k = j; k <= i; k++) if (num(v[k])) a.push(v[k]); return median(a); };
-    t.push(mid(c.t)); ms.push(c.ms[j]); x.push(mid(c.x)); y.push(mid(c.y)); h.push(mid(c.h));
+    t.push(mid(c.t)); ms.push(c.ms[j]); first.push(j); x.push(mid(c.x)); y.push(mid(c.y)); h.push(mid(c.h));
     i = j - 1;
   }
   const n = t.length;
@@ -172,6 +178,10 @@ function movementOf(c) {
     if (z <= L.movedSd) best = k;
     else if (z > 2 * L.movedSd) break;
   }
+  // No movement as far back as was looked: the start lies further back.
+  let oldest = n - 1;
+  while (oldest > 0 && !use[oldest]) oldest--;
+  const further = best >= 0 && best >= oldest - 1 && i0 > 0, reached = best;
   // The last steps before the stop can lie near enough to pass. The oldest fixes go while they stand off the later ones.
   const middle = (v, to) => { const a = []; for (let k = 0; k < to; k++) if (use[k] && num(v[k])) a.push(v[k]); return median(a); };
   for (let k = best; k > 1; k--) {
@@ -183,11 +193,54 @@ function movementOf(c) {
   const span = end - t[n - 1];
   if (minutes < L.minStillMinutes) return none(span >= L.minStillMinutes ? 'moving' : 'unknown');
   if (goesOn(axes, t, use, best)) return none('moving');
-  const out = (answer) => ({ answer, sinceMs: ms[best], minutes: (c.ms[c.n - 1] - ms[best]) / MIN_MS });
+  const out = (answer) => {
+    // The scatter of all of it, not of the latest part alone.
+    const m = reached + 1, place = { x: middle(x, m), y: middle(y, m), h: middle(h, m), n: m, sMap: Math.max(sMap, scatter(T, [x, y], L.scatterMapM, 0, m)), sH: Math.max(sH, scatter(T, [h], L.scatterHeightM, 0, m)) };
+    return { answer, ...startOf(c, further ? first[reached] : first[best], further, place) };
+  };
   const { z: bestZ, slow, usual } = seenAt[best];
   if (bestZ <= L.stillSd && slow >= L.slowSeenSd) return out('still');
   if (usual >= L.usualSeenSd) return out('unsure');
   return none('unknown');
+}
+
+/**
+ * Where a stillness began: { sinceMs, minutes, gapMinutes, atLeast }. from: the first fix already known to belong to it.
+ * It goes back as long as the fixes are at the same place and height, hour by hour, and across silences when both
+ * sides are. gapMinutes: how much of the time had no fixes, in silences longer than silenceMinutes: what happened then
+ * is not known. atLeast: the start was not seen, because the fixes begin there or a silence comes before it.
+ */
+function startOf(c, from, whole, place) {
+  const L = MOVEMENT, { t, x, y, h } = c, near = (k, map, up) => !(num(x[k]) && Math.hypot(x[k] - place.x, y[k] - place.y) > map) && !(num(h[k]) && Math.abs(h[k] - place.h) > up);
+  // The hour of fixes that ends at k, never across a silence: from which fix on, and how far its middle lies off the
+  // place, as a share of what scatter explains.
+  const hour = (k) => {
+    let j = k;
+    while (j > 0 && t[k] - t[j - 1] <= L.sameMinutes && t[j] - t[j - 1] <= L.silenceMinutes) j--;
+    const step = Math.ceil((k - j + 1) / 12), m = Math.ceil((k - j + 1) / step); // a dozen fixes of an hour are enough
+    const cut = (v) => { const a = []; for (let q = k; q >= j; q -= step) if (num(v[q])) a.push(v[q]); return median(a); };
+    const of = 1.25 * L.radiusSd * Math.sqrt(1 / m + 1 / place.n), mx = cut(x), my = cut(y), mh = cut(h);
+    return { j, off: Math.max(num(mx) ? Math.hypot(mx - place.x, my - place.y) / Math.max(L.radiusM, of * place.sMap) : 0, num(mh) ? Math.abs(mh - place.h) / Math.max(L.radiusM, of * place.sH) : 0) };
+  };
+  const ok = (k) => { if (k < 0) return false; const b = hour(k); return b.off <= 1; };
+  let since = from, k = from - 1;
+  // Where the trend was followed as far back as it is judged, one more hour at the place is enough to go on. Where it
+  // was not, a slow climb could be mistaken for the place, and two hours have to agree.
+  if (k >= 0 && (whole || (ok(k) && ok(hour(k).j - 1)))) {
+    for (;;) {
+      const b = hour(k);
+      // An hour a little off the place is scatter when the hour before it is at the place again. Far off, it is not.
+      if (b.off <= 1 || (b.off <= 1.7 && ok(b.j - 1))) { since = b.j; k = b.j - 1; if (k < 0) break; continue; }
+      // It began in this hour: fix by fix, until two together are elsewhere. The last steps before it stand off a little.
+      let away = 0;
+      for (let q = k; q >= b.j; q--) { if (near(q, Math.max(L.radiusM, L.radiusSd * place.sMap), Math.max(L.radiusM, L.radiusSd * place.sH))) { since = q; away = 0; } else if (++away >= 2) break; }
+      break;
+    }
+    while (since < from && !near(since, Math.max(15, 2.2 * place.sMap), Math.max(15, 2.2 * place.sH))) since++;
+  }
+  let gapMinutes = 0;
+  for (let q = since + 1; q < c.n; q++) if (t[q] - t[q - 1] > L.silenceMinutes) gapMinutes += t[q] - t[q - 1];
+  return { sinceMs: c.ms[since], minutes: t[c.n - 1] - t[since], gapMinutes, atLeast: since === 0 || t[since] - t[since - 1] > L.silenceMinutes };
 }
 
 /** Whether the movement before this period simply goes on in it: a slow steady climb looks flat over a short time. */
@@ -221,22 +274,23 @@ function once(kind, fixes, now, work) {
   return e[kind].value;
 }
 
-/** 'still' | 'unsure' | 'moving' | 'unknown' at the last fix up to now, with { since, minutes } or nulls. See movementOf. */
+/** 'still' | 'unsure' | 'moving' | 'unknown' at the last fix up to now, with { since, minutes } or nulls, gapMinutes and atLeast. See movementOf. */
 export function movement(fixes, { now } = {}) {
   return once('movement', fixes, now, () => {
     const r = movementOf(columns(fixes, now));
-    return Object.freeze({ answer: r.answer, since: r.sinceMs === null ? null : iso(r.sinceMs), minutes: r.minutes });
+    return Object.freeze({ answer: r.answer, since: r.sinceMs === null ? null : iso(r.sinceMs), minutes: r.minutes, gapMinutes: r.gapMinutes, atLeast: r.atLeast });
   });
 }
 
 /**
- * { since, minutes, answer } while no movement shows, else null. since is the first fix of that time and minutes run
+ * { since, minutes, answer, gapMinutes, atLeast } while no movement shows, else null. since is the first fix of that time and minutes run
  * from it to the last fix: what came after the last fix is not known. answer is 'still' ("no movement since") or
  * 'unsure' ("little or no movement since": a very slow climb cannot be excluded). Null is not proof of movement.
+ * gapMinutes: so much of it was without fixes, in long silences (0: none). atLeast: it began then or earlier, the start was not seen.
  */
 export function noMovement(fixes, { now } = {}) {
   const r = movement(fixes, { now });
-  return r.since === null ? null : { since: r.since, minutes: r.minutes, answer: r.answer };
+  return r.since === null ? null : { since: r.since, minutes: r.minutes, answer: r.answer, gapMinutes: r.gapMinutes, atLeast: r.atLeast };
 }
 
 // ---------- going down faster than on foot ----------
@@ -248,7 +302,10 @@ export const onFoot = (min) => Math.max(MOVEMENT.burstMPerMin * Math.min(min, MO
 /**
  * Where the height falls faster than a person goes down on foot or on a rope, oldest first. Each item has
  * { kind, fromTime, toTime, fromM, toM, dropM, minutes }, and by kind:
- *   'drop'         after: 'still' | 'moving' | 'unknown', confirmed: whether a later reading is as low.
+ *   'drop'         after: 'still' | 'moving' | 'unknown' (no fix after it, or less than
+ *                  minStillMinutes of them at the same place), confirmed: whether a later
+ *                  reading is as low. movedAt: when 'moving', the first fix that shows it, or null where a slow trend does.
+ *                  parts: where drops followed each other within minutes, each of them; the rest is then the whole.
  *   'one-reading'  the last reading is that low and nothing has come after it yet. Not an alarm: the next reading, or
  *                  MOVEMENT.confirmMinutes without one, makes it a drop or an odd reading.
  *   'odd-reading'  readings: how many; the height was off by dropM (negative: too high) and came back faster than a person
@@ -317,19 +374,44 @@ function dropsOf(c, nowMs) {
     const i = good[q - 1], min = t[j] - t[i], d = h[i] - h[j];
     if (min >= L.gapFromMinutes && min <= L.maxGapMinutes && d >= Math.max(L.gapM, margin) && d / min * 60 >= L.gapMPerH) out.push(item('gap', i, j));
   }
+  const told = [];
   for (const { p, q } of drops) {
     const i = good[p], j = good[q], later = good.length - 1 - q;
     // A first reading after switching on is often poor: it needs two later ones that agree against it.
     const confirmed = later >= (p === 0 ? 2 : 1), waited = nowMs !== null && (nowMs - c.ms[at[good[good.length - 1]]]) / MIN_MS >= wait;
-    out.push(confirmed || waited ? item('drop', i, j, { after: afterwards(c, at[j]), confirmed }) : item('one-reading', i, j));
+    if (!confirmed && !waited) { out.push(item('one-reading', i, j)); continue; }
+    const prev = told[told.length - 1], one = { i, j, confirmed };
+    if (prev && t[i] - t[prev.j] <= L.joinDropsMinutes) { prev.parts.push(one); prev.j = j; prev.confirmed &&= confirmed; } else told.push({ i, j, confirmed, parts: [one] });
+  }
+  for (const { i, j, confirmed, parts } of told) {
+    const each = ({ i: a, j: b }) => { const { kind, ...rest } = item('drop', a, b); return rest; };
+    out.push(item('drop', i, j, { ...afterwards(c, at[j]), confirmed, ...(parts.length > 1 ? { parts: parts.map(each) } : {}) }));
   }
   return out.sort((a, b) => (a.toTime < b.toTime ? -1 : a.toTime > b.toTime ? 1 : 0));
 }
 
-/** What the fixes from this one on show: 'still' stands for no movement that an ordinary pace would show. */
+/**
+ * What came after the fix the drop ended at: { after, movedAt }. The hours right after it decide. Where those show no
+ * movement, 'still' holds only as long as the later fixes stay at that place: who leaves it days later has moved.
+ */
 function afterwards(c, from) {
-  const cut = (v) => v.subarray(from), r = movementOf({ n: c.n - from, ms: cut(c.ms), t: cut(c.t), x: cut(c.x), y: cut(c.y), h: cut(c.h) });
-  if (r.answer === 'moving') return 'moving';
-  if (r.sinceMs === null) return 'unknown';
-  return r.sinceMs - c.ms[from] <= Math.max(10, 0.2 * (c.t[c.n - 1] - c.t[from])) * MIN_MS ? 'still' : 'moving';
+  const L = MOVEMENT;
+  if (from >= c.n - 1) return { after: 'unknown', movedAt: null };
+  let to = from + 1;
+  while (to < c.n && c.t[to] - c.t[from] <= L.afterMinutes) to++;
+  const cut = (v) => v.subarray(from, to), part = { n: to - from, ms: cut(c.ms), t: cut(c.t), x: cut(c.x), y: cut(c.y), h: cut(c.h) };
+  const T = part.t, sMap = Math.min(60, scatter(T, [part.x, part.y], L.scatterMapM)), sH = Math.min(80, scatter(T, [part.h], L.scatterHeightM));
+  const r = movementOf(part), slow = r.answer === 'moving' || (r.sinceMs !== null && r.sinceMs - c.ms[from] > Math.max(10, 0.2 * (T[part.n - 1] - T[0])) * MIN_MS);
+  const mid = (v, a, b) => { const q = []; for (let k = a; k < b; k++) if (num(v[k])) q.push(v[k]); return q.length ? median(q) : NaN; };
+  // The place: the first hour after it, when that was quiet, and the one fix otherwise.
+  let hour = from + 1;
+  if (!slow) while (hour < to && c.t[hour] - c.t[from] <= 60) hour++;
+  const px = mid(c.x, from, hour), py = mid(c.y, from, hour), ph = mid(c.h, from, hour), far = Math.max(L.leftMapM, L.leftSd * sMap), deep = Math.max(L.leftHeightM, L.leftSd * sH);
+  for (let k = from + 1; k < c.n; k++) {
+    if (!(Math.hypot(c.x[k] - px, c.y[k] - py) > 0.7 * far) && !(Math.abs(c.h[k] - ph) > 0.7 * deep)) continue; // a fix at the place starts nothing
+    const b = Math.min(c.n, k + 3), a = Math.max(from + 1, b - 3);
+    if (Math.hypot(mid(c.x, a, b) - px, mid(c.y, a, b) - py) > far || Math.abs(mid(c.h, a, b) - ph) > deep) return { after: 'moving', movedAt: iso(c.ms[a]) };
+  }
+  // Too short for "no movement": as for any stillness.
+  return { after: slow ? 'moving' : c.t[c.n - 1] - c.t[from] < L.minStillMinutes ? 'unknown' : 'still', movedAt: null };
 }

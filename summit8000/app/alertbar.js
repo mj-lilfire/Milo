@@ -4,12 +4,11 @@
 
 import { el, fill } from './ui.js';
 import { relayout } from './glass.js';
-import { openAlerts, mergeAlerts, isSos, isDrop, isFit, isTop, dropWords, afterWords, oneReadingWords, flagShort, fitKey, misfitWords, CHECK_WORDS, SOS_WORDS } from './fit-alerts.js';
+import { openAlerts, mergeAlerts, isDrop, isFit, isTop, isMention, alertRank, alertOrder, RANK_STILL, spanWords, messageOf, dropWords, afterWords, oneReadingWords, flagShort, fitKey, misfitWords, offWords, CHECK_WORDS, SOS_WORDS } from './fit-alerts.js';
 import { readOwn, withOwn, emptyOwn, OWN_KEY } from './own-team.js';
 
-/** Views with the mountain in them. The others show the emergency flags alone. */
+/** Views with the mountain in them. The others show who needs somebody: flags, drops, hours without movement, and who may be on another mountain. */
 export const PICTURE_VIEWS = new Set(['live', 'view3d', 'hazards', 'plan', 'weather']);
-const MAX_SOS = 4; // lines of their own; the rest are counted
 const isNum = Number.isFinite;
 const short = (t) => String(t ?? '').replace(/\s*\(.*\)\s*$/, '').split(' / ')[0];
 
@@ -19,7 +18,8 @@ const short = (t) => String(t ?? '').replace(/\s*\(.*\)\s*$/, '').split(' / ')[0
  * onTerrain(xKm, yKm): false off the terrain, null when nobody knows.
  */
 export function notDrawn(team, { sent = null, onTerrain = () => null } = {}) {
-  return team.filter((v) => v.entered || (v.fixSource && !v.sample)).flatMap((v) => {
+  // Of somebody no tracker file was ever loaded for nobody expects a place in the picture.
+  return team.filter((v) => (v.fixSource && !v.sample) || (v.entered && (v.position || v.laterFixes || v.tracker?.file))).flatMap((v) => {
     const why = !v.position ? (v.laterFixes ? 'no fix at or before the clock' : 'no fix')
       : onTerrain(v.position.xKm, v.position.yKm) === false ? 'the fix is off the terrain'
         : sent && !isNum(v.position.altM) ? 'tracker gives no height'
@@ -35,26 +35,51 @@ export function notDrawnWords(list) {
 }
 
 /**
- * What the bar says, first things first: [{ kind: 'sos'|'drop'|'watch'|'fit'|'missing', key, lead, rest, say, routeId, member }].
- * sos: emergency flags and drops, [{ routeId, routeName (null for the route on screen), alert, label }]; watch: [{ id, label, reading }], one low reading waiting for the next; fits: [{ alert, label }]; missing: notDrawn().
+ * What the bar says, first things first: [{ kind, key, lead, rest, say, routeId, member, people }]. kind: 'sos', 'drop', 'still', 'mention',
+ * 'watch', 'fit', 'off' or 'missing'. A person with a flag, a drop or hours without movement always has a line of their own; words
+ * of an emergency without a flag are one line for all. people: [{ id, label, brief }], the same in few words, for a small screen.
+ * sos: emergency flags and drops, [{ routeId, routeName (null for the route on screen), alert, label }]; still and off: [{ id, label, text, brief }], not moving for hours,
+ * and off the route; watch: [{ id, label, reading }], one low reading waiting for the next; fits: [{ alert, label }]; missing: notDrawn(). at(iso, routeId): a time with little room.
  */
-export function noticesOf({ sos, watch = [], fits = [], missing = [], routeId, when, nowMs }) {
-  const out = [], people = new Map(); // a person's signals are one line, the latest in words
-  for (const s of sos) { const k = `${s.routeId} ${s.alert.member} ${s.alert.kind}`; if (!people.has(k)) people.set(k, []); people.get(k).push(s); }
-  const at = (s) => (isDrop(s.alert) ? Date.parse(s.alert.toTime) : s.alert.time === null ? Infinity : Date.parse(s.alert.time)), rank = (q) => (isSos(q.list[0].alert) ? 0 : q.list.some((s) => isTop(s.alert)) ? 1 : 2);
-  const all = [...people].map(([k, list]) => ({ k, list: list.sort((a, b) => at(b) - at(a)) })).sort((a, b) => rank(a) - rank(b));
-  const keyOf = ({ k, list }) => `${k} ${list.map((s) => `${s.alert.id} ${s.alert.imported}`).sort().join('|')}`;
-  for (const one of all.slice(0, MAX_SOS)) {
-    const drop = isDrop(one.list[0].alert), s = (drop && one.list.find((q) => isTop(q.alert))) || one.list[0], n = one.list.length, t = (iso) => when(iso, s.routeId);
-    out.push({ kind: drop ? 'drop' : 'sos', key: keyOf(one), lead: `${s.label}${s.routeName ? `, ${s.routeName}` : ''}`, rest: `${drop ? `${dropWords(s.alert)}, ${t(s.alert.fromTime)} to ${t(s.alert.toTime)}. ${afterWords(s.alert)}` : flagShort(s.alert, t, nowMs)}${n > 1 ? ` And ${n - 1} more.` : ''}`, say: drop ? 'Check with the climber.' : SOS_WORDS, alert: s.alert, routeId: s.routeId, member: s.alert.member });
+export function noticesOf({ sos, still = [], off = [], watch = [], fits = [], missing = [], routeId, when, at = when, nowMs }) {
+  const out = [], people = new Map(), words = sos.filter((s) => isMention(s.alert)).sort((a, b) => alertOrder(a.alert, b.alert));
+  // A person's signals of one kind are one line: the gravest whole, and when the others were.
+  for (const s of sos.filter((q) => !isMention(q.alert)).sort((a, b) => alertOrder(a.alert, b.alert))) { const k = `${s.routeId} ${s.alert.member} ${s.alert.kind}`; if (!people.has(k)) people.set(k, []); people.get(k).push(s); }
+  const keyOf = (k, list) => `${k} ${list.map((s) => `${s.alert.id} ${s.alert.imported}`).sort().join('|')}`, named = (s) => `${s.label}${s.routeName ? `, ${s.routeName}` : ''}`;
+  for (const [k, list] of people) {
+    const s = list[0], a = s.alert, drop = isDrop(a), t = (iso) => when(iso, s.routeId), few = (iso) => at(iso, s.routeId), others = list.slice(1);
+    const each = (q) => (drop ? `${Math.round(q.alert.dropM).toLocaleString('en-GB')} m at ${few(q.alert.toTime)}` : q.alert.time === null ? 'one without a time' : few(q.alert.time));
+    const also = !others.length ? '' : others.length <= 3 ? ` Also ${others.map(each).join(', ')}.` : ` ${list.length} ${drop ? 'drops' : 'flags'} in all, this one the ${alertRank(a) === alertRank(list.at(-1).alert) ? 'latest' : 'gravest'}.`;
+    const brief = drop ? `dropped ${Math.round(a.dropM).toLocaleString('en-GB')} m, ${few(a.toTime)}${a.after === 'still' ? ', little or no movement since' : ''}` : `SOS flag${a.time === null ? '' : ` ${few(a.time)}`}${messageOf(a) ? `: \u201c${messageOf(a)}\u201d` : ''}`;
+    out.push({ rank: alertRank(a), kind: drop ? 'drop' : 'sos', key: keyOf(k, list), lead: named(s), rest: `${drop ? `${dropWords(a)}, ${spanWords(t(a.fromTime), t(a.toTime))}. ${afterWords(a, t)}` : flagShort(a, t, nowMs)}${also}`, say: drop ? 'Check with the climber.' : SOS_WORDS, alert: a, routeId: s.routeId, member: a.member, people: [{ id: a.member, label: named(s), brief }] });
   }
-  const more = all.slice(MAX_SOS);
-  if (more.length) out.push({ kind: 'sos', key: `more ${more.map(keyOf).join()}`, lead: `${more.length} more ${more.length === 1 ? 'alert' : 'alerts'}`, rest: more.map((q) => q.list[0].label).join(', '), say: '', routeId: more[0].list[0].routeId, member: more[0].list[0].alert.member });
-  for (const w of watch) out.push({ kind: 'watch', key: `watch ${w.id} ${w.reading.toTime}`, lead: w.label, rest: oneReadingWords(w.reading), say: '', routeId, member: w.id });
-  if (fits.length) out.push({ kind: 'fit', key: fits.map((q) => `${q.alert.member} ${fitKey(q.alert)}`).join('|'), lead: fits.length === 1 ? fits[0].label : `${fits.length} people: ${fits.map((q) => q.label).join(', ')}`, rest: fits.length === 1 ? misfitWords(fits[0].alert).replace('Position does not fit the route: ', 'Does not fit the route: ') : 'Do not fit the route.', say: CHECK_WORDS, routeId, member: fits[0].alert.member });
-  if (missing.length) { const w = notDrawnWords(missing); out.push({ kind: 'missing', key: JSON.stringify(missing), ...w, say: '', routeId, member: missing[0].id }); }
+  for (const q of still) out.push({ rank: RANK_STILL, kind: 'still', key: `still ${q.id} ${q.key ?? ''}`, lead: q.label, rest: `${q.text}.`, say: 'Check with the climber.', routeId, member: q.id, people: [{ id: q.id, label: q.label, brief: q.brief }] });
+  out.sort((a, b) => a.rank - b.rank); // stable: within a rank the latest stays first
+  if (words.length) {
+    const s = words[0], who = [...new Set(words.map(named))];
+    out.push({ kind: 'mention', key: keyOf('mention', words), lead: words.length === 1 ? `Message that mentions an emergency: ${who[0]}` : `Messages that mention an emergency (${words.length}): ${who.join(', ')}`, rest: words.length === 1 ? flagShort(s.alert, (iso) => when(iso, s.routeId), nowMs) : '', say: '', routeId: s.routeId, member: s.alert.member, people: null, who: words.map((q) => ({ id: q.alert.member })) });
+  }
+  for (const w of watch) out.push({ kind: 'watch', key: `watch ${w.id} ${w.reading.toTime}`, lead: w.label, rest: oneReadingWords(w.reading), say: '', routeId, member: w.id, people: [{ id: w.id, label: w.label, brief: `newest height ${Math.round(w.reading.dropM).toLocaleString('en-GB')} m lower, one reading` }] });
+  if (fits.length) out.push({ kind: 'fit', key: fits.map((q) => `${q.alert.member} ${fitKey(q.alert)}`).join('|'), lead: fits.length === 1 ? fits[0].label : `${fits.length} people: ${fits.map((q) => q.label).join(', ')}`, rest: fits.length === 1 ? misfitWords(fits[0].alert).replace('Position does not fit the route: ', 'Does not fit the route: ') : 'Do not fit the route.', say: CHECK_WORDS, routeId, member: fits[0].alert.member, people: fits.map((q) => ({ id: q.alert.member, label: q.label, brief: `does not fit the route, ${offWords(q.alert)}` })) });
+  for (const q of off) out.push({ kind: 'off', key: `off ${q.id} ${q.key ?? ''}`, lead: q.label, rest: q.text, say: '', routeId, member: q.id, people: [{ id: q.id, label: q.label, brief: q.brief }] });
+  if (missing.length) { const w = notDrawnWords(missing); out.push({ kind: 'missing', key: JSON.stringify(missing), ...w, say: '', routeId, member: missing[0].id, people: null, who: missing }); }
+  return out.map(({ rank, ...n }) => n);
+}
+
+/** The same for a small screen: one short line for a person, with all there is about them, in the same order. */
+export function briefly(notices) {
+  const out = [], at = new Map();
+  for (const n of notices) for (const p of n.people ?? [null]) {
+    if (!p) { out.push({ ...n, full: `${n.lead} ${n.rest}` }); continue; }
+    const k = `${n.routeId} ${p.id}`, was = at.get(k);
+    if (was) { if (was.kind === 'watch' && n.kind === 'fit') was.kind = 'fit'; /* a press leads to what can be dismissed */ was.rest = `${was.rest.replace(/\.$/, '')}; ${p.brief}`; was.full = `${was.full} ${n.rest}`; continue; }
+    const line = { ...n, lead: p.label, member: p.id, rest: p.brief.replace(/^[a-z]/, (c) => c.toUpperCase()), full: `${n.lead}: ${n.rest}` };
+    at.set(k, line); out.push(line);
+  }
   return out;
 }
+/** What stands beside lines that do not all fit: "3 people: scroll". */
+export const scrollWords = (notices) => { const n = new Set(notices.flatMap((q) => (q.people ?? q.who ?? []).map((p) => `${q.routeId} ${p.id}`))).size; return n > 1 ? `${n} people: scroll` : 'More: scroll'; };
 
 /** Every emergency flag and every drop not dismissed, on any route: what is on screen first, then what this browser keeps. */
 export function openSos({ state, routes, keptOwn }) {
@@ -71,13 +96,17 @@ export function openSos({ state, routes, keptOwn }) {
 
 /**
  * The bar itself. Options: store, routes() by id, view() the id of the open view, embed, teamOf(state) rows of teamView,
- * sentIds(state, team) or null, onTerrain(state), when(iso, routeId), speaks() whether this page reads alerts out, open(notice).
+ * aside(state, team): { still, off } for noticesOf, at(iso, routeId) a short time, sentIds(state, team) or null, onTerrain(state), when(iso, routeId), speaks() whether this page reads alerts out, open(notice).
  */
-export function createAlertBar({ store, storage, routes, view, embed, teamOf, sentIds, onTerrain, when, speaks, watches, open }) {
+export function createAlertBar({ store, storage, routes, view, embed, teamOf, sentIds, onTerrain, when, at = when, aside = () => ({ still: [], off: [] }), speaks, watches, open }) {
   const node = el('div', { class: 'alertbar glass', id: 'alertbar', role: 'region', 'aria-label': 'Alerts', hidden: true });
   const say = el('p', { class: 'sr', id: 'alert-say', role: 'alert' });
   document.body.append(say);
   const header = document.getElementById('topbar');
+  // More lines than there is room for scroll inside the bar, and this says so and scrolls on.
+  const well = el('div', { class: 'glass-well-thick alertbar__well' });
+  const more = el('button', { type: 'button', class: 'alertbar__more', hidden: true, onClick: () => { const end = well.scrollTop + well.clientHeight >= well.scrollHeight - 4; well.scrollTo({ top: end ? 0 : well.scrollTop + well.clientHeight }); } });
+  node.append(well, more);
   // A docked panel has no top bar of its own, but for the one that is it.
   if (embed.mode === 'panel' && embed.panel !== 'top') document.getElementById('view').before(node); else header.append(node);
   const said = new Set(), waiting = [];
@@ -95,22 +124,26 @@ export function createAlertBar({ store, storage, routes, view, embed, teamOf, se
   };
 
   function list() {
-    const st = store.get(), all = routes(), at = view();
+    const st = store.get(), all = routes(), shown = view();
     if (!all) return [];
     // A docked panel with room for it has the whole alert at its top.
     let sos = openSos({ state: st, routes: all, keptOwn });
     if (embed.mode === 'panel' && embed.panel !== 'top') sos = sos.filter((s) => s.routeName !== null || !isTop(s.alert));
-    let fits = [], missing = [], watch = [];
+    let fits = [], missing = [], watch = [], still = [], off = [];
     if (st.route && st.scenario) {
       const team = teamOf(st);
       watch = team.filter((v) => v.oneReading && !v.alarm).map((v) => ({ id: v.id, label: v.label, reading: v.oneReading }));
-      if (PICTURE_VIEWS.has(at)) fits = openAlerts(st.scenario.own).filter(isFit).flatMap((alert) => { const v = team.find((t) => t.id === alert.member); return v ? [{ alert, label: v.label }] : []; });
-      if (PICTURE_VIEWS.has(at) && watches()) missing = notDrawn(team, { sent: sentIds(st, team), onTerrain: onTerrain(st) });
+      ({ still, off } = aside(st, team));
+      if (PICTURE_VIEWS.has(shown)) fits = openAlerts(st.scenario.own).filter(isFit).flatMap((alert) => { const v = team.find((t) => t.id === alert.member); return v ? [{ alert, label: v.label }] : []; });
+      if (PICTURE_VIEWS.has(shown) && watches()) missing = notDrawn(team, { sent: sentIds(st, team), onTerrain: onTerrain(st) });
     }
-    return noticesOf({ sos, watch, fits, missing, routeId: st.route?.id ?? null, when, nowMs: st.now ? Date.parse(st.now) : Date.now() });
+    return noticesOf({ sos, still, off, watch, fits, missing, routeId: st.route?.id ?? null, when, at, nowMs: st.now ? Date.parse(st.now) : Date.now() });
   }
 
+  // Little room: a phone, or a window as low as one; the docked top bar, one row high, with more than two lines to show.
+  const small = (n) => (embed.mode === 'panel' && embed.panel === 'top' ? n > 2 : window.innerWidth < 700 || window.innerHeight < 500);
   function room() {
+    more.hidden = node.hidden || well.scrollHeight <= well.clientHeight + 4;
     const h = node.hidden || !header.contains(node) ? 0 : node.offsetHeight + 8;
     const css = `${h}px`;
     if (document.documentElement.style.getPropertyValue('--alert-h') === css) return;
@@ -122,14 +155,19 @@ export function createAlertBar({ store, storage, routes, view, embed, teamOf, se
     raf = 0;
     let notices;
     try { notices = list(); } catch (err) { console.warn('Alert bar: the alerts could not be worked out.', err); return; }
-    const words = JSON.stringify(notices.map((n) => [n.key, n.lead, n.rest]));
+    const few = small(notices.length), lines = few ? briefly(notices) : notices, words = JSON.stringify([few, lines.map((n) => [n.key, n.lead, n.rest])]);
     if (words === shown) { room(); return; }
     shown = words;
-    const focused = node.contains(document.activeElement) ? document.activeElement.dataset.notice : null;
+    const focused = node.contains(document.activeElement) ? `${document.activeElement.dataset.notice} ${document.activeElement.dataset.member}` : null;
+    const top = well.scrollTop, first = lines[0]?.key, stay = first === draw.first; // a new first line is shown
+    draw.first = first;
     node.hidden = !notices.length;
-    fill(node, notices.length ? el('div', { class: 'glass-well-thick alertbar__well' }, notices.map((n) => el('button', { type: 'button', class: `alertbar__go alertbar__go--${n.kind}`, 'data-notice': n.kind, 'data-member': n.member, title: 'Show this person in Live', onClick: () => open(n) },
-      el('strong', {}, n.lead), ' ', el('span', {}, n.rest)))) : null);
-    if (focused) node.querySelector(`[data-notice="${focused}"]`)?.focus({ preventScroll: true });
+    node.classList.toggle('alertbar--small', few);
+    fill(more, scrollWords(notices));
+    fill(well, ...lines.map((n) => el('button', { type: 'button', class: `alertbar__go alertbar__go--${n.kind}`, 'data-notice': n.kind, 'data-member': n.member, 'aria-label': n.full ?? null, title: n.kind === 'mention' ? 'Show the messages in Live' : 'Show this person in Live', onClick: () => open(n) },
+      el('span', { class: 'alertbar__line' }, el('strong', {}, n.lead), ' ', el('span', {}, n.rest)))));
+    well.scrollTop = stay ? top : 0;
+    if (focused) [...node.querySelectorAll('[data-notice]')].find((b) => focused === `${b.dataset.notice} ${b.dataset.member}`)?.focus({ preventScroll: true });
     const fresh = notices.filter((n) => n.kind !== 'missing' && !said.has(n.key));
     for (const n of fresh) said.add(n.key);
     // What comes within a moment is said together: a second text would cut the first one off.
@@ -141,6 +179,7 @@ export function createAlertBar({ store, storage, routes, view, embed, teamOf, se
   // Another page of this tool (a second tab, a docked panel) has raised or dismissed one.
   window.addEventListener('storage', (e) => { if (e.key === OWN_KEY) { takeKept(store, storage()); update(); } });
   new ResizeObserver(room).observe(node);
+  window.addEventListener('resize', update);
   store.subscribe((st, prev) => { if (['route', 'scenario', 'now', 'terrain', 'scenePlacement', 'routeSessions', 'peaks'].some((k) => st[k] !== prev[k])) update(); });
   return { update, node };
 }

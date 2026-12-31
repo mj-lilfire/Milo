@@ -226,8 +226,17 @@ function flagOf(data) {
 }
 
 // Words of an emergency in a place or a form the tool does not know. They are shown as the file has them.
-const ALARM = /\bsos\b|emergenc|distress|mayday|\bpanic\b|\brescue|\bhelp[\s_-]*me\b/i, ALARM_NAME = /sos|emergenc|distress|mayday|panic|rescue|helpme/;
+// English only: the page and the guide say so.
+const ALARM_WORDS = String.raw`\bsos\b|\bs\.\s?o\.\s?s\b\.?|emergenc(?:y|ies)?|distress|mayday|\bpanic\b|\brescue[ds]?|\bhelp[\s_-]*me\b|\bneeds?\s+(?:some\s+|urgent\s+|your\s+)?help\b|\bevacuat(?:ion|ed|e|ing)?|\b(?:can\s?no[tw]|can['\u2019]?t|unable\s+to)\s+(?:move|walk)\b|\bbroken?\s+(?:(?:his|her|their|my|the|a|left|right)\s+){0,2}(?:legs?|arms?)\b|\b(?:legs?|arms?)\s+(?:is\s+|are\s+)?broken\b|\bHAPE\b|\bHACE\b|\bavalanch(?:es?)?`;
+const ALARM = new RegExp(ALARM_WORDS, 'i'), ALARM_NAME = /sos|emergenc|distress|mayday|panic|rescue|helpme/;
 const PLAIN_NO = /^\W*(?:(?:no|not|non|none|without|nil)\b[^.!?;]*|(?:in\s+)?(?:sos|emergency)\s*[:=-]?\s*(?:no|none|off|false|inactive))\W*$/i;
+// "no emergency", "This is not an SOS", "no rescue needed": the word itself is denied, and nothing after it says otherwise.
+// "No rescue has come" and "no, SOS" are not such words.
+const DENIED = new RegExp(String.raw`(?:\b(?:no|not|non|none|without|nil|never)\b|\b(?:is|are|was|do|does|did|wo)n['\u2019]?t\b)(?:[\s:=-]+(?:an?|any|the|in|real|actual|true|active|open|need(?:ed|s)?|for|of|to|be|it|longer|kind|is|was|or|nor|and|sent|${ALARM_WORDS})(?=\W|$))*?[\s:=-]+(?:${ALARM_WORDS})(?=(?:[\s:=-]+(?:is|was|has|been|needed|necessary|required|at|all|now|here|sent|declared|today|on|set|flag|button|mode|situation|call|signal|message|so|far))*[\s"'\u201d)]*$)`, 'gi');
+const ARGUES = /[.!?;,\n]|\s[-\u2013\u2014]\s|\b(?:but|however|though|and then|because)\b/i;
+/** Whether text holds words of an emergency that it does not deny itself. Clause by clause: "No emergency. SOS sent" does. */
+const alarmIn = (text) => String(text).replace(/\bs\.\s?o\.\s?s\b\.?/gi, 'SOS').split(ARGUES).some((part) => ALARM.test(part) && ALARM.test(part.replace(DENIED, ' ')) && !DENIED_AFTER.test(part));
+const DENIED_AFTER = /^\W*(?:in\s+)?(?:sos|emergency)\s*[:=-]?\s*(?:no|none|off|false|inactive)\W*$/i;
 const clip = (v, n = 160) => { const s = String(v).replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n)}\u2026` : s; };
 // "Emergency contact", "Emergency phone 2": who to call, not that anybody is in need. "Emergency contact notified" is no such field.
 const CONTACT_NAME = /contact|phone|mobile|mail|address|^(?:inemergency|emergency|sos|rescue)(?:name|number|tel|no|nr)\d*$/, CONTACT_USED = /contacted|notif|alert|inform|called|activ|sent|status|state/;
@@ -240,8 +249,7 @@ function mentionOf(name, value) {
   const text = String(value).trim(), key = fieldKey(name);
   if (text === '') return null;
   if (isContact(key)) { const words = text.replace(/\S+@\S+|\b(?:https?:\/\/|www\.)\S+/gi, ' '); return IN_NEED.test(words) && !PLAIN_NO.test(words) ? `${clip(name, 60)}: ${clip(text)}` : null; }
-  // Sentences are looked at one by one: "No emergency. SOS sent" is not a plain no.
-  if (text.split(/(?<=[.!?;])\s+|\n/).some((part) => ALARM.test(part) && !PLAIN_NO.test(part))) return `${clip(name, 60)}: ${clip(text)}`;
+  if (alarmIn(text)) return `${clip(name, 60)}: ${clip(text)}`;
   if (ALARM_NAME.test(key) && !ALARM.test(text) && truth(text).value !== false) return FLAG_KEYS.has(key) && truth(text).value === true ? null : `${clip(name, 60)}: ${clip(text)}`;
   return null;
 }

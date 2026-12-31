@@ -537,6 +537,8 @@ test('forecast provenance and span are text, never a boolean', () => {
   const p = L.forecastProvenance(live);
   assert.equal(p.sample, false);
   assert.match(p.label, /Loaded forecast.*unverified/);
+  const checked = L.forecastProvenance({ ...live, meta: { ...live.meta, verifiedShape: true } });
+  assert.equal(checked.label, 'Loaded forecast'); assert.match(checked.title, /checked once against a real answer, 31 Dec 2026; missing hours in a real answer not yet seen\. It is not a professional forecast/);
   assert.equal(typeof p.title, 'string');
   assert.equal(L.seriesSpanText(scenario.forecast.timesMs), '5 days');
   assert.equal(L.seriesSpanText(Array.from({ length: 24 }, (_, i) => i * 3600000)), '23 hours');
@@ -601,7 +603,7 @@ test('an inReach feed with no emergency flag carries the SOS-omission note; a fl
   const r = L.trackerReport(quiet);
   assert.equal(r.inEmergency, false);
   assert.equal(r.noFlagNote, L.NO_FLAG_NOTE);
-  assert.match(L.NO_FLAG_NOTE, /never be read as .no emergency.*SOS-mode messages are left out/);
+  assert.equal(L.NO_FLAG_NOTE, 'No SOS flag in this file. That does not mean no emergency.'); assert.match(L.NO_FLAG_WHY, /SOS-mode messages are left out/);
   assert.equal(L.trackerReport(quiet.map((f) => ({ ...f, inEmergency: true }))).noFlagNote, null);
   assert.equal(L.trackerReport(scenario.fixes.lead).noFlagNote, null); // sample fixes are not a feed
   assert.match(L.FLAG_FIELD_NOTE, /checked against Garmin MapShare KML exports from 2018; a current device has not been checked/);

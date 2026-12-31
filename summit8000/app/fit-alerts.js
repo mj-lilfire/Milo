@@ -5,7 +5,7 @@
 //
 // A signal (kind 'sos') is one alert for one person: { kind, member, name, id, imported, ...what the file says }.
 // id is what the signal is, whatever file it came in; imported names the import that brought it. A dismissal
-// holds for that import only, so a new file raises it again. A position that does not fit (no kind) is one
+// holds for that import only, so a new file raises an emergency flag again (a drop only if it is worse by then). A position that does not fit (no kind) is one
 // alert for a person, about every fix in keys, and names the largest and the latest difference. A height lost
 // faster than on foot (kind 'drop', core/movement.js) is one alert for each, and names no cause.
 // changed is the device's time of the last thing done to an alert: of two copies the later one counts.
@@ -28,6 +28,19 @@ export const isDrop = (a) => a.kind === 'drop';
 export const isFit = (a) => !isSos(a) && !isDrop(a);
 /** What stands at the top of Live: an emergency flag, and a drop after which nobody seems to have moved. */
 export const isTop = (a) => isSos(a) || (isDrop(a) && a.after === 'still');
+/** Words of an emergency where the file has no flag: chat, or a field the tool does not know. */
+export const isMention = (a) => isSos(a) && Boolean(a.mention);
+/** What comes first, everywhere: a flag, a drop with no movement after it, another drop; then words alone, then a misfit. RANK_STILL is that of somebody who has not moved for hours. */
+export const alertRank = (a) => (isSos(a) ? (isMention(a) ? 4 : 0) : isDrop(a) ? (isTop(a) ? 1 : 2) : 6);
+export const RANK_STILL = 3;
+const timeOf = (a) => { const t = isDrop(a) ? a.toTime : isSos(a) ? a.time : a.fixTime; return t === null || t === undefined ? Infinity : Date.parse(t); };
+/** The order of two alerts: by rank, then the latest first. */
+export const alertOrder = (a, b) => { const x = timeOf(a), y = timeOf(b); return alertRank(a) - alertRank(b) || (x === y ? 0 : y > x ? 1 : -1); };
+/** Two times as one: "15:00 to 15:06 NPT, TUE 18" on one day, else both whole. a, b: "TUE 18 15:00 NPT". */
+export function spanWords(a, b) {
+  const [p, q] = [a, b].map((t) => /^(.*?)\s*(\d\d:\d\d)(?:\s+(\S.*))?$/.exec(t));
+  return p && q && p[1] === q[1] && p[3] === q[3] ? `${p[2]} to ${q[2]}${p[3] ? ` ${p[3]}` : ''}${p[1] ? `, ${p[1]}` : ''}` : `${a} to ${b}`;
+}
 export const openAlerts = (own) => (own?.alerts ?? []).filter((a) => !a.dismissed);
 
 const stamper = (tz) => (t) => `${formatLocal(t, tz.utcOffsetMinutes).slice(0, 16).replace('T', ' ')} ${tz.label}`;
@@ -100,12 +113,20 @@ export const signalId = (f) => `${f.time ?? 'no time'}|${f.mention ?? ''}${f.tim
  */
 export function flagWords(f, when, nowMs) {
   const lacks = [f.time !== null && Date.parse(f.time) > nowMs && 'later than the clock', !f.placed && 'without a position', f.time === null && 'without a readable time'].filter(Boolean);
-  const more = f.count > 1 && f.lastTime !== f.time, at = f.time === null ? '' : more ? ` from ${when(f.time)} to ${when(f.lastTime)}, in ${f.count} entries` : ` at ${when(f.time)}`, tail = `${lacks.length ? ` (${lacks.join(', ')})` : ''}.`;
+  const more = f.count > 1 && f.lastTime !== f.time, at = f.time === null ? '' : more ? ` from ${spanWords(when(f.time), when(f.lastTime))}, in ${f.count} entries` : ` at ${when(f.time)}`, tail = `${lacks.length ? ` (${lacks.join(', ')})` : ''}.`;
   return f.mention ? `Possible emergency: the file says \u201c${f.mention}\u201d${at ? `,${at}` : ''}${tail}` : `This file has an emergency flag${at}${tail}`;
 }
 /** The same for a line with little room. */
 export function flagShort(f, when, nowMs) {
-  return f.mention ? `Possible emergency: \u201c${f.mention}\u201d${flagWords({ ...f, mention: null }, when, nowMs).replace('This file has an emergency flag', '')}` : flagWords(f, when, nowMs).replace('This file has an emergency flag', 'Emergency flag');
+  if (f.mention) return `\u201c${f.mention}\u201d${flagWords({ ...f, mention: null }, when, nowMs).replace('This file has an emergency flag', '')}`;
+  const said = messageOf(f);
+  return `${flagWords(f, when, nowMs).replace('This file has an emergency flag', 'Emergency flag').replace(/\.$/, '')}${said ? `: \u201c${said}\u201d` : ''}.`;
+}
+const MESSAGE_CHARS = 60;
+/** What came with a flag, in up to about 60 characters, or null. "SOS" alone adds nothing to it. */
+export function messageOf(f) {
+  const said = [f.text, f.event].map((t) => String(t ?? '').replace(/\s+/g, ' ').trim()).find((t) => t && !/^s\.?o\.?s\.?!*$/i.test(t));
+  return !said ? null : said.length <= MESSAGE_CHARS + 5 ? said : `${said.slice(0, MESSAGE_CHARS).replace(/\s+\S*$/, '')}\u2026`;
 }
 const say1 = (s) => [s.event && `Event: ${s.event}.`, s.text && `Message: \u201c${s.text}\u201d.`].filter(Boolean).join(' ');
 export const flagSays = (f) => [(f.says ?? [f]).map(say1).filter(Boolean).join(' ') || (f.mention ? null : 'No event and no message given.'), f.placed ? `Position ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}.` : null].filter(Boolean).join(' ');
@@ -151,21 +172,38 @@ export function raiseSos(own, { team, reportOf, clock, tz, maxLog = 2000 }) {
 // ---------- a height lost faster than on foot ----------
 
 /** What is not found, for the page and the guide. */
-export const NOT_CAUGHT = 'With a fix every 10 minutes a drop under about 250 m may raise nothing, and one of 150 m is not found. With fixes 30 minutes or more apart even 400 m is not.';
+export const SMALL_FALLS = 'With a fix every 10 minutes, falls under about 300 m may be missed.';
+export const NOT_CAUGHT = `${SMALL_FALLS} Most of 150 m are. With fixes 30 minutes apart most of 400 m are too. The more often the tracker reports, the smaller the fall it can show.`;
 export const NOBODY_SAID = 'No alert does not mean that nobody has fallen.';
 const minutesWords = (min) => { const m = Math.max(1, Math.round(min)); return `${m} minute${m === 1 ? '' : 's'}`; };
 /** "Dropped 412 m in 10 minutes" */
 export const dropWords = (d) => `Dropped ${m0(d.dropM)} in ${minutesWords(d.minutes)}`;
-export const afterWords = (d) => ({ still: 'Little or no movement since.', moving: 'Movement since.' }[d.after] ?? 'What came after is not known yet.');
-/** "7,079 m at 05:33, 6,667 m at 05:43." when(iso) gives a time. */
-export const dropFacts = (d, when) => `${m0(d.fromM)} at ${when(d.fromTime)}, ${m0(d.toM)} at ${when(d.toTime)}.`;
+/** How long somebody was at the place where a drop ended before a fix shows movement, in minutes, or null where no such fix is known. */
+const lay = (d) => (d.after === 'moving' && d.movedAt ? (Date.parse(d.movedAt) - Date.parse(d.toTime)) / 60000 : null);
+/** Who moved on within this time after a drop went on; who lay still for longer may have been carried. */
+export const MOVED_ON_HOURS = 2;
+/** when(iso), where given, names the fix that shows the movement. */
+export function afterWords(d, when = null) {
+  if (d.after !== 'moving') return d.after === 'still' ? 'Little or no movement since.' : 'What came after is not known yet.';
+  const min = lay(d), at = d.movedAt && when ? ` ${when(d.movedAt)}` : '';
+  if (!(min > MOVED_ON_HOURS * 60)) return `Movement since${at}.`;
+  const h = Math.floor(Math.round(min) / 60), rest = Math.round(min) % 60;
+  return `Did not move for ${h} h${rest ? ` ${rest} min` : ''} after it. Movement since${at}.`;
+}
+/** "From 7,079 m to 6,667 m, 05:33 to 05:43 NPT, TUE 18." when(iso) gives a time. */
+export const dropFacts = (d, when) => `From ${m0(d.fromM)} to ${m0(d.toM)}, ${spanWords(when(d.fromTime), when(d.toTime))}${partsOf(d) ? `, in ${partsOf(d)} parts` : ''}.`;
+const partsOf = (d) => { const n = Array.isArray(d.parts) ? d.parts.length : d.parts ?? null; return n > 1 ? n : null; };
 export const oneReadingWords = (d) => `Newest height ${m0(d.dropM)} lower than ${Math.max(1, Math.round(d.minutes))} min before: one reading so far.`;
 const overlaps = (a, b) => a.fromTime < b.toTime && b.fromTime < a.toTime;
-const DROP_FACTS = ['fromTime', 'toTime', 'fromM', 'toM', 'dropM', 'minutes', 'after', 'confirmed'];
+const DROP_FACTS = ['fromTime', 'toTime', 'fromM', 'toM', 'dropM', 'minutes', 'after', 'confirmed', 'parts', 'movedAt'];
+const factOf = (d, k) => (k === 'parts' ? partsOf(d) : d[k] ?? null);
+const GREW_M = 100; // a dismissed drop that has become this much larger is not the one that was dismissed
+/** Whether what is known now is worse than what somebody dismissed: nobody has moved since, or it went on down. */
+const worseDrop = (d, known) => (d.after === 'still' && known.every((a) => a.after !== 'still')) || d.dropM > known.reduce((sum, a) => sum + a.dropM, 0) + GREW_M;
 
-/** A drop that ended longer than this before the newest fix, with movement after it, is past: it is stated, and raises no alert of its own. */
+/** A drop that ended longer than this before the newest fix, and after which they moved on within MOVED_ON_HOURS, is past: it is stated, and raises no alert of its own. */
 export const EARLIER_HOURS = 24;
-export const isEarlier = (d, newest) => d.kind === 'drop' && d.after === 'moving' && Boolean(newest) && Date.parse(newest) - Date.parse(d.toTime) > EARLIER_HOURS * 3600000;
+export const isEarlier = (d, newest) => d.kind === 'drop' && lay(d) !== null && lay(d) <= MOVED_ON_HOURS * 60 && Boolean(newest) && Date.parse(newest) - Date.parse(d.toTime) > EARLIER_HOURS * 3600000;
 /** The drops of a file that are past and have no alert, oldest first. */
 export const earlierDrops = (drops, newest, alerts, member) => (drops ?? []).filter((d) => isEarlier(d, newest) && !(alerts ?? []).some((a) => isDrop(a) && a.member === member && overlaps(a, d)));
 /** "3 earlier drops in this file, the latest TUE 18 MAY 412 m in 10 min". day(iso) gives a date. */
@@ -174,7 +212,7 @@ export function earlierWords(list, day) {
   return n === 1 ? `1 earlier drop in this file, ${last}` : `${n} earlier drops in this file, the latest ${last}`;
 }
 
-/** The user's entries with an alert for every drop not alerted before, or the same object. dropsOf(person): core fastDrops up to the clock; importedOf(person): the time of the import; newestOf(person): that of the newest fix. */
+/** The user's entries with an alert for every drop not alerted before, or the same object. One that was dismissed stays so in later files too, unless it is worse by then. dropsOf(person): core fastDrops up to the clock; importedOf(person): the time of the import; newestOf(person): that of the newest fix. */
 export function raiseDrops(own, { team, dropsOf, importedOf = () => '', newestOf = () => null, clock, tz, maxLog = 2000 }) {
   let alerts = own.alerts ?? [], log = own.log;
   const stamp = stamper(tz);
@@ -187,19 +225,19 @@ export function raiseDrops(own, { team, dropsOf, importedOf = () => '', newestOf
     }
     for (const d of drops.filter((x) => x.kind === 'drop').slice(-MAX_SIGNALS)) {
       // A later fix can make a drop longer: it is the same one while the two share time.
-      const was = alerts.find((a) => isDrop(a) && a.member === who.id && overlaps(a, d)) ?? null, facts = { imported, ...Object.fromEntries(DROP_FACTS.map((k) => [k, d[k]])) };
-      if (was?.dismissed && was.imported >= imported) continue;
+      const known = alerts.filter((a) => isDrop(a) && a.member === who.id && overlaps(a, d)), was = known.find((a) => !a.dismissed) ?? known[0] ?? null, facts = { imported, ...Object.fromEntries(DROP_FACTS.map((k) => [k, factOf(d, k)])) };
+      if (was?.dismissed && !worseDrop(d, known)) continue;
       if (isEarlier(d, newest) && !(was && !was.dismissed)) continue;
       if (was && !was.dismissed) {
         // With the clock put back less is known: what was found stays.
-        if (was.imported > imported || (was.imported === imported && was.confirmed && !d.confirmed) || Object.keys(facts).every((k) => was[k] === facts[k])) continue;
+        if (was.imported > imported || (was.imported === imported && was.confirmed && !d.confirmed) || Object.keys(facts).every((k) => (was[k] ?? null) === facts[k])) continue;
         alerts = alerts.map((a) => (a === was ? Object.freeze({ ...was, ...facts, changed: clock.wall }) : a));
         continue;
       }
-      const same1 = was && DROP_FACTS.slice(0, 5).every((k) => was[k] === facts[k]), before = same1 ? was.dismissed : null;
+      const before = was?.dismissed ?? null;
       const put = logged(log, `${who.name}: ${dropWords(d)}. ${dropFacts(d, stamp)} ${afterWords(d)} ${[beforeWords({ before }, stamp, clock.real), 'Check with the climber.'].filter(Boolean).join(' ')}${was ? ` Imported ${imported ? utc(imported) : 'before'}.` : ''}`, clock, maxLog);
       log = put.log;
-      alerts = [...alerts.filter((a) => a !== was), Object.freeze({ kind: 'drop', member: who.id, name: who.name, id: d.fromTime, ...facts, before, raisedAt: clock.now, clockKind: clock.real ? 'real' : 'scenario', changed: clock.wall, dismissed: null, notLogged: put.full })];
+      alerts = [...alerts.filter((a) => !known.includes(a)), Object.freeze({ kind: 'drop', member: who.id, name: who.name, id: d.fromTime, ...facts, before, raisedAt: clock.now, clockKind: clock.real ? 'real' : 'scenario', changed: clock.wall, dismissed: null, notLogged: put.full })];
     }
   }
   return same(own, alerts, log);
@@ -245,6 +283,11 @@ function joinFits(a, b) {
   return Object.freeze({ ...last, dismissed: null, ...from.reduce(larger), latest: from.reduce(newer), keys: keys.slice(-MAX_KEYS), handled: [...handled].slice(-MAX_KEYS), loggedM: Math.max(...open.map((x) => x.loggedM ?? 0)), raisedAt: first.raisedAt, clockKind: first.clockKind });
 }
 function joinSignals(a, b) {
+  if (isDrop(a) && Boolean(a.dismissed) !== Boolean(b.dismissed)) {
+    // A dismissed drop stays so for later files: only what is worse, or was brought back after it, is open again.
+    const [open, shut] = a.dismissed ? [b, a] : [a, b];
+    return worseDrop(open, [shut]) ? open : later(shut, open);
+  }
   if (a.imported !== b.imported && Boolean(a.dismissed) !== Boolean(b.dismissed)) {
     // A dismissal holds for the file it was made on, and for older ones.
     const [open, shut] = a.dismissed ? [b, a] : [a, b];

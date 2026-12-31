@@ -49,7 +49,7 @@ test('LICENCE_NOTES and FLAGS carry the unverified status', () => {
   assert.match(W.LICENCE_NOTES.openMeteoHostedApi, /non-commercial/);
   assert.match(W.LICENCE_NOTES.ecmwfOpenData, /CC-BY-4\.0/);
   assert.match(W.LICENCE_NOTES.gfs, /not confirmed/);
-  assert.ok(W.FLAGS.some((f) => /from memory/.test(f)));
+  assert.ok(W.FLAGS.some((f) => /checked once against a real answer.*were not yet seen/.test(f)));
 });
 
 test('fetchForecast needs an injected fetch and parses its result', async () => {
@@ -77,7 +77,7 @@ test('parseOpenMeteo: multi-model response', () => {
   assert.ok(s.models.ecmwf_ifs025.levels[350].windKmh.every((v) => v === null));
   assert.equal(s.models.dwd_icon_seamless.surface.surface_pressure.length, 24);
   assert.equal(s.meta.responseElevationM, 8849);
-  assert.equal(s.meta.verifiedShape, false);
+  assert.equal(s.meta.verifiedShape, true); assert.match(W.SHAPE_CHECK, /checked once against a real answer/);
 });
 
 test('parseOpenMeteo: single model, unit conversion, nulls, missing pieces', () => {
