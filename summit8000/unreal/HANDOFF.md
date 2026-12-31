@@ -147,6 +147,27 @@ unless their own source says otherwise.
 - Axis mapping and the draping rule are in BRIDGE.md section 9.
 - Current state and re-fetch steps for licensed assets are in NOTES.md.
 
+## What could go to free disk space, once the owner agrees
+
+Measured 31 December 2026, about 04:20. **Nothing here has been deleted, and nothing may be without the owner's yes.** 100 GB were free; rendering does not start below 60 GB.
+
+| What | Frees |
+|---|---|
+| First previews: `Renders/films/k2_first_preview`, `everest_first_preview` | 8.5 GB |
+| Everest's film before the South Col one: `Renders/films/everest_final` | 5.7 GB |
+| Titled frames of replaced Makalu versions: `mkA_film/titled`, `titled_Makalu_northwest_b` | 4.2 GB |
+| Titled frames of replaced K2 versions: `k2_final/titled`, `titled_route`, `titled_route_b`, `titled_route_c` | 6.0 GB |
+| Titled frames of the replaced Lhotse version: `lhA_film/titled` | 2.5 GB |
+| Titled frames of the replaced Everest version: `evD_film/titled` (shares most files with `titled_d`, so little is freed) | 1.4 GB |
+| Test takes and stills of accepted films: the small folders in `Renders/films/` | 1.0 GB |
+| Old single stills: `Renders/v...` folders, look through first, some were shown to the owner | 4.6 GB |
+| Replaced finished films in `Renders/movies/` (not the current five, not the clean ones) | 0.9 GB |
+| Working copy left from K2's version c: `Generated/k2c` | 0.7 GB |
+| **Together** | **about 36 GB** |
+
+Keep: clean frames, depth and camera files of the current films (`Renders/films/KEEP.txt`), their newest titled frames, and `Generated/hma`, `s2`, `s2_20250302`, `dem90` (source data; getting it again needs the owner's sign-in or a long download).
+The Windows page file (`C:/pagefile.sys`) was 23 GB; Windows sets its size. Whether the restart makes it smaller is not known.
+
 ## After the restart on 31 December 2026: how to carry on
 
 Written about 01:00. The PC needs a restart: the store all open programs share for their windows ("desktop heap") is full, so Unreal and other programs die as they start on the normal desktop. The owner restarts it; nobody does it for them. Renders go on because `Tools/ue_desktop.py` gives them a hidden desktop of their own.
