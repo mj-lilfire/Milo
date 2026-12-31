@@ -61,6 +61,7 @@ def make(i):
     for sh in ("16x9", "9x16"):
         v = sh == "9x16"; foot = .408 if not v else .413; h = f"{q.get('height', p['elevationM']):,.0f} " + ("METRES" if not (v and n == 2) else "m"); right = .5 + W[sh] / 2 + .03
         hc = dict(kind="height", text=h, start=1.0 if v else 2.6, end=5.2 if v else 7.0); hc.update(dict(x=right, y=foot, align="left") if (n == 2 or (not v and right < .78)) else dict(y="auto"))
+        if q.get("height_at"): hc.pop("x", None); hc.update(q["height_at"][sh])          # a long name over pale snow: the height goes beside the title or on the sky, never on the face
         cr = SRC + "\nRoute: © OpenStreetMap contributors." + (" Dashed line: our approximation." if q["approx"] else "") + " 3D visualisation.\n" + ("Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if q.get("smoothed") else HON)
         if v: cr = "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors." + ("\nDashed line: our approximation. 3D visualisation." if q["approx"] else "\n3D visualisation.") + ("\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative." if q.get("smoothed") else "\nFine rock and snow detail\nand cloud are illustrative.")
         if "from_map" in q:                                            # nothing solid is drawn: the route is ours, and OpenStreetMap is credited only for the points it gave ("" = none)
