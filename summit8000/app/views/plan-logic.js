@@ -8,6 +8,7 @@ import {
 import { routePolylineKm, routeUtcOffsetMinutes, pointOnLeg } from '../../core/routes.js';
 import { atAltitude, ensembleStats, coverageOver } from '../../core/weather.js';
 import { NO_HEIGHT, typicalM } from '../../core/height.js';
+import { modelName } from './wind-words.js';
 import { localTimeFor } from '../scenario.js';
 import { placeholderStart, placeholderText, seasonOf } from '../season.js';
 import { fmtNum, DASH, NO_VALUE as DASH_LONG } from '../ui.js';
@@ -474,6 +475,9 @@ export function runPlan(plan, { route, peak = null, weatherSeries = null, thresh
   }
 }
 
+// core writes model identifiers; the page shows their names.
+const withNames = (note) => (typeof note === 'string' ? note.replace(/\b[a-z0-9]+(?:_[a-z0-9]+)+\b/g, modelName) : note);
+
 /** comparePlans for two results, with each row's ranges as text. No row says which plan is better. */
 export function compareRows(resultA, resultB) {
   const c = comparePlans(resultA, resultB);
@@ -502,7 +506,7 @@ export function compareRows(resultA, resultB) {
       member: row.memberId === null ? null : (label(resultA, row.memberId) === row.memberId ? label(resultB, row.memberId) : label(resultA, row.memberId)),
       a: cell(row, row.a, 'a'),
       b: cell(row, row.b, 'b'),
-      noteA: row.note.a, noteB: row.note.b,
+      noteA: withNames(row.note.a), noteB: withNames(row.note.b),
       overlap: overlapWords(row),
     })),
   };

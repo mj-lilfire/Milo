@@ -188,16 +188,16 @@ html[data-layout="desk"] .live__hazard-warn, html[data-layout="desk"] .live__haz
 .live__bandwell { padding: 6px 8px 6px 16px; display: flex; flex-direction: column; gap: 2px; }
 .live__band-head { display: flex; align-items: center; gap: 12px; }
 .live__bandtext { flex: 1 1 auto; min-width: 0; }
-.live__bandtitlerow { display: flex; align-items: center; gap: 12px; }
+.live__bandtitlerow { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
 .live__bandtoggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
 html:not([data-layout="desk"]) .live__bandtoggle { display: none; }
 .live__bandmore { display: flex; flex-direction: column; gap: 2px; padding: 6px 6px 0 0; }
 .live__clockline { display: flex; align-items: center; gap: 12px; min-height: 22px; }
 .live__bandtitle { font-family: var(--font-text); font-size: 13px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
-.live__chips { display: inline-flex; align-items: center; gap: 8px; }
+.live__chips { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 8px; }
 .live__chips .glass-label-safety { margin: 0; padding: 0; }
 
-.live__bandnow { font-size: 13px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+.live__bandnow { font-size: 13px; font-weight: 500; line-height: 1.4; }
 .live-clock__row { display: flex; align-items: center; gap: 6px; flex: none; }
 .live-clock__row .glass-button { padding: 0 9px; font-size: 12.5px; }
 .live-clock__out { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-mono); font-size: 13px; font-weight: 500; line-height: 1.35; white-space: nowrap; }
@@ -247,7 +247,6 @@ html[data-layout="side"] .live__rail, html[data-layout="side"] .live__side, html
 .sheet .live-clock__row .glass-button { padding: 0 6px; }
 .sheet .live__bandfoot { flex-wrap: wrap; }
 .sheet .live__bandshort { flex-basis: 100%; }
-.sheet .live__bandnow { white-space: normal; }
 html[data-layout="phone"] .live .tv__wind, html[data-layout="side"] .live .tv__wind { left: 8px; top: var(--top); max-width: calc(100% - 76px); }
 html[data-layout="phone"] .live .tv-wp__text, html[data-layout="side"] .live .tv-wp__text { font-size: 12px; }
 @media (max-width: 380px) {

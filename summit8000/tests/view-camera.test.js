@@ -59,6 +59,17 @@ test('every route opens with all waypoints in frame and most of the line unhidde
   }
 });
 
+test('freeFrame: a clear part across the middle comes before a somewhat larger one at the side', () => {
+  // The Live view at 1440 x 900 with a tall wind panel: the strip under the team is larger than the middle.
+  const live = freeFrame({ left: 0, top: 0, right: 1440, bottom: 900 }, [
+    { left: 0, top: 0, right: 1440, bottom: 144 }, { left: 24, top: 92, right: 385, bottom: 470 }, { left: 1043, top: 92, right: 1416, bottom: 833 },
+    { left: 396, top: 378, right: 1032, bottom: 854 }]);
+  assert.ok(live.left < 0.5 && live.right < 0.5 && Math.abs(live.top - 144 / 900) < 1e-9 && Math.abs(1 - live.bottom - 378 / 900) < 1e-9, JSON.stringify(live));
+  // Much larger at the side: the side.
+  const side = freeFrame({ left: 0, top: 0, right: 1000, bottom: 1000 }, [{ left: 400, top: 150, right: 1000, bottom: 1000 }]);
+  assert.ok(Math.abs(side.right - 0.6) < 1e-9 && side.bottom === 0, JSON.stringify(side));
+});
+
 test('freeFrame: the largest rectangle nothing lies over, as insets', () => {
   const box = { left: 100, top: 50, right: 1100, bottom: 550 }; // 1000 x 500
   assert.deepEqual(freeFrame(box, []), { left: 0, right: 0, top: 0, bottom: 0, clear: true });

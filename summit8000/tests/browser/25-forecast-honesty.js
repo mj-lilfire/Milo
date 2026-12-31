@@ -1,7 +1,7 @@
 // What a forecast does not say, on the page itself: hours without data, a model that falls silent, an old fetch, a
 // limit nobody set, windows that are over, a turnaround on the next day, oxygen nobody entered. Desktop first, then the
 // docked panels and phones. Every request to the forecast host is answered here; nothing is loaded from the network.
-import { BASE, check, open, boot, goView, words, settle, liveTab, openWind, selectRoute, shot, strayValues, run } from './lib.js';
+import { BASE, check, open, boot, goView, words, settle, liveTab, openWind, cameraStill, selectRoute, shot, strayValues, run } from './lib.js';
 
 const H = 3600000, HOST = '**://api.open-meteo.com/**', MODELS = ['ecmwf_ifs025', 'ncep_gfs_seamless', 'dwd_icon_seamless'];
 const T0 = Date.parse('2027-05-18T00:00:00Z');
@@ -213,6 +213,72 @@ run('what a forecast does not say', async (browser) => {
     check('no stray values', (await strayValues(page)).length === 0, (await strayValues(page)).slice(0, 3).join(' | '));
     check('no console or page errors (plan)', errors.length === 0, errors.slice(0, 3).join(' | '));
     await page.context().close();
+  });
+
+  // ================= 9: a range from fewer models says so, with no limit set =================
+  await part(async () => {
+    const { page, errors } = await open(browser, { width: 1440, height: 900 });
+    await page.clock.install({ time: new Date(T0) });
+    await boot(page, 'weather');
+    await load(page, answer({ wind: (m, i) => (m.startsWith('ncep') && i >= 6 && i < 12 ? null : m.startsWith('ncep') ? 80 : 30) }));
+    await setLimit(page, null);
+    await setNow(page, T0 + 8 * H); // 13:45 NPT
+    const NAMED = /Range from 2 of 3 models: NOAA GFS has no data for [^.]*13:45/;
+    check('9 Weather, no limit: the hours without the model are named under the chart', /NOAA GFS has no data from .*11:45 NPT to .*16:45 NPT: the range and median there are from the other models/.test(tidy(await page.locator('#view .wx-chart__fewer').innerText().catch(() => ''))));
+    await wxPart(page, 'pressure');
+    check('9 Weather: they stay under the chart with another tab open', await readable(page, '.wx-chart__fewer', /NOAA GFS has no data from/));
+    await shot(page, '25-weather-fewer.png');
+    check('9 Weather: the route profile and the pressure name it for their hour', NAMED.test(tidy(await words(page, '#view'))));
+    await goView(page, 'live'); await settle(page, 600); await openWind(page);
+    const band = tidy(await page.locator('.live__band').innerText());
+    check('9 Live, no limit: beside the figure and in words', /median 30, for 13:45 \u00b7 2 of 3 models/.test(band) && NAMED.test(band), band.slice(0, 420));
+    check('9 Live: the credit does not run under the clock buttons', await page.evaluate(() => {
+      const a = document.querySelector('.live__band .live__attribution').getBoundingClientRect();
+      return [...document.querySelectorAll('.live-clock__row button')].every((b) => { const r = b.getBoundingClientRect(); return a.right <= r.left || a.left >= r.right || a.bottom <= r.top || a.top >= r.bottom; });
+    }));
+    check('9 Live: only the models behind the figure are listed for it', /2 models: ecmwf_ifs025, dwd_icon_seamless\./.test(band), band.match(/\d models:[^.]*\./)?.[0]);
+    await liveTab(page, 'forecast');
+    check('9 Live: Forecast now names it too', NAMED.test(tidy(await page.locator('.live__side').innerText())));
+    await page.locator('#view').getByRole('button', { name: 'Wind', exact: true }).first().click(); await settle(page, 300);
+    const label = tidy(await page.locator('#view .tv__wind').innerText());
+    check('9 Live: the wind on the map has its hour and says how many models', /Summit wind for 13:45, 2 of 3 models from 280\u00b0 \u00b7 30 km\/h/.test(label), label);
+    await cameraStill(page);
+    check('9 Live: with the longer wind panel the summit is still in the picture, clear of it', await page.evaluate(() => {
+      const top = document.querySelector('.live__band').getBoundingClientRect().top;
+      return [...document.querySelectorAll('.tv-wp')].some((e) => /Summit/.test(e.textContent) && e.getClientRects().length && e.getBoundingClientRect().bottom < top && e.getBoundingClientRect().top > 60);
+    }));
+    await shot(page, '25-live-fewer.png');
+    await liveTab(page, 'log');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export log (JSON)' }).click()]);
+    const log = await (await dl.createReadStream()).toArray().then((c) => Buffer.concat(c).toString());
+    check('9 the exported log holds no forecast figure, and every entry its time', !/km\/h|windKmh/.test(log) && JSON.parse(log).entries.every((e) => Number.isFinite(Date.parse(e.time))));
+    await setNow(page, T0 + 14 * H);
+    const back = tidy(await page.locator('.live__band').innerText());
+    check('9 Live: at an hour with every model nothing is said of that hour', !/2 of 3 models/.test(back) && !/2 of 3/.test(await page.locator('#view .tv__wind').innerText()), back.slice(0, 120));
+    check('no console or page errors (fewer models)', errors.length === 0, errors.slice(0, 3).join(' | '));
+    await page.context().close();
+    for (const [width, height, url] of [[390, 844, null], [375, 667, null], [1280, 320, `${BASE}summit8000/?embed=panel&panel=bottom&bridge=none#/live`], [420, 860, `${BASE}summit8000/?embed=panel&panel=right&bridge=none#/live`]]) {
+      const o = await open(browser, { width, height }), p = o.page, at = `${width}x${height}${url ? ' panel' : ''}`;
+      await p.clock.install({ time: new Date(T0) });
+      if (url) { await p.goto(url); await p.evaluate(() => window.__summit.ready); } else await boot(p, 'live');
+      await settle(p, 500);
+      await p.evaluate(async (body) => {
+        const W = await import(new URL('core/weather.js', document.baseURI).href), s = W.parseOpenMeteo(JSON.parse(body));
+        window.__summit.store.set({ weatherSeries: { ...s, meta: { ...s.meta, fetchedAt: new Date().toISOString() } }, thresholdKmh: null, thresholdIsSample: false, now: new Date(s.timesMs[8]).toISOString() });
+      }, answer({ wind: (m, i) => (m.startsWith('ncep') && i >= 6 && i < 12 ? null : 30) }));
+      await settle(p, 500);
+      if (!url) {
+        const more = p.getByRole('button', { name: 'Raise the panel' });
+        for (let k = 0; k < 2 && await more.isEnabled(); k++) { await more.click(); await settle(p, 300); }
+        await openWind(p); await settle(p, 300);
+      }
+      if (width === 420) await p.click('#view [data-seg="forecast"]').catch(() => {});
+      await settle(p, 300);
+      check(`9 ${at}: the missing model can be read`, await readable(p, width === 420 ? '.live__side p' : '.live__band .live__bandshort', NAMED));
+      check(`9 ${at}: nothing is wider than the window, no errors`, await wide(p) <= 1 && o.errors.length === 0, `${await wide(p)} px ${o.errors.slice(0, 1)}`);
+      await shot(p, `25-fewer-${width}.png`);
+      await o.context.close();
+    }
   });
 
   // ================= docked panels =================

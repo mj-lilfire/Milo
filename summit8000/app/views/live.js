@@ -9,7 +9,7 @@ import {
 } from '../ui.js';
 import { icon, fold, segments, layout, onLayout, createSheet, creditStrip } from '../glass.js';
 import * as L from './live-logic.js';
-import { limitOf, ownLimit, NO_LIMIT, SAMPLE_LIMIT, forecastAge, silentText, fewModelsText, splitWindows, overText, rowAt, seriesGapText } from './wind-words.js';
+import { limitOf, ownLimit, NO_LIMIT, SAMPLE_LIMIT, forecastAge, silentText, narrowText, fewerAt, shareAt, namesAt, fewModelsText, splitWindows, overText, rowAt, seriesGapText } from './wind-words.js';
 import { NO_HEIGHT } from '../../core/height.js';
 import { createOwnPanel, setByText, readingText, sumText } from './live-own.js';
 import { emptyOwn, touched, withOwn, keepOwn, teamMix, missingForProjection, GAUGE_NOTE } from '../own-team.js';
@@ -790,7 +790,7 @@ function renderMarkers(st, team, summitRow) {
   });
   const now = summitRow?.now;
   m.view.setWind?.(now?.wind && Number.isFinite(now.fromDeg)
-    ? { fromDeg: now.fromDeg, kmh: now.wind.median, rangeKmh: [now.wind.min, now.wind.max], label: `Summit wind${st.weatherSeries?.sample ? ' (sample)' : ''}` }
+    ? { fromDeg: now.fromDeg, kmh: now.wind.median, rangeKmh: [now.wind.min, now.wind.max], label: ['Summit wind for ' + fmtClock(now.stepMs, m.tz.utcOffsetMinutes), shareAt(st.weatherSeries, summitRow.place.altM, now.index)].filter(Boolean).join(', ') + (st.weatherSeries?.sample ? ' (sample)' : '') }
     : null);
 }
 
@@ -892,23 +892,23 @@ function renderForecast(st, rows, nowMs) {
     head,
     el('table', { class: 't live-fc' },
       el('caption', { class: 'live__caption live__caption--long' }, inRange
-        ? `Forecast step ${fmtClock(first.stepMs, off)} ${m.tz.label} (${fmtClock(first.stepMs, 0)} UTC), nearest the clock. ${modelText(series, models)}. ${issueText(series)}`
+        ? `Forecast step ${fmtClock(first.stepMs, off)} ${m.tz.label} (${fmtClock(first.stepMs, 0)} UTC), nearest the clock. ${modelText(series, models, namesAt(series, rows.find((r) => r.now === first).place.altM, first.index))}. ${issueText(series)}`
         : first?.insideSeries ? `No data for ${m.when(nowMs)} ${m.tz.label}: the forecast has a gap there. ${issueText(series)}`
         : `The ${st.clockReal ? 'time now' : 'scenario clock'} (${m.when(nowMs)}) is outside the forecast series, ${m.when(series.timesMs[0])} to ${m.when(series.timesMs[series.timesMs.length - 1])} ${m.tz.label}`),
       el('thead', {}, el('tr', {},
         el('th', { scope: 'col' }, 'Place, height'), el('th', { scope: 'col' }, 'Wind km/h'), el('th', { scope: 'col' }, 'Temp \u00b0C'), el('th', { scope: 'col' }, 'Chill \u00b0C'))),
       el('tbody', {}, body)),
     el('p', { class: 'fine' }, 'Range across models first, median under it.'),
+    inRange && fewerAt(series, rows.map((r) => r.place), first.index, `${fmtClock(first.stepMs, off)} ${m.tz.label}`).map((t) => el('p', { class: 'live__old', role: 'note' }, el('strong', {}, t))),
     age?.warning && el('p', { class: 'live__old', role: 'note' }, el('strong', {}, age.warning), age.why && ` ${age.why}`),
     attributionLink(series) && el('p', { class: 'fine' }, attributionLink(series)));
 }
 
 const isSample = (series) => L.forecastProvenance(series).sample;
 // Which models a figure rests on, and when they were issued: said, or said to be missing.
-function modelText(series, n) {
+function modelText(series, n, names) {
   const count = `${n} model${n === 1 ? '' : 's'}`;
   if (isSample(series)) return `${count}, synthetic`;
-  const names = Object.keys(series.models ?? {});
   return names.length ? `${count}: ${names.join(', ')}` : count;
 }
 function issueText(series) {
@@ -1068,6 +1068,8 @@ function renderBand(st, summit, nowMs) {
   let win = { periods: [], result: null, leadMeasuredFrom: null };
   try { win = L.windowPeriods(series, summit.place.altM, thr); } catch (err) { console.warn('Live view: candidate windows not computed.', err); }
   const { open: periods, over } = splitWindows(win.periods, nowMs), silent = silentText(win.result, (ms) => `${m.when(ms)} ${m.tz.label}`);
+  const narrow = narrowText(series, summit.place.altM, win.result, (ms) => `${m.when(ms)} ${m.tz.label}`);
+  const fewer = summit.now?.wind ? fewerAt(series, [summit.place], summit.now.index, `${fmtClock(summit.now.stepMs, off)} ${m.tz.label}`) : [];
   const few = win.result?.windows.some((w) => w.minModels < 2) ? fewModelsText(1) : '';
   fill(m.chartBox, bandChart({
     timesMs: b.timesMs, median: b.wind.median, min: b.wind.min, max: b.wind.max,
@@ -1078,7 +1080,7 @@ function renderBand(st, summit, nowMs) {
 
   const now = summit.now;
   const parts = [];
-  if (now?.wind) parts.push(`For ${m.when(now.stepMs)} ${m.tz.label}, the forecast step at the clock: summit wind median ${fmtNum(now.wind.median)} km/h, range ${fmtRange(now.wind.min, now.wind.max)} across ${now.models} model${now.models === 1 ? '' : 's'}.`);
+  if (now?.wind) parts.push(`For ${m.when(now.stepMs)} ${m.tz.label}, the forecast step at the clock: summit wind median ${fmtNum(now.wind.median)} km/h, range ${fmtRange(now.wind.min, now.wind.max)} across ${now.models} model${now.models === 1 ? '' : 's'}.`, ...fewer);
   else if (now?.insideSeries) parts.push(`No data for ${m.when(nowMs)} ${m.tz.label}: the forecast has a gap there.`);
   else parts.push(`The ${st.clockReal ? 'time now' : 'scenario clock'} is outside the forecast series (${m.when(b.timesMs[0])} to ${m.when(b.timesMs[b.timesMs.length - 1])} ${m.tz.label}).`);
   if (win.result) {
@@ -1089,20 +1091,21 @@ function renderBand(st, summit, nowMs) {
     parts.push(`Model agreement is not confidence that a window will occur${win.leadMeasuredFrom ? `; lead time is counted from ${win.leadMeasuredFrom}, as on the Weather tab` : ''}.`);
     parts.push(...silent, ...[few, overText(over.length), limit.sample && SAMPLE_LIMIT].filter(Boolean));
   } else parts.push(NO_LIMIT);
+  parts.push(...narrow);
   if (age) parts.push([`This forecast was ${age.text}.`, age.warning, age.why].filter(Boolean).join(' '));
   m.bandNote.textContent = `The band shows the spread between models, lowest to highest; the line is their median. ${parts.join(' ')}`;
   m.bandNow.textContent = now?.wind
-    ? `${fmtRange(now.wind.min, now.wind.max, 'km/h')} \u00b7 median ${fmtNum(now.wind.median)} \u00b7 ${fmtNum(summit.place.altM)} m \u00b7 for ${fmtClock(now.stepMs, off)}` : `No data for ${fmtClock(nowMs, off)}`;
-  m.bandAt.textContent = `${modelText(series, now?.models || b.modelCount)}.${age ? ` ${age.text[0].toUpperCase()}${age.text.slice(1)}.` : ''} `;
+    ? `${fmtRange(now.wind.min, now.wind.max, 'km/h')}, median ${fmtNum(now.wind.median)}, for ${fmtClock(now.stepMs, off)}${fewer.length ? ` \u00b7 ${shareAt(series, summit.place.altM, now.index)}` : ''}` : `No data for ${fmtClock(nowMs, off)}`;
+  m.bandAt.textContent = `Free-air wind at ${fmtNum(summit.place.altM)} m. ${modelText(series, now?.models || b.modelCount, namesAt(series, summit.place.altM, now?.wind ? now.index : -1))}.${age ? ` ${age.text[0].toUpperCase()}${age.text.slice(1)}.` : ''} `;
   // The short line under the chart. The whole of it opens with the information button.
   const first = periods[0];
   m.bandShort.textContent = [
     !now?.wind ? parts[0] : null,
-    age?.warning,
-    !win.result ? NO_LIMIT
+    age?.warning, ...fewer,
+    !win.result ? NO_LIMIT.split('. ')[0] + '.' // the rest is in the note behind the information button
       : !first ? `No candidate window ahead: no period where every model is at or below ${limit.whose} of ${fmtNum(thr)} km/h.`
         : `${periods.length} candidate window${periods.length === 1 ? '' : 's'} under ${limit.whose}, ${m.when(first.startMs)} to ${m.when(first.endMs)}. Model agreement ${first.agreement ?? 'not rated'}, not confidence.`,
-    few, ...silent,
+    few, ...silent, ...narrow,
   ].filter(Boolean).join(' ');
 }
 
