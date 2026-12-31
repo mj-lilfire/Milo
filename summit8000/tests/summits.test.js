@@ -14,7 +14,7 @@ import { sanitizePayload } from '../app/bridge.js';
 import { groundKm, routeGpx } from '../app/gpx.js';
 import { loadIndexedTerrain } from './helpers/terrain-files.js';
 
-const text = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'), read = (p) => JSON.parse(text(p));
+const text = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n'), read = (p) => JSON.parse(text(p));
 const peaks = read('data/peaks.json'), sources = read('data/summit-sources.json');
 const routes = peaks.flatMap((p) => p.routes.map((id) => ({ p, r: read(`data/routes/${id}.json`) })));
 // Written out here, not read from the tool: metres between two places, by another formula than the tool's.
@@ -153,7 +153,7 @@ test('the reader is told of a difference in both places the summit is described'
   }
   const note = (id) => peaks.find((p) => p.id === id).summit.note;
   assert.match(note('dhaulagiri'), /article 589 m away, .*list of highest mountains 364 m away/);
-  assert.match(note('shishapangma'), /list of highest mountains 164 m away.*101 m from the marker.*evidence, not proof.*mostly filled, not measured.*8,046 m at the marker and 8,003 m at the list\u2019s point, against the published 8,027 m; our own terrain says the opposite, 7,912 m and 8,006 m\./);
+  assert.match(note('shishapangma'), /list of highest mountains 164 m away.*most of the top is filled, not measured.*8,012 m, 15 m under the published 8,027 m, because nothing measured supports more\. At the marker it reads 7,970 m, at the list\u2019s point 7,964 m/);
   assert.match(note('annapurna-i'), /about 200 m low/);
 });
 

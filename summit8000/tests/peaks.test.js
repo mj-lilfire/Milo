@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import * as P from '../app/views/peaks-logic.js';
 import * as G from '../app/globe-math.js';
 import { openingCamera, showsEdge } from '../app/camera.js';
@@ -164,7 +165,7 @@ test('upperRoute keeps the top of the route, two points at least', () => {
 
 test('a sourced waypoint well off the end of its mapped line says so, on every route, and is not moved', async () => {
   const R = await import('../core/routes.js');
-  const { peaks: ps, routes } = await R.createRouteLoader({ readFile: (p) => fs.promises.readFile(p, 'utf8'), baseUrl: new URL('../data/', import.meta.url).pathname }).loadAll();
+  const { peaks: ps, routes } = await R.createRouteLoader({ readFile: (p) => fs.promises.readFile(p, 'utf8'), baseUrl: `${fileURLToPath(new URL('../data', import.meta.url))}/` }).loadAll();
   const said = [];
   for (const p of ps) for (const id of p.routes) {
     const pl = R.routePlacement(routes[id], p, null);

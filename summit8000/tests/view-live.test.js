@@ -538,7 +538,7 @@ test('forecast provenance and span are text, never a boolean', () => {
   assert.equal(p.sample, false);
   assert.match(p.label, /Loaded forecast.*unverified/);
   const checked = L.forecastProvenance({ ...live, meta: { ...live.meta, verifiedShape: true } });
-  assert.equal(checked.label, 'Loaded forecast'); assert.match(checked.title, /checked once against a real answer, 31 Dec 2026; missing hours in a real answer not yet seen\. It is not a professional forecast/);
+  assert.equal(checked.label, 'Loaded forecast'); assert.match(checked.title, /checked against two real answers, 31 Dec 2026; missing hours in a real answer not yet seen\. It is not a professional forecast/);
   assert.equal(typeof p.title, 'string');
   assert.equal(L.seriesSpanText(scenario.forecast.timesMs), '5 days');
   assert.equal(L.seriesSpanText(Array.from({ length: 24 }, (_, i) => i * 3600000)), '23 hours');

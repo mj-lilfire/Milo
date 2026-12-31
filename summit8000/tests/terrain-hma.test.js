@@ -25,7 +25,7 @@ import { terrainSnapshot } from './helpers/terrain-snapshot.js';
 // Peaks on a finer file, with the allowances the documented rules give (measured terrain / filled
 // terrain, metres), and the peaks left on the 30 m model because the 8 m data covers too little.
 const SWITCHED = {
-  everest: [110, 122], lhotse: [105, 169], 'cho-oyu': [83, 153], shishapangma: [102, 241], makalu: [87, 440], k2: [80, 93],
+  everest: [110, 122], lhotse: [105, 169], 'cho-oyu': [83, 153], shishapangma: [60, 241], makalu: [87, 440], k2: [80, 93],
   'broad-peak': [131, 132], 'gasherbrum-ii': [83, 115], 'gasherbrum-i': [89, 125], 'nanga-parbat': [129, 129], manaslu: [140, 140],
 };
 const ON_30M = ['kangchenjunga', 'annapurna-i', 'dhaulagiri'];
@@ -533,7 +533,7 @@ test('peaks.json: each switched peak carries the finer grid\u2019s high point by
 
   // [finer high point m, metres from the listed position, is it filled terrain, 30 m figure, 30 m offset]
   const want = {
-    lhotse: [8499, 66, false, 8416, 79], 'cho-oyu': [8188, 63, false, 8153, 309], shishapangma: [8020, 78, true, 7890, 168], makalu: [8464, 49, true, 8243, 187],
+    lhotse: [8499, 66, false, 8416, 79], 'cho-oyu': [8188, 63, false, 8153, 309], shishapangma: [8004, 56, true, 7890, 168], makalu: [8464, 49, true, 8243, 187],
     k2: [8606, 109, false, 8571, 198], 'broad-peak': [7994, 154, true, 7979, 161], 'gasherbrum-ii': [8009, 99, true, 7961, 114], 'gasherbrum-i': [8013, 113, true, 7994, 172],
     'nanga-parbat': [8116, 157, false, 8104, 158], manaslu: [8037, 119, true, 8044, 136],
   };
@@ -569,7 +569,9 @@ test('peaks.json: each switched peak carries the finer grid\u2019s high point by
     const onFill = t.filledAt(near300.xKm, near300.yKm);
     assert.equal(onFill, filled, `${id}: is the point the note speaks of filled terrain`);
     if (filled) {
-      assert.match(ds.fill, /^In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data \(Copernicus GLO-30\), shifted by about [+\u2212]\d+ m to meet the measured data at the edge of a gap\.$/, id);
+      // Shishapangma's gap was put right by hand (mask 5); the others are 30 m data shifted to the edge of the gap.
+      if (best.code === 5) assert.equal(ds.fill, 'In the finer terrain file the top of this peak is not measured 8 m data: it is a smooth surface made by hand between the measured heights beside a gap.', id);
+      else assert.match(ds.fill, /^In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data \(Copernicus GLO-30\), shifted by about [+\u2212]\d+ m to meet the measured data at the edge of a gap\.$/, id);
       assert.equal(note.includes(ds.fill), onFill, id);
       assert.equal(t.elevUncertainty.summitCheckOnFill, true, id);
       assert.match(flagsFor(t).join('\n'), /the summit position or the high point beside it is filled terrain, so this check rests on the 30 m model\u2019s surface/, id);
@@ -593,7 +595,7 @@ test('peaks.json: each switched peak carries the finer grid\u2019s high point by
 // ---------- the fill mask ----------
 
 test('mask rule: a height is measured only when every node it is interpolated from is measured', () => {
-  assert.deepEqual(Object.keys(FILL_CODES).map(Number), [0, 1, 2, 3, 4]);
+  assert.deepEqual(Object.keys(FILL_CODES).map(Number), [0, 1, 2, 3, 4, 5]);
   // A known measured point: the summit position, which is the centre node of the 2,305-node grid.
   assert.equal(hma.filledAt(0, 0), false);
   assert.deepEqual(hma.fillStateAt(0, 0), { filled: false, code: 0, label: 'measured 8 m data' });

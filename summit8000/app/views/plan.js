@@ -159,7 +159,7 @@ function mount(host, ctx) {
   const dock = el('section', { class: 'fl-shell pl-dock', 'aria-label': 'Playback of the planned summit day' });
   const full = el('section', { class: 'fl-shell pl-full', 'aria-label': 'Compare two variants' });
   let float = null, linkNote = null;
-  const faults = faultNote(store);
+  const faults = faultNote(store, { quiet: true });
   disposers.push(faults.stop);
   function arrange() {
     const desk = layout() === 'desk';

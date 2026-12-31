@@ -887,7 +887,7 @@ test('with names off the output holds no person name from any names file', () =>
 
 test('the loader reads a names file only when asked', async () => {
   const asked = [];
-  const loader = createCaseLoader({ readFile: (p) => { asked.push(p.slice(DATA.length)); return readFile(p, 'utf8'); }, baseUrl: DATA });
+  const loader = createCaseLoader({ readFile: (p) => { asked.push(p.slice(DATA.length).replace(/^[\\/]+/, '')); return readFile(p, 'utf8'); }, baseUrl: DATA });
   const { caseData } = await loader.loadCase('k2-2008-august');
   await loader.loadCaseWithRoute('k2-2008-august');
   await loader.loadIndex();

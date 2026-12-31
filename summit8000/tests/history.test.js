@@ -18,7 +18,8 @@ const each = (fn) => { for (const id of ids) fn(id, full[id], research[id], bare
 
 test('data/history is what the build gives from the research today', () => {
   const files = buildAll();
-  for (const [f, text] of Object.entries(files)) assert.equal(fs.readFileSync(new URL(f, OUT), 'utf8'), text, `${f} is out of date: run node tools/build_history.mjs`);
+  for (const [f, text] of Object.entries(files)) assert.equal(fs.readFileSync(new URL(f, OUT), 'utf8').replace(/\r\n/g, '\n'), text, // line ends as git keeps them, whatever Windows makes of them
+     `${f} is out of date: run node tools/build_history.mjs`);
   const there = [...fs.readdirSync(OUT).filter((f) => f.endsWith('.json')), ...fs.readdirSync(new URL('unnamed/', OUT)).map((f) => `unnamed/${f}`)];
   assert.deepEqual(there.sort(), Object.keys(files).sort());
 });

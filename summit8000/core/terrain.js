@@ -44,6 +44,7 @@ export const FILL_CODES = Object.freeze({
   2: { key: 'rejected', label: 'an 8 m reading rejected as a blunder and replaced by the 30 m model' },
   3: { key: 'despiked', label: 'a needle tower removed and replaced by the surrounding surface' },
   4: { key: 'feathered', label: 'filled from the 30 m model and shifted to meet the measured data at the edge of the gap' },
+  5: { key: 'byHand', label: 'a gap put right by hand: a smooth surface between the measured heights beside it' },
 });
 // A join between measured and filled terrain is treated as a step that is not on the mountain
 // when its height step differs from the mean of the steps one node further out on each side by
@@ -54,7 +55,7 @@ export const FILL_CODES = Object.freeze({
 export const JOIN_STEP_SPACINGS = 2;
 
 // Which code names a point that rests on several: the least trustworthy first.
-const FILL_CODE_ORDER = [2, 3, 1, 4];
+const FILL_CODE_ORDER = [2, 3, 5, 1, 4];
 
 // Share at or above which a block is described as heavily filled. Descriptive only: it adds a
 // figure to the wording and decides nothing. A display threshold chosen for this tool.

@@ -505,7 +505,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const [f, t] of Object.entries(files)) if (/^[a-z0-9-]+\.json$/.test(f) && f !== 'index.json') unknownCapitals(JSON.parse(t), c);
     for (const [w, n] of [...c].sort((a, b) => b[1].n - a[1].n)) console.log(n.n, w, '|', n.ex);
   } else if (process.argv.includes('--check')) {
-    const stale = Object.keys(files).filter((f) => { try { return fs.readFileSync(path.join(OUT, f), 'utf8') !== files[f]; } catch { return true; } });
+    const stale = Object.keys(files).filter((f) => { try { return fs.readFileSync(path.join(OUT, f), 'utf8').replace(/\r\n/g, '\n') !== files[f]; } catch { return true; } });
     if (stale.length) { console.error(`Out of date: ${stale.join(', ')}. Run node tools/build_history.mjs`); process.exit(1); }
     console.log(`data/history is up to date (${Object.keys(files).length} files)`);
   } else {
