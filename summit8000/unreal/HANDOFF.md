@@ -160,7 +160,7 @@ Written about 01:00. The PC needs a restart: the store all open programs share f
   4. `rm Generated/jobs/STOP`, then `bash Tools/film_worker.sh` (one only, left running).
   5. Titles and music for a finished film: `bash Generated/film_finish.sh <shot> <prefix> <new movie name>`, for example `makalu mkA Makalu_northwest`. Never use an existing name.
 - **Then, on the normal desktop:** pull, and build the app from the newest pushed page, ae91499 or later. It shows a warning in Live, Plan and Weather that cannot be closed. The 14 faults in Live and Plan are NOT all fixed in it: the safety fixes failed part of their retest (creative director, 31 December). If the finished safety push is there by then, use that instead; the creative director will say so. Until then the app is not for tracking a real climber or for real wind decisions.
-  - Which page (creative director, 31 December, later): the web session is pushing a much safer page, still with the warning in Live, Plan and Weather. Build from THAT commit; the creative director sends its number. If it has not come, ask before building.
+  - Which page (creative director, 31 December, later): **7f3fb2a or later**. Much safer, still with the warning in Live, Plan and Weather, which must be visible. It replaces ae91499 above.
 - **The check that counts**, after the restart because that is how the owner opens the app:
   1. self-tests in both layouts;
   2. every changed level (see "Known faults to fix");
@@ -169,6 +169,7 @@ Written about 01:00. The PC needs a restart: the store all open programs share f
   5. double-click opens one window only;
   6. import a sample track file, load a forecast, and see in the real window that the warning shows in Live, Plan and Weather.
   7. load ONE real forecast for Everest in the app, once, by the app's own button. Keep the raw answer in `Generated/forecast_check/` (not in git). For five hours write down what the page shows and what the raw answer says: wind, unit, local time; and one hour that has no value, if there is one. Send this to the creative director. The warning on Plan can only go after it.
+  8. import a made-up track with an SOS from someone whose tracker gives no height. New in this page: such people are no longer sent to the host as markers; the page's own alert bar tells of them, and the bar is in `glassRects`. See that the bar shows over the Unreal picture in all three glass settings, and that a click on it works.
   Then report to the creative director, before the owner opens it. Push the local commits with this build.
 - `Generated/` is not in the repo: these scripts are on this PC only.
 
