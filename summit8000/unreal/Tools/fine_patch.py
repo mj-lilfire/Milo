@@ -26,7 +26,13 @@ smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - 
 gs = lambda a, m: cv2.GaussianBlur(a, (0, 0), m / S)
 rim = smooth(0, 200, N // 2 * S - np.maximum(abs(X), abs(Y)))
 i0 = np.unravel_index(np.where(np.hypot(X, Y) < 1500, lin, 0).argmax(), lin.shape)
-top = smooth(20, 80, np.hypot(X - X[i0], Y - Y[i0]))                     # the summit keeps its measured height
+tops = [i0]
+if PEAK == "everest":                                                    # Lhotse stands in the same square and has a picture of its own
+    tops.append(np.unravel_index(np.where(np.hypot(X - 839, Y - 2911) < 300, lin, 0).argmax(), lin.shape))
+if PEAK == "broad-peak":                                                 # its summit point is not settled: every top of the crest within 1.5 km keeps its height
+    f_ = np.float32(np.where(np.hypot(X, Y) < 1500, lin, 0)); tops += list(zip(*np.nonzero((f_ == cv2.dilate(f_, np.ones((121, 121)))) & (f_ > f_.max() - 250))))
+to_top = np.min([np.hypot(X - X[i], Y - Y[i]) for i in tops], 0)
+top = smooth(20, 80, to_top)                     # the summit keeps its measured height
 base = lin + (gs(cub, 4.0) - lin) * rim * top                            # a little smoothing takes out the 8 m grid's own steps
 rng = np.random.default_rng(8611)
 
@@ -89,7 +95,7 @@ r = rock * r_rock + snow * r_snow
 r -= gs(np.float32(r), 60)
 crest = gs(base, 6) - gs(base, 30)                                       # metres above the ground around: a sharp crest stands out by several
 keep = 1 - smooth(3.5, 7.0, crest)
-keep = np.minimum(gs(np.float32(keep), 5), smooth(150, 260, np.hypot(X - X[i0], Y - Y[i0])))
+keep = np.minimum(gs(np.float32(keep), 5), smooth(150, 260, to_top))
 line = np.full((N, N), 255, np.uint8)                                   # every point of the drawn overlay: mapped line, camps, links
 if os.path.exists(G + PEAK + "_route.obj"):
     v = np.array([[float(q) for q in l.split()[1:3]] for l in open(G + PEAK + "_route.obj") if l.startswith("v ")]) / 100.0

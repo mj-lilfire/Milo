@@ -57,6 +57,8 @@ def dress(clean):
     """Clean plates: hide the plume (unless S8K_SHOW_PLUME=1) and the route overlay (unless S8K_ROUTE=1) while
     rendering, and always put both back afterwards so the viewer's level keeps them."""
     for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
+        if isinstance(a, unreal.VolumetricCloud) and os.environ.get("S8K_NO_CLOUD") == "1":      # small proofs: open sky; the level is not saved
+            a.set_actor_hidden_in_game(True); a.get_component_by_class(unreal.VolumetricCloudComponent).set_visibility(False)
         lb = a.get_actor_label()
         if lb.startswith("S8K_Plume"):
             a.set_actor_hidden_in_game(clean and os.environ.get("S8K_SHOW_PLUME") != "1")
