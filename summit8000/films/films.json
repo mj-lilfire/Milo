@@ -610,7 +610,8 @@
   "hidden": {
    "strength": 0.35
   },
-  "summit_shape": "Summit shape from 30 m data."
+  "summit_shape": "Summit shape from 30 m data.",
+  "from_map": "Summit and other points"
  },
  "makalu": {
   "peak": "makalu",
@@ -728,7 +729,8 @@
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "from_map": "Makalu La position"
  },
  "gasherbrum-i": {
   "peak": "gasherbrum-i",
@@ -1085,7 +1087,8 @@
   "hidden": {
    "strength": 0.35
   },
-  "summit_shape": "Summit shape partly estimated."
+  "summit_shape": "Summit shape partly estimated.",
+  "from_map": "Some points on the line"
  },
  "cho-oyu": {
   "peak": "cho-oyu",
@@ -1210,7 +1213,8 @@
     "lon": 86.74217,
     "source": "https://en.wikipedia.org/wiki/Gyachung_Kang gives 28 05 53 N, 86 44 32 E, 7,952 m"
    }
-  ]
+  ],
+  "from_map": ""
  },
  "nanga-parbat": {
   "peak": "nanga-parbat",
@@ -1321,7 +1325,8 @@
   ],
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "from_map": "Summit and Base Camp positions"
  },
  "kangchenjunga": {
   "peak": "kangchenjunga",
@@ -1441,7 +1446,8 @@
   ],
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "from_map": "Summit position"
  },
  "annapurna": {
   "peak": "annapurna-i",

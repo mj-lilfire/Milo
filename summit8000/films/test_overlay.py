@@ -85,7 +85,20 @@ def test_every_credit_is_honest():
     import glob, json
     for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json"):
         c = " ".join(k["text"].replace("\n", " ") for k in json.load(open(f, encoding="utf-8"))["captions"] if k["kind"] == "credit")
-        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if "dhaulagiri" in f else "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
+        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "3D visualisation", "Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if "dhaulagiri" in f else "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
+
+def test_the_map_is_credited_for_what_it_gave():
+    """"Route: © OpenStreetMap" only where a solid line is drawn; otherwise only the points that come from it, and nothing where none do"""
+    import glob, json, os, films
+    P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]
+    for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json"):
+        p = json.load(open(f, encoding="utf-8")); r = p.get("route"); c = " ".join(k["text"].replace("\n", " ") for k in p["captions"] if k["kind"] == "credit")
+        if not r: assert "Route:" not in c, f; continue
+        solid = bool(o.route(r["id"], o.Terrain(p["peak"]))[0]); assert ("Route: © OpenStreetMap contributors." in c) == solid, (f, c)
+        if solid: continue
+        A = json.load(open(f"approx/{r['id']}.anchors.json", encoding="utf-8")); summit = not A.get("summit_decided") and next(q for q in P if q["id"] == p["peak"])["summit"]["kind"] == "osm-node"
+        points = any("OpenStreetMap node" in json.dumps(a.get("sources", a.get("source", ""))) for a in A["anchors"] + A.get("marks", []))
+        assert "Dashed route: our approximation, not mapped." in c and ("Summit" in c.split("©")[0].split("not mapped.")[1]) == summit and ("OpenStreetMap" in c) == (summit or points), (f, c, summit, points)
 
 def test_everest_is_named_to_the_end():
     import json, make_camera as m
