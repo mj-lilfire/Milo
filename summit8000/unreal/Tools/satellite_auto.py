@@ -22,7 +22,7 @@ from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
 PEAK = sys.argv[1]
-DRY = (os.environ.get("S8K_DRY") == "1") * "_dry"      # a second, drier scene beside the one the app uses (give its day in S8K_S2_DATE)
+DRY = {None: "", "1": "_dry"}.get(os.environ.get("S8K_DRY"), "_" + str(os.environ.get("S8K_DRY")))      # a second, drier scene beside the one the app uses (give its day in S8K_S2_DATE)
 KEEP = "--keep-bands" in sys.argv
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = os.path.join(HERE, "..", "Generated")
