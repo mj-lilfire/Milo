@@ -177,6 +177,9 @@ snow = max(snow * (1.0 - bareRib), snowGul);
 { // Snow lies on the small ledges of rock faces near the mapped snow, and small steep steps in steep snow stand bare. Illustrative.
   float dz = N.z - N8.z + 0.07*(nTiny-0.47);
   float hold = pw * smoothstep(0.055, 0.095, dz) * smoothstep(0.04, 0.34, snowSD) * smoothstep(0.90, 0.75, N8.z) * smoothstep(S8K_SNOWLINE - 300.0, S8K_SNOWLINE + 300.0, alt);
+#if S8K_EVEREST
+  hold *= smoothstep(0.10, 0.15, dz) * smoothstep(0.50, 0.62, S8K::fbm(pm/140.0, 3)*1.9-0.4) * 0.9;      // few ledges: the Yellow Band and the long snow bands carry these faces
+#endif
   float bare = pw * smoothstep(0.055, 0.095, -dz) * smoothstep(0.72, 0.58, N8.z) * smoothstep(1.0, 0.62, inside) ;
   snow = max(snow * (1.0 - bare), hold);
 }

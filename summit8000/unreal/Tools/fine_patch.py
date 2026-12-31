@@ -20,7 +20,9 @@ if os.path.exists(G + PEAK + "_knob.npz"):                                # a fi
     kz = np.load(G + PEAK + "_knob.npz"); h.ravel()[kz["cell"]] = kz["height"]; print("knob put right: %d cells" % len(kz["cell"]))
 ax = (np.arange(N) - N // 2) * S                                        # metres from the centre, east and south
 mc = np.float32(ax / cell + N // 2); mx, my = np.meshgrid(mc, mc)
-lin, cub = cv2.remap(h, mx, my, cv2.INTER_LINEAR), cv2.remap(h, mx, my, cv2.INTER_CUBIC)
+cub = cv2.remap(h, mx, my, cv2.INTER_CUBIC)
+_i = np.clip(np.floor(mc).astype(int), 0, N - 2); _f = np.float32(mc - _i); _r = h[_i] * (1 - _f[:, None]) + h[_i + 1] * _f[:, None]
+lin = np.float32(_r[:, _i] * (1 - _f) + _r[:, _i + 1] * _f)              # exact: OpenCV rounds places to 1/32 cell, which is metres of height on a cliff
 X, Y = np.meshgrid(np.float32(ax), np.float32(ax))
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 gs = lambda a, m: cv2.GaussianBlur(a, (0, 0), m / S)
@@ -117,7 +119,8 @@ if os.path.exists(G + PEAK + "_route.obj"):
 keep = np.minimum(keep, smooth(40, 90, cv2.distanceTransform(line, cv2.DIST_L2, 5) * S))
 r = np.clip(r * K, -3, 3) * keep * rim
 z = base + r / np.maximum(np.cos(np.radians(np.minimum(slope, 66))), 0.4)      # square to the slope, applied upright
-lim = 1.0 + 3.5 * (1 - smooth(-1.0, 2.0, crest)); z = lin + np.clip(z - lin, -lim, lim)      # anything that stands out, and so may be skyline, stays within 1 m of the measured ground
+lim = 1.0 + 3.5 * (1 - smooth(-1.0, 2.0, crest)); knife = cv2.dilate(np.float32(gs(lin, 3) - gs(lin, 12)), np.ones((3, 3))); lim = np.minimum(lim, 1.0 + 3.5 * (1 - smooth(0.4, 1.5, knife)))      # the second one finds crests only a cell or two wide
+z = lin + np.clip(z - lin, -lim, lim)      # anything that stands out, and so may be skyline, stays within 1 m of the measured ground
 
 z = np.float32(z); z.tofile(G + PEAK + "_patch.f32")
 gy, gx = np.gradient(z, S); L = np.sqrt(gx * gx + gy * gy + 1)
