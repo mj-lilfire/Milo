@@ -191,7 +191,7 @@ test('r2: words of an emergency in any field, event, status or message are shown
   for (const [d, words] of [[{ 'Emergency State': 'Declared' }, 'Emergency State: Declared'], [{ 'In Emergency': 'Vrai' }, 'In Emergency: Vrai'], [{ Status: 'SOS pending' }, 'Status: SOS pending'], [{ 'In Emergency': 'False', Event: 'SOS initiated from device.' }, 'Event: SOS initiated from device.'],
     [{ 'In Emergency': 'False', Text: 'avalanche, need rescue' }, 'Text: avalanche, need rescue'], [{ Text: 'No emergency before. MAYDAY now' }, 'Text: No emergency before. MAYDAY now'], [{ Distress: 'yes' }, 'Distress: yes']]) {
     const q = rep([D(d, 1)]);
-    assert.equal(q.flags.length, 1, words); assert.equal(q.flags[0].mention, words); assert.equal(q.clear, false);
+    assert.equal(q.flags.length, 1, words); assert.equal(/SOS/.test(words) ? q.flags[0].said : q.flags[0].mention, words); assert.equal(q.clear, false);
   }
   for (const d of [{ 'In Emergency': 'False', Text: 'no emergency. yes all ok' }, { 'In Emergency': 'False', Text: 'all well at camp' }, { 'In Emergency': 'False', SOS: 'off' }, { 'In Emergency': 'No' }]) { const q = rep([D(d, 1)]); assert.equal(q.flags.length, 0, JSON.stringify(d)); assert.equal(q.clear, true); }
   const deep = L.parseTrackerText(JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [86.93, 27.97, 6700] }, properties: { time: iso(now), device: { state: [{ code: 'DISTRESS' }] } } }] })).report;

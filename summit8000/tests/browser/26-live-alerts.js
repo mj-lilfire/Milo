@@ -242,7 +242,7 @@ run('live alerts', async (browser) => {
     await endFirst(s.p, 'drop');
     check(`${w} px: dismissed by its own question, with the way back`, await s.p.locator('[data-drop-alert]').count() === 0 && /^Dismissed: the drop of 41\d m of Anna/.test(await text(s.p, '.live-sos')));
     await lift(s);
-    check(`${w} px: what is not caught is said under the team`, /No alert does not mean that nobody has fallen\./.test(await text(s.p, '.live__nobody')));
+    check(`${w} px: what is not caught is said under the team`, /No alert does not mean that nobody has fallen\. Not a safety device\. Emergency words are looked for in English only\./.test(await text(s.p, '.live__nobody')) && !/safety device/.test(await text(s.p, '#alertbar').catch(() => '')));
     await s.p.locator('.live__nobody button').click(); await settle(s.p, 200);
     check(`${w} px: and in full behind the button`, /falls under about 300 m may be missed.*The more often the tracker reports/.test(await text(s.p, '.live__nobody + .fold')));
     check(`${w} px: no errors with a drop`, s.errors.length === 0, s.errors.join(' | '));
@@ -299,16 +299,20 @@ run('live alerts', async (browser) => {
 
   // ---- an SOS in the event field while the emergency field says False, and "SOS cancelled" after it ----
   for (const [w, h] of [[1440, 900], [375, 667]]) {
-    const s = await live(['Anna', 'Bela'], { w, h }), n = `${w} px`, said = (more) => kml([...climb(22), pt(now - 20 * M, g(now - 20 * M), { Event: 'SOS', Text: 'broken leg' }), pt(now - 10 * M, g(now - 10 * M), more), pt(now, g(now))]);
+    let s = await live(['Anna', 'Bela'], { w, h }); const n = `${w} px`, said = (more) => kml([...climb(22), pt(now - 20 * M, g(now - 20 * M), { Event: 'SOS', Text: 'broken leg' }), pt(now - 10 * M, g(now - 10 * M), more), pt(now, g(now))]);
     await load(s, kml([...climb(24), pt(now, g(now), { Text: 'emergency tent is dry' })]), 'Bela'); const status = await load(s, said({}), 'Anna');
     const box = await text(s.p, '.live-sos'), bar = await text(s.p, '#alertbar'), both = /This file says SOS at THU 20 09:25 NPT\. Event: SOS\. The emergency field says False\./;
     check(`${n}: "Event: SOS" with the field off stands as a flag, and both are said`, both.test(status) && /^Anna: SOS in the tracker file/.test(box) && both.test(box) && !/flag is off/.test(box), box);
     check(`${n}: and is first in the bar, over the words of the other`, (w > 700 ? /^Anna SOS in the file at THU 20 09:25 NPT: .broken leg.\. Event: SOS\. The emergency field says False\./ : /^Anna SOS 09:25: .broken leg./).test(bar) && /Message that mentions an emergency: Bela/.test(bar), bar);
     check(`${n}: with no arrival`, /Anna SOS in the file at 09:25.*?Arrival not given\./.test(await text(s.p, '.live-turn__table')), await text(s.p, '.live-turn__table'));
     await load(s, said({ Event: 'SOS cancelled' }), 'Anna');
-    check(`${n}: "SOS cancelled" is said word for word and ends nothing`, /At THU 20 09:35 NPT the file says .Event: SOS cancelled.\. That does not end this alert\./.test(await text(s.p, '.live-sos')) && await s.p.locator('.alertbar__go--sos').count() === 1);
+    check(`${n}: "SOS cancelled" is said word for word and ends nothing`, (w > 700 ? /^Anna SOS sent 09:25, cancelled 09:35 NPT, THU 20, according to the file \(.Event: SOS cancelled.\)\./ : /^Anna SOS sent 09:25, cancelled 09:35 according to the file/).test(await text(s.p, '#alertbar')) && /At THU 20 09:35 NPT the file says .Event: SOS cancelled.\. That does not end this alert\./.test(await text(s.p, '.live-sos')) && await s.p.locator('.alertbar__go--sos').count() === 1);
     await s.p.reload(); await s.p.evaluate(() => window.__summit.ready); await settle(s.p, 900); await lift(s);
     check(`${n}: all of it after a reload too`, /This file says SOS at THU 20 09:25 NPT \(later than the clock\)\. Event: SOS\. The emergency field says False\./.test(await text(s.p, '.live-sos')) && /SOS cancelled/.test(await text(s.p, '.live-sos')), await text(s.p, '.live-sos'));
+    await s.close(); s = await live(['Anna'], { w, h }); await load(s, kml([...climb(24), pt(now, g(now), { Event: 'SOS test' })]), 'Anna');
+    check(`${n}: an SOS that arrives as a test has its own line and box`, (w > 700 ? /^Anna SOS marked as a test THU 20 09:45 NPT, according to the file/ : /^Anna SOS marked as a test 09:45 according to the file/).test(await text(s.p, '#alertbar')) && await s.p.locator('.alertbar__go--over').count() === 1 && /^Anna: SOS marked as a test, according to the tracker file/.test(await text(s.p, '.live-sos')), await text(s.p, '#alertbar'));
+    await s.p.locator('.alertbar__go--over').click(); await settle(s.p, 400);
+    check(`${n}: and one press leads to it`, await s.p.evaluate(() => document.activeElement.dataset.alertH?.startsWith('sos own-1') === true));
     check(`${n}: no errors with it`, s.errors.length === 0, s.errors.join(' | '));
     await s.close();
   }

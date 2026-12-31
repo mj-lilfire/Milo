@@ -210,7 +210,7 @@ function startAlertBar() {
     aside: (st, team) => {
       const nowMs = Date.parse(st.now), clock = (t) => shortTime(t, st.route.id);
       return {
-        still: team.filter((v) => v.longStill).map((v) => ({ id: v.id, label: v.label, key: v.longStill.since, text: longStillWords(v.longStill, clock, nowMs), brief: `${v.longStill.sure ? 'not moving' : 'little or no movement'} since ${v.longStill.atLeast ? 'at least ' : ''}${clock(v.longStill.since)} (${hoursMinutes(v.longStill.minutes)})` })),
+        still: team.filter((v) => v.longStill).map((v) => ({ id: v.id, label: v.label, key: v.longStill.since, camp: v.longStill.camp, text: longStillWords(v.longStill, clock, nowMs), brief: `${v.longStill.sure ? 'not moving' : 'little or no movement'} since ${v.longStill.atLeast ? 'at least ' : ''}${clock(v.longStill.since)} (${hoursMinutes(v.longStill.minutes)})` })),
         off: team.filter((v) => !v.sample && offRouteQuestion(v, st.peak)).map((v) => ({ id: v.id, label: v.label, text: offRouteQuestion(v, st.peak, st.peaks), brief: offRouteQuestion(v, st.peak) })),
       };
     },

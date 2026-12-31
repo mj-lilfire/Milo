@@ -173,12 +173,12 @@ function checkAlert(a) {
   const kind = (v) => (v === 'real' ? 'real' : 'scenario'), keys = (v) => (Array.isArray(v) ? v : []).filter((k) => typeof k === 'string' && k.length <= 300).slice(-5000);
   const base = {
     member: a.member, raisedAt: at(a.raisedAt), clockKind: kind(a.clockKind), notLogged: a.notLogged === true, changed: words(a.changed, 40) ?? '',
-    dismissed: isObj(a.dismissed) ? { at: at(a.dismissed.at), clockKind: kind(a.dismissed.clockKind) } : null,
+    dismissed: isObj(a.dismissed) ? { at: at(a.dismissed.at), clockKind: kind(a.dismissed.clockKind), ...(a.dismissed.by === 'tool' ? { by: 'tool' } : {}) } : null,
   };
   if (a.kind === 'drop') {
     const drop = { fromTime: at(a.fromTime), toTime: at(a.toTime), fromM: n(a.fromM), toM: n(a.toM), dropM: n(a.dropM), minutes: n(a.minutes) };
     if (Object.values(drop).some((v) => v === null)) bad('An alert has no height.');
-    return [Object.freeze({ kind: 'drop', ...base, name: words(a.name, 80) ?? '', id: words(a.id, 60) ?? drop.fromTime, imported: words(a.imported, 40) ?? '', ...drop, after: ['still', 'moving'].includes(a.after) ? a.after : 'unknown', confirmed: a.confirmed === true, parts: Number.isInteger(a.parts) && a.parts > 1 ? a.parts : null, movedAt: when(a.movedAt), before: isObj(a.before) ? { at: at(a.before.at), clockKind: kind(a.before.clockKind) } : null })];
+    return [Object.freeze({ kind: 'drop', ...base, name: words(a.name, 80) ?? '', id: words(a.id, 60) ?? drop.fromTime, imported: words(a.imported, 40) ?? '', ...drop, after: ['still', 'moving'].includes(a.after) ? a.after : 'unknown', confirmed: a.confirmed === true, parts: Number.isInteger(a.parts) && a.parts > 1 ? a.parts : null, movedAt: when(a.movedAt), ...(a.kept === true ? { kept: true } : {}), before: isObj(a.before) ? { at: at(a.before.at), clockKind: kind(a.before.clockKind) } : null })];
   }
   if (a.kind === 'sos') {
     const count = (v, least = 0) => (Number.isInteger(v) && v >= least ? v : least), deg = (v) => num(v, 'An alert', -180, 180);
@@ -186,7 +186,7 @@ function checkAlert(a) {
     const list = Array.isArray(a.flags) ? a.flags.slice(-40) : [a];
     if (!list.length) bad('An alert has no flag.');
     return list.map((f) => {
-      const lat = deg(f?.lat), lon = deg(f?.lon), one = { time: when(f?.time), lastTime: when(f?.lastTime) ?? when(f?.time), count: count(f?.count, 1), mention: words(f?.mention, 300), event: words(f?.event), text: words(f?.text, 1000), says: says(f?.says), ...(typeof f?.said === 'string' ? { said: words(f.said, 300), field: f.field === false ? false : null } : {}), ...(isObj(f?.ended) ? { ended: { time: when(f.ended.time), words: words(f.ended.words, 300) ?? '' } } : {}), placed: f?.placed === true && lat !== null && lon !== null, lat, lon };
+      const lat = deg(f?.lat), lon = deg(f?.lon), one = { time: when(f?.time), lastTime: when(f?.lastTime) ?? when(f?.time), count: count(f?.count, 1), mention: words(f?.mention, 300), event: words(f?.event), text: words(f?.text, 1000), says: says(f?.says), ...(typeof f?.said === 'string' ? { said: words(f.said, 300), field: f.field === false ? false : null } : {}), ...(isObj(f?.ended) ? { ended: { time: when(f.ended.time), words: words(f.ended.words, 300) ?? '', kind: ['cancelled', 'cleared', 'ended', 'marked as a test', 'denied'].includes(f.ended.kind) ? f.ended.kind : 'ended' } } : {}), placed: f?.placed === true && lat !== null && lon !== null, lat, lon };
       return Object.freeze({ kind: 'sos', ...base, name: words(a.name, 80) ?? '', id: signalId(one), imported: words(a.imported, 40) ?? '', ...one, says: one.says.length ? one.says : [{ event: one.event, text: one.text }],
         before: isObj(a.before) ? { at: at(a.before.at), clockKind: kind(a.before.clockKind) } : null, unread: count(a.unread), entries: count(a.entries), newest: isObj(a.newest) ? { time: at(a.newest.time), flag: typeof a.newest.flag === 'boolean' ? a.newest.flag : null, ...(a.newest.said === true ? { said: true } : {}) } : null });
     });

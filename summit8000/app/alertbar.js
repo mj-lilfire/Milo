@@ -4,7 +4,7 @@
 
 import { el, fill } from './ui.js';
 import { relayout } from './glass.js';
-import { openAlerts, mergeAlerts, isDrop, isFit, isTop, isMention, alertRank, alertOrder, RANK_STILL, spanWords, messageOf, dropWords, afterWords, oneReadingWords, flagShort, fitKey, misfitWords, offWords, CHECK_WORDS, SOS_WORDS } from './fit-alerts.js';
+import { openAlerts, mergeAlerts, isDrop, isFit, isTop, isMention, isCalledOff, calledOffBrief, alertRank, alertOrder, RANK_STILL, spanWords, messageOf, dropWords, afterWords, oneReadingWords, flagShort, fitKey, misfitWords, offWords, CHECK_WORDS, SOS_WORDS } from './fit-alerts.js';
 import { readOwn, withOwn, emptyOwn, OWN_KEY } from './own-team.js';
 
 /** Views with the mountain in them. The others show who needs somebody: flags, drops, hours without movement, and who may be on another mountain. */
@@ -35,30 +35,35 @@ export function notDrawnWords(list) {
 }
 
 /**
- * What the bar says, first things first: [{ kind, key, lead, rest, say, routeId, member, people }]. kind: 'sos', 'drop', 'still', 'mention',
+ * What the bar says, first things first: [{ kind, key, lead, rest, say, routeId, member, people }]. kind: 'sos', 'drop', 'still', 'mention', 'over',
  * 'watch', 'fit', 'off' or 'missing'. A person with a flag, a drop or hours without movement always has a line of their own; words
  * of an emergency without a flag are one line for all. people: [{ id, label, brief }], the same in few words, for a small screen.
  * sos: emergency flags and drops, [{ routeId, routeName (null for the route on screen), alert, label }]; still and off: [{ id, label, text, brief }], not moving for hours,
  * and off the route; watch: [{ id, label, reading }], one low reading waiting for the next; fits: [{ alert, label }]; missing: notDrawn(). at(iso, routeId): a time with little room.
  */
 export function noticesOf({ sos, still = [], off = [], watch = [], fits = [], missing = [], routeId, when, at = when, nowMs }) {
-  const out = [], people = new Map(), words = sos.filter((s) => isMention(s.alert)).sort((a, b) => alertOrder(a.alert, b.alert));
+  const out = [], people = new Map(), order = (a, b) => alertOrder(a.alert, b.alert, nowMs), words = sos.filter((s) => isMention(s.alert) && !isCalledOff(s.alert)).sort(order);
   // A person's signals of one kind are one line: the gravest whole, and when the others were.
-  for (const s of sos.filter((q) => !isMention(q.alert)).sort((a, b) => alertOrder(a.alert, b.alert))) { const k = `${s.routeId} ${s.alert.member} ${s.alert.kind}`; if (!people.has(k)) people.set(k, []); people.get(k).push(s); }
+  for (const s of sos.filter((q) => !isMention(q.alert)).sort(order)) { const k = `${s.routeId} ${s.alert.member} ${s.alert.kind}`; if (!people.has(k)) people.set(k, []); people.get(k).push(s); }
   const keyOf = (k, list) => `${k} ${list.map((s) => `${s.alert.id} ${s.alert.imported}`).sort().join('|')}`, named = (s) => `${s.label}${s.routeName ? `, ${s.routeName}` : ''}`;
   for (const [k, list] of people) {
     const s = list[0], a = s.alert, drop = isDrop(a), t = (iso) => when(iso, s.routeId), few = (iso) => at(iso, s.routeId), others = list.slice(1);
     const each = (q) => (drop ? `${Math.round(q.alert.dropM).toLocaleString('en-GB')} m at ${few(q.alert.toTime)}` : q.alert.time === null ? 'one without a time' : few(q.alert.time));
-    const also = !others.length ? '' : others.length <= 3 ? ` Also ${others.map(each).join(', ')}.` : ` ${list.length} ${drop ? 'drops' : 'flags'} in all, this one the ${alertRank(a) === alertRank(list.at(-1).alert) ? 'latest' : 'gravest'}.`;
-    const brief = drop ? `dropped ${Math.round(a.dropM).toLocaleString('en-GB')} m, ${few(a.toTime)}${a.after === 'still' ? ', little or no movement since' : ''}` : `${a.said ? 'SOS' : 'SOS flag'}${a.time === null ? '' : ` ${few(a.time)}`}${messageOf(a) ? `: \u201c${messageOf(a)}\u201d` : ''}`;
-    out.push({ rank: alertRank(a), kind: drop ? 'drop' : 'sos', key: keyOf(k, list), lead: named(s), rest: `${drop ? `${dropWords(a)}, ${spanWords(t(a.fromTime), t(a.toTime))}. ${afterWords(a, t)}` : flagShort(a, t, nowMs)}${also}`, say: drop ? 'Check with the climber.' : SOS_WORDS, alert: a, routeId: s.routeId, member: a.member, people: [{ id: a.member, label: named(s), brief }] });
+    const also = !others.length ? '' : others.length <= 3 ? ` Also ${others.map(each).join(', ')}.` : ` ${list.length} ${drop ? 'drops' : 'flags'} in all, this one the ${alertRank(a, nowMs) === alertRank(list.at(-1).alert, nowMs) ? 'latest' : 'gravest'}.`;
+    const brief = drop ? `dropped ${Math.round(a.dropM).toLocaleString('en-GB')} m, ${few(a.toTime)}${a.after === 'still' ? ', little or no movement since' : ''}` : a.ended ? `${calledOffBrief(a, few)}${messageOf(a) ? `: \u201c${messageOf(a)}\u201d` : ''}` : `${a.said ? 'SOS' : 'SOS flag'}${a.time === null ? '' : ` ${few(a.time)}`}${messageOf(a) ? `: \u201c${messageOf(a)}\u201d` : ''}`;
+    out.push({ rank: alertRank(a, nowMs), kind: drop ? 'drop' : 'sos', key: keyOf(k, list), lead: named(s), rest: `${drop ? `${dropWords(a)}, ${spanWords(t(a.fromTime), t(a.toTime))}. ${afterWords(a, t)}` : flagShort(a, t, nowMs)}${also}`, say: drop ? 'Check with the climber.' : SOS_WORDS, alert: a, routeId: s.routeId, member: a.member, people: [{ id: a.member, label: named(s), brief }] });
   }
-  for (const q of still) out.push({ rank: RANK_STILL, kind: 'still', key: `still ${q.id} ${q.key ?? ''}`, lead: q.label, rest: `${q.text}.`, say: 'Check with the climber.', routeId, member: q.id, people: [{ id: q.id, label: q.label, brief: q.brief }] });
+  // Several people at one camp for half a day or more: a rest, most likely, and one line for all of them.
+  const camps = new Map(); for (const q of still) if (q.camp) camps.set(q.camp.id, [...(camps.get(q.camp.id) ?? []), q]);
+  const alone = still.filter((q) => !(camps.get(q.camp?.id)?.length > 1));
+  for (const q of alone.sort((a, b) => Number(Boolean(a.camp)) - Number(Boolean(b.camp)))) out.push({ rank: RANK_STILL, kind: 'still', key: `still ${q.id} ${q.key ?? ''}`, lead: q.label, rest: `${q.text}.`, say: q.camp ? '' : 'Check with the climber.', routeId, member: q.id, people: [{ id: q.id, label: q.label, brief: q.brief }] });
+  for (const list of camps.values()) if (list.length > 1) out.push({ rank: RANK_STILL, kind: 'still', key: `still ${list.map((q) => q.id).join()}`, lead: `${list.length} people at ${list[0].camp.name}`, rest: `not moving for 12 h or more: ${list.map((q) => q.label).join(', ')}.`, say: '', routeId, member: list[0].id, people: null, who: list });
   out.sort((a, b) => a.rank - b.rank); // stable: within a rank the latest stays first
   if (words.length) {
     const s = words[0], who = [...new Set(words.map(named))];
     out.push({ kind: 'mention', key: keyOf('mention', words), lead: words.length === 1 ? `Message that mentions an emergency: ${who[0]}` : `Messages that mention an emergency (${words.length}): ${who.join(', ')}`, rest: words.length === 1 ? flagShort(s.alert, (iso) => when(iso, s.routeId), nowMs) : '', say: '', routeId: s.routeId, member: s.alert.member, people: null, who: words.map((q) => ({ id: q.alert.member })) });
   }
+  for (const s of sos.filter((q) => isCalledOff(q.alert)).sort(order)) out.push({ kind: 'over', key: keyOf('over', [s]), lead: named(s), rest: flagShort(s.alert, (iso) => when(iso, s.routeId), nowMs), say: '', routeId: s.routeId, member: s.alert.member, people: [{ id: s.alert.member, label: named(s), brief: calledOffBrief(s.alert, (iso) => at(iso, s.routeId)) }] });
   for (const w of watch) out.push({ kind: 'watch', key: `watch ${w.id} ${w.reading.toTime}`, lead: w.label, rest: oneReadingWords(w.reading), say: '', routeId, member: w.id, people: [{ id: w.id, label: w.label, brief: `newest height ${Math.round(w.reading.dropM).toLocaleString('en-GB')} m lower, one reading` }] });
   if (fits.length) out.push({ kind: 'fit', key: fits.map((q) => `${q.alert.member} ${fitKey(q.alert)}`).join('|'), lead: fits.length === 1 ? fits[0].label : `${fits.length} people: ${fits.map((q) => q.label).join(', ')}`, rest: fits.length === 1 ? misfitWords(fits[0].alert).replace('Position does not fit the route: ', 'Does not fit the route: ') : 'Do not fit the route.', say: CHECK_WORDS, routeId, member: fits[0].alert.member, people: fits.map((q) => ({ id: q.alert.member, label: q.label, brief: `does not fit the route, ${offWords(q.alert)}` })) });
   for (const q of off) out.push({ kind: 'off', key: `off ${q.id} ${q.key ?? ''}`, lead: q.label, rest: q.text, say: '', routeId, member: q.id, people: [{ id: q.id, label: q.label, brief: q.brief }] });

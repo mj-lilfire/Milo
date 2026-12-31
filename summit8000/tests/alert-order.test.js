@@ -101,8 +101,43 @@ test('a dismissed drop comes back only when it is worse: nobody has moved since,
 test('who lay still for more than 2 hours after an old drop and was then moved stays an alert, with that said', () => {
   const d = (h) => ({ kind: 'drop', fromTime: iso(start - 10 * M), toTime: iso(start), fromM: 7000, toM: 6588, dropM: 412, minutes: 10, after: 'moving', movedAt: h === null ? null : iso(start + h * H), confirmed: true }), newest = iso(start + 90 * H);
   assert.deepEqual([1, 2, 2.5, 5, null].map((h) => F.isEarlier(d(h), newest)), [true, true, false, false, false]);
-  assert.equal(F.afterWords(d(5), clock), 'Did not move for 5 h after it. Movement since 10:45.'); assert.equal(F.afterWords(d(1), clock), 'Movement since 06:45.');
+  assert.equal(F.afterWords(d(5), clock), 'Moved again 10:45.'); assert.equal(F.afterWords(d(1), clock), 'Movement since 06:45.');
   assert.equal(F.dropFacts({ ...d(1), parts: [1, 2, 3, 4] }, clock), 'From 7,000 m to 6,588 m, 05:35 to 05:45, in 4 parts.');
+});
+test('near base camp counts for 2 km and 200 m in height, near a higher camp for 500 m and 150 m', () => {
+  const bc = r.waypoints.find((w) => w.kind === 'basecamp'), c1 = r.waypoints.find((w) => w.id === 'c1'), off = (w, km, up) => ({ lat: w.lat, lon: w.lon - km / 98.3, elevM: w.altM.typical + up });
+  const said = (p) => { const n = 24; return view(Array.from({ length: n }, (_, i) => fix(start + i * 10 * M, p, i)), start + n * 10 * M).longStill !== null; };
+  assert.deepEqual([said(off(bc, 1.9, 0)), said(off(bc, 2.2, 0)), said(off(bc, 1.5, 180)), said(off(bc, 1.5, 230))], [false, true, false, true]);
+  assert.deepEqual([said(off(c1, 0.4, 0)), said(off(c1, 0.7, 0))], [false, true]);
+});
+test('a drop of more than 24 hours ago after which they moved stands below hours without movement', () => {
+  const still = [{ id: 's', label: 's', text: 'Not moving', brief: 'not moving' }], kinds = (h, after = 'moving') => put([drop('d', { after, movedAt: null })], { still, nowMs: start + h * H }).map((n) => n.kind);
+  assert.deepEqual(kinds(23), ['drop', 'still']); assert.deepEqual(kinds(25), ['still', 'drop']); assert.deepEqual(kinds(25, 'still'), ['drop', 'still'], 'nobody moved after it');
+});
+test('a drop that ended at or below base camp and was followed by movement is quiet, however long the rest was', () => {
+  const d = (toM, after = 'moving') => ({ kind: 'drop', fromTime: iso(start - 40 * M), toTime: iso(start), fromM: toM + 3000, toM, dropM: 3000, minutes: 40, after, movedAt: after === 'moving' ? iso(start + 28 * H) : null, confirmed: true }), by = { clock: { now: iso(start + 30 * H), real: false, wall: iso(start + 30 * H) }, tz };
+  const raise = (own, drops) => F.raiseDrops(own, { team: [{ id: 'own-1', name: 'Anna' }], dropsOf: () => drops, importedOf: () => iso(start), newestOf: () => iso(start + 30 * H), baseM: 5364, ...by });
+  assert.equal(F.openAlerts(raise(scenario().own, [d(5400)])).length, 0); assert.equal(F.openAlerts(raise(scenario().own, [d(1350)])).length, 0); assert.equal(F.openAlerts(raise(scenario().own, [d(5800)])).length, 1); assert.equal(F.openAlerts(raise(scenario().own, [d(5400, 'still')])).length, 1);
+  // One that was open before they moved is set aside by the tool, which says so; brought back, it stays.
+  const open = raise(scenario().own, [d(5400, 'still')]), aside = raise(open, [d(5400)]); assert.equal(F.openAlerts(aside).length, 0); assert.match(aside.log.at(-1).text, /set aside by the tool: .* ended at or below base camp and they moved on after it/i);
+  assert.equal(raise(aside, [d(5400)]), aside); const back = F.restoreAlert(aside, F.alertKey(aside.alerts[0]), 'Anna', by); assert.equal(F.openAlerts(raise(back, [d(5400)])).length, 1);
+  assert.equal(F.openAlerts(O.checkOwn({ ...back, alerts: JSON.parse(JSON.stringify(back.alerts)) }, r)).length, 1); assert.equal(raise(O.checkOwn({ ...back, alerts: JSON.parse(JSON.stringify(back.alerts)) }, r), [d(5400)]).alerts[0].dismissed, null);
+  assert.equal(F.openAlerts({ alerts: F.mergeAlerts(open.alerts, aside.alerts) }).length, 0);
+});
+test('people at one camp for 12 hours or more are one line, without a call to check', () => {
+  const at4 = (id) => ({ id, label: id, text: `Not moving since 05:45 (13 h)`, brief: 'not moving', camp: { id: 'c4', name: 'Camp 4' } });
+  const list = put([], { still: [at4('Anna'), at4('Bela'), { id: 'Dora', label: 'Dora', text: 'Not moving since 05:45 (4 h)', brief: 'not moving' }, at4('Cira')] });
+  assert.deepEqual(list.map((n) => [n.lead, n.rest, n.say]), [['Dora', 'Not moving since 05:45 (4 h).', 'Check with the climber.'], ['3 people at Camp 4', 'not moving for 12 h or more: Anna, Bela, Cira.', '']]);
+  assert.equal(B.briefly(list).length, 2); assert.equal(B.scrollWords(list), '4 people: scroll'); assert.equal(put([], { still: [at4('Anna')] })[0].say, '');
+});
+test('before the planned start the row and the table have the same: no arrival away from a camp, an arrival at one', () => {
+  const push = { turnaroundAt: iso(start + 20 * H), startAt: iso(start + 6 * H), startPlace: 'c4', target: 'summit', plannedHours: 10, place: 'anywhere', setBy: '', setAt: null };
+  const see = (pos, h) => { const s = scenario(), own = O.checkOwn({ ...s.own, push }, r); return L.teamView({ scenario: L.withImportedFixes(O.withOwn(buildSampleScenario(r, peak), own, r), 'own-1', lying(pos, h * 60)), route: r, peak, now: iso(start + h * H) })[0]; };
+  const away = see(idx('c4') + 0.5, 4); assert.ok(away.longStill); assert.equal(away.projection, null); assert.equal(away.noProjection.code, 'stopped');
+  assert.ok(see(idx('c4'), 4).projection?.ascentProjection);
+});
+test('a tracker with one fix an hour is called so, not a time without fixes', () => {
+  const p = at(idx('c4') + 0.5), v = view(Array.from({ length: 27 }, (_, i) => fix(start + i * H, p, i)), start + 26 * H); assert.match(L.longStillWords(v.longStill, clock, start + 26 * H), /\((25|26) h( \d+ min)?, one fix an hour\)$/);
 });
 test('two drops that a later file joins into one stay dismissed', () => {
   const by = { clock: { now: iso(start + H), real: false, wall: iso(start + H) }, tz }, one = (from, to, m) => ({ kind: 'drop', fromTime: iso(start + from * M), toTime: iso(start + to * M), fromM: 7000, toM: 7000 - m, dropM: m, minutes: to - from, after: 'moving', confirmed: true });
@@ -115,5 +150,5 @@ test('two drops that a later file joins into one stay dismissed', () => {
 test('words of an emergency: what is denied is quiet, what is not is a mention, never a flag', () => {
   const said = (x) => { const f = L.parseTrackerText(`<kml><Placemark><TimeStamp><when>${iso(start)}</when></TimeStamp><ExtendedData><Data name="Text"><value>${x}</value></Data><Data name="In Emergency"><value>False</value></Data></ExtendedData><Point><coordinates>86.93,27.97,6700</coordinates></Point></Placemark></kml>`).report.flags; assert.ok(f.every((q) => q.mention)); return f.length; };
   for (const x of ['All OK, no emergency', 'This is not an SOS', 'no rescue needed', 'No need for rescue', 'Not an emergency, just late', 'We don\u2019t need help', 'No avalanches', 'No emergency or SOS']) assert.equal(said(x), 0, x);
-  for (const x of ['S.O.S. from Camp 3', 'Need evacuation now', 'cannot move', 'can\u2019t move', 'Fell, broken leg', 'arm is broken', 'HAPE', 'signs of HACE', 'Avalanche', 'We need help', 'No emergency. SOS sent', 'No rescue has come', 'no, SOS', 'not good need help', 'No movement, broken leg', 'no SOS answer', 'without oxygen, HACE']) assert.equal(said(x), 1, x);
+  for (const x of ['I fell', 'he is unconscious', 'not breathing', 'please send a helicopter', 'send heli', 'CPR ongoing', 'bleeding badly', 'out of oxygen', 'Need evacuation now', 'cannot move', 'can\u2019t move', 'Fell, broken leg', 'arm is broken', 'HAPE', 'signs of HACE', 'Avalanche', 'We need help', 'No emergency. SOS sent', 'No rescue has come', 'no, SOS', 'not good need help', 'No movement, broken leg', 'no SOS answer', 'without oxygen, HACE']) assert.equal(said(x), 1, x);
 });

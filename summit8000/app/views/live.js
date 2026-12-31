@@ -15,7 +15,7 @@ import { NO_HEIGHT } from '../../core/height.js';
 import * as tracking from '../../core/tracking.js';
 import { createOwnPanel, setByText, readingText, sumText } from './live-own.js';
 import { takeKept } from '../alertbar.js';
-import { raiseAlerts, raiseSos, raiseDrops, isSos, isDrop, isFit, isTop, isMention, alertOrder, spanWords, flagShort, dropWords, dropFacts, afterWords, oneReadingWords, NOT_CAUGHT, NOBODY_SAID, SMALL_FALLS, flagWords, flagSays, newestSays, endedWords, unreadWords, dismissAlert, restoreAlert, alertKey, aboutWords, openAlerts, misfitWords, offWords, beforeWords, SOS_WORDS, sectionWords, lastFitWords, CHECK_WORDS, ONE_SO_FAR, earlierDrops, earlierWords } from '../fit-alerts.js';
+import { raiseAlerts, raiseSos, raiseDrops, isSos, isDrop, isFit, isTop, isMention, isCalledOff, alertOrder, spanWords, flagShort, dropWords, dropFacts, afterWords, oneReadingWords, NOT_CAUGHT, NOBODY_SAID, LASTING_SAID, SMALL_FALLS, flagWords, flagSays, newestSays, endedWords, unreadWords, dismissAlert, restoreAlert, alertKey, aboutWords, openAlerts, misfitWords, offWords, beforeWords, SOS_WORDS, sectionWords, lastFitWords, CHECK_WORDS, ONE_SO_FAR, earlierDrops, earlierWords } from '../fit-alerts.js';
 import { emptyOwn, touched, withOwn, keepOwn, OWN_LIMITS, teamMix, missingForProjection, GAUGE_NOTE } from '../own-team.js';
 import { routeHazardCells, ROUTE_HAZARD_LAYER as HAZARD_LAYER, HAZARD_NOTE, HAZARD_COLOUR, HAZARD_KEY, HAZARD_SAY, hazardWords, hostHazardState, uncheckedMarks } from './hazards-logic.js';
 import { hazardCoverage, coverageTextOfFields, hazardLines, hazardLineText } from '../../core/coverage.js';
@@ -124,7 +124,7 @@ function mount(container, ctx) {
   const alertFold = fold('How alerts are found', el('p', {}, core.tracking.DROP_NOTE), el('p', {}, `${NOT_CAUGHT} ${NOBODY_SAID}`), el('p', {}, core.tracking.STILL_NOTE), el('p', {}, 'Every limit is in the user guide, in one table.'));
   alertFold.button.className = 'iconbtn'; alertFold.button.setAttribute('aria-label', 'How alerts are found, and what is not'); alertFold.button.title = 'How alerts are found, and what is not'; alertFold.button.replaceChildren(icon('info'));
   // Said as soon as anybody is real: the sample team has no alerts.
-  const nobody = el('div', { class: 'live__nobodybox', hidden: true }, el('div', { class: 'live__nobody' }, el('p', { class: 'fine' }, NOBODY_SAID), alertFold.button), alertFold.region);
+  const nobody = el('div', { class: 'live__nobodybox', hidden: true }, el('div', { class: 'live__nobody' }, el('p', { class: 'fine' }, LASTING_SAID), alertFold.button), alertFold.region);
   m.nobody = nobody;
   const rail = el('aside', { class: 'live__rail', 'aria-label': 'Team' },
     el('div', { class: 'glass-well-thick live__teamwrap' },
@@ -391,7 +391,7 @@ function watchFits(st) {
   const own = st.scenario.own ?? emptyOwn();
   const labels = labelsOf(st.scenario.team), people = st.scenario.team.map((t) => ({ id: t.id, name: labels.get(t.id) })), clock = alertClock(st);
   const sos = raiseSos(own, { team: people, reportOf: (t) => st.scenario.trackerFiles?.[t.id] ?? null, clock, tz: m.tz, maxLog: OWN_LIMITS.log });
-  const drops = raiseDrops(sos, { team: people, dropsOf: (t) => { const f = st.scenario.fixes?.[t.id]; return f?.length && f[0]?.sample !== true ? L.dropsOf(f, Date.parse(clock.now)) : null; }, importedOf: (t) => st.scenario.trackerFiles?.[t.id]?.imported ?? '', newestOf: (t) => L.newestFix(st.scenario.fixes?.[t.id], Date.parse(clock.now)), clock, tz: m.tz, maxLog: OWN_LIMITS.log });
+  const drops = raiseDrops(sos, { team: people, dropsOf: (t) => { const f = st.scenario.fixes?.[t.id]; return f?.length && f[0]?.sample !== true ? L.dropsOf(f, Date.parse(clock.now)) : null; }, importedOf: (t) => st.scenario.trackerFiles?.[t.id]?.imported ?? '', newestOf: (t) => L.newestFix(st.scenario.fixes?.[t.id], Date.parse(clock.now)), baseM: L.baseCampM(st.route), clock, tz: m.tz, maxLog: OWN_LIMITS.log });
   const next = raiseAlerts(drops, { team: people, fixesOf: (t) => st.scenario.fixes?.[t.id] ?? null, route: st.route, origin: L.originOf(st.peak), placement: placementNow(st), offRouteThresholdKm: L.OFF_ROUTE_KM, clock, tz: m.tz, maxLog: OWN_LIMITS.log });
   if (next !== own) m.fitError = setOwn(next, { mergeLog: true });
 }
@@ -486,7 +486,7 @@ function renderSos(team, open) {
   const list = open.filter((a) => isTop(a) || (isDrop(a) && !team.some((v) => v.id === a.member))).map((a) => { const v = team.find((q) => q.id === a.member) ?? null; return { a, v, name: v?.label ?? `${a.name || 'Somebody'} (no longer in the team)` }; })
     .sort((p, q) => alertOrder(p.a, q.a));
   // One alone stands open; several, or one beside something graver, open on a press.
-  const words = list.filter(({ a }) => isMention(a)), wordsOpen = m.wordsOpen ?? list.length === 1;
+  const words = list.filter(({ a }) => isMention(a) && !isCalledOff(a)), wordsOpen = m.wordsOpen ?? list.length === 1;
   if (m.asking && !m.asking.startsWith('fit') && !open.some((a) => alertKey(a) === m.asking)) m.asking = null;
   const age = (a) => (timeOf(a) === null || t0(a) > nowMs ? '' : ` ${L.fmtAge((nowMs - Date.parse(a.lastTime ?? timeOf(a))) / MIN_MS)} before the clock.`);
   // The ages move with the clock and are written in place. Anything else is a change of what stands there.
@@ -499,17 +499,17 @@ function renderSos(team, open) {
     m.sosBox.hidden = !list.length && !undo;
     const one = ({ a, v, name }) => (isDrop(a)
       ? el('section', { class: 'live-sos__one glass-well-thick', 'data-drop-alert': a.member, 'aria-label': `Drop: ${name}` }, head(a, `${name}: ${dropWords(a)}`), dropLines(a, v, ages(a)), alertEnd('sos', a, name))
-      : el('section', { class: 'live-sos__one glass-well-thick', 'data-sos-alert': a.member, 'aria-label': `Emergency: ${name}` }, head(a, `${name}: ${a.mention ? 'possible emergency' : a.said ? 'SOS' : 'emergency flag'} in the tracker file`),
+      : el('section', { class: 'live-sos__one glass-well-thick', 'data-sos-alert': a.member, 'aria-label': `Emergency: ${name}` }, head(a, isCalledOff(a) ? `${name}: SOS ${a.ended.kind}, according to the tracker file` : `${name}: ${a.mention ? 'possible emergency' : a.said ? 'SOS' : 'emergency flag'} in the tracker file`),
         el('p', { 'data-sos-flag': '' }, el('strong', {}, flagWords(a, stampOf, nowMs)), ages(a), ` ${flagSays(a)}`),
         a.before && el('p', { 'data-sos-before': '' }, beforeWords(a, stampOf, m.store.get().clockReal === true)),
         el('p', { 'data-sos-newest': '' }, newestSays(a, stampOf)),
-        a.ended && el('p', { 'data-sos-ended': '' }, endedWords(a, stampOf)),
+        a.ended && !isCalledOff(a) && el('p', { 'data-sos-ended': '' }, endedWords(a, stampOf)),
         a.unread > 0 && el('p', {}, unreadWords(a.unread, a.entries)),
         el('p', {}, `${SOS_WORDS} This tool does not alert anyone.`), alertEnd('sos', a, name)));
     const flip = () => { m.wordsOpen = !wordsOpen; render(); };
     fill(m.sosBox, undo, ...list.filter(({ a }) => !isMention(a)).map(one), !words.length ? null : words.length === 1 && wordsOpen ? one(words[0]) : el('section', { class: 'live-sos__words glass-well-thick', 'aria-label': 'Messages that mention an emergency' },
       el('button', { type: 'button', class: 'foldbtn', 'aria-expanded': String(wordsOpen), 'aria-controls': 'live-sos-words', 'data-keep': 'words', 'data-words': String(words.length), onClick: flip }, el('span', {}, `${words.length === 1 ? 'Message that mentions' : 'Messages that mention'} an emergency (${words.length})`), icon('down', 16)),
-      el('div', { id: 'live-sos-words', class: 'fold', hidden: !wordsOpen }, words.map(one))));
+      el('div', { id: 'live-sos-words', class: 'fold', hidden: !wordsOpen }, words.map(one))), ...list.filter(({ a }) => isCalledOff(a)).map(one));
   });
 }
 
@@ -522,7 +522,7 @@ function showAsked() {
   if (layout() === 'phone') m.sheet.set('full', { animate: false });
   if (ask.kind === 'mention') m.wordsOpen = true;
   render();
-  const id = CSS.escape(ask.member), spot = (['sos', 'mention'].includes(ask.kind) && m.sosBox.querySelector(`[data-sos-alert="${id}"]`)) || (ask.kind === 'drop' && m.root.querySelector(`[data-drop-alert="${id}"]`)) || (ask.kind === 'fit' && m.teamList.querySelector(`[data-fit-alert="${id}"]`)) || m.teamList.querySelector(`[data-member-id="${id}"]`);
+  const id = CSS.escape(ask.member), spot = (['sos', 'mention', 'over'].includes(ask.kind) && m.sosBox.querySelector(`[data-sos-alert="${id}"]`)) || (ask.kind === 'drop' && m.root.querySelector(`[data-drop-alert="${id}"]`)) || (ask.kind === 'fit' && m.teamList.querySelector(`[data-fit-alert="${id}"]`)) || m.teamList.querySelector(`[data-member-id="${id}"]`);
   spot?.scrollIntoView({ block: 'nearest' });
   (spot?.querySelector('[data-alert-h]') ?? spot)?.focus({ preventScroll: true });
 }
@@ -774,7 +774,7 @@ function paceText(v, target) {
   if (v.status === 'holding') return { text: 'Holding', tone: 'muted' };
   if (v.status === 'down') return { text: 'Going down', tone: 'muted' };
   if (!v.progress.hasFix) return { text: 'no fix', tone: 'muted' };
-  if (v.longStill) return { text: L.longStillWords(v.longStill, m.clockAt, Date.parse(m.store.get().now)).replace(/^./, (c) => c.toLowerCase()), tone: 'muted' };
+  if (v.longStill && !(v.longStill.camp && v.projection?.ascentProjection)) return { text: L.longStillWords(v.longStill, m.clockAt, Date.parse(m.store.get().now)).replace(/^./, (c) => c.toLowerCase()), tone: 'muted' };
   if (v.reached && v.stoppedSince) return { text: v.stoppedText, tone: 'muted' };
   if (v.reached) return { text: reachedText(v, target).replace(/\.$/, ''), tone: 'muted' };
   if (v.stoppedSince && v.noProjection?.code === 'stopped') return { text: `${v.stoppedSure ? 'not moving' : 'little or no movement'} since ${m.clockAt(v.stoppedSince)}`, tone: 'muted' };
@@ -844,7 +844,7 @@ function memberRow(st, v, off) {
   if (v.laterFixes) always.push(el('p', { class: 'live-member__fix', 'data-later': String(v.laterFixes.count) }, `${v.laterFixes.count} ${v.laterFixes.count === 1 ? 'fix is' : 'fixes are'} later than the clock and not used, the first at ${m.when(v.laterFixes.first)} ${m.tz.label}.`));
   if (v.progress.hasFix && !v.heightInFix) always.push(el('p', { class: 'live-member__fix' }, 'No height from tracker.'));
   if (v.stillSince && !v.stoppedSince && !v.longStill) always.push(el('p', { class: 'live-member__fix', 'data-still': '' }, `${v.stillSure ? 'No movement measured' : 'Little or no movement'} since ${m.clockAt(v.stillSince)} (${L.hoursMinutes((Date.parse(v.progress.lastFixTime) - Date.parse(v.stillSince)) / MIN_MS)}).`));
-  if (v.longStill) always.push(el('p', { class: 'live-member__alert', 'data-long-still': '' }, el('strong', {}, `${L.longStillWords(v.longStill, m.clockAt, Date.parse(st.now))}.`), ' Check with the climber.'), RANK.still);
+  if (v.longStill) always.push(el('p', { class: 'live-member__alert', 'data-long-still': '' }, el('strong', {}, `${L.longStillWords(v.longStill, m.clockAt, Date.parse(st.now))}.`), v.longStill.camp ? ` At ${v.longStill.camp.name}.` : ' Check with the climber.'), RANK.still);
   else if (v.stoppedSince) always.push(el('p', { class: 'live-member__alert', 'data-stopped': '' }, `${v.stoppedText.replace(/^./, (c) => c.toUpperCase())}.`), RANK.still);
   if (tr.message) {
     always.push(el('p', { class: 'live-member__msg' },
@@ -857,7 +857,7 @@ function memberRow(st, v, off) {
   const topDrops = openAlerts(st.scenario.own).filter((a) => a.member === v.id && isDrop(a) && isTop(a));
   if (topDrops.length) always.push(el('p', { class: 'live-member__alert' }, `${topDrops.map(dropWords).join('. ')}. See the alert over the team.`), RANK.drop);
   if (v.oneReading) always.push(el('p', { class: 'live-member__alert', 'data-one-reading': '' }, el('strong', {}, oneReadingWords(v.oneReading)), ` ${dropFacts(v.oneReading, stampOf)} The next reading will show more.`), RANK.oneReading);
-  const past = earlierDrops(v.drops, v.progress.lastFixTime, st.scenario.own?.alerts, v.id);
+  const past = earlierDrops(v.drops, v.progress.lastFixTime, st.scenario.own?.alerts, v.id, L.baseCampM(st.route));
   if (past.length) {
     const open = m.earlier?.has(v.id) === true, id = `earlier-${v.id}`, flip = () => { m.earlier ??= new Set(); if (!m.earlier.delete(v.id)) m.earlier.add(v.id); render(); [...m.teamList.querySelectorAll('[data-keep]')].find((n) => n.dataset.keep === id)?.focus({ preventScroll: true }); };
     always.push(el('button', { type: 'button', class: 'foldbtn', 'aria-expanded': String(open), 'aria-controls': id, 'data-keep': id, 'data-earlier': String(past.length), onClick: flip }, el('span', {}, `${earlierWords(past, (t) => fmtDate(t, m.tz.utcOffsetMinutes).replace(/ \d{4}$/, ''))}.`), icon('down', 16)));
@@ -1073,10 +1073,11 @@ function renderTurnaround(st, team, nowMs) {
     const still = v.longStill ? `${L.longStillWords(v.longStill, m.clockAt, nowMs)}.` : v.stoppedSince ? `${v.stoppedText.replace(/^./, (c) => c.toUpperCase())}.` : null, reached = v.reached ? ` ${reachedText(v, target)}` : '';
     if (v.alert) {
       if (v.status === 'climbing') unknown++;
-      const a = v.alert, first = isDrop(a) ? `${dropWords(a)}, ${spanWords(m.clockAt(a.fromTime), m.clockAt(a.toTime))}. ${afterWords(a, m.clockAt)}` : isMention(a) ? `A message mentions an emergency: ${flagShort(a, m.clockAt, nowMs)}` : flagShort(a, m.clockAt, nowMs);
+      const a = v.alert, first = isDrop(a) ? `${dropWords(a)}, ${spanWords(m.clockAt(a.fromTime), m.clockAt(a.toTime))}. ${afterWords(a, m.clockAt)}` : isMention(a) && !isCalledOff(a) ? `A message mentions an emergency: ${flagShort(a, m.clockAt, nowMs)}` : flagShort(a, m.clockAt, nowMs);
       return plain([el('strong', {}, first), `${still && (v.longStill || a.after !== 'still') ? ` ${still}` : ''}${v.status === 'climbing' ? ' Arrival not given.' : ''}${reached}`]);
     }
-    if (still && (v.longStill || v.reached)) {
+    const given = v.longStill?.camp && pr?.ascentProjection; // a night at a camp: the arrival stands, with that said
+    if (still && !given && (v.longStill || v.reached)) {
       if (v.status === 'climbing' && !v.reached) unknown++;
       return plain([el('strong', {}, still), `${v.otherPlace ? ` ${L.offRouteQuestion(v, st.peak, st.peaks)}` : ''}${v.reached ? reached : v.status === 'climbing' ? ` Arrival not given.${v.lastArrival ? ` ${lastArrivalText(v)}` : ''}` : ''}`]);
     }
@@ -1090,7 +1091,7 @@ function renderTurnaround(st, team, nowMs) {
     if (!pr.ascentProjection) return plain(`lower on the route than an earlier fix, by the fix of ${m.clockAt(v.progress.lastFixTime)}, ${ageOf(v.progress.lastFixTime)} old; no ascent projection`);
     const r = pr.marginMinutesRange;
     return el('tr', { class: rowClass },
-      el('th', { scope: 'row' }, v.label, el('span', { class: 'live-cell__range live-turn__fix' }, `fix ${ageOf(v.progress.lastFixTime)} old`)),
+      el('th', { scope: 'row' }, v.label, el('span', { class: 'live-cell__range live-turn__fix' }, `fix ${ageOf(v.progress.lastFixTime)} old`), given && el('span', { class: 'live-cell__range' }, `at ${v.longStill.camp.name}, ${still.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, '')}`)),
       el('td', {}, `${m.clockAt(pr.earliest)}\u2013${m.clockAt(pr.latest)}`, el('span', { class: 'live-cell__range' }, `median ${m.clockAt(pr.expected)}`), v.byMapOnly && el('span', { class: 'live-cell__range' }, L.MAP_ONLY), v.heightOff && el('span', { class: 'live-cell__range', 'data-if-on-route': '' }, L.IF_ON_ROUTE)),
       el('td', { class: 'live-turn__margin' }, marginText(r.min, r.max),
         el('span', { class: 'live-cell__range' }, `median ${fmtNum(Math.abs(Math.round(pr.marginMinutes)))} ${pr.projectedAfterTurnaround ? 'after' : 'before'}`)));

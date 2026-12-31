@@ -10,7 +10,7 @@ import { toLocalKm } from '../../core/routes.js';
 import { hasHeight, typicalM } from '../../core/height.js';
 import { leadReference, dataAttribution } from './weather-model.js';
 import { touched, missingForProjection, supplyOf, litresOf } from '../own-team.js';
-import { openAlerts, isSos, isDrop, isMention, alertOrder, dropWords, oneReadingWords } from '../fit-alerts.js';
+import { openAlerts, isSos, isDrop, isMention, isCalledOff, alertOrder, BASE_HEIGHT_M, dropWords, oneReadingWords } from '../fit-alerts.js';
 
 export { leadReference, dataAttribution };
 
@@ -373,20 +373,25 @@ function widenForFixAge(pr, ageMinutes) {
  */
 const NO_FIXES = [];
 // Lying still for long. This project's own limits, none from a source.
-export const LONG_STILL_MINUTES = 120, CAMP_KM = 0.5, CAMP_HEIGHT_M = 150, HIGH_M = 7000, HIGH_CAMP_MINUTES = 720;
+export const LONG_STILL_MINUTES = 120, CAMP_KM = 0.5, CAMP_HEIGHT_M = 150, BASE_KM = 2, HIGH_M = 7000, HIGH_CAMP_MINUTES = 720;
 
 /**
- * The camp or base camp of the route a fix is at, else null: 0.5 km on the map and 150 m in height, from the listed
- * height or from the ground there. Where the camp is not placed on the terrain the two do not agree, so the map alone decides.
+ * The camp or base camp of the route a fix is at, else null: 0.5 km on the map and 150 m in height, at base camp and
+ * advanced base camp 2 km and 200 m, from the listed height or from the ground there. Where the camp is not placed on the terrain the two do not agree, so the map alone decides.
  */
+const isBase = (w) => w.kind === 'basecamp' || /^advanced base camp/i.test(w.name ?? '');
+/** The height of base camp, or null. */
+export const baseCampM = (route) => route.waypoints.filter((w) => w.kind === 'basecamp').map(typicalM)[0] ?? null;
 function campAt({ progress, route, origin, placement }) {
   const p = progress.position, h = progress.altitudeSource === 'fix' ? progress.altitudeM : null;
   if (!progress.hasFix || !isNum(p?.x)) return null;
-  return route.waypoints.find((w) => {
+  const within = (km, up, some) => route.waypoints.find((w) => {
+    if (!some(w)) return false;
     if (!['camp', 'basecamp'].includes(w.kind) || !isNum(w.lat) || !isNum(w.lon)) return false;
     const q = tracking.toLocalKm(w.lat, w.lon, origin), highs = [typicalM(w), placement?.groundAt?.(q.x, q.y) ?? null].filter(isNum);
-    return Math.hypot(p.x - q.x, p.y - q.y) <= CAMP_KM && (placement?.notPlacedIds?.has(w.id) || !isNum(h) || !highs.length || highs.some((high) => Math.abs(h - high) <= CAMP_HEIGHT_M));
+    return Math.hypot(p.x - q.x, p.y - q.y) <= km && ((km === CAMP_KM && placement?.notPlacedIds?.has(w.id)) || !isNum(h) || !highs.length || highs.some((high) => Math.abs(h - high) <= up));
   }) ?? null;
+  return within(CAMP_KM, CAMP_HEIGHT_M, () => true) ?? within(BASE_KM, BASE_HEIGHT_M, isBase);
 }
 /** How far a fix is from the straight lines between all listed places of a route that has some not placed, as the drawn line leaves those out; else null. */
 function listedLineKm({ progress, route, origin, placement }) {
@@ -402,23 +407,29 @@ function listedLineKm({ progress, route, origin, placement }) {
  * Somebody who has not moved for hours: { since, last, minutes, sure, atLeast, gapMinutes }, else null. From 2 h anywhere but at a
  * camp or base camp of the route, or while holding; above 7,000 m from 12 h there too. Time before the planned start counts.
  */
-function longStillOf({ progress, member, route, camp }) {
+function longStillOf({ progress, member, route, camp, everyMin }) {
   const s = progress.movement;
   if (!progress.hasFix || !s?.since || !(s.minutes >= LONG_STILL_MINUTES)) return null;
   const h = progress.altitudeSource === 'fix' ? progress.altitudeM : null;
   // Well below base camp: a town, or the way there.
-  const base = route.waypoints.filter((w) => w.kind === 'basecamp').map(typicalM)[0];
+  const base = baseCampM(route);
   if (isNum(h) && isNum(base) && h < base - 300) return null;
   if (camp || member.status === 'holding') {
     const high = h ?? (camp ? typicalM(camp) : null);
     if (!(high > HIGH_M && s.minutes >= HIGH_CAMP_MINUTES)) return null;
   }
-  return Object.freeze({ since: s.since, last: progress.lastFixTime, minutes: s.minutes, sure: s.answer === 'still', atLeast: s.atLeast === true, gapMinutes: s.gapMinutes ?? 0 });
+  return Object.freeze({ since: s.since, last: progress.lastFixTime, minutes: s.minutes, sure: s.answer === 'still', atLeast: s.atLeast === true, gapMinutes: s.gapMinutes ?? 0, everyMin: everyMin(s.since), camp: camp ? { id: camp.id, name: shortName(camp.name) } : null });
 }
+/** The minutes between the fixes from a time on, where they come evenly and seldom, as from a tracker set to one an hour; else null. */
+function everyMinutes(prep, nowMs, since) {
+  const t = prep.timed.slice(countTo(prep.timed, plan.toMs(since) - 1), countTo(prep.timed, nowMs)).map((q) => q.ms), gaps = t.slice(1).map((ms, i) => (ms - t[i]) / MIN_MS).sort((a, b) => a - b), mid = gaps[gaps.length >> 1];
+  return gaps.length >= 2 && mid > 30 && gaps.at(-1) <= 2.5 * mid ? mid : null;
+}
+const everyWords = (min) => { const h = Math.round(min / 60); return min < 50 ? `one fix every ${Math.round(min)} min` : h === 1 ? 'one fix an hour' : `one fix every ${h} h`; };
 /** "Not moving since 13:05 (4 h)", and to which fix where that is not a fresh one. when(iso) gives a time. */
 export function longStillWords(s, when, nowMs) {
   const old = nowMs - plan.toMs(s.last) > tracking.DEFAULTS.staleAfterMinutes * MIN_MS;
-  return `${s.sure ? 'Not moving' : 'Little or no movement'} since ${s.atLeast ? 'at least ' : ''}${when(s.since)} (${hoursMinutes(s.minutes)}${s.gapMinutes >= 1 ? `, of which ${hoursMinutes(s.gapMinutes)} without fixes` : ''}${old ? `, to the last fix at ${when(s.last)}` : ''})`;
+  return `${s.sure ? 'Not moving' : 'Little or no movement'} since ${s.atLeast ? 'at least ' : ''}${when(s.since)} (${hoursMinutes(s.minutes)}${s.everyMin ? `, ${everyWords(s.everyMin)}` : s.gapMinutes >= 1 ? `, of which ${hoursMinutes(s.gapMinutes)} without fixes` : ''}${old ? `, to the last fix at ${when(s.last)}` : ''})`;
 }
 
 /** "4.3 km off the route line: is this the right mountain?", with the nearest other summit where the fix is nearer to it and within OTHER_SUMMIT_KM; null on the route, and near a listed camp or stretch that the line leaves out because it is not placed. */
@@ -481,7 +492,7 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     // Not said of somebody who is meant to be holding.
     stillSince: member.status !== 'holding' ? still.since : null, stillSure: still.sure,
     stoppedSince: member.status !== 'holding' && still.stopped ? still.since : null, stoppedSure: still.sure, stoppedText: null, near: null, laterFixes: null,
-    lastArrival: null, otherPlace: !camp && (offRoute ? !(listed <= OFF_ROUTE_KM && listed !== null) : progress.hasFix && !isNum(progress.crossTrackKm) && listed > OFF_ROUTE_KM) ? { km: progress.crossTrackKm ?? listed } : null, longStill: invented ? null : longStillOf({ progress, member, route, camp }),
+    lastArrival: null, otherPlace: !camp && (offRoute ? !(listed <= OFF_ROUTE_KM && listed !== null) : progress.hasFix && !isNum(progress.crossTrackKm) && listed > OFF_ROUTE_KM) ? { km: progress.crossTrackKm ?? listed } : null, longStill: invented ? null : longStillOf({ progress, member, route, camp, everyMin: (since) => everyMinutes(prep, nowMs, since) }),
     // Plan says holding at a camp but the fixes are somewhere else.
     // Not judged against a camp that is not placed: its listed position is not used.
     holdingAway: Boolean(held && !heldNotPlaced && progress.hasFix && !offRoute && !misfit && !progress.progressUnavailable && progress.atWaypointId !== held.id && !atHeldWaypoint(progress, held, origin)),
@@ -572,6 +583,11 @@ export function memberView({ member, thePlan, route, peak, fixes, oxygenLog, now
     }
   }
 
+  // Hours without movement away from a camp say more than a pace of before, also before the planned start; a night at a camp does not.
+  if (out.longStill && !out.longStill.camp && out.projection?.ascentProjection) {
+    const local = (t) => plan.formatLocal(t, utcOffsetMinutes).slice(11, 16);
+    out.projection = null; out.noProjection = { code: 'stopped', text: longStillWords(out.longStill, local, nowMs).replace(/^./, (c) => c.toLowerCase()) }; out.planDeltaMinutes = null; out.planDeltaRange = null;
+  }
   // Whatever was reached before a flag or a drop comforts nobody now.
   if (grave) { out.reached = null; out.near = null; }
   // Beside an emergency or a drop nobody has dismissed no arrival is given, and none of before. Nor while one low reading waits for the next.
@@ -646,7 +662,7 @@ function stoppedText(v, off) {
   const local = (t) => plan.formatLocal(t, off).slice(11, 16);
   return `${v.stoppedSure ? 'not moving' : 'little or no movement'} since ${local(v.stoppedSince)} (${hoursMinutes((plan.toMs(v.progress.lastFixTime) - plan.toMs(v.stoppedSince)) / MIN_MS)}, to the last fix at ${local(v.progress.lastFixTime)})`;
 }
-const alarmWords = (a) => (isMention(a) ? 'words of an emergency in the file' : isSos(a) ? (a.said ? 'SOS in the file' : 'emergency flag') : dropWords(a).replace(/^D/, 'd'));
+const alarmWords = (a) => (isCalledOff(a) ? `SOS ${a.ended.kind}, according to the file` : isMention(a) ? 'words of an emergency in the file' : isSos(a) ? (a.said ? 'SOS in the file' : 'emergency flag') : dropWords(a).replace(/^D/, 'd'));
 /** "last fix near Summit, 240 m from it on the map, no height from tracker" */
 export function nearText(near, name) {
   const d = Math.round(near.distanceM);

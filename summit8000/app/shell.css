@@ -107,7 +107,7 @@ html[data-glass="solid"] .alertbar.glass { background-color: var(--glass-solid);
 .alertbar__go--drop { font-size: 14px; }
 .alertbar__go--drop strong { color: var(--alert); }
 .alertbar__go--watch { border-left-color: var(--accent); }
-.alertbar__go--missing, .alertbar__go--mention { color: var(--text-2); }
+.alertbar__go--missing, .alertbar__go--mention, .alertbar__go--over { color: var(--text-2); }
 .alertbar :focus-visible { outline-offset: -3px !important; }
 /* While the page waits for the 3D host it covers everything but this. */
 body:has(.hostwait:not(.hostwait--behind)) .topbar.has-alert { z-index: 62; }
