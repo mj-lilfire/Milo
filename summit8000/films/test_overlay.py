@@ -176,9 +176,9 @@ def test_the_summit_is_named_in_every_film():
         for t in np.arange(max(r["start"] + r["draw_seconds"], p["summit_label"]["start"]) + .6, r["end"] - .4, 1.5):
             v.frame(int(t * 24)); n = [q[0] for q in v.drawn]; assert "summit" in n and (not r.get("approximate") or "approximate" in n), (f, float(t), n)
 
-def _pictures():
+def _pictures(all_=False):
     import glob, json, picture as pc
-    D = os.path.join(o.ROOT, "unreal", "Exports", "pictures"); N = json.load(open(D + "/names.json", encoding="utf-8")); return [(n, pc.load_camera(f"{D}/{n}.json", n), N.get(n, [])) for n in share([os.path.basename(f)[:-5] for f in glob.glob(D + "/*.json") if os.path.basename(f)[:-5] in pc.FILM])]
+    D = os.path.join(o.ROOT, "unreal", "Exports", "pictures"); N = json.load(open(D + "/names.json", encoding="utf-8")); return [(n, pc.load_camera(f"{D}/{n}.json", n), N.get(n, [])) for n in (list if all_ else share)([os.path.basename(f)[:-5] for f in glob.glob(D + "/*.json") if os.path.basename(f)[:-5] in pc.FILM])]
 
 def test_no_title_is_misread():
     """films: no letter of a title loses the part that tells it from another one (an L without its foot is an I) for more than half of the time it stands, or in its last clear second"""
@@ -198,9 +198,18 @@ def test_pictures_are_clean():
             assert not p._on_face([v * 2 for v in q], 2), (n, "on a named summit or its upper face", q)
         assert all(r["name_lines"].get(k, 0) >= 10 for k, w in r["names"].items() if w == "drawn"), (n, "a name without a line to its top", r["name_lines"])
         assert not [k for k, w in r["names"].items() if w == "no room"], (n, r["names"])
+        assert {k for k, w in r["names"].items() if w == "drawn"} <= set(r["drawn"]), (n, "a name was drawn without taking its place", r["names"], list(r["drawn"]))
+        q = r["route_px"]; assert r["hidden_part_left_out"] == (r["line"] and q["behind"] > 3 * q["seen"]) and (pc.MOST_BEHIND in r["note"]) == r["hidden_part_left_out"] and not (r["hidden_part_left_out"] and any("Faint line" in k or "Gap" in k for k in r["text"])), (n, r["text"])
         assert r["route_name"] == (pc.ROUTE[p.q["route"]] if r["line"] else None) and ("Solid:" not in r["note"] or r["route_px"]["solid"] > 8 or r["route_px"]["solid_behind"] > 150), n
-        q = r["route_px"]; solid, dash = (r["line"] and (q[k] > 8 or (q["behind"] > 25 and q[k + "_behind"] > 8)) for k in ("solid", "dashed"))
+        q = dict(r["route_px"], **(dict(behind=0, solid_behind=0, dashed_behind=0) if r["hidden_part_left_out"] else {})); solid, dash = (r["line"] and (q[k] > 8 or (q["behind"] > 25 and q[k + "_behind"] > 8)) for k in ("solid", "dashed"))
         assert ("Route: ©" in r["credit"]) == solid and ("our approximation" in r["credit"]) == dash and (r["note"] == pc.OTHER_SIDE) == (not r["line"]) and (n != "broad-peak" or not r["summit_dot"]), (n, r["note"], r["credit"])
+
+def test_two_names_close_together():
+    """single pictures: two tops a few pixels apart get two plates that do not touch"""
+    import picture as pc
+    n, cam, names = next(q for q in _pictures(all_=True) if q[0] == "broad-peak"); (u, v) = next(q[1:3] for q in names if q[0] == "Gasherbrum III")
+    for du, dv in ((0, 0), (-17, -8), (30, 10)):
+        p = pc.Picture(dict(cam, width=1920, height=1080), n, [["Top A", u, v, 0, 0], ["Top B", u + du, v + dv, 0, 0]]); p.draw(); r = p.report; assert set(r["names"].values()) == {"drawn"} and not pc.overlap(r["drawn"]["Top A"], r["drawn"]["Top B"]), (du, dv, r["names"], r["drawn"])
 
 def test_the_line_stops_at_cloud(tmp="/tmp"):
     """a white patch in the cloud mask takes the line away there and nowhere else, in films and in pictures"""

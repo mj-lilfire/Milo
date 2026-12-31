@@ -12,7 +12,7 @@ import overlay as o, films, title_check as tc
 
 FILM = {"k2": "k2-clear", "everest": "everest-south-col", "lhotse": "lhotse", "makalu": "makalu", "nanga-parbat": "nanga-parbat", "annapurna-i": "annapurna", "cho-oyu": "cho-oyu", "manaslu": "manaslu", "dhaulagiri": "dhaulagiri", "gasherbrum-i": "gasherbrum-i", "broad-peak": "broad-peak", "gasherbrum-ii": "gasherbrum-ii", "shishapangma": "shishapangma", "kangchenjunga": "kangchenjunga"}
 ROUTE = {"k2-abruzzi": "Abruzzi Spur", "everest-south-col": "South Col route", "everest-north-col": "North Col route", "lhotse-west-face": "West Face", "makalu-nw-ridge": "Makalu La and Northwest Ridge", "nanga-parbat-kinshofer": "Kinshofer route", "annapurna-north-face": "North Face", "cho-oyu-nw-ridge": "Northwest Ridge", "manaslu-ne-face": "Northeast Face", "dhaulagiri-ne-ridge": "Northeast Ridge", "gasherbrum-i-japanese-couloir": "Japanese Couloir", "broad-peak-west-face": "West Face", "gasherbrum-ii-sw-ridge": "Southwest Ridge", "shishapangma-north": "North side", "kangchenjunga-sw-face": "Southwest Face"}          # as in data/routes, shortened
-OTHER_SIDE, CLOUD_GAP = "The usual route is on the other side.", "No line where cloud covers it."
+OTHER_SIDE, MOST_BEHIND, CLOUD_GAP = "The usual route is on the other side.", "Most of the route is on the other side.", "No line where cloud covers it."
 I = 29                                                            # the one moment looked at, in a "film" of 48 equal frames in which everything is already up
 
 def load_camera(path, peak):
@@ -117,9 +117,28 @@ class Picture(o.Overlay):
                 cross = max([((lx > k[0]) & (lx < k[2]) & (ly > k[1]) & (ly < k[3])).mean() for k in self.held[:self.nt]] + [0]); q_ = [int(np.clip(b / S, 0, m_ - 1)) for b, m_ in zip(B, (self.W, self.H, self.W, self.H))]; clear = float(self.sky[q_[1]:q_[3] + 1, q_[0]:q_[2] + 1].mean()); cost = far + 260 * cross + 260 * (1 - clear) + (220 if clear < .97 else 0)          # in clear sky if at all possible
                 if best is None or cost < best[0]: best = (cost, B, foot)
         if best:
-            _, B, foot = best; L = math.hypot(foot[0] - u, foot[1] - v); s = 7 * e / L; tip = (u + (foot[0] - u) * s, v + (foot[1] - v) * s); d.line([foot, tip], fill=(12, 16, 26, 130), width=max(1, int(4 * e))); d.line([foot, tip], fill=(255, 255, 255, 225), width=max(1, int(1.8 * e))); self.report.setdefault("name_lines", {})[name] = round(float(math.hypot(foot[0] - tip[0], foot[1] - tip[1]) / e))          # every name is tied to its own top; self.held.append(B); self.extra += 1; self.drawn.append((name, tuple(k / S for k in B)))
+            _, B, foot = best; L = math.hypot(foot[0] - u, foot[1] - v); s = 7 * e / L; tip = (u + (foot[0] - u) * s, v + (foot[1] - v) * s); d.line([foot, tip], fill=(12, 16, 26, 130), width=max(1, int(4 * e))); d.line([foot, tip], fill=(255, 255, 255, 225), width=max(1, int(1.8 * e))); self.report.setdefault("name_lines", {})[name] = round(float(math.hypot(foot[0] - tip[0], foot[1] - tip[1]) / e))          # every name is tied to its own top
+            self.held.append(B); self.extra += 1; self.drawn.append((name, tuple(k / S for k in B)))
             d.rounded_rectangle(B, radius=6 * e, fill=(8, 10, 16, 105)); d.text(((B[0] + B[2]) / 2, (B[1] + B[3]) / 2), name, font=f, fill=(255, 255, 255, 205), anchor="mm"); self.report.setdefault("summits", {})[name] = [round(float(u / S)), round(float(v / S))]; return "drawn"
         return "no room"
+
+    def _approx_label(self, d, c, a, upto, S):
+        """where only a short piece near the top is drawn, "Approximate, not mapped" stands in the sky with a line to it; otherwise as in the films"""
+        if not self.most_behind: return super()._approx_label(d, c, a, upto, S)
+        e = self.u * S; f = o.font(26 * e, 600, 100); text = "Approximate, not mapped"; w, h, m = d.textlength(text, font=f), 26 * 1.25 * e, 10 * e; x0, y0, x1, y1 = [v * S for v in o.safe_box(self.W, self.H)]; best = None; L = []
+        for P, s in self.pieces[self.solid:]: x, y, ok = c.project(P + [0, 0, self.lift]); v = self._vis(c, P, s) & ok & (x > 0) & (x < self.W) & (y > 0) & (y < self.H) & self._clear(x, y); L += list(np.c_[x, y][v] * S)
+        if not L: return
+        for px, py in [L[int(t * (len(L) - 1))] for t in np.linspace(0, 1, 9)]:
+            for dx in (*range(50, 620, 30), *range(-620, -49, 30)):
+                for dy in range(-200, 260, 20):
+                    ax, ay = px + dx * e, py + dy * e; B = (ax, ay - h / 2 - m, ax + w + 2 * m, ay + h / 2 + m) if dx > 0 else (ax - w - 2 * m, ay - h / 2 - m, ax, ay + h / 2 + m)
+                    if B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1 or any(overlap(B, q, 6 * e) for q in self.held) or self._on_line(B, S): continue
+                    q = [int(v / S) for v in B]; clear = float(self.sky[q[1]:q[3] + 1, q[0]:q[2] + 1].mean())
+                    if clear < .99: continue
+                    z = np.linspace(0, 1, 60)[1:-1]; lx, ly = ax + (px - ax) * z, ay + (py - ay) * z; cross = sum(((lx > k[0]) & (lx < k[2]) & (ly > k[1]) & (ly < k[3])).mean() for k in self.held[:self.nt]); own = sum(np.hypot(lx - u * S, ly - v * S).min() < 14 * e for u, v in self.tops); cost = math.hypot(dx, dy) + 400 * cross + 200 * own
+                    if best is None or cost < best[0]: best = (cost, B, (ax, ay), (px, py))
+        if best is None: return super()._approx_label(d, c, a, upto, S)
+        _, B, foot, at = best; self.held.append(B); self.approx_label = tuple(v / S for v in B); self.drawn.append(("approximate", self.approx_label)); d.line([at, foot], fill=(12, 16, 26, 130), width=max(1, int(4.5 * e))); d.line([at, foot], fill=(255, 255, 255, 225), width=max(1, int(2.2 * e))); d.rounded_rectangle(B, radius=8 * e, fill=(8, 10, 16, 175)); d.text((B[0] + m, B[1] + m), text, font=f, fill=(255, 214, 150, 255), anchor="la")
 
     def _labels(self, d, c, a, upto, S, rgb, summit=None):
         """camps and passes in clear view, in the films' look; each name in the nearest place that is clear of the route, of other texts and of every marker"""
@@ -173,6 +192,7 @@ class Picture(o.Overlay):
             for s in [k.strip(" .;") for k in T.replace("; ", ";; ").split(". ")]:
                 kind = "solid" if s.startswith("Solid") else "dash" if s.startswith("Dashed") else "all" if s.startswith("Not for") else kind
                 if kind == "all" or (kind == "solid" and (r["solid"] > 8 or (r["behind"] > 25 and r["solid_behind"] > 150))) or (kind == "dash" and dash): out.append(s.replace(";; ", "; ") + ".")
+            if self.most_behind: out = [k for k in out if not k.startswith(("Gap", "Lower", "Route below", "Upper", "Not for"))] + [MOST_BEHIND, "Not for navigation."]
             note = " ".join(out)
             if r["cloud"] > 25: note = note.replace("Not for navigation.", CLOUD_GAP + " Not for navigation.")
         named = bool(self.dot); src = "Summit position: © OpenStreetMap contributors." if named and self.osm_summit else ""
@@ -217,6 +237,9 @@ class Picture(o.Overlay):
         S = 2; W, H = self.W, self.H; im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn, self.held, self.extra = [], [], 0; c = self.c
         r = self.measure_route(); show = r["seen"] > 45 and r["seen"] > .12 * (r["seen"] + r["behind"] + r["cloud"]); self.report["line"] = show = bool(show)
         if not show: self.ink = []
+        self.most_behind = show and r["behind"] > 3 * r["seen"]          # faint dashes across the face we look at would read as a route up this side: only what is in clear view is drawn, and the caption says so
+        if self.most_behind: r.update(behind=0., solid_behind=0., dashed_behind=0.)
+        self.report["hidden_part_left_out"] = bool(self.most_behind)
         (sx,), (sy,), _ = c.project(self.top + [0, 0, .012]); own = (self.q["label"], self.q["title"].title()); self.names = [q for q in self.names if q[0] not in own]; self.tops = [(q[1] * W / 3840, q[2] * W / 3840) for q in self.names] + [(sx, sy)]
         T = self.place_title(); hgt = self.place_height(T, ROUTE[self.q["route"]] if show else None) if T else None
         if T: self.held.append([v * S for v in T[1]]); self.extra += 1
