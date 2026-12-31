@@ -102,6 +102,8 @@ players that run and slide, and a camera that follows the ball. **Graphics →
 Simple** on the menu switches to a lighter drawn look for older iPads, and the
 game falls back to it by itself if 3D cannot start.
 
+Winning the league or the cup earns a trophy, kept in the **Trophy gallery**.
+
 **Pitch size** switches between the normal five-a-side pitch and a big one,
 twice as long and twice as wide, played nine-a-side. Players celebrate goals and wins.
 
