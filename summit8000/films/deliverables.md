@@ -14,10 +14,10 @@ Steps: planned → test still → rendered → accepted → sent.
 | K2, clear sky | `shots/k2-clear.json` | on hold: the finished K2 film is the one the owner wants | on hold |
 | Manaslu | `shots/manaslu.json` | stills accepted; rendering on the night of 30 December | planned |
 | Broad Peak | `shots/broad-peak.json` | on hold: the main summit has to be settled first | on hold |
-| Lhotse | `shots/lhotse.json` | stills accepted; rendered 30 December; acceptance not yet reported to this session | planned |
-| Dhaulagiri | `shots/dhaulagiri.json` | planned | planned |
-| Makalu | `shots/makalu.json` | stills accepted; rendering on the night of 30 December | planned |
-| Gasherbrum I | `shots/gasherbrum-i.json` | planned | planned |
+| Lhotse | `shots/lhotse.json` | finished 30 December, named so by the creative director; one final redraw of lines and labels to come; not yet reported as sent | planned |
+| Dhaulagiri | `shots/dhaulagiri.json` | stills accepted; rendering on the night of 30 December | planned |
+| Makalu | `shots/makalu.json` | finished 31 December, named so by the creative director; one final redraw of lines and labels to come; not yet reported as sent | planned |
+| Gasherbrum I | `shots/gasherbrum-i.json` | stills accepted with the later sun; rendering on the morning of 31 December | planned |
 | Gasherbrum II | `shots/gasherbrum-ii.json`, or `gasherbrum-ii-b.json` with more sun | planned | planned |
 | Shishapangma | `shots/shishapangma.json` | planned | planned |
 | Cho Oyu | `shots/cho-oyu.json` | planned; released 30 December, last in the stills list | planned |
@@ -37,4 +37,4 @@ New cameras: the owner asked for more turning and more atmosphere in every film 
 - For every film with a dashed line, say: "Dashed lines are our estimates and have not been checked by someone who knows the route."
 - Full-quality files stay on the PC in `summit8000/unreal/Renders/movies/`.
 
-Last updated 30 December 2026.
+Last updated 31 December 2026.
