@@ -153,6 +153,11 @@ def test_only_its_own_mountain_hides_a_title():
     for n in share(json.load(open("films.json", encoding="utf-8"))):
         for sh, (all_, own, back, front) in c.film(n).items(): assert all_ <= 35 and back + front <= (3 if n == "makalu" else .5), (n, sh, all_, own, back, front)          # Makalu: a neighbour's shoulder at the very foot, accepted on the finished film
 
+def test_no_giant_is_cut_by_the_edge():
+    """no summit above 8,000 m is cut off by the edge of the picture while it stands within a third of the width of the subject"""
+    import json, title_check as c
+    for n in share(json.load(open("films.json", encoding="utf-8"))): assert not c.cut(n), (n, c.cut(n))
+
 def test_no_name_covers_the_route():
     """no name box, nor the "approximate" label, lies on the drawn line; finished wide films stay as accepted"""
     import glob, json, re, make_camera as m

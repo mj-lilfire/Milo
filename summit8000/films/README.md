@@ -127,3 +127,5 @@ Credits: "Route: © OpenStreetMap contributors" only where a solid line is drawn
 
 Titles: at most 35 % of the letters may be hidden, and nothing by other mountains. `title_check.py` tests this with the distant ranges in the scene (`../terrain/ring`, out to 150 km), which the other checks here do not have. In practice the opening camera stands at or below the summit.
 Names: no name box may lie on the route line, change side or blink; tested for every film.
+
+No other summit above 8,000 m may be cut off by the edge of the picture while it stands within a third of the width of the subject (`title_check.py`, tested for every film). One that rises above the subject is named, small, while it stands clearly apart.

@@ -29,5 +29,23 @@ def film(n, W={"16x9": 640, "9x16": 360}):
         out[sh] = tuple(round(float(v), 1) for v in np.max([check(c, p, T, xy, t, W[sh])[0][:4] for t in np.linspace(p["title"]["start"] + .5, p["title"]["end"] - 1, 4)], 0))
     return out
 
+def cut(n):
+    """other summits above 8,000 m that the edge of the picture cuts off while they stand within a third of the width of the subject: [(shape, name, first second, last second)]"""
+    P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]
+    s = json.load(open(os.path.join(o.HERE, "shots", n + ".json"), encoding="utf-8")); T = Wide(s["peak"]); own = np.array([*(float(v) for v in T.t.local(*s["summit"])), s["summit_m"] / 1000]); out = []
+    for sh, W, H in (("16x9", 1600, 900), ("9x16", 900, 1600)):
+        c, _ = m.build(s, sh)
+        for p in P:
+            if p["id"] == s["peak"] or p["elevationM"] < 8000 or not p.get("summit"): continue
+            x, y = (float(v) for v in T.t.local(p["summit"]["lat"], p["summit"]["lon"])); far = math.hypot(x, y); top = np.array([x, y, p["elevationM"] / 1000 - far ** 2 / 12742]); bad = []
+            if far > 150: continue
+            for t in np.arange(0, len(c["frames"]) / c["fps"] - .01, .5):
+                k = o.Camera(c["frames"][int(t * c["fps"])], c["space"], W, H); u, v, ok = k.project(np.array([top, own]))
+                if not ok[0] or abs(u[0] - u[1]) > W / 3 or (0 < u[0] < W and 0 < v[0] < H): continue
+                w = top - k.p; L = float(np.hypot(*w[:2])); d = np.arange(.5, L - 1.2, .06)          # hidden behind nearer ground: nothing of its top would show anyway
+                if (T.at(k.p[0] + w[0] / L * d, k.p[1] + w[1] / L * d) < k.p[2] + (w[2] + .03) * d / L).all(): bad.append(float(t))
+            if bad: out.append((sh, p["name"], bad[0], bad[-1]))
+    return out
+
 if __name__ == "__main__":
     for n in sys.argv[1:]: print(n, "hidden / own mountain / ranges behind / ground in front, %:", film(n))
