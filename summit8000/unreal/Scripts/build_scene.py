@@ -229,7 +229,7 @@ float3 sg;
   sg -= dot(sg,N)*N;
 }
 N = normalize(N - steepR * lerp(0.85, 0.42, snow) * ribG);                 // illustrative rib relief, lighting only
-WorldN = normalize(N - snow * lerp(1.0, lerp(0.40, 0.18, smoothstep(0.75, 0.90, slope)), pw) * sg);          // the finer ground has runnels of its own
+WorldN = normalize(N - snow * lerp(1.0, lerp(lerp(0.40, 0.18, smoothstep(0.75, 0.90, slope)), 0.85, 1.0 - smoothstep(180.0, 380.0, length(pm.xy))), pw) * sg);          // the finer ground has runnels of its own
 float3 Nsnow = WorldN;
 #if S8K_MEGASCANS
 {

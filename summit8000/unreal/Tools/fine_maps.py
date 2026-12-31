@@ -30,8 +30,14 @@ gy, gx = np.gradient(ndi.gaussian_filter(h, 0.6), cell)  # rows run south, colum
 nrm = np.sqrt(gx * gx + gy * gy + 1.0)
 nx, ny = -gx / nrm, -gy / nrm
 
-sat = np.asarray(Image.open(os.path.join(GEN, PEAK + "_sat%s.png" % DRY)))
+_s = os.path.join(GEN, PEAK + "_sat%s.png" % DRY)
+sat = np.asarray(Image.open(_s if os.path.exists(_s) else os.path.join(GEN, PEAK + "_sat.png")))
 snow = sat[..., 3] > 127
+if DRY:                                                                   # the distance field blows a patch of a few pixels up to a smooth oval of 50 m: leave those out
+    from scipy import ndimage as _nd
+    for val, least in ((False, 10), (True, 6)):
+        lab, cnt = _nd.label(snow == val); small = np.bincount(lab.ravel()) < least; small[0] = False
+        snow = np.where(small[lab], not val, snow); print("%s patches under %d pixels left out: %d" % ("snow" if val else "rock", least, small.sum()))
 
 # Stereo elevation data is noisy on bright featureless snow: gentle snowfields come out pocked with
 # 50 to 150 m dimples that are not on the mountain. Where the satellite shows snow, the slope is under
