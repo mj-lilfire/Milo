@@ -5,6 +5,7 @@
 // person and an entered one never lend each other a figure. Kept in this browser only.
 // Pure but for the storage handed in: no DOM, no clock of its own.
 
+import { mergeAlerts, isSos } from './fit-alerts.js';
 import { createPlan, toMs } from '../core/plan.js';
 
 export const OWN_KEY = 'summit8000.expedition.v1';
@@ -17,7 +18,7 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const clean = (s) => s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, ' ').trim();
 
-export const emptyOwn = () => ({ members: [], removed: [], push: null, clock: 'scenario', log: [] });
+export const emptyOwn = () => ({ members: [], removed: [], push: null, clock: 'scenario', log: [], alerts: [] });
 /** Whether anything of the team or the turnaround is the user's own. The log alone does not count. */
 export const touched = (own) => Boolean(own && (own.members.length || own.removed.length || own.push));
 
@@ -69,7 +70,7 @@ export const GAUGE_NOTE = 'Litres are size times pressure. That is approximate: 
 // Readings keep the unit they were entered in. What only the user can know is asked, never assumed: how many
 // full bottles there are besides the one on the gauge, and why a reading is higher than the one before.
 // asks: false for what was kept or saved before a rise in litres was asked about; it still loads.
-function checkReadings(list, { bottles, supply, fullBar, asks }) {
+function checkReadings(list, { bottles, supply, fullBar, sizeL, asks }) {
   const L = (v) => v.toLocaleString('en-GB'), stop = (message, row, ask = null) => { const e = new NotUsable(message, 'readings'); e.row = row; e.ask = ask; throw e; };
   const at = (fn, row) => { try { return fn(); } catch (e) { if (e instanceof NotUsable) e.row = row; throw e; } };
   const out = list.map((r, row) => at(() => {
@@ -88,7 +89,13 @@ function checkReadings(list, { bottles, supply, fullBar, asks }) {
     return { row, r: { unit: 'litres', time: when, litres, ...flags } };
   }, row)).sort((a, b) => toMs(a.r.time) - toMs(b.r.time));
   for (let i = 1; i < out.length; i++) {
-    const b = out[i], before = out.slice(0, i).map((x) => x.r).filter((x) => x.unit === b.r.unit).at(-1);
+    const b = out[i], prior = out[i - 1].r;
+    if (asks && prior.unit !== b.r.unit && !b.r.added) {
+      // One in bar and one in litres: held against each other as litres, where the bar one can be turned into litres.
+      const was = litresOf(prior, { sizeL, fullBar }), is = litresOf(b.r, { sizeL, fullBar }), say = (r, v) => (r.unit === 'bar' ? `about ${L(Math.round(v))} L (${L(r.bar)} bar)` : `${L(v)} L`);
+      if (was !== null && is !== null && is > was) stop(`The readings rise from ${say(prior, was)} to ${say(b.r, is)}. Did they get another bottle?`, b.row, 'added');
+    }
+    const before = out.slice(0, i).map((x) => x.r).filter((x) => x.unit === b.r.unit).at(-1);
     if (!before) continue;
     if (b.r.unit === 'litres') { if (asks && b.r.litres > before.litres && !b.r.added) stop(`The readings rise from ${L(before.litres)} to ${L(b.r.litres)} L. Did they get another bottle?`, b.row, 'added'); continue; }
     if (b.r.bar > before.bar && !b.r.changed) stop(`The gauge rises from ${L(before.bar)} to ${L(b.r.bar)} bar. Was the bottle changed?`, b.row, 'changed');
@@ -118,7 +125,7 @@ export function checkMember(raw, route, { asks = true } = {}) {
       const unit = o.unit === 'bar' ? 'bar' : 'litres';
       if (o.readings !== undefined && !Array.isArray(o.readings)) bad('The readings are not a list.', 'readings');
       if ((o.readings ?? []).length > OWN_LIMITS.readings) bad(`At most ${OWN_LIMITS.readings} readings are kept for a person.`, 'readings');
-      const readings = checkReadings(o.readings ?? [], { bottles, supply: supplyOf({ unit, bottles, litresEach, sizeL, fullBar }), fullBar, asks });
+      const readings = checkReadings(o.readings ?? [], { bottles, supply: supplyOf({ unit, bottles, litresEach, sizeL, fullBar }), fullBar, sizeL, asks });
       oxygen = { unit, bottles, litresEach, sizeL, fullBar, flowLpm: num(o.flowLpm, 'The flow', 0, OWN_LIMITS.flow, 'flowLpm'), startedAt: time(o.startedAt, 'The time the oxygen was turned on', 'startedAt'), readings };
       if ([bottles, litresEach, sizeL, fullBar, oxygen.flowLpm, oxygen.startedAt].every((v) => v === null) && !readings.length) oxygen = null;
     }
@@ -155,9 +162,36 @@ function checkLogEntry(e) {
   const at = time(e.time, 'The time of a log entry') ?? bad('A log entry has no time.');
   return Object.freeze({
     time: at, author: text(e.author, 'The author of a log entry', 80, null, { need: true }), text: text(e.text, 'A log entry', OWN_LIMITS.logText, null, { need: true }),
-    enteredBy: 'user', clockKind: e.clockKind === 'real' ? 'real' : 'scenario', clockSource: e.clockKind === 'real' ? 'real time' : 'scenario clock', wallClockTime: time(e.wallClockTime, 'The time of a log entry'),
+    enteredBy: e.enteredBy === 'tool' ? 'tool' : 'user', clockKind: e.clockKind === 'real' ? 'real' : 'scenario', clockSource: e.clockKind === 'real' ? 'real time' : 'scenario clock', wallClockTime: time(e.wallClockTime, 'The time of a log entry'),
   });
 }
+
+/** An alert that a position does not fit the route (app/fit-alerts.js), as kept. */
+function checkAlert(a) {
+  if (!isObj(a) || typeof a.member !== 'string' || a.member.length > 40) bad('An alert is not in the form expected.');
+  const n = (v, what) => num(v, what, -20000, 20000), at = (v) => time(v, 'The time of an alert') ?? bad('An alert has no time.'), words = (v) => (typeof v === 'string' ? v.slice(0, 200) : null);
+  const kind = (v) => (v === 'real' ? 'real' : 'scenario');
+  const base = {
+    member: a.member, raisedAt: at(a.raisedAt), clockKind: kind(a.clockKind), notLogged: a.notLogged === true,
+    dismissed: isObj(a.dismissed) ? { at: at(a.dismissed.at), clockKind: kind(a.dismissed.clockKind) } : null,
+    handled: (Array.isArray(a.handled) ? a.handled : []).filter((k) => typeof k === 'string' && k.length <= 200).slice(-5000),
+  };
+  if (a.kind === 'sos') {
+    const when = (v) => (v === null || v === undefined ? null : at(v)), count = (v) => (Number.isInteger(v) && v >= 0 ? v : 0), deg = (v) => num(v, 'An alert', -180, 180);
+    const flags = (Array.isArray(a.flags) ? a.flags : []).slice(-20).map((f) => { const lat = deg(f?.lat), lon = deg(f?.lon); return { time: when(f?.time), event: words(f?.event), text: typeof f?.text === 'string' ? f.text.slice(0, 1000) : null, placed: f?.placed === true && lat !== null && lon !== null, lat, lon }; });
+    if (!flags.length) bad('An alert has no flag.');
+    return Object.freeze({ kind: 'sos', ...base, name: typeof a.name === 'string' ? a.name.slice(0, 80) : '', flags, total: Math.max(flags.length, count(a.total)), unread: count(a.unread), entries: count(a.entries), newest: isObj(a.newest) ? { time: at(a.newest.time), flag: typeof a.newest.flag === 'boolean' ? a.newest.flag : null } : null });
+  }
+  const byM = n(a.byM, 'An alert'), altM = n(a.altM, 'An alert');
+  if (byM === null || altM === null) bad('An alert has no height.');
+  return Object.freeze({
+    ...base, fixTime: at(a.fixTime), altM, byM, by: a.by === 'section' ? 'section' : 'point', section: words(a.section), loM: n(a.loM, 'An alert'), hiM: n(a.hiM, 'An alert'),
+    lastFit: isObj(a.lastFit) ? { time: at(a.lastFit.time), altM: n(a.lastFit.altM, 'An alert') ?? bad('An alert has no height.'), place: words(a.lastFit.place) } : null,
+  });
+}
+
+/** Two log entries are the same one. The tool writes a thing once, whichever page wrote it. */
+export const logKey = (e) => (e.enteredBy === 'tool' ? `tool|${e.text}` : `${e.wallClockTime}|${e.time}|${e.text}`);
 
 /** Everything of a route, checked, as a new object. */
 export function checkOwn(raw, route) {
@@ -174,10 +208,12 @@ export function checkOwn(raw, route) {
     members, removed: list(raw.removed, 'sample people taken out', 40).filter((x) => typeof x === 'string' && x.length <= 40),
     push: raw.push === null || raw.push === undefined ? null : checkPush(raw.push, route),
     clock: raw.clock === 'real' ? 'real' : 'scenario', log: list(raw.log, 'log entries', OWN_LIMITS.log).map(checkLogEntry),
+    alerts: list(raw.alerts, 'alerts', 200).map(checkAlert),
   };
 }
 
-export const newId = (own) => { for (let n = own.members.length + 1; ; n++) if (!own.members.some((m) => m.id === `own-${n}`)) return `own-${n}`; };
+/** An id nobody has. fixes: the imported tracks by id, so that a new person never gets the track of one taken out. */
+export const newId = (own, fixes = {}) => { for (let n = own.members.length + 1; ; n++) if (!own.members.some((m) => m.id === `own-${n}`) && !(own.alerts ?? []).some((a) => a.member === `own-${n}`) && !Object.hasOwn(fixes, `own-${n}`)) return `own-${n}`; };
 /** The lowest number nobody in the team shown has. */
 export const freeNumber = (team) => { for (let n = 1; ; n++) if (!team.some((m) => m.number === n)) return n; };
 
@@ -228,20 +264,23 @@ export function readOwn(storage, route) {
   if (!raw) return { own: null, error: null };
   try { return { own: checkOwn(raw, route), error: null }; } catch (err) { return { own: null, error: `What was kept in this browser for this route could not be read (${err.message}) It is left as it is until you enter something new.` }; }
 }
-/** Keeps a route's entries. With mergeLog, entries another tab added meanwhile are taken in. Returns { own, error }. */
-export function keepOwn(storage, route, own, { mergeLog = false } = {}) {
+/** Keeps a route's entries. With mergeLog, entries another tab added meanwhile are taken in. Alerts of someone not in people (a set of ids) go, but for an emergency flag nobody has dismissed. Returns { own, error }. */
+export function keepOwn(storage, route, own, { mergeLog = false, people = null } = {}) {
   let out = own;
   if (!storage) return { own: out, error: 'This browser does not keep anything here, so it lasts until the page closes.' };
   const all = readAll(storage);
   if (mergeLog && all[route.id]) {
     try {
-      const key = (e) => `${e.wallClockTime}|${e.time}|${e.text}`, have = new Set(own.log.map(key)), other = checkOwn(all[route.id], route).log.filter((e) => !have.has(key(e)));
+      const key = logKey, have = new Set(own.log.map(key)), other = checkOwn(all[route.id], route).log.filter((e) => !have.has(key(e)));
       if (other.length) out = { ...own, log: [...own.log, ...other].sort((a, b) => toMs(a.wallClockTime ?? a.time) - toMs(b.wallClockTime ?? b.time)) };
     } catch { /* not readable: ours replaces it */ }
   }
+  // What another page has dismissed or covered stays so, whatever is being kept here.
+  if (all[route.id]?.alerts?.length) try { out = { ...out, alerts: mergeAlerts(out.alerts, checkOwn(all[route.id], route).alerts) }; } catch { /* not readable: ours replaces it */ }
+  if (people) out = { ...out, alerts: (out.alerts ?? []).filter((a) => people.has(a.member) || (isSos(a) && !a.dismissed)) };
   const routes = { ...all };
   // The real clock goes with the user's own team; on the sample alone it is not kept.
-  if (touched(out) || out.log.length) routes[route.id] = touched(out) ? out : { ...out, clock: 'scenario' }; else delete routes[route.id];
+  if (touched(out) || out.log.length || out.alerts?.length) routes[route.id] = touched(out) ? out : { ...out, clock: 'scenario' }; else delete routes[route.id];
   try { storage.setItem(OWN_KEY, JSON.stringify({ version: 1, routes })); return { own: out, error: null }; } catch (err) { return { own: out, error: `It could not be kept in this browser (${err?.message ?? err}). It lasts until the page closes.` }; }
 }
 
@@ -252,7 +291,7 @@ const usesBar = (o) => Boolean(o && !o.none && (o.unit === 'bar' || o.sizeL !== 
 export function ownFile(own, route, { savedAt, names = true }) {
   const members = names ? own.members : own.members.map((m, i) => ({ ...m, name: `Member ${i + 1}`, role: '' }));
   return JSON.stringify({ kind: OWN_KIND, version: members.some((m) => usesBar(m.oxygen)) ? OWN_VERSION : 1, savedAt, note: FILE_NOTE, route: route.id, names: names ? 'included as entered' : 'left out, and the log with them',
-    members, removed: own.removed, push: own.push && !names ? { ...own.push, setBy: '' } : own.push, log: names ? own.log : [] }, null, 2);
+    members, removed: own.removed, push: own.push && !names ? { ...own.push, setBy: '' } : own.push, log: names ? own.log : [], ...(own.alerts?.length ? { alerts: names ? own.alerts : own.alerts.map((a) => (isSos(a) ? { ...a, name: '', handled: [], flags: a.flags.map((f) => ({ ...f, text: null })) } : a)) } : {}) }, null, 2);
 }
 /** { ok, own, savedAt } or { ok: false, error }. routeName(id) names a route the tool has, or gives null. */
 export function readOwnFile(body, route, { routeName = () => null } = {}) {

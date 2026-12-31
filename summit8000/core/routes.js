@@ -831,6 +831,8 @@ function computePlacement(route, peak, terrain) {
     counts, legs, runs, gaps, mapped, lines, straightLinks,
     basis: mapped ? `Mapped route line${mapped.pieces.length > 1 ? ` in ${mapped.pieces.length} pieces that are not joined` : ''}, ${OSM_CREDIT} (ODbL)` : NO_MAPPED_LINE,
     hasGaps: gaps.length > 0,
+    // Height of the ground at a point of the local frame, or null: what a fix's height is held against (core/tracking.js).
+    groundAt: terrain ? ground : null,
     dispute: waypoints[n - 1].dispute,
     usesOsm: Boolean(mapped) || waypoints.some((w) => w.usesOsm),
   };

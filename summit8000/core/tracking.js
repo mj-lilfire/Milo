@@ -14,7 +14,11 @@ export const FLAGS = Object.freeze([
   'GPS noise is not measured: the allowances verticalNoiseM (15 m) and horizontalNoiseKm (0.015 km) per fix are unsourced tool defaults. A change smaller than twice the allowance cannot decide ascending/descending, so slow real movement is reported as stationary with stateBasis "within-noise-allowance" until a longer span shows it (next flag); minDetectableVerticalRateMph gives the floor for the rolling window alone.',
   'Slow vertical movement: when the change inside the rolling window is within the noise allowance, progressFor looks back up to longWindowMinutes (default 120) for the most recent earlier fix that differs from the last by more than twice the allowance. That longer span decides the state only if its rate is over the stationary threshold and at least longSpanRecentShare (default 0.25) of the change lies in its later half, so a member who moved earlier and has since stopped stays stationary. Both defaults are unsourced tool conventions.',
   'A position is not dead-reckoned once the last fix is older than staleAfterMinutes: estimateBetweenFixes then holds it at the last fix (heldReason "last-fix-stale", stale:true). With the defaults (stale after 30 min, extrapolation capped at 30 min) the cap only shows when a caller raises staleAfterMinutes.',
-  'Snapping is horizontal only. Route altitudes differ by hundreds of metres between sources (routes_nepal_tibet.md section 1 Takeaway), so fix altitude never decides the segment, the waypoint or offRoute; it is reported separately as altitudeDeltaM / altitudeOutsideRangeM. Between waypoints the route altitude is a straight-line interpolation, not terrain.',
+  'Snapping is horizontal only. Route altitudes differ by hundreds of metres between sources (routes_nepal_tibet.md section 1 Takeaway), so snapToRoute never lets fix altitude decide the segment, the waypoint or offRoute; it is reported separately as altitudeDeltaM / altitudeOutsideRangeM. Between waypoints the route altitude is a straight-line interpolation, not terrain. progressFor then holds the height of the fix against the route (next flag).',
+  'Height check: a fix that is near the line on the map but whose own height lies more than heightMisfitM (300 m) outside the listed range of the section, or outside the height of a mapped line at that point, is given no section and no progress. Along a straight link between waypoints the second limit is heightMisfitLinkM (800 m), because the real way can pass far from the link. The height at a point is the listed height there and the ground there, whichever is further out. All three figures are tool conventions, set so that walking every mapped line and straight link of the 15 routes, with a height wrong by 100 m up or down, raises nothing. A misfit says nothing about its cause.',
+  'Where the nearest section does not fit the height, another section within the off-route distance is taken when it alone fits, or fits better than any other by more than heightChoiceM (100 m). That is not done when the height changed fast between the last two fixes. A fix with no height cannot be checked: its section is by map position only.',
+  'Stopped: when every fix of the last stoppedMinutes (45) or more lies within stoppedKm (50 m) and stoppedM (30 m in height) of the last one, progressFor gives stoppedSince. The figures are a tool convention, set so that a short rest or the scatter of a GPS does not count as stopped.',
+  'A height change of heightJumpM (300 m) or more between two fixes at most heightJumpMinutes (30) apart is reported as a plain fact, up or down.',
   'Fixes the feed marks validGpsFix:false and fixes with an unparseable time are ignored and counted, never used for position, rate or staleness.',
   'Dead-reckoned positions assume the horizontal velocity between two fixes at least minBaselineMinutes apart continues unchanged; uncertaintyKm is the extrapolated distance (the member may equally have stopped at the last fix). Elevation is never extrapolated: it is held at the last fix.',
   'inReach unit handling (ft, mph, kn, m/s converted; unknown units dropped) and the plausible elevation range (-500 to 9000 m) are tool conventions. The 2018 exports checked give metres and km/h; whether an account set to other units exports other units was not checked.',
@@ -37,6 +41,14 @@ export const DEFAULTS = Object.freeze({
   minRateSpanMinutes: 5, // shortest span over which a rate may decide the state
   minBaselineMinutes: 5, // shortest fix spacing used for dead reckoning
   longWindowMinutes: 120, // how far back the slow-movement comparison may reach, see FLAGS
+  heightMisfitM: 300, // tool convention, see FLAGS
+  heightMisfitLinkM: 800, // the same for the height at a point of a straight link, or where the ground is not known
+  heightChoiceM: 100, // how much better one section has to fit than another to be chosen by height
+  heightJumpM: 300, // tool convention: a change between two fixes that is stated
+  heightJumpMinutes: 30,
+  stoppedMinutes: 45, // tool convention: no movement for this long is said, and no arrival is given
+  stoppedKm: 0.05, // within this of the last fix on the map, and
+  stoppedM: 30, // within this in height, is not movement
   longSpanRecentShare: 0.25, // share of a long-span change that must lie in its later half, see FLAGS
 });
 
@@ -77,6 +89,15 @@ export function routePolylineKm(route, origin = null, opts = {}) {
     };
   });
   const out = { origin: { lat0: o.lat0, lon0: o.lon0 }, points, positionsVerified: points.every((p) => p.positionVerified) };
+  // The section of each leg and its listed range, over all its waypoints. A range with a height missing is no range.
+  const at = new Map(wps.map((w, i) => [w.id, i]));
+  out.legSections = wps.slice(1).map((_, i) => {
+    const s = (route.sections ?? []).find((q) => at.has(q.from) && at.has(q.to) && i >= at.get(q.from) && i < at.get(q.to));
+    if (!s) return null;
+    const own = points.slice(at.get(s.from), at.get(s.to) + 1), known = own.every((p) => p.altMinM !== null && p.altMaxM !== null);
+    return { id: s.id, name: s.name ?? s.id, from: s.from, to: s.to, loM: known ? Math.min(...own.map((p) => p.altMinM)) : null, hiM: known ? Math.max(...own.map((p) => p.altMaxM)) : null };
+  });
+  out.groundAt = placement?.groundAt ?? null;
   if (placement) {
     points.forEach((p, i) => { p.placed = placement.waypoints[i].placed; });
     // One entry per leg: the points to snap to, or null where a waypoint is not placed.
@@ -170,7 +191,8 @@ function isoOrNull(s) {
 }
 
 function validLatLon(lat, lon) {
-  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+  // 0, 0 is what a device writes when it has no position.
+  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
 }
 
 function byTime(a, b) {
@@ -178,6 +200,74 @@ function byTime(a, b) {
   if (b.time === null) return -1;
   return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
 }
+
+// ---------- the emergency flag, whatever the file calls it ----------
+
+/** "In Emergency", "in_emergency" and "InEmergency" are one name. */
+const fieldKey = (name) => String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+const FLAG_KEYS = new Set(['inemergency', 'isinemergency', 'emergency', 'isemergency', 'emergencyflag', 'emergencyactive', 'emergencymode', 'emergencystatus', 'sos', 'issos', 'insos', 'sosflag', 'sosactive', 'sosmode', 'sosstatus']);
+const FLAG_IN_TEXT = /\b(?:in[\s_-]*emergency|sos|emergency)\s*[:=]?\s*(?:true|yes|1)\b/i;
+/** A yes or no as files write it. value null: nothing said; readable false: something is said that cannot be read. */
+function truth(v) {
+  if (v === null || v === undefined || v === '') return { value: null, readable: true };
+  const s = String(v).trim();
+  if (/^(true|yes|y|1|on|active|sos)$/i.test(s)) return { value: true, readable: true };
+  if (/^(false|no|n|0|off|inactive)$/i.test(s)) return { value: false, readable: true };
+  return { value: null, readable: s === '' };
+}
+/** The flag among the fields of an entry (a Map by fieldKey). Any yes counts, and so does an event called SOS where no field speaks. */
+function flagOf(data) {
+  const event = String(data.get('event') ?? ''), named = /^\W*(?:sos|emergency)\b/i.test(event) && !/cancel|clear|end|resolv|test|off\b/i.test(event);
+  const said = [...data].filter(([k]) => FLAG_KEYS.has(k)).map(([, v]) => truth(v));
+  return { value: said.some((t) => t.value === true) ? true : said.some((t) => t.value === false) ? false : named ? true : null, readable: said.every((t) => t.readable) };
+}
+
+/**
+ * What all entries of a file say about an emergency, those that give no fix included:
+ * flags: every entry with the flag set, { time, event, text, placed, lat, lon }, time or place null where missing;
+ * entries, unread: how many there are, and how many could not be read whole;
+ * newest: what the entry with the latest time says, { time, flag } (flag null: it does not say);
+ * clear: true only when every entry was read, each has the field, and none has it set.
+ * others: entries with a time but no position, for the messages and the flag they carry.
+ */
+export function emergencyOf(entries) {
+  let newest = null;
+  for (const e of entries) if (e.time !== null && (newest === null || e.time >= newest.time)) newest = { time: e.time, flag: e.flag };
+  const flags = entries.filter((e) => e.flag === true).map(({ time, event, text, placed, lat, lon }) => ({ time, event, text, placed, lat, lon })), unread = entries.filter((e) => !e.read).length;
+  return {
+    flags, entries: entries.length, unread, newest, clear: entries.length > 0 && unread === 0 && entries.every((e) => e.flag === false),
+    others: entries.filter((e) => e.time !== null && e.lat === null).map((e) => ({ time: e.time, inEmergency: e.flag, event: e.event, text: e.text })),
+  };
+}
+/** For text no parser could take apart: whether it holds a set flag somewhere. */
+export const flagInRawText = (text) => /["'<>\s](?:in[\s_-]*emergency|sos|emergency)["'>\s:=]*(?:<value>\s*)?["']?(?:true|yes|1)\b/i.test(String(text).replace(/&quot;/g, '"'));
+
+/** A height as a file gives it, or null: 0 is what devices write when they have none, and none lies outside the range. */
+function heightOrNull(m, where, warnings) {
+  if (m === null) return null;
+  if (m === 0) { warnings.push(`${where}: a height of 0 m is taken as no height`); return null; }
+  if (m >= ELEV_PLAUSIBLE_M.min && m <= ELEV_PLAUSIBLE_M.max) return m;
+  warnings.push(`${where}: elevation ${m} m is outside ${ELEV_PLAUSIBLE_M.min}..${ELEV_PLAUSIBLE_M.max} m, dropped`);
+  return null;
+}
+
+/**
+ * Whether heights that came without a unit look like feet: every one that can be compared stands more than
+ * 300 m above the ground at its place, and within 300 m of it when read as feet. groundAt(lat, lon) gives metres or null.
+ */
+export function looksLikeFeet(fixes, groundAt) {
+  let n = 0;
+  for (const f of fixes) {
+    if (!Number.isFinite(f.elevRaw)) { if (Number.isFinite(f.elevM)) return false; continue; }
+    const g = groundAt(f.lat, f.lon);
+    if (!Number.isFinite(g)) continue;
+    if (!(f.elevRaw - g > 300 && Math.abs(f.elevRaw * 0.3048 - g) <= 300)) return false;
+    n++;
+  }
+  return n > 0;
+}
+/** The same fixes with the heights that came without a unit read as 'feet' or 'metres', or left out (null). */
+export const readHeightsAs = (fixes, unit) => fixes.map((f) => (Number.isFinite(f.elevRaw) ? { ...f, elevM: unit === null ? null : heightOrNull(unit === 'feet' ? f.elevRaw * 0.3048 : f.elevRaw, 'fix', []) } : f));
 
 /** What the inReach KML reading has and has not been checked against. */
 export const INREACH_KML_CHECK = Object.freeze({
@@ -200,55 +290,53 @@ export function parseInReachKml(text) {
   if (typeof text !== 'string') throw new TypeError('KML text must be a string');
   const warnings = [];
   const fixes = [];
-  const placemarks = text.match(/<Placemark[\s>][\s\S]*?<\/Placemark>/gi) ?? [];
-  placemarks.forEach((pm, i) => {
+  const entries = [];
+  // Cut at the opening tags, so that an entry the file breaks off in is still looked at.
+  const placemarks = text.split(/(?=<(?:\w+:)?Placemark[\s>])/i).slice(1);
+  placemarks.forEach((chunk, i) => {
+    const end = /<\/(?:\w+:)?Placemark\s*>/i.exec(chunk), pm = end ? chunk.slice(0, end.index) : chunk, where = `placemark ${i}`;
     const data = new Map();
-    const re = /<Data\s+name\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/Data>/gi;
+    const re = /<((?:\w+:)?(?:Simple)?Data)\s[^>]*?\bname\s*=\s*(["'])(.*?)\2[^>]*?(?:\/>|>([\s\S]*?)<\/\1>)/gi;
     let m;
-    while ((m = re.exec(pm)) !== null) data.set(m[2].trim().toLowerCase(), tagText(m[3], 'value'));
+    while ((m = re.exec(pm)) !== null) data.set(fieldKey(m[3]), tagText(m[4] ?? '', 'value') ?? (/</.test(m[4] ?? '') ? '' : decodeXml(m[4] ?? '')));
 
-    const pointBlock = /<Point[\s>][\s\S]*?<\/Point>/i.exec(pm);
+    const pointBlock = /<(?:\w+:)?Point[\s>][\s\S]*?<\/(?:\w+:)?Point>/i.exec(pm);
     const coords = pointBlock ? (tagText(pointBlock[0], 'coordinates') ?? '').split(',').map((v) => Number(v.trim())) : [];
     const hasCoords = coords.length >= 2 && coords.every((v) => Number.isFinite(v));
+    const isTrack = /<(?:\w+:)?Track[\s>]/i.test(pm);
+    let flag = flagOf(data);
+    // The same field written out in the description, where no field of its own says anything.
+    if (flag.value === null && FLAG_IN_TEXT.test((decodeXml(tagText(pm, 'description') ?? '') ?? '').replace(/<[^>]*>/g, ' '))) flag = { value: true, readable: true };
 
     let lat = leadingNumber(data.get('latitude'));
     let lon = leadingNumber(data.get('longitude'));
-    if (lat === null || lon === null) {
-      if (!hasCoords) return; // track LineString or folder decoration, not a fix
-      [lon, lat] = coords;
-    }
-    if (!validLatLon(lat, lon)) {
-      warnings.push(`placemark ${i}: latitude/longitude out of range, skipped`);
-      return;
-    }
-
+    if ((lat === null || lon === null) && hasCoords) [lon, lat] = coords;
     let time = isoOrNull(tagText(pm, 'when'));
     if (time === null) {
-      const ms = parseUsUtc(data.get('time utc'));
+      const ms = parseUsUtc(data.get('timeutc'));
       if (ms !== null) time = new Date(ms).toISOString();
     }
-    if (time === null) {
-      warnings.push(`placemark ${i}: no parseable time, skipped`);
-      return;
-    }
+    const event = data.get('event') || null, words = data.get('text') || null;
+    const placed = lat !== null && lon !== null && validLatLon(lat, lon);
+    // A track LineString or folder decoration is no entry of the tracker.
+    if (!pointBlock && !isTrack && end && flag.value === null && flag.readable && !['latitude', 'longitude', 'timeutc', 'event', 'validgpsfix'].some((k) => data.has(k))) return;
+    const validGpsFix = truth(data.get('validgpsfix')).value;
+    entries.push({ time, flag: flag.value, event, text: words, placed: placed && validGpsFix !== false, lat: placed ? lat : null, lon: placed ? lon : null, read: Boolean(end) && flag.readable && placed && time !== null && !isTrack });
+    if (!end) warnings.push(`${where}: the file breaks off inside it`);
+    if (isTrack) { warnings.push(`${where}: a track with many positions in one entry is not read`); return; }
+    if (lat === null || lon === null) { warnings.push(`${where}: no position, skipped`); return; }
+    if (!placed) { warnings.push(`${where}: latitude/longitude out of range, skipped`); return; }
+    if (time === null) { warnings.push(`${where}: no parseable time, skipped`); return; }
 
-    const where = `placemark ${i}`;
-    let elevM = measured(data.get('elevation'), ELEV_UNITS, 'Elevation', where, warnings);
-    if (elevM === null && hasCoords && coords.length >= 3) elevM = coords[2]; // KML Point altitude is metres
-    if (elevM !== null && (elevM < ELEV_PLAUSIBLE_M.min || elevM > ELEV_PLAUSIBLE_M.max)) {
-      warnings.push(`${where}: elevation ${elevM} m is outside ${ELEV_PLAUSIBLE_M.min}..${ELEV_PLAUSIBLE_M.max} m, dropped`);
-      elevM = null;
-    }
-    const bool = (v) => (v === null || v === undefined || v === '' ? null : /^true$/i.test(v));
-
+    const given = data.get('elevation'), unitless = numberWithUnit(given)?.unit === '';
+    let elevM = measured(given, ELEV_UNITS, 'Elevation', where, warnings);
+    let raw = unitless ? elevM : null;
+    if (elevM === null && hasCoords && coords.length >= 3) elevM = raw = coords[2]; // KML Point altitude is metres
     fixes.push({
-      time, lat, lon, elevM,
+      time, lat, lon, elevM: heightOrNull(elevM, where, warnings), elevRaw: raw === 0 ? null : raw,
       velocityKmh: measured(data.get('velocity'), SPEED_UNITS, 'Velocity', where, warnings),
       courseDeg: leadingNumber(data.get('course')),
-      event: data.get('event') || null,
-      text: data.get('text') || null,
-      validGpsFix: bool(data.get('valid gps fix')),
-      inEmergency: bool(data.get('in emergency')),
+      event, text: words, validGpsFix, inEmergency: flag.value,
       source: 'inreach-kml',
     });
   });
@@ -257,6 +345,7 @@ export function parseInReachKml(text) {
   return {
     fixes,
     warnings,
+    emergency: emergencyOf(entries),
     // false until checked against a current device; fieldNamesChecked says what has been checked.
     fieldNamesVerified: false,
     fieldNamesChecked: INREACH_KML_CHECK,
@@ -276,39 +365,54 @@ export function parseGeoJsonTrack(obj) {
   if (!obj || typeof obj !== 'object') throw new TypeError('GeoJSON object required');
   const warnings = [];
   const fixes = [];
-  const push = (c, t, props) => {
-    if (!Array.isArray(c) || !validLatLon(c[1], c[0])) {
-      warnings.push('coordinate skipped: not a valid [lon, lat]');
-      return;
+  const entries = [];
+  const fields = (props, out = new Map(), depth = 0) => {
+    for (const [k, v] of Object.entries(props ?? {})) {
+      if (v !== null && typeof v === 'object' && !Array.isArray(v)) { if (depth < 3) fields(v, out, depth + 1); } else if (!out.has(fieldKey(k)) || depth === 0) out.set(fieldKey(k), v);
     }
-    const time = t === null || t === undefined ? null : isoOrNull(t);
+    return out;
+  };
+  const word = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim() || null : null);
+  const one = (data, i) => (i === null ? data : new Map([...data].map(([k, v]) => [k, Array.isArray(v) ? v[i] : FLAG_KEYS.has(k) || k === 'event' || k === 'text' || k === 'message' ? null : v])));
+  const push = (c, t, all, i = null) => {
+    const data = one(all, i), flag = flagOf(data), placed = Array.isArray(c) && validLatLon(c[1], c[0]);
+    let time = t === null || t === undefined ? null : isoOrNull(t);
+    if (time === null && i === null) { const ms = parseUsUtc(word(data.get('timeutc'))); if (ms !== null) time = new Date(ms).toISOString(); }
+    const event = word(data.get('event')), text = word(data.get('text')) ?? word(data.get('message')), validGpsFix = truth(data.get('validgpsfix')).value;
+    entries.push({ time, flag: flag.value, event, text, placed: placed && validGpsFix !== false, lat: placed ? c[1] : null, lon: placed ? c[0] : null, read: placed && time !== null && flag.readable });
+    if (!placed) { warnings.push('coordinate skipped: not a valid [lon, lat]'); return; }
     if (time === null) warnings.push(t === null || t === undefined ? 'fix has no time' : `unparseable time ${JSON.stringify(t)}`);
-    const v = props?.velocityKmh ?? props?.velocity;
+    const v = data.get('velocitykmh') ?? data.get('velocity'), course = data.get('course'), h = Number.isFinite(c[2]) ? c[2] : null;
     fixes.push({
-      time, lat: c[1], lon: c[0], elevM: Number.isFinite(c[2]) ? c[2] : null,
+      time, lat: c[1], lon: c[0], elevM: heightOrNull(h, `fix ${fixes.length}`, warnings), elevRaw: h === 0 ? null : h,
       velocityKmh: typeof v === 'number' ? v : leadingNumber(typeof v === 'string' ? v : null),
-      courseDeg: typeof props?.course === 'number' ? props.course : null,
-      event: null, text: null, validGpsFix: null, inEmergency: null,
+      courseDeg: typeof course === 'number' ? course : null,
+      event, text, validGpsFix, inEmergency: flag.value,
       source: 'geojson',
     });
   };
   const geom = (g, props) => {
-    if (!g) return;
-    const times = props?.coordTimes ?? props?.coordinateProperties?.times ?? null;
-    const single = props?.time ?? props?.timestamp ?? props?.when ?? null;
-    if (g.type === 'Point') push(g.coordinates, single, props);
+    const data = fields(props), lone = g?.type === 'Point' || !g;
+    // A flag on a whole line is an entry of its own: it does not say at which position.
+    if (!lone && [...data].some(([k, v]) => FLAG_KEYS.has(k) && !Array.isArray(v))) {
+      const flag = flagOf(data);
+      entries.push({ time: null, flag: flag.value, event: word(data.get('event')), text: word(data.get('text')), placed: false, lat: null, lon: null, read: flag.readable && flag.value === false });
+    }
+    if (!g) { push(null, data.get('time') ?? data.get('timestamp') ?? data.get('when') ?? null, data); return; }
+    const times = data.get('coordtimes') ?? data.get('times') ?? null;
+    if (g.type === 'Point') push(g.coordinates, data.get('time') ?? data.get('timestamp') ?? data.get('when') ?? null, data);
     else if (g.type === 'MultiPoint' || g.type === 'LineString') {
-      g.coordinates.forEach((c, i) => push(c, Array.isArray(times) ? times[i] : null, null));
+      (g.coordinates ?? []).forEach((c, i) => push(c, Array.isArray(times) ? times[i] : null, data, i));
     } else if (g.type === 'MultiLineString') {
-      g.coordinates.forEach((line, j) => line.forEach((c, i) => push(c, Array.isArray(times?.[j]) ? times[j][i] : null, null)));
+      (g.coordinates ?? []).forEach((line, j) => line.forEach((c, i) => push(c, Array.isArray(times?.[j]) ? times[j][i] : null, new Map(), i)));
     } else if (g.type === 'GeometryCollection') (g.geometries ?? []).forEach((x) => geom(x, props));
     else warnings.push(`geometry type ${g.type} ignored`);
   };
-  if (obj.type === 'FeatureCollection') (obj.features ?? []).forEach((f) => geom(f.geometry, f.properties));
+  if (obj.type === 'FeatureCollection') (Array.isArray(obj.features) ? obj.features : []).forEach((f) => geom(f?.geometry ?? null, f?.properties));
   else if (obj.type === 'Feature') geom(obj.geometry, obj.properties);
   else geom(obj, null);
   fixes.sort(byTime);
-  return { fixes, warnings };
+  return { fixes, warnings, emergency: emergencyOf(entries) };
 }
 
 // ---------- snapping ----------
@@ -335,6 +439,7 @@ function fixToLocal(fix, origin) {
  * offRoute is crossTrackKm > opts.offRouteThresholdKm, or null when the caller
  * gives no threshold. On a tie between two segments the earlier one wins, so a
  * fix exactly on a waypoint reports the segment ending there with t = 1.
+ * opts.onlyLeg measures against that leg alone.
  */
 export function snapToRoute(fix, routePolyline, opts = {}) {
   const pts = Array.isArray(routePolyline) ? routePolyline : routePolyline?.points;
@@ -366,7 +471,7 @@ export function snapToRoute(fix, routePolyline, opts = {}) {
       const sx = u.x + f * dx;
       const sy = u.y + f * dy;
       const d = Math.hypot(p.x - sx, p.y - sy);
-      if (best === null || d < best.crossTrackKm - TIE_EPS_KM) {
+      if ((opts.onlyLeg === undefined || opts.onlyLeg === i) && (best === null || d < best.crossTrackKm - TIE_EPS_KM)) {
         // t is the share of the leg's own length, so it means the same on a mapped leg as on a chord.
         const t = legLen > 0 ? Math.min(1, (before + f * len) / legLen) : 0;
         const lerp = (key) => (Number.isFinite(a[key]) && Number.isFinite(b[key]) ? a[key] + t * (b[key] - a[key]) : null);
@@ -441,6 +546,104 @@ export function snapToRoute(fix, routePolyline, opts = {}) {
   };
 }
 
+// ---------- the height of a fix against the route ----------
+
+/**
+ * How far the height of a snapped fix lies outside the route: outside the listed range of its section, and
+ * outside the route at the point itself (listed and ground height there). Negative is below. misfit when
+ * either is over its limit. null where nothing can be compared.
+ */
+function heightAgainst(snap, poly, o) {
+  if (snap.fixAltM === null || snap.segmentIndex === null) return null;
+  const outside = (lo, hi) => (snap.fixAltM < lo ? snap.fixAltM - lo : snap.fixAltM > hi ? snap.fixAltM - hi : 0);
+  const section = poly.legSections?.[snap.segmentIndex] ?? null, sectionM = section && section.loM !== null ? outside(section.loM, section.hiM) : null;
+  const g = poly.groundAt?.(snap.point.x, snap.point.y) ?? null, listed = snap.point.altMinM !== null && snap.point.altMaxM !== null;
+  const hs = [...(listed ? [snap.point.altMinM, snap.point.altMaxM] : []), ...(g === null ? [] : [g])];
+  const pointM = hs.length ? outside(Math.min(...hs), Math.max(...hs)) : null;
+  if (sectionM === null && pointM === null) return null;
+  const limit = g !== null && poly.legKinds?.[snap.segmentIndex] === 'mapped' ? o.heightMisfitM : o.heightMisfitLinkM;
+  const bySection = sectionM !== null && Math.abs(sectionM) > o.heightMisfitM;
+  return { section, sectionM, pointM, misfit: bySection || (pointM !== null && Math.abs(pointM) > limit), by: bySection ? 'section' : 'point' };
+}
+
+/** The change of height between two consecutive fixes when it is large and fast, or null. */
+function heightJump(prev, last, o) {
+  if (!prev || !Number.isFinite(prev.elevM) || !Number.isFinite(last.elevM)) return null;
+  const changeM = last.elevM - prev.elevM, minutes = (last.ms - prev.ms) / MIN_MS;
+  return minutes > 0 && minutes <= o.heightJumpMinutes && Math.abs(changeM) >= o.heightJumpM ? { changeM, minutes } : null;
+}
+
+/** The time from which a person has not moved, measured back from the last fix, or null while that is too short to say. */
+function stoppedSince(timed, o) {
+  const last = timed[timed.length - 1], xy = (f) => (Number.isFinite(f.x) && Number.isFinite(f.y) ? { x: f.x, y: f.y } : null);
+  let since = last.ms, close = last.ms, near = true;
+  for (let i = timed.length - 2; i >= 0; i--) {
+    const f = timed[i], a = xy(f), b = xy(last), km = a && b ? Math.hypot(a.x - b.x, a.y - b.y) : horizKm(f, last);
+    if (!(km <= o.stoppedKm) || (Number.isFinite(f.elevM) && Number.isFinite(last.elevM) && Math.abs(f.elevM - last.elevM) > o.stoppedM)) break;
+    since = f.ms;
+    // The last steps before the stop can lie inside that circle: where the fixes of a tighter one reach as far, they give the time.
+    near = near && km <= 2 * o.horizontalNoiseKm;
+    if (near) close = f.ms;
+  }
+  const long = (ms) => last.ms - ms >= o.stoppedMinutes * MIN_MS;
+  return long(close) ? new Date(close).toISOString() : long(since) ? new Date(since).toISOString() : null;
+}
+
+/**
+ * snapToRoute, with the height of the fix held against the route. Adds heightFit:
+ *   { status: 'fits' | 'chosen-by-height' | 'misfit' | 'no-height' | 'unchecked', ... }.
+ * misfit carries byM (negative is below), by ('section' or 'point'), section, loM and hiM, altM.
+ * prev is the fix before it: after a fast change of height no other section is chosen.
+ */
+export function snapFix(fix, prev, poly, opts = {}) {
+  const o = { ...DEFAULTS, ...opts }, snap = snapToRoute(fix, poly, opts);
+  const say = (s, heightFit) => ({ ...s, heightFit });
+  if (snap.unavailable || snap.offRoute) return say(snap, { status: 'unchecked' });
+  if (snap.fixAltM === null) return say(snap, { status: 'no-height' });
+  const near = heightAgainst(snap, poly, o);
+  if (!near) return say(snap, { status: 'unchecked' });
+  if (!near.misfit) return say(snap, { status: 'fits' });
+  if (Number.isFinite(opts.offRouteThresholdKm) && !heightJump(prev, fix, o)) {
+    const best = new Map(); // the best-fitting leg of each other section
+    for (let i = 0; i < poly.points.length - 1; i++) {
+      if (i === snap.segmentIndex || (poly.legPaths && !poly.legPaths[i])) continue;
+      const s = snapToRoute(fix, poly, { ...opts, onlyLeg: i });
+      if (s.unavailable || s.offRoute) continue;
+      const h = heightAgainst(s, poly, o);
+      if (!h || h.misfit || h.pointM === null) continue;
+      const key = h.section?.id ?? `leg ${i}`, out = Math.abs(h.pointM);
+      if (!best.has(key) || out < best.get(key).out) best.set(key, { s, out });
+    }
+    const [first, second] = [...best.values()].sort((a, b) => a.out - b.out);
+    if (first && (!second || second.out - first.out > o.heightChoiceM)) return say(first.s, { status: 'chosen-by-height' });
+  }
+  return say(snap, {
+    status: 'misfit', by: near.by, byM: near.by === 'section' ? near.sectionM : near.pointM, sectionM: near.sectionM, pointM: near.pointM,
+    altM: snap.fixAltM, section: near.section, loM: near.section?.loM ?? null, hiM: near.section?.hiM ?? null,
+  });
+}
+
+/**
+ * Every fix whose height does not fit the route, oldest first: { time, altM, byM, by, section, loM, hiM, lastFit },
+ * lastFit being the latest earlier fix whose height did fit: { time, altM, place } or null.
+ */
+export function misfitsOf(fixes, route, opts = {}) {
+  const { usable } = usableFixes(fixes);
+  if (!usable.length) return [];
+  const poly = routePolylineKm(route, opts.origin ?? null, { placement: opts.placement ?? null }), out = [];
+  const snapOpts = { ...opts, onWaypointToleranceKm: opts.onWaypointToleranceKm ?? DEFAULTS.onWaypointToleranceKm };
+  let lastFit = null;
+  usable.forEach((f, i) => {
+    if (!Number.isFinite(f.elevM)) return;
+    const s = snapFix(f, usable[i - 1] ?? null, poly, snapOpts), h = s.heightFit, time = new Date(f.ms).toISOString();
+    if (h.status === 'misfit') out.push({ time, altM: h.altM, byM: h.byM, by: h.by, section: h.section?.name ?? null, loM: h.loM, hiM: h.hiM, lastFit });
+    else if (h.status === 'fits' || h.status === 'chosen-by-height') {
+      lastFit = { time, altM: s.fixAltM, place: s.atWaypointId ? route.waypoints.find((w) => w.id === s.atWaypointId)?.name ?? s.atWaypointId : poly.legSections[s.segmentIndex]?.name ?? null };
+    }
+  });
+  return out;
+}
+
 // ---------- progress ----------
 
 // Fixes usable for position: timed, parseable and not marked invalid by the feed.
@@ -502,14 +705,17 @@ export function progressFor(fixes, route, opts = {}) {
   const poly = routePolylineKm(route, opts.origin ?? null, { placement: opts.placement ?? null });
   const snapOpts = { offRouteThresholdKm: opts.offRouteThresholdKm, onWaypointToleranceKm: o.onWaypointToleranceKm };
   const last = timed[timed.length - 1];
-  const snap = snapToRoute(last, poly, snapOpts);
+  const before = timed.length > 1 ? timed[timed.length - 2] : null;
+  const snap = snapFix(last, before, poly, { ...o, ...snapOpts });
   // On a stretch with no placed line nothing along the route can be measured.
   const lost = snap.unavailable ?? null;
+  // Near the line on the map, at a height the route does not have there: not progress either.
+  const misfit = snap.heightFit.status === 'misfit' ? snap.heightFit : null;
 
   // Section containing the snapped segment (sections may span several waypoints).
   const idx = new Map(route.waypoints.map((w, i) => [w.id, i]));
   let section = null;
-  for (const s of lost ? [] : route.sections ?? []) {
+  for (const s of lost || misfit ? [] : route.sections ?? []) {
     const a = idx.get(s.from);
     const b = idx.get(s.to);
     if (a === undefined || b === undefined || snap.segmentIndex < a || snap.segmentIndex >= b) continue;
@@ -555,8 +761,8 @@ export function progressFor(fixes, route, opts = {}) {
   let alongRouteKmh = null;
   let alongDecides = false;
   let alongMoved = false;
-  const firstSnap = win.length >= 2 && spanH > 0 && !lost ? snapToRoute(first, poly, snapOpts) : null;
-  if (firstSnap && !firstSnap.unavailable) {
+  const firstSnap = win.length >= 2 && spanH > 0 && !lost && !misfit ? snapFix(first, null, poly, { ...o, ...snapOpts }) : null;
+  if (firstSnap && !firstSnap.unavailable && firstSnap.heightFit.status !== 'misfit') {
     const deltaKm = snap.distanceAlongKm - firstSnap.distanceAlongKm;
     alongRouteKmh = deltaKm / spanH;
     alongMoved = Math.abs(deltaKm) > 2 * o.horizontalNoiseKm;
@@ -611,6 +817,8 @@ export function progressFor(fixes, route, opts = {}) {
     stateBasis = verticalMoved || alongMoved ? 'below-rate-threshold' : 'within-noise-allowance';
   }
 
+  if (misfit) { state = 'unknown'; stateBasis = 'height-does-not-fit'; }
+
   const sinceMin = nowMs === null ? null : (nowMs - last.ms) / MIN_MS;
   const clockSkew = sinceMin === null ? null : sinceMin < 0;
   const result = {
@@ -618,11 +826,18 @@ export function progressFor(fixes, route, opts = {}) {
     lastFixTime: new Date(last.ms).toISOString(),
     position: { lat: last.lat ?? null, lon: last.lon ?? null, ...toLocalKmSafe(last, poly.origin) },
     section,
-    atWaypointId: lost ? null : snap.atWaypointId,
-    altitudeM: Number.isFinite(last.elevM) ? last.elevM : (lost ? null : snap.point.altM),
-    altitudeSource: Number.isFinite(last.elevM) ? 'fix' : (lost ? null : 'route-interpolated'),
+    atWaypointId: lost || misfit ? null : snap.atWaypointId,
+    // The height the fix gave, and only that. What the route has at the point is kept apart from it.
+    altitudeM: Number.isFinite(last.elevM) ? last.elevM : null,
+    altitudeSource: Number.isFinite(last.elevM) ? 'fix' : null,
+    routeAltitudeM: lost ? null : snap.point.altM,
+    stoppedSince: stoppedSince(timed, o),
     altitudeDeltaM: lost ? null : snap.altitudeDeltaM,
     altitudeOutsideRangeM: lost ? null : snap.altitudeOutsideRangeM,
+    // Whether the height of the fix fits the route there: see snapFix. heightMisfit is set when it does not.
+    heightStatus: snap.heightFit.status,
+    heightMisfit: misfit,
+    heightJump: heightJump(before, last, o),
     // Set when the fix is on a stretch with no placed route line: { code, text }.
     progressUnavailable: lost,
     routeHasGaps: poly.hasGaps === true,
@@ -639,7 +854,7 @@ export function progressFor(fixes, route, opts = {}) {
     longSpan,
     noiseAllowance: { verticalM: o.verticalNoiseM, horizontalKm: o.horizontalNoiseKm, verified: false },
     window: { minutes: o.windowMinutes, fixCount: win.length, spanMinutes: spanH * 60, longMinutes: o.longWindowMinutes },
-    distanceAlongKm: lost ? null : snap.distanceAlongKm,
+    distanceAlongKm: lost || misfit ? null : snap.distanceAlongKm,
     routeLengthKm: snap.routeLengthKm,
     crossTrackKm: lost ? null : snap.crossTrackKm,
     offRoute: lost ? null : snap.offRoute,

@@ -187,8 +187,8 @@ run('live view', async (browser) => {
   check('the import status carries the warning that SOS-mode messages may be missing from a feed',
     /Emergency flag: .*SOS mode are left out of these feeds.*must never be read as "no emergency"/.test(status.replace(/\n/g, ' ')) && await page.locator('.live-import__status [data-emergency-note]').isVisible());
   const noFlag = page.locator('[data-no-flag-note]');
-  check('the imported member\u2019s card says a missing flag is not "no emergency"; sample members carry no such line',
-    await noFlag.count() === 1 && await noFlag.first().isVisible() && /never be read as .no emergency.*SOS-mode messages are left out/.test(await noFlag.first().innerText()));
+  check('the imported member\u2019s card says that a file without the field does not say; sample members carry no such line',
+    await noFlag.count() === 1 && await noFlag.first().isVisible() && /This file does not say whether there is an emergency/.test(await noFlag.first().innerText()));
   await shot(page, '03-live-import.png');
 
   // ---- wind limit ----

@@ -59,7 +59,7 @@ run('review fixes', async (browser) => {
     const shut = await page.locator('.live-member').first().innerText();
     check('a closed row still says the fix is stale', /Stale/i.test(shut), shut.replace(/\s+/g, ' '));
     check('a stale member has no ahead/behind figure', !/(ahead of|behind) plan/.test(lead5) && /no projection/.test(lead5));
-    check('the turnaround table gives no margin for stale members', turn5.length === 3 && turn5.every((r) => /no projection: the last fix is/.test(r) && !/(before|after)\b/.test(r)), turn5[0]);
+    check('the turnaround table gives no margin for stale members', turn5.length === 3 && turn5.every((r) => /arrival not known: the last fix is/.test(r) && !/median/.test(r)), turn5[0]);
 
     // ---- Reset after a remount returns to the scenario time ----
     await goView(page, 'weather');
@@ -131,7 +131,7 @@ run('review fixes', async (browser) => {
     check('a fix 12 km from the route is called off the route line in text', /Off the route line/i.test(off) && /by 1\d\.\d km/.test(off), off.slice(0, 160));
     check('an off-route member gets no section name, plan comparison or arrival projection',
       !/Icefall|Western Cwm|Lhotse/.test(off) && !/(ahead of|behind) plan/.test(off) && !/arrival, projected/.test(off) && !/Left after projected climb/.test(off));
-    check('the turnaround table gives no margin for an off-route member', (await turnRows(page)).some((r) => /Climber A no projection: the last fix is 1\d\.\d km from the route line/.test(r)));
+    check('the turnaround table gives no margin for an off-route member', (await turnRows(page)).some((r) => /Climber A arrival not known: the last fix is 1\d\.\d km from the route line/.test(r)));
     await importFor(page, 'climber-a', kml(fix('2027-05-20T01:00:00Z', 86.9279, 27.983, 8500)));
     const swapped = await row(page, 'climber-a');
     check('swapped latitude and longitude are not shown as a place on the route', /Off the route line by [\d,]+ km/.test(swapped) && !/arrival, projected/.test(swapped), swapped.slice(0, 120));
@@ -165,8 +165,8 @@ run('review fixes', async (browser) => {
       texts.push(await row(page, 'lead'));
     }
     check('on the summit and on the way down there is no projected summit arrival',
-      texts.every((t) => /Reached Summit at 06:25/.test(t) && !/arrival, projected/.test(t) && !/(ahead of|behind) plan/.test(t)), texts[1].slice(0, 200));
-    check('the turnaround table says the summit was reached and gives no margin', (await turnRows(page)).some((r) => /Lead guide reached Summit at 06:25; no ascent projection/.test(r)));
+      texts.every((t, i) => (i < 2 ? /Reached Summit at 06:25/ : /Last fix near Summit: 06:25, 61 min ago/).test(t) && !/arrival, projected/.test(t) && !/(ahead of|behind) plan/.test(t)), texts[1].slice(0, 200));
+    check('the turnaround table says the summit was reached and gives no margin', (await turnRows(page)).some((r) => /Lead guide Last fix near Summit: 06:25, 61 min ago, 0 m from it on the map\. No ascent projection/.test(r)));
     await page.getByRole('button', { name: 'Reset clock' }).click();
 
     // ---- decision log export ----
@@ -178,7 +178,7 @@ run('review fixes', async (browser) => {
     const mine = doc.entries.at(-1);
     check('the exported log says its times are the sample scenario clock', doc.clockSource === 'scenario (sample)' && /not the real time/.test(doc.clockNote));
     check('each exported entry is flagged sample or not, and a typed entry keeps the real time',
-      doc.entries.slice(0, -1).every((e) => e.sample === true) && mine.sample === false && mine.text === 'Real entry by me'
+      doc.entries.slice(0, -1).every((e) => e.sample === (e.enteredBy !== 'tool')) && mine.sample === false && mine.text === 'Real entry by me'
       && Math.abs(Date.parse(mine.wallClockTime) - Date.now()) < 120000 && mine.time.startsWith('2027-05-2'));
     check('the Decision log heading carries the Sample data chip', /Decision log\s*Sample data/i.test(await page.locator('.live__side').innerText()));
 

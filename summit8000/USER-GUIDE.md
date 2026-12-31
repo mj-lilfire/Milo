@@ -10,6 +10,7 @@ Summit 8000 shows the fourteen 8,000 m mountains: their routes, hazards, weather
 
 ## 1. Read this first
 
+- **Not a safety device. Check against the tracker's own service and a real forecast.**
 - **It is for rehearsal, briefing and debrief only.** It never gives a go or no-go. Decisions stay with the people on the mountain and their forecaster.
 - **The team and the forecast you see first are invented.** The amber words **SAMPLE DATA** mark them.
 - **Hazard areas come from the shape of the ground only.** They are not an avalanche forecast. The tool cannot see crevasses, seracs (ice towers), the snowpack or cornices, and it holds no snow or avalanche report for any date.
@@ -80,6 +81,8 @@ Finer ground, about 16 m between points, is live for eleven peaks. Kangchenjunga
 
 ### Live
 
+**Not a safety device. Check against the tracker's own service and a real forecast.**
+
 Live opens with an invented team. You can put your own in its place.
 
 - **Team:** height, oxygen left and time of the last position for each person. A dash means the figure is not known.
@@ -98,6 +101,8 @@ Live opens with an invented team. You can put your own in its place.
 Each person is marked **Entered by you** or **Sample**. While there are some of both, the heading says it is a mix. The two are never compared.
 
 **To enter your turnaround time:** press **Set the turnaround**. The tool never fills in a time. Once anyone in the team is yours, the sample time goes and the panel says "No turnaround time entered" until you type one.
+
+If a fix is near the route on the map but its height does not fit there, the person's row says "Position does not fit the route" and gives no section and no arrival: check with the climber, because it may be a fall, a poor fix or a wrong match. The alert stays until you press **Dismiss**, and the tool writes both to the log; the limits (300 m on a mapped line, 800 m along a straight link) are this tool's own.
 
 Arrival times for your own people appear only when you have entered the turnaround time, the start, the target and the planned hours, and loaded a tracker file. Without a tracker there is "No fix" and no place on the map.
 
@@ -125,6 +130,10 @@ Litres are size times pressure: 4 L × 300 bar = about 1,200 L. This is approxim
 
 Changing between **Litres** and **Bar** converts nothing. Each reading stays in the unit you entered. An expedition file with bar in it cannot be opened by an older copy of the tool; older files open in this one.
 
+An emergency flag anywhere in the file is shown at the top of Live until you press **Dismiss**, even if a later fix says it is off. "This file does not say" means the tool cannot tell you there was no emergency.
+
+If someone has not moved for 45 minutes (within 50 m on the map and 30 m in height, the tool's own figures), the row says so and no arrival is given.
+
 ### Hazards
 
 Two separate things are shown, and they are never added into a score.
@@ -145,10 +154,11 @@ Press a camp or the ground to read it. **Open table** shows every section togeth
 
 ### Weather
 
-1. Set **Your wind threshold**. It is your own figure, agreed with your forecaster. The 50 km/h shown first is only a sample.
+1. Set the wind limit, in the field called **Sample wind limit** at first. It should be your own figure, agreed with your forecaster. The wind limit is a sample value until you enter your own. Leave the field empty for no limit; then no candidate windows are looked for.
 2. Read the shaded band. It runs from the lowest to the highest weather model. The line is the middle.
-3. Look for hatched areas. These are **candidate windows**: times when the wind is under your threshold. They are not advice.
+3. Look for hatched areas. These are **candidate windows**: times when the wind is at or below the limit. They are not advice. A candidate window needs every model that has reported so far. If one stops, the page names it and gives no window from there on.
 4. Check whether the models agree. Agreement is not certainty.
+5. A loaded forecast shows when it was fetched and how old it is. After 12 hours it is called old.
 
 The tabs give more: **Windows**, **Up the route**, **Pressure** and **Notes**.
 
@@ -173,7 +183,7 @@ The tabs give more: **Windows**, **Up the route**, **Pressure** and **Notes**.
 
 1. Under **Nights**, press a night to change where you sleep, the highest point that day and your note. The arrows move it, **+** adds a night and **×** removes it.
 2. Under **Push**, set the start time and your turnaround time.
-3. Under **Team**, add people and any oxygen. Under **Wind**, set your limit. **Assumptions** are off unless you turn them on.
+3. Under **Team**, add people and any oxygen. Oxygen starts empty: enter the bottles and both flows before you simulate. Under **Wind**, set the wind limit. **Assumptions** are off unless you turn them on.
 4. Press **Simulate this plan**. The results are ranges: altitude, findings from the ascent rules, acclimatisation, hours up high, oxygen and the summit day.
 5. Use the bar at the foot to play the planned summit day on the mountain. It appears only when the first part of the push has a sourced time.
 

@@ -172,7 +172,7 @@ export function markersScene(team, { now, selectedMemberId = null } = {}) {
   for (const m of team ?? []) {
     if (!m.position || !isNum(m.position.xKm) || !isNum(m.position.yKm) || !isNum(m.position.altM)) continue;
     markers.push({
-      id: m.id, label: String(m.name ?? m.id).slice(0, 64),
+      id: m.id, label: String(m.label ?? m.name ?? m.id).slice(0, 64),
       positionKm: [round(m.position.xKm, 4), round(m.position.yKm, 4)], altM: Math.round(m.position.altM),
       estimated: m.position.estimated === true || m.position.restsOnUnverified === true,
       sample: m.sample === true, // the scripted sample team; false for imported fixes
@@ -183,8 +183,9 @@ export function markersScene(team, { now, selectedMemberId = null } = {}) {
   }
   // Members with no marker because their sample position rested on a waypoint that is not
   // placed on the terrain, or because the fix lies on a stretch with no placed line.
-  const notShown = (team ?? []).filter((m) => m.sampleWithheld && !m.position).map((m) => ({
-    id: m.id, label: String(m.name ?? m.id).slice(0, 64), reason: String(m.sampleWithheld.text).slice(0, 300),
+  const notShown = (team ?? []).filter((m) => (m.sampleWithheld && !m.position) || (m.position && !isNum(m.position.altM))).map((m) => ({
+    id: m.id, label: String(m.name ?? m.id).slice(0, 64), // A marker needs a height, and none is made up for it.
+    reason: m.sampleWithheld && !m.position ? String(m.sampleWithheld.text).slice(0, 300) : 'No height from tracker, so the position is not shown here.',
   })).slice(0, LIMITS.markers);
   return { time: typeof now === 'string' ? now : new Date(now).toISOString(), markers, ...(notShown.length ? { notShown } : {}) };
 }
