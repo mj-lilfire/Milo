@@ -80,7 +80,8 @@ Points on the map:
 |---|---|---|---|
 | Does the line pass the Eiger rock wall on the correct side? | | | |
 | Does it follow the ridge correctly from the Northeast Col to Camp 3? | | | |
-| Is it fair to say teams now cross the face below the ridge we draw? | | | |
+| Is it fair to say teams now cross the face below the ridge we draw? By our estimate the crossing lies between 200 and 700 m from the ridge. | | | |
+| Does the crossing run high, from about 7,600 m to the foot of the couloirs at about 7,850 m, or low, from about 7,500 to 7,700 m? | | | |
 | Where do they leave the ridge? On our ground a second way parts near 7,350 m, at S, and meets the ridge again near 8,030 m. | | | |
 
 **Sources:** OpenStreetMap points 3493062146 and 5612192646; ExplorersWeb, https://explorersweb.com/dhaulagiri-climbing-guide/; Wikipedia, https://en.wikipedia.org/wiki/Dhaulagiri.

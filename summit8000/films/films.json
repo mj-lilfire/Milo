@@ -238,7 +238,10 @@
   "one_more": true,
   "side": {
    "c2": -1
-  }
+  },
+  "steady": [
+   "9x16"
+  ]
  },
  "broad-peak": {
   "peak": "broad-peak",
@@ -610,7 +613,28 @@
   "hidden": {
    "strength": 0.35
   },
-  "summit_shape": "Summit shape from 30 m data."
+  "summit_shape": "Summit shape from 30 m data.",
+  "from_map": "Summit and other points",
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21
+   },
+   "9x16": {
+    "y": 0.325
+   }
+  },
+  "side": {
+   "ne-col": {
+    "16x9": "above",
+    "9x16": "inside"
+   }
+  },
+  "approx_side": {
+   "16x9": 1
+  }
  },
  "makalu": {
   "peak": "makalu",
@@ -728,7 +752,8 @@
     "amount": 0.8,
     "density": 0.3
    }
-  ]
+  ],
+  "from_map": "Makalu La position"
  },
  "gasherbrum-i": {
   "peak": "gasherbrum-i",
@@ -737,7 +762,7 @@
   "label": "Gasherbrum I",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-07-22T17:35",
+  "when": "2025-07-22T18:05",
   "still": 26,
   "camps": [
    "c1",
@@ -748,7 +773,7 @@
    6.5
   ],
   "rock": 7,
-  "light": "A storm clearing at sunset: hard red light breaking under a dark sky, straight onto the west side, with the glacier basin in deep shadow.",
+  "light": "A storm clearing at sunset: low warm light breaking under a dark sky onto the upper west side, with the glacier basin and Camp 1 in shadow.",
   "cloud": "Dark torn cloud high behind the summit and rags of mist low on the outer glaciers. The face and the basin below it stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Solid: from OpenStreetMap, coarse. Dashed: approximate, not mapped. Least certain above the glacier. Not for navigation.",
@@ -816,7 +841,7 @@
    236,
    280
   ],
-  "when_end": "2025-07-22T18:05",
+  "when_end": "2025-07-22T18:30",
   "seconds": 36,
   "stills": [
    4,
@@ -841,6 +866,17 @@
   },
   "heights": {
    "c1": 6000
+  },
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21
+   },
+   "9x16": {
+    "y": 0.338
+   }
   }
  },
  "gasherbrum-ii": {
@@ -964,6 +1000,17 @@
   },
   "heights": {
    "c1": 6000
+  },
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21
+   },
+   "9x16": {
+    "y": 0.338
+   }
   }
  },
  "shishapangma": {
@@ -973,7 +1020,7 @@
   "label": "Shishapangma",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-09-28T18:35",
+  "when": "2025-09-28T18:47",
   "still": 26,
   "camps": [
    "abc"
@@ -1051,7 +1098,7 @@
    306,
    360
   ],
-  "when_end": "2025-09-28T19:05",
+  "when_end": "2025-09-28T19:17",
   "seconds": 40,
   "stills": [
    4,
@@ -1085,7 +1132,19 @@
   "hidden": {
    "strength": 0.35
   },
-  "summit_shape": "Summit shape partly estimated."
+  "summit_shape": "Summit shape partly estimated.",
+  "from_map": "Some points on the line",
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21
+   },
+   "9x16": {
+    "y": 0.338
+   }
+  }
  },
  "cho-oyu": {
   "peak": "cho-oyu",
@@ -1210,7 +1269,8 @@
     "lon": 86.74217,
     "source": "https://en.wikipedia.org/wiki/Gyachung_Kang gives 28 05 53 N, 86 44 32 E, 7,952 m"
    }
-  ]
+  ],
+  "from_map": ""
  },
  "nanga-parbat": {
   "peak": "nanga-parbat",
@@ -1321,7 +1381,8 @@
   ],
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "from_map": "Summit and Base Camp positions"
  },
  "kangchenjunga": {
   "peak": "kangchenjunga",
@@ -1441,7 +1502,8 @@
   ],
   "hidden": {
    "strength": 0.35
-  }
+  },
+  "from_map": "Summit position"
  },
  "annapurna": {
   "peak": "annapurna-i",
@@ -1692,7 +1754,17 @@
   },
   "title_plume": true,
   "plume_toward": 110,
-  "plume_length": 500
+  "plume_length": 500,
+  "steady": [
+   "16x9",
+   "9x16"
+  ],
+  "side": {
+   "c3": {
+    "16x9": 1,
+    "9x16": 1
+   }
+  }
  },
  "everest-south-col": {
   "peak": "everest",
@@ -1859,6 +1931,9 @@
   "note_next_redraw": [
    "Solid: from OpenStreetMap. Not for navigation.",
    "Solid: from OpenStreetMap.\nNot for navigation."
+  ],
+  "steady": [
+   "9x16"
   ]
  },
  "gasherbrum-ii-b": {

@@ -9,4 +9,4 @@ Film `gasherbrum-i`, route `gasherbrum-i-japanese-couloir`. For films only, not 
 - **Dashed, to summit** (certainty: weak): Described only as steeper and steeper, to 50 to 55 degrees just before the final ridge. The slope on our ground does steepen that way; no feature fixes the line. Sources: ExplorersWeb, https://explorersweb.com/gasherbrum-i-a-climbers-guide/.
 - **Left out:** The listed positions of Camps 2 and 3 have no source and are not used.
 
-Sun: calculated for 2025-07-22 17:35 local time, moving on to 18:05 during the shot. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-07-22 18:05 local time, moving on to 18:30 during the shot. Snow, rock detail and cloud are illustrative.
