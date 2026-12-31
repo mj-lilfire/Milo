@@ -153,7 +153,7 @@ test('the reader is told of a difference in both places the summit is described'
   }
   const note = (id) => peaks.find((p) => p.id === id).summit.note;
   assert.match(note('dhaulagiri'), /article 589 m away, .*list of highest mountains 364 m away/);
-  assert.match(note('shishapangma'), /list of highest mountains 164 m away.*in our own terrain the top is a smooth surface made by hand across a gap, not measured.*8,012 m, 15 m under the published 8,027 m: nothing measured supports more\. At the marker it reads 7,970 m, at the list\u2019s point 7,964 m/);
+  assert.match(note('shishapangma'), /list of highest mountains 164 m away.*in our own terrain the top is a smooth surface made by hand across a gap, not measured.*8,012 m, a single 8 m reading at the edge of a gap in the data, 15 m under the published 8,027 m\. Nothing measured supports more\. At the marker it reads 7,970 m, at the list\u2019s point 7,964 m/);
   assert.match(note('annapurna-i'), /about 200 m low/);
 });
 
