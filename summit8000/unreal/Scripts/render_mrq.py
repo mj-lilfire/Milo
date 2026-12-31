@@ -233,7 +233,7 @@ def make_fly_sequence(name, cam):
             ch[k].add_key(unreal.FrameNumber(f), v)
         camera_frames.append({"pos": [loc.x, loc.y, loc.z], "yaw": yaw, "pitch": rot.pitch, "roll": 0.0,
                               "hfov": 2.0 * math.degrees(math.atan(18.0 / foc[f]))})
-    if max(foc) - min(foc) > 0.01:                                   # a slow zoom, keyed on the camera component
+    if given or max(foc) - min(foc) > 0.01:                                   # a slow zoom, keyed on the camera component
         cb = seq.add_possessable(cam.get_cine_camera_component())
         cb.set_parent(binding)
         ft = cb.add_track(unreal.MovieSceneFloatTrack)

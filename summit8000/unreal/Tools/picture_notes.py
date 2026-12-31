@@ -33,7 +33,7 @@ if len(sys.argv) > 4:
     PNG, OUT = sys.argv[3:5]; os.makedirs(OUT, exist_ok=True); im = cv2.imread(PNG); cv2.imwrite(OUT + "/%s.png" % NAME, im)
     title = {"k2": "K2", "annapurna-i": "Annapurna I", "gasherbrum-i": "Gasherbrum I", "gasherbrum-ii": "Gasherbrum II"}.get(NAME, NAME.replace("-", " ").title()); side = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][V["from"] // 45]
     e = J["sun"][0]; when = os.environ.get("S8K_WHEN", "")
-    credit = "Heights: NASA HMA 8 m DEM (NSIDC); gaps: Copernicus DEM GLO-30, (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Colour: contains modified Copernicus Sentinel data. Glacier outlines: (c) OpenStreetMap contributors."
+    credit = "Heights: NASA HMA 8 m DEM (NSIDC); gaps and far country: Copernicus DEM GLO-30 and GLO-90, (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Colour: contains modified Copernicus Sentinel data. Glacier outlines: (c) OpenStreetMap contributors."
     note = ["Computer-generated picture, not a photograph.", "Rock and snow detail finer than 8 m is illustrative. Clouds and weather are illustrative.",
             "Of the mountain's ground in view, about %d%% comes from 8 m measurements; the rest is filled in from 30 m data. In the top 500 m it is about %d%%." % (round(share), round(share500))]
     if NAME in ("shishapangma",): note.append("Summit shape partly filled in: gap in the height data.")
