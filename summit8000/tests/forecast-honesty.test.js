@@ -183,6 +183,7 @@ test('5 the sample sign follows what is on the screen: team, forecast and limit'
   assert.equal(at({ weatherSeries: sc.forecast }), true, 'back to the sample forecast');
   assert.equal(at({ thresholdKmh: 50, thresholdIsSample: true }), true, 'the sample limit is drawn');
   assert.equal(at({ scenario: sc }), true);
+  assert.equal(at({ scenario: { ...own, team: 'not a list' } }), true, 'a team that cannot be read keeps the sign on, and nothing fails');
   assert.match(fs.readFileSync(new URL('../app/main.js', import.meta.url), 'utf8'), /sampleOnScreen\(st\)/);
 });
 
@@ -248,4 +249,71 @@ test('nearby: the 24 h pressure change is not taken between different sets of mo
   for (const l of Object.values(drop.models.ncep_gfs_seamless.levels)) l.geopotentialM = l.geopotentialM.map((v, i) => (i < 24 ? v : null));
   assert.ok(Number.isFinite(W.summitPressure(s, 8849).trend24hHpa[30]));
   assert.equal(W.summitPressure(drop, 8849).trend24hHpa[30], null);
+});
+
+// ---------- second round: a range that rests on fewer models says so, with or without a limit ----------
+const at0 = '2027-05-18T00:00:00Z', stampOf = (ms) => iso(ms).slice(11, 16);
+const gfsGone = (from, to = 1e9) => (m, i) => (m.startsWith('ncep') && i >= from && i < to ? null : 30);
+
+test('9 the figure at an hour names the model that has none, in the words for that hour', () => {
+  const s = forecast({ t0: at0, wind: gfsGone(9, 12) });
+  assert.deepEqual(words.fewerAt(s, [{ name: 'Summit', altM: 8849 }], 9, '09:00'), ['Range from 2 of 3 models: NOAA GFS has no data for 09:00.']);
+  assert.deepEqual(words.fewerAt(s, [{ name: 'Summit', altM: 8849 }], 8, '08:00'), []);
+  assert.equal(words.shareAt(s, 8849, 9), '2 of 3 models');
+  assert.deepEqual(words.namesAt(s, 8849, 9), ['ecmwf_ifs025', 'dwd_icon_seamless']);
+  const one = forecast({ t0: at0, wind: (m) => (m.startsWith('ecmwf') ? 30 : null) });
+  assert.match(words.fewerAt(one, [{ name: 'Summit', altM: 8849 }], 2, '02:00')[0], /^Figure from 1 of 3 models: NOAA GFS and DWD ICON have no data for 02:00\.$/);
+});
+
+test('9 places are named only where they differ, and a missing temperature is said apart', () => {
+  const s = structuredClone(forecast({ t0: at0 }));
+  s.models.ncep_gfs_seamless.levels[300].windKmh[4] = null; // the summit lies between 300 and 400 hPa, a camp at 6,400 m does not
+  const places = [{ name: 'Summit', altM: 8849 }, { name: 'Camp 2', altM: 6400 }];
+  assert.deepEqual(words.fewerAt(s, places, 4, '04:00'), ['Summit: range from 2 of 3 models: NOAA GFS has no data for 04:00.']);
+  const t = structuredClone(s); // a series is never changed in place in the tool, so neither here
+  t.models.dwd_icon_seamless.levels[300].tempC[5] = null;
+  assert.deepEqual(words.fewerAt(t, places.slice(0, 1), 5, '05:00'), ['Temperature and wind chill from 2 of 3 models: DWD ICON has no data for 05:00.']);
+});
+
+test('9 the stretches of a silent model are named without a limit; with one nothing is said twice', () => {
+  const s = forecast({ t0: at0, n: 48, wind: gfsGone(24) });
+  assert.deepEqual(words.narrowText(s, 8849, null, stampOf), ['NOAA GFS has no data from 00:00 on: the range and median there are from the other models.']);
+  const r = W.findWindows(s, { maxWindKmh: 50, altM: 8849 });
+  assert.equal(words.silentText(r, stampOf).length, 1);
+  assert.deepEqual(words.narrowText(s, 8849, r, stampOf), []);
+  // A model that starts late is no dropout, so only this says it, also with a limit.
+  const late = forecast({ t0: at0, n: 48, wind: (m, i) => (m.startsWith('dwd') && i < 6 ? null : 30) });
+  assert.match(words.narrowText(late, 8849, W.findWindows(late, { maxWindKmh: 50, altM: 8849 }), stampOf)[0], /^DWD ICON has no data before 06:00/);
+  const never = forecast({ t0: at0, n: 48, wind: (m) => (m.startsWith('dwd') ? null : 30) });
+  assert.match(words.narrowText(never, 8849, null, stampOf)[0], /every range and median is from 2 of 3 models/);
+  assert.deepEqual(words.narrowText(forecast({ t0: at0 }), 8849, null, stampOf), [], 'good data: nothing');
+  assert.deepEqual(words.narrowText(forecast({ t0: at0, wind: () => null }), 8849, null, stampOf), [], 'no data at all is said elsewhere');
+});
+
+test('9 a model with many gaps is one sentence, not one for each gap', () => {
+  const s = forecast({ t0: at0, n: 60, wind: (m, i) => (m.startsWith('ncep') && i % 6 !== 0 ? null : 30) });
+  assert.equal(words.narrowText(s, 8849, null, stampOf).length, 1);
+  assert.equal(words.silentText(W.findWindows(s, { maxWindKmh: 50, altM: 8849 }), stampOf).length, 1);
+});
+
+test('9 compare: a range over the push from fewer models carries the name of the missing one', () => {
+  const s = forecast({ t0: day0, wind: (m, i) => (m.startsWith('ncep') && i > 20 ? null : 30) }), r = run(base, s, { thresholdKmh: null });
+  const row = (x, k) => P.compareRows(x, x).rows.find((q) => q.metric === k);
+  for (const k of ['windKmhOverPush', 'windChillCOverPush']) assert.match(row(r, k).noteA, /not from every model for every hour: missing for some or all of it NOAA GFS/);
+  assert.equal(row(run(base, forecast({ t0: day0 })), 'windChillCOverPush').noteA, null);
+});
+
+test('9 what leaves the page holds no forecast figure: plan file, log, link, host state', async () => {
+  const F = await import('../app/views/plan-files-logic.js'), LL = await import('../app/views/live-logic.js'), { shareHash } = await import('../app/share.js'), E = await import('../app/embed.js');
+  const marked = forecast({ t0: day0, wind: () => 37.123 }), sc = { ...buildSampleScenario(route, peak), forecast: marked };
+  const out = {
+    plan: F.plansFile([{ route: route.id, name: 'A', plan: { ...base, weatherSeries: marked } }], { savedAt: iso(0), thresholdKmh: 40 }),
+    log: LL.exportDecisionLog(sc.log, { utcOffsetMinutes: 345, scenarioIsSample: true }),
+    link: shareHash({ peakId: 'everest', routeId: route.id, layers: { wind: true }, weather: 'jet-wind' }),
+    host: JSON.stringify(E.toShared({ scenario: sc, weatherSeries: marked, now: iso(0), route, peak, layers: { wind: true } })),
+  };
+  for (const [k, t] of Object.entries(out)) assert.ok(!/37\.123|windKmh|weatherSeries|timesMs/.test(t), k);
+  // The wind limit of a plan file is the person's own entry, under its own name; every log entry has its time.
+  assert.equal(JSON.parse(out.plan).thresholdKmh, 40);
+  assert.ok(JSON.parse(out.log).entries.every((e) => Number.isFinite(Date.parse(e.time))));
 });

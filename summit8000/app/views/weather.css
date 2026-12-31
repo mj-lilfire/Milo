@@ -29,6 +29,7 @@
 .wx-note { font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
 .wx-old, .wx-silent { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.45; padding-left: 10px; border-left: 3px solid var(--safety, #FFB347); color: var(--text-1); }
 .sheet .wx-old__why { display: none; } /* a phone keeps the warning; the convention is on wider windows and in the Live note */
+.wx-chart__fewer { margin-top: 8px; }
 .wx-notice { font-size: 13px; line-height: 1.45; padding-left: 10px; border-left: 3px solid var(--text-1); }
 .wx-error { font-size: 13px; line-height: 1.45; padding-left: 10px; border-left: 3px solid var(--alert); display: flex; flex-direction: column; gap: 4px; }
 .wx-error strong::before { content: "Error: "; color: var(--alert); }

@@ -592,7 +592,7 @@ function summitWeather(series, thresholdKmh, thresholdIsSample, altM, t0, t1, in
     if (i < 0) {
       noArrivalFigure = !dataMs.length ? 'the forecast has no wind' : expectedArrivalMs > Math.max(...dataMs) ? 'the forecast ends before the expected arrival'
         : expectedArrivalMs < Math.min(...dataMs) ? 'the forecast starts after the expected arrival' : 'the forecast has no data around the expected arrival';
-    } else atExpectedArrival = { seriesTime: stamp(at.timesMs[i]), windKmh: band(wind, [i]), tempC: band(temp, [i]), windChillC: chill([i]) };
+    } else atExpectedArrival = { seriesTime: stamp(at.timesMs[i]), windKmh: band(wind, [i]), tempC: band(temp, [i]), windChillC: chill([i]), missingModels: names.filter((k) => !isNum(at.models[k].windKmh[i])), modelTotal: names.length };
   }
   let windows = null;
   if (isNum(thresholdKmh)) {
@@ -624,6 +624,7 @@ function summitWeather(series, thresholdKmh, thresholdIsSample, altM, t0, t1, in
     coverage: cover.coverage, windHours: spans(cover), temperatureHours: spans(tempCover), stepsWithWind: inside.filter(hasWind).length,
     // Models without a wind figure in some hour where another has one: the range there rests on the others alone.
     modelsWithGaps: names.filter((k) => inside.some((i) => hasWind(i) && !isNum(at.models[k].windKmh[i]))),
+    modelsWithTempGaps: names.filter((k) => inside.some((i) => hasTemp(i) && !isNum(at.models[k].tempC[i]))),
     windKmh: band(wind, inside), tempC: band(temp, inside), windChillC,
     frostbiteTimeBand: windChillC ? { atColdest: reg.strip(frostbiteTimeBand(windChillC.min)), atMildest: reg.strip(frostbiteTimeBand(windChillC.max)) } : null,
     atExpectedArrival, noArrivalFigure,
@@ -1025,6 +1026,7 @@ export function simulatePlan(plan, ctx = {}) {
       turnaroundEntered: summitDay.turnaround !== null,
       weatherSupplied: summitDay.weather !== null,
       weatherCoverage: summitDay.weather?.coverage ?? null,
+      windModels: summitDay.weather ? { total: summitDay.weather.models.length, gaps: summitDay.weather.modelsWithGaps, chillGaps: [...new Set([...summitDay.weather.modelsWithGaps, ...summitDay.weather.modelsWithTempGaps])] } : null,
       windHours: summitDay.weather?.windHours ?? null, temperatureHours: summitDay.weather?.temperatureHours ?? null,
       singleFigureOnly: { ascent: summitDay.ascent.singleFigureOnly, descent: summitDay.descent.singleFigureOnly },
       windKmhOverPush: summitDay.weather?.windKmh ? range(summitDay.weather.windKmh.min, null, summitDay.weather.windKmh.max) : null,
@@ -1160,10 +1162,12 @@ export function comparePlans(resultA, resultB) {
     { why: (x) => noPush(x) ?? (x.summit.turnaroundEntered ? null : 'no turnaround time entered'), single: one('ascent') });
   row('backBeforeSunsetMinutes', 'Sunset minus return to the sleeping point', 'min', s(A, 'backBeforeSunsetMinutes'), s(B, 'backBeforeSunsetMinutes'), null,
     { why: sunset, single: one('ascent', 'descent') });
-  const partWind = (x) => (x.summit?.weatherCoverage === 'partial' ? hoursKnownText('wind', x.summit.windHours) : null);
+  const partOf = (key) => (x) => [x.summit?.weatherCoverage === 'partial' && hoursKnownText('wind', x.summit.windHours),
+    x.summit?.windModels?.[key].length > 0 && `not from every model for every hour: missing for some or all of it ${x.summit.windModels[key].join(', ')}`].filter(Boolean).join('; ') || null;
+  const partWind = partOf('gaps'), partChill = partOf('chillGaps');
   const noWind = (x) => noPush(x) ?? (!x.summit.weatherSupplied ? 'no forecast loaded' : x.summit.weatherCoverage === 'none' ? 'the loaded forecast has no step over the push' : null);
   row('windKmhOverPush', 'Model wind at summit altitude over the push', 'km/h', s(A, 'windKmhOverPush'), s(B, 'windKmhOverPush'), null, { why: noWind, note: partWind });
-  row('windChillCOverPush', 'Wind chill at summit altitude over the push (sea-level index)', 'C', s(A, 'windChillCOverPush'), s(B, 'windChillCOverPush'), null, { why: noWind, note: partWind });
+  row('windChillCOverPush', 'Wind chill at summit altitude over the push (sea-level index)', 'C', s(A, 'windChillCOverPush'), s(B, 'windChillCOverPush'), null, { why: noWind, note: partChill });
   const ids = [...new Set([...A.members, ...B.members].map((m) => m.memberId))].sort();
   const placeholder = (x) => x.exposure?.note ?? null;
   const noOxygen = (x, m) => (m && !m.usesOxygen ? 'no oxygen entered for this member' : m && !m.oxygenFlowEntered ? 'no oxygen flow entered for this member' : null);

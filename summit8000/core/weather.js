@@ -119,6 +119,27 @@ export function coverageOver(timesMs, has, t0, t1) {
   return { totalHours: total / HOUR, knownHours: ms / HOUR, coverage: !any ? 'none' : ms >= total ? 'full' : 'partial', known };
 }
 
+/**
+ * Where a range over several models rests on fewer of them, whatever the wind limit. perModel: { name: values }.
+ * Returns { total, absent: [name], gaps: [{ model, startIndex, endIndex, fromMs, toMs, fromStart, untilEnd }] }.
+ * Only steps where some other model has a value count: where none has, there is no figure to narrow.
+ */
+export function modelGaps(timesMs, perModel) {
+  const names = Object.keys(perModel), n = timesMs.length;
+  const some = (i) => names.some((k) => isNum(perModel[k]?.[i]));
+  const absent = names.filter((k) => !perModel[k]?.some(isNum)), gaps = [];
+  for (const model of names) {
+    if (absent.includes(model)) continue;
+    let from = -1, to = -1;
+    for (let i = 0; i <= n; i++) {
+      if (i < n && !isNum(perModel[model][i])) { if (some(i)) { if (from < 0) from = i; to = i; } continue; }
+      if (from >= 0) gaps.push({ model, startIndex: from, endIndex: to, fromMs: timesMs[from], toMs: timesMs[to], fromStart: !perModel[model].slice(0, from).some(isNum), untilEnd: i === n });
+      from = -1;
+    }
+  }
+  return { total: names.length, absent, gaps };
+}
+
 const numOrNull = (v) => (isNum(v) ? v : null);
 
 // ---------------------------------------------------------------------------------------------

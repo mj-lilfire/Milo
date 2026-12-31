@@ -47,6 +47,8 @@ export function routePoints(poly, terrain = null, samplesPerLeg = OPENING.sample
  * The largest rectangle of a picture that nothing lies over, as insets: the share of the
  * picture's width or height taken off each side. box and rects are { left, top, right, bottom }
  * in the same pixel frame (page furniture over the view: caption, controls, readouts).
+ * A rectangle across the middle of the picture is taken before a larger one at its side, from half that size on:
+ * otherwise a panel that grows by one line could send the whole view to the strip under another panel.
  * When no rectangle of at least OPENING.minClearShare of each dimension is clear, the whole
  * picture is returned with clear:false, since no honest fit exists.
  */
@@ -63,17 +65,22 @@ export function freeFrame(box, rects = [], { minShare = OPENING.minClearShare } 
   if (!obs.length) return whole;
   const cuts = (lo, hi, max) => [...new Set([0, max, ...obs.flatMap((o) => [o[lo], o[hi]])])].sort((a, b) => a - b);
   const xs = cuts('x0', 'x1', w), ys = cuts('y0', 'y1', h);
-  let best = null;
+  const fits = (r) => Boolean(r) && r.x1 - r.x0 >= minShare * w && r.y1 - r.y0 >= minShare * h;
+  let best = null, middle = null;
   for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
+    const across = xs[i] < w / 2 && xs[j] > w / 2;
     for (let k = 0; k < ys.length; k++) for (let l = k + 1; l < ys.length; l++) {
       const x0 = xs[i], x1 = xs[j], y0 = ys[k], y1 = ys[l];
       const area = (x1 - x0) * (y1 - y0);
-      if (best && area <= best.area) continue;
+      if (best && area <= best.area && !(across && !(middle && area <= middle.area))) continue;
       if (obs.some((o) => o.x0 < x1 && o.x1 > x0 && o.y0 < y1 && o.y1 > y0)) continue;
-      best = { area, x0, x1, y0, y1 };
+      const r = { area, x0, x1, y0, y1 };
+      if (!best || area > best.area) best = r;
+      if (across && (!middle || area > middle.area)) middle = r;
     }
   }
-  if (!best || best.x1 - best.x0 < minShare * w || best.y1 - best.y0 < minShare * h) return { ...whole, clear: false };
+  if (fits(middle) && middle.area >= best.area / 2) best = middle;
+  if (!fits(best)) return { ...whole, clear: false };
   return { left: best.x0 / w, right: 1 - best.x1 / w, top: best.y0 / h, bottom: 1 - best.y1 / h, clear: true };
 }
 

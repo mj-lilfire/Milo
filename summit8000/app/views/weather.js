@@ -12,7 +12,7 @@ import {
   hasUsableWind, fmtSpan, fmtLocal, dataAttribution,
 } from './weather-model.js';
 import { NO_HEIGHT } from '../../core/height.js';
-import { modelName, limitOf, ownLimit, NO_LIMIT, SAMPLE_LIMIT, stillSample, forecastAge, silentText, splitWindows, overText, seriesGapText } from './wind-words.js';
+import { modelName, limitOf, ownLimit, NO_LIMIT, SAMPLE_LIMIT, stillSample, forecastAge, silentText, narrowText, fewerAt, fewerText, splitWindows, overText, seriesGapText } from './wind-words.js';
 import { segments, layout } from '../glass.js';
 import { floating, stripFor } from '../float.js';
 
@@ -54,7 +54,7 @@ function niceStep(max) {
 
 // ---------- main chart ----------
 
-function drawChart(host, { model, thresholdKmh, limit, nowMs, tz, windows }) {
+function drawChart(host, { model, thresholdKmh, limit, nowMs, tz, windows, narrow: fewer }) {
   clear(host);
   const W = Math.max(280, Math.floor(host.clientWidth || 800));
   const narrow = W < 560;
@@ -72,7 +72,7 @@ function drawChart(host, { model, thresholdKmh, limit, nowMs, tz, windows }) {
   const hatchId = `wx-hatch-${++uid}`;
   const summary = `Summit-level wind, median of ${model.modelNames.length} model${model.modelNames.length === 1 ? '' : 's'} with the spread between them, `
     + `${fmtLocal(t0, tz.utcOffsetMinutes)} to ${fmtLocal(t1, tz.utcOffsetMinutes)} ${tz.label}. `
-    + (thresholdKmh === null ? 'No wind limit set.' : `${limit.Whose} ${fmtNum(thresholdKmh)} km/h; ${windows.length} candidate window${windows.length === 1 ? '' : 's'}, listed below the chart.`);
+    + (thresholdKmh === null ? 'No wind limit set.' : `${limit.Whose} ${fmtNum(thresholdKmh)} km/h; ${windows.length} candidate window${windows.length === 1 ? '' : 's'}, listed below the chart.`) + (fewer ? ` ${fewer}` : '');
   const root = svg('svg', { class: 'wx-chart__svg', width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': summary });
   root.append(svg('defs', {},
     svg('pattern', { id: hatchId, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
@@ -202,7 +202,11 @@ function renderWind() {
     isSample(series) ? 'no issue time (sample)' : 'issue time not given by the service',
     `free-air wind at ${fmtNum(altM)}\u00a0m`, `${hours}\u00a0hours`, seriesGapText(model.timesMs, model.stats.count),
   ].filter(Boolean).map((t) => el('span', {}, t)));
+  // Said under the chart itself, whatever the limit and whichever tab is open beside it.
+  const narrow = narrowText(series, altM, null, when);
+  s.model.narrow = narrow.join(' ');
   drawChart(s.chartEl, s.model);
+  const say = (t) => s.windowsEl.append(el('p', { class: 'wx-silent', role: 'note' }, el('strong', {}, t)));
 
   if (thr === null) {
     s.statusEl.textContent = NO_LIMIT;
@@ -210,7 +214,7 @@ function renderWind() {
     const n = displays.length;
     s.statusEl.textContent = `${n === 0 ? 'No' : n} ${s.core.weather.CANDIDATE_LABEL}${n === 1 ? '' : 's'} at or below ${limit.whose} of ${fmtNum(thr)} km/h `
       + `(every model at or below it). ${overText(split.over.length)}${limit.sample ? ` ${SAMPLE_LIMIT}` : ''}`.trimEnd();
-    for (const t of silentText(result, when)) s.windowsEl.append(el('p', { class: 'wx-silent', role: 'note' }, el('strong', {}, t)));
+    silentText(result, when).forEach(say);
     if (n) s.windowsEl.append(el('ul', { class: 'wx-windows' }, displays.map(windowCard)));
     s.windowsEl.append(limitsDetails('What a candidate window is and is not', result.caveats));
   }
@@ -220,7 +224,7 @@ function renderWind() {
     el('span', { class: 'wx-legend__item' }, el('span', { class: 'wx-key wx-key--threshold', 'aria-hidden': 'true' }), thr === null ? 'no wind limit set' : limit.whose.replace(/^the /, '')),
     el('span', { class: 'wx-legend__item' }, el('span', { class: 'wx-key wx-key--window', 'aria-hidden': 'true' }), 'candidate window (hatched)'),
     el('span', { class: 'wx-legend__item' }, `times in ${tz.label}`));
-  s.chartEl.append(legend);
+  s.chartEl.append(legend, ...narrow.map((t) => el('p', { class: 'wx-silent wx-chart__fewer', role: 'note' }, el('strong', {}, t))));
 
   if (model.at.flags.length) s.seriesFlagsEl.append(limitsDetails(`Notes carried by this series (${model.at.flags.length})`, model.at.flags));
 
@@ -291,6 +295,7 @@ function renderProfile() {
   s.profileLabel.textContent = `Wind and temperature up the route \u00b7 ${when}`;
   s.profileEl.append(el('p', { class: 'wx-note' }, `Forecast step nearest the ${st.clockReal ? 'time now' : 'scenario clock'} (${fmtClock(nowMs, tz.utcOffsetMinutes)} ${tz.label}).`));
   const rows = routeProfile(series, st.route?.waypoints ?? [], index);
+  for (const t of fewerAt(series, rows, index, when)) s.profileEl.append(el('p', { class: 'wx-silent', role: 'note' }, el('strong', {}, t)));
   const scale = Math.max(1, ...rows.filter((r) => r.available).map((r) => r.windKmh.max));
   s.profileEl.append(el('ul', { class: 'wx-prof' }, rows.map((r) => el('li', { class: 'wx-prof__row' },
     el('div', { class: 'wx-prof__top' },
@@ -325,6 +330,8 @@ function renderProfile() {
     return;
   }
   const eq = ap.equivalentAltitudeM, p = ap.pressureHpa;
+  const gone = ap.missingModels.length ? fewerText(ap.missingModels, ap.modelCount + ap.missingModels.length, when) : '';
+  if (gone) s.pressureEl.append(el('p', { class: 'wx-silent', role: 'note' }, el('strong', {}, gone)));
   s.pressureEl.append(
     el('div', { class: 'wx-stats' },
       stat({

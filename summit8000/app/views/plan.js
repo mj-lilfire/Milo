@@ -11,7 +11,7 @@ import { createPlanFiles } from './plan-files.js';
 import { PLACE_NOTE } from './plan-files-logic.js';
 import { outsideText, seasonOf } from '../season.js';
 import * as L from './plan-logic.js';
-import { modelName, limitOf, ownLimit, NO_LIMIT, SAMPLE_LIMIT, forecastAge, silentText, fewModelsText } from './wind-words.js';
+import { modelName, fewerText, limitOf, ownLimit, NO_LIMIT, SAMPLE_LIMIT, forecastAge, silentText, fewModelsText } from './wind-words.js';
 import { hoursKnownText } from '../../core/simulate.js';
 import { NO_HEIGHT, hasHeight } from '../../core/height.js';
 
@@ -882,12 +882,14 @@ function mount(host, ctx) {
         el('div', { class: 'pl-fact' }, el('dt', {}, w.coverage === 'partial' ? 'Wind over the push, where known' : w.modelsWithGaps.length ? 'Wind over the push, models with data' : 'Wind over the push, all models'), el('dd', {}, el('span', { class: 'num' }, w.windKmh ? `${fmtNum(w.windKmh.min)}\u2013${fmtNum(w.windKmh.max)} km/h` : L.NO_SOURCED),
           w.windKmh && el('span', { class: 'fine pl-sub' }, `model median ${fmtNum(w.windKmh.medianMin)}\u2013${fmtNum(w.windKmh.medianMax)} km/h; free-air values, ridge gusts can be higher${w.coverage === 'partial' ? `; ${hoursKnownText('wind', w.windHours)}` : ''}`))),
         el('div', { class: 'pl-fact' }, el('dt', {}, 'Temperature'), el('dd', {}, el('span', { class: 'num' }, w.tempC ? `${fmtNum(w.tempC.min)} to ${fmtNum(w.tempC.max)} \u00b0C` : 'No data'),
-          w.tempC && w.temperatureHours.knownHours < w.temperatureHours.totalHours && el('span', { class: 'fine pl-sub' }, hoursKnownText('temperature', w.temperatureHours)))),
+          w.tempC && w.temperatureHours.knownHours < w.temperatureHours.totalHours && el('span', { class: 'fine pl-sub' }, hoursKnownText('temperature', w.temperatureHours)),
+          w.modelsWithTempGaps.length > 0 && w.modelsWithTempGaps.join() !== w.modelsWithGaps.join() && el('span', { class: 'fine pl-sub' }, `not from every model: ${w.modelsWithTempGaps.map(modelName).join(', ')} ${w.modelsWithTempGaps.length > 1 ? 'have' : 'has'} no temperature for some or all of these hours`))),
         el('div', { class: 'pl-fact' }, el('dt', {}, 'Wind chill (sea-level index)'), el('dd', {}, el('span', { class: 'num' }, w.windChillC ? `${fmtNum(w.windChillC.min)} to ${fmtNum(w.windChillC.max)} \u00b0C` : 'No data'),
           fb && el('span', { class: 'fine pl-sub' }, `frostbite time band for exposed skin: ${fb.atColdest.band.replace(/-/g, ' ')} at the coldest, ${fb.atMildest.band.replace(/-/g, ' ')} at the mildest`))),
         w.atExpectedArrival && el('div', { class: 'pl-fact' }, el('dt', {}, 'At the expected summit arrival'), el('dd', {},
           el('span', { class: 'num' }, w.atExpectedArrival.windKmh ? `${fmtNum(w.atExpectedArrival.windKmh.min)}\u2013${fmtNum(w.atExpectedArrival.windKmh.max)} km/h` : L.NO_SOURCED),
-          el('span', { class: 'fine pl-sub' }, `for ${L.fmtStamp(w.atExpectedArrival.seriesTime)}, the nearest forecast hour`))),
+          el('span', { class: 'fine pl-sub' }, `for ${L.fmtStamp(w.atExpectedArrival.seriesTime)}, the nearest forecast hour`),
+          w.atExpectedArrival.missingModels.length > 0 && el('span', { class: 'fine pl-sub' }, fewerText(w.atExpectedArrival.missingModels, w.atExpectedArrival.modelTotal, L.fmtStamp(w.atExpectedArrival.seriesTime))))),
         w.noArrivalFigure && el('div', { class: 'pl-fact' }, el('dt', {}, 'At the expected summit arrival'), el('dd', {}, el('span', { class: 'nodata' }, 'No data'), el('span', { class: 'fine pl-sub' }, w.noArrivalFigure)))),
       cw ? el('div', { class: 'pl-wx__windows' },
         el('p', {}, `${cw.thresholdSource === 'user input' ? `Your limit ${fmtNum(cw.thresholdKmh)} km/h (your own input)` : `Sample limit ${fmtNum(cw.thresholdKmh)} km/h (not yours)`}: ${cw.windows.length} candidate window${cw.windows.length === 1 ? '' : 's'} in the series, ${cw.windows.filter((x) => x.overlapsPush).length} overlapping the push interval.`),

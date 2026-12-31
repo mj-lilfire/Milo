@@ -283,6 +283,7 @@ export function apparentAltitude(series, altM, index) {
     trend24hHpa: sp.trend24hHpa[index] ?? null,
     westClimatologyHpa: sp.westClimatologyHpa,
     modelCount: sp.modelCount[index] ?? 0,
+    missingModels: Object.entries(atAltitude(series, altM).models).filter(([, m]) => !isNum(m.pressureHpa[index])).map(([k]) => k),
     notes: sp.notes, verified: sp.verified,
   };
 }
