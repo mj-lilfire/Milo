@@ -85,7 +85,67 @@ def test_every_credit_is_honest():
     import glob, json
     for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json"):
         c = " ".join(k["text"].replace("\n", " ") for k in json.load(open(f, encoding="utf-8"))["captions"] if k["kind"] == "credit")
-        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if "dhaulagiri" in f else "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
+        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "3D visualisation", "Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if "dhaulagiri" in f else "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
+
+def test_the_map_is_credited_for_what_it_gave():
+    """"Route: © OpenStreetMap" only where a solid line is drawn; otherwise only the points that come from it, and nothing where none do"""
+    import glob, json, os, films
+    P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]
+    for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json"):
+        p = json.load(open(f, encoding="utf-8")); r = p.get("route"); c = " ".join(k["text"].replace("\n", " ") for k in p["captions"] if k["kind"] == "credit")
+        if not r: assert "Route:" not in c, f; continue
+        solid = bool(o.route(r["id"], o.Terrain(p["peak"]))[0]); assert ("Route: © OpenStreetMap contributors." in c) == solid, (f, c)
+        if solid: continue
+        A = json.load(open(f"approx/{r['id']}.anchors.json", encoding="utf-8")); summit = not A.get("summit_decided") and next(q for q in P if q["id"] == p["peak"])["summit"]["kind"] == "osm-node"
+        points = any("OpenStreetMap node" in json.dumps(a.get("sources", a.get("source", ""))) for a in A["anchors"] + A.get("marks", []))
+        assert "Dashed route: our approximation, not mapped." in c and ("Summit" in c.split("©")[0].split("not mapped.")[1]) == summit and ("OpenStreetMap" in c) == (summit or points), (f, c, summit, points)
+
+def test_the_approximate_label_waits_for_the_line():
+    """in every film with dashes, wide and phone: the label never points at a place the line has not reached, and it does come"""
+    import glob, json, make_camera as m
+    for f in share(sorted(glob.glob("shots/*-plan.json"))):
+        p = json.load(open(f, encoding="utf-8"))
+        if not p.get("route", {}).get("approximate"): continue
+        sh = "9x16" if "9x16" in f else "16x9"; c, _ = m.build(json.load(open(f.split("-" + sh)[0] + ".json", encoding="utf-8")), sh); v = o.Overlay(dict(c, width=c["width"] // 6, height=c["height"] // 6), p); r = p["route"]; seen = []
+        for t in np.arange(r["start"] + .25, r["start"] + r["draw_seconds"] + .6, .5):
+            v.frame(int(t * 24)); u = min((int(t * 24) / 24 - r["start"]) / r["draw_seconds"], 1); up = u * u * (3 - 2 * u) * v.total; on = v.approx_label is not None; seen.append(on)
+            if on: assert v.approx_at <= up + 1e-6, (f, t, v.approx_at, up)
+        assert seen[-1], (f, "never shown")
+
+def test_dashes_run_on_across_joins():
+    """a wider gap means "not known": where two dashed sections meet, and anywhere along them, no space is wider than the pattern's own, and every dash is drawn"""
+    import glob, json
+    from PIL import ImageDraw
+    c = json.load(open("shots/gasherbrum-i.json", encoding="utf-8")); import make_camera as m
+    for f in sorted(glob.glob("shots/*-16x9-plan.json")):
+        p = json.load(open(f, encoding="utf-8"))
+        if not p.get("route", {}).get("approximate"): continue
+        c, _ = m.build(json.load(open(f.replace("-16x9-plan", ""), encoding="utf-8")), "16x9"); v = o.Overlay(dict(c, width=1920, height=1080), p); ends = None
+        for n in range(v.solid, len(v.pieces)):
+            P = v.pieces[n][0]; e = v._even(n)
+            if ends is not None and np.hypot(*(P[0, :2] - ends[0])) < .03: assert abs(e[0] - ends[1]) < 1e-6, (f, n)
+            else: assert abs(e[0] % 1) < 1e-6, (f, n, "a gap must end with a dash")
+            ends = (P[-1, :2], e[-1])
+        class D:                                                      # catches the strokes instead of painting them
+            L = []
+            def line(s, q, **k): s.L.append((k.get("width"), q))
+            def ellipse(s, *a, **k): pass
+        i = min(int((p["route"]["start"] + p["route"]["draw_seconds"] + .2) * 24), len(c["frames"]) - 1); k = o.Camera(c["frames"][i], c["space"], 1920, 1080); d = D(); d.L = []; v._approx_label = v._labels = lambda *a: None; v._vis = lambda c_, P, s: np.ones(len(P), bool); v._route(d, k, 1, v.total, 1)
+        w = min(q[0] for q in d.L); S_ = [q[1] for q in d.L if q[0] == w]; join = [np.hypot(b[0][0] - a[-1][0], b[0][1] - a[-1][1]) for a, b in zip(S_, S_[1:])]; opens = sum(1 for a, b in zip(v.pieces[v.solid:], v.pieces[v.solid + 1:]) if np.hypot(*(b[0][0, :2] - a[0][-1, :2])) >= .03); wide = sorted(join)[::-1][opens:]
+        assert not wide or wide[0] < 26 * 1.6, (f, wide[:3])          # 40 x .58 = 23 px at the moment the line is complete
+
+def test_names_keep_their_side():
+    """no name goes and comes back, and none changes its place beside its marker while the film runs (finished wide films are listed: they stay as they were accepted)"""
+    import glob, json, re, make_camera as m
+    done = {"shots/everest-south-col-16x9-plan.json", "shots/k2-clear-16x9-plan.json"}
+    for f in share([q for q in glob.glob("shots/*-plan.json") if re.search(r"/(everest-(north|south)-col|k2-clear|manaslu|lhotse|makalu|annapurna|dhaulagiri|gasherbrum-ii?|shishapangma|cho-oyu|nanga-parbat|kangchenjunga)-(16x9|9x16)-plan", q)]):
+        if f in done: continue
+        p = json.load(open(f, encoding="utf-8")); sh = "9x16" if "9x16" in f else "16x9"; c, _ = m.build(json.load(open(f.split("-" + sh)[0] + ".json", encoding="utf-8")), sh); v = o.Overlay(dict(c, width=c["width"] // 6, height=c["height"] // 6), p); r = p["route"]; on = {}; place = {}
+        for i, t in enumerate(np.arange(r["start"] + .25, r["end"] - .4, .5)):
+            v.frame(int(t * 24))
+            for k, _b in v.drawn:
+                assert k not in on or on[k] == i - 1, (f, k, "blinks before", float(t)); on[k] = i; a = v._kept.get(k) if k != "approximate" else v._al[1:]
+                assert place.setdefault(k, a) == a, (f, k, "moves at", float(t), place[k], a)
 
 def test_everest_is_named_to_the_end():
     import json, make_camera as m
