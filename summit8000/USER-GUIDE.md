@@ -220,7 +220,9 @@ When a model has no data for an hour, the page says so beside the figure, for ex
 
 The tabs give more: **Windows**, **Up the route**, **Pressure** and **Notes**.
 
-**Load live forecast** shows the licence terms first. It would send the mountain's position and height to a free weather service. How its answers are read was checked once against a real answer, on 31 December 2026. Missing hours in a real answer have not been seen yet.
+**Load live forecast** shows the licence terms first. It would send the mountain's position and height to a free weather service. How its answers are read was checked against two real answers, on 31 December 2026. Neither had missing hours, so what the pages do with gaps has been tried with made-up data only.
+
+With a real forecast, Plan and Weather say: "Planning aid only. Check a full forecast and people who know the mountain." That line stays.
 
 ### 3D view
 
@@ -313,6 +315,15 @@ With hazard areas on, the picture always shows "Hazard areas from slope shape on
 
 With floating panels, open **3D view**, then **Cloud**. Choose Clear, Wisps, Cloud collar, Cloud sea or Closed in, then set the amount and height. If the tab says **Weather** instead, the viewer you have does not offer this yet. The newest cloud is made for Everest and K2 only. Clouds are illustrative, not a forecast.
 
+### Changing weather
+
+With floating panels, open **3D view**, then **Cloud**, and press **Play** under **Changing weather**. The sky moves slowly from clear to building, storm, clearing and back, about two minutes for one round. Choose half, normal or double speed. A small control over the picture lets you pause or stop it. If you see no Play button there, the viewer you have does not offer this yet.
+
+- It is for the eye only. It is **illustrative, not a forecast**, and no figure in the tool is read from it.
+- It pauses when an alert comes ("Weather paused: alert"), when the page is hidden, and after the computer has slept. It goes on only when you press **Go on**.
+- It stops when you choose a cloud look or a weather scenario, another mountain or another view.
+- If your system asks for less motion, the sky changes in a few slow steps.
+
 ### What has been tried in Unreal
 
 **Seen working on the PC, in automatic tests:** both layouts, choosing a mountain, the sun following the clock, routes and camps on the ground, picking a point, and hazard areas.
@@ -322,6 +333,7 @@ With floating panels, open **3D view**, then **Cloud**. Choose Clear, Wisps, Clo
 - the globe as the first screen
 - the screen that covers the picture while a mountain loads
 - the flights
+- the changing weather
 - the 3D view's own viewpoints
 - the "Not checked" count over the picture
 - Plan's file buttons

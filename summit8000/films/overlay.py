@@ -102,6 +102,7 @@ def route(route_id, ter):
             if q and c["id"] == "summit":
                 x, y = (float(v) for v in ter.local(*q)); z = float(ter.at(x, y))
                 if A.get("summit_decided"): g = np.linspace(-.12, .12, 49); X, Y = np.meshgrid(x + g, y + g); z = float(ter.at(X, Y).max())     # a published point beside our highest ground: keep the point, take the height of the top next to it
+                if A.get("summit_drawn"): x, y = (float(v) for v in ter.local(*A["summit_drawn"]["at"])); z = A["summit_drawn"]["m"] / 1000     # where the top stands in the ground the film is rendered from, when that differs from our copy: the marker must touch the mountain
                 c["p"] = np.array([x, y, z])
     top = next((c["p"] for c in camps if c["id"] == "summit"), None)
     if top is not None and pieces and np.linalg.norm((pieces[0][0][0] - top)[:2]) < np.linalg.norm((pieces[-1][0][-1] - top)[:2]): pieces = [(P[::-1], start - q[::-1]) for P, q in pieces[::-1]]     # some mapped lines are stored downhill: always draw up
@@ -261,17 +262,24 @@ class Overlay:
 
     def _neighbour_time(self, q):
         """(first, last) second at which a neighbour's name is up: once title and height have gone and its top is in the picture, until the route goes"""
-        if not hasattr(self, "_nt"): self._nt = {}
+        if not hasattr(self, "_nt"): self._nt, self._beside = {}, {}
         if q["name"] not in self._nt:
-            x, y = (float(v) for v in self.ter.local(q["lat"], q["lon"])); g = np.linspace(-.15, .15, 31); X, Y = np.meshgrid(x + g, y + g); Z = self.ter.at(X, Y); j = int(Z.argmax()); top = np.array([X.flat[j], Y.flat[j], Z.flat[j]]) if q.get("m") is None else np.array([x, y, q["m"] / 1000 - (x * x + y * y) / (2 * R_KM)]); T, runs = [], [];          # "m": a mountain outside the detailed square, at its published height, lowered by the curve of the Earth as in the PC scene
+            z_ = q.get("drawn", q); x, y = (float(v) for v in self.ter.local(z_["lat"], z_["lon"])); g = np.linspace(-.15, .15, 31); X, Y = np.meshgrid(x + g, y + g); Z = self.ter.at(X, Y); j = int(Z.argmax()); top = np.array([X.flat[j], Y.flat[j], Z.flat[j]]) if q.get("m") is None else np.array([x, y, z_["m"] / 1000 - (x * x + y * y) / (2 * R_KM)]); T, runs = [], []; _f, w_, m_, h_ = self._small(q, 1); high = []; need = self._name_top() + h_ + 24 * self.u;          # "m": a mountain outside the detailed square; "drawn": its top as the PC scene draws it; lowered by the curve of the Earth as in the PC scene
             x0, y0, x1, y1 = safe_box(self.W, self.H); r = self.plan["route"]; own = next((k["p"] for k in self.camps if k["id"] == "summit"), None)
             for t in np.arange((self.plan.get("title") or {}).get("end", 0), r["end"], .25):
                 c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), self.W, self.H); u, v, ok = c.project(top + [0, 0, .012])
-                if ok[0] and .02 * self.W < u[0] < .98 * self.W and (.03 * self.H if q.get("passing") else y0 + .03 * self.H) < v[0] < y1 and c.visible(top, self.ter)[0]  and (own is None or abs(u[0] - c.project(own)[0][0]) > (.10 if T and not q.get("passing") else q.get("apart", .15) if self.W < self.H else .15) * self.W): T.append(float(t))          # not while it only peeps out beside the subject: the name would seem to be the subject's
+                if ok[0] and .02 * self.W < u[0] < .98 * self.W and (.03 * self.H if q.get("passing") else y0 + .03 * self.H) < v[0] < y1 and (v[0] >= need or u[0] + 38.4 * self.u + w_ + 2 * m_ < x1) and c.visible(top, self.ter)[0]  and (own is None or abs(u[0] - c.project(own)[0][0]) > (.10 if T and not q.get("passing") else q.get("apart", .15) if self.W < self.H else .15) * self.W): T.append(float(t)); high.append((float(t), v[0]))          # not while it only peeps out beside the subject: the name would seem to be the subject's
                 elif T: runs.append(T); T = []
             if not T and q.get("passing"): T = max(runs, key=len, default=[])          # "passing": named only while it stands clearly apart, then gone again
+            self._beside[q["name"]] = any(y_ < need for t_, y_ in high if t_ in T)
             self._nt[q["name"]] = (top, T[0], r["end"] if T[-1] > r["end"] - .4 else T[-1]) if len(T) > (12 if q.get("passing") else 0) else (top, 1e9, 1e9)
         return self._nt[q["name"]]
+
+    def _name_top(self): return .03 * self.H if self.W > self.H else safe_box(self.W, self.H)[1]          # small names may stand a little higher than the title-safe line
+
+    def _small(self, q, S):
+        """font, text width, margin and box height of a small name"""
+        f = font((23 if self.W > self.H else 28) * self.u * S, 500, 100); m = 7 * self.u * S; return f, ImageDraw.Draw(Image.new("L", (1, 1))).textlength(q["name"], font=f), m, f.size + 2 * m
 
     def _neighbour(self, d, c, q, t, S):
         """a higher or better known mountain beside the subject: its name only, smaller and quieter than the subject's label"""
@@ -279,9 +287,11 @@ class Overlay:
         if a <= 0: return
         u, v, ok = c.project(top + [0, 0, .012]); x0, _y, x1, _z = [k * S for k in safe_box(self.W, self.H)]
         if not ok[0]: return
-        f = font((23 if self.W > self.H else 28) * self.u * S, 500, 100); w = d.textlength(q["name"], font=f); m = 7 * self.u * S; x, y = u[0] * S, v[0] * S; mid = min(max(x, x0 + w / 2 + m), x1 - w / 2 - m); y1 = y - 12 * self.u * S; B = (mid - w / 2 - m, y1 - f.size - 2 * m, mid + w / 2 + m, y1)
-        if B[1] < _y: h_ = B[3] - B[1]; y1 = y + 16 * self.u * S + h_; B = (B[0], y1 - h_, B[2], y1)          # too near the top edge for a name above it: just under the summit, on its face
-        self.extra += 1; self.held.append(B); self.drawn.append((q["name"], tuple(k / S for k in B))); d.rounded_rectangle(B, radius=6 * self.u * S, fill=(8, 10, 16, int(105 * a))); d.text((mid, (B[1] + B[3]) / 2), q["name"], font=f, fill=(255, 255, 255, int(205 * a)), anchor="mm")
+        f, w, m, h = self._small(q, S); x, y = u[0] * S, v[0] * S; top_ = self._name_top() * S; gap = 24 * self.u * S
+        if self._beside[q["name"]]: B = (x + 1.6 * gap, top_, x + 1.6 * gap + w + 2 * m, top_ + h); foot = (B[0], (B[1] + B[3]) / 2)          # no room above it in the picture: in the sky to its right, level with the top of the picture's safe part
+        else: mid = min(max(x, x0 + w / 2 + m), x1 - w / 2 - m); B = (mid - w / 2 - m, y - gap - h, mid + w / 2 + m, y - gap); foot = (min(max(x, B[0]), B[2]), B[3])
+        k_ = 7 * self.u * S; L = math.hypot(foot[0] - x, foot[1] - y); d.line([foot, (x + (foot[0] - x) * k_ / L, y + (foot[1] - y) * k_ / L)], fill=(255, 255, 255, int(150 * a)), width=max(1, int(1.6 * self.u * S)))          # a short line that stops just short of the summit
+        self.extra += 1; self.held.append(B); self.drawn.append((q["name"], tuple(k / S for k in B))); d.rounded_rectangle(B, radius=6 * self.u * S, fill=(8, 10, 16, int(105 * a))); d.text(((B[0] + B[2]) / 2, (B[1] + B[3]) / 2), q["name"], font=f, fill=(255, 255, 255, int(205 * a)), anchor="mm")
 
     def _even(self, n):
         """dash count along dashed piece n, by its length on screen at the moment the line is complete: whole number + .0 is where a dash starts.

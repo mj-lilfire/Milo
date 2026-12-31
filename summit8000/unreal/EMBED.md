@@ -346,7 +346,8 @@ note "Cloud and weather look are illustrative, not a forecast" is always on scre
 
 ## 8b. Weather that changes by itself
 
-**Agreed on 31 December 2026, not built.** Asked for by the owner. In the 3D view a play button moves
+**Agreed on 31 December 2026. The page side is built and tried with the mock host; the Unreal side is not
+built.** Asked for by the owner. In the 3D view a play button moves
 slowly through clear, building, storm, clearing and back. The page has the only clock; the host draws.
 It is a picture of weather, never a forecast, and no number in the tool is read from it.
 
@@ -372,6 +373,8 @@ shows no play button. Overlay layout only, not the docked panels.
 - **`{ "hold": true }`** freezes everything where it is, also in the middle of a change. The next
   message without it goes on from there. To go on, or at a new speed, the page sends the same target
   again with the seconds that are left.
+- A hold is sent alone, without any other field. A host that joins while the weather is held is sent the
+  present target with `overSeconds` 0 first, then the hold.
 - **`{}`** hands the sky back to the newest `cloudLook`, else to the weather scenario, in about 2 s.
   Until then a `weatherLook` covers both: they are kept, not drawn. When the user picks a look, a
   scenario or moves a slider, the page sends `{}` first and then `cloudLook`.
@@ -401,9 +404,12 @@ The figures are first guesses, to be judged by eye.
 - An SOS or fall alert sends `hold`. The page shows "Weather paused: alert", and it goes on only by
   the person's click, never by itself.
 - "Illustrative, not a forecast" stands on the picture while it plays, is paused or a look is chosen.
-  The page puts it on the screen and into what the page saves. **A picture that the host saves must
+  The page puts it on the screen and into what the page saves; inside Unreal the page saves none itself. **A picture that the host saves must
   carry it too**, while a `weatherLook` or a `cloudLook` is in force.
-- With "reduced motion" the page takes single slow steps.
+- It also waits, and says why, when the page is hidden, after the computer slept and when the host is gone.
+  It stops on another view or another peak.
+- With "reduced motion" the page takes single slow steps, one round in 360 s, each change 30 s long: clear at
+  0 s, collar 90, sea 135, storm 180 (snow 0.8 and grey 0.9 at once), collar 270, wisps 315.
 - Later, not now: the same message driven by a real forecast, once the forecast check has passed.
 
 ## 9. The floating glass layout

@@ -55,11 +55,11 @@
   },
   {
    "name": "central summit",
-   "lat": 28.3555094,
-   "lon": 85.7778761,
+   "lat": 28.355049,
+   "lon": 85.777079,
    "kind": "ridge",
    "sure": "fair",
-   "basis": "The 1964 line keeps to the north ridge and passes over the central summit. Saddle and central summit are both mapped, and one crest joins them",
+   "basis": "The 1964 line keeps to the north ridge and passes over the central summit. Saddle and central summit are both mapped, and one crest joins them. The line meets the crest of our ground about 93 m west of the mapped point: map and ground differ by that much here",
    "sources": [
     "OpenStreetMap node/11779974068",
     "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/"
@@ -70,11 +70,61 @@
    "at": "summit",
    "kind": "ridge",
    "sure": "fair",
-   "basis": "A knife-edged ridge of about 250 m between the two mapped summits. According to the guide, parties aiming for the true top now often cross lower down",
+   "basis": "A knife-edged ridge of about 250 m between the two mapped summits. According to the guide, parties aiming for the true top now often cross lower down. Fitted on 31 December 2026 to the crest of the corrected ground. That crest is mostly filled in across a gap in the height data, so the shape under the line is not measured; the line stays dashed. It ends at the top of that ground, about 36 m from the published point",
    "sources": [
     "ExplorersWeb, https://explorersweb.com/a-short-history-of-shisha-pangma-and-its-climbing-routes/",
     "ExplorersWeb, https://explorersweb.com/shishapangma-a-climbers-guide/",
     "OpenStreetMap summit node"
+   ],
+   "through": [
+    [
+     28.35491,
+     85.777243
+    ],
+    [
+     28.354726,
+     85.777471
+    ],
+    [
+     28.354526,
+     85.777702
+    ],
+    [
+     28.354315,
+     85.77791
+    ],
+    [
+     28.35409,
+     85.778086
+    ],
+    [
+     28.353856,
+     85.778242
+    ],
+    [
+     28.353616,
+     85.778383
+    ],
+    [
+     28.353363,
+     85.778496
+    ],
+    [
+     28.353094,
+     85.77857
+    ],
+    [
+     28.352825,
+     85.778645
+    ],
+    [
+     28.352598,
+     85.778775
+    ],
+    [
+     28.352448,
+     85.778914
+    ]
    ]
   }
  ],
@@ -86,5 +136,13 @@
   28.352222,
   85.779722
  ],
- "summit_decided": "Wikipedia's published point, chosen by the creative director on 30 December 2026"
+ "summit_decided": "Wikipedia's published point, chosen by the creative director on 30 December 2026",
+ "summit_drawn": {
+  "at": [
+   28.351995,
+   85.779455
+  ],
+  "m": 8012.2,
+  "why": "The top of the corrected ground in the 3D scene the film is rendered from, 24 m west and 56 m south of the centre, told by the PC session on 31 December 2026. It is one 8 m reading at the edge of a gap. It lies about 36 m from the published point in summit_at, which stays the summit's position for everything else"
+ }
 }

@@ -78,6 +78,8 @@ export const store = createStore({
   weatherSeries: null,
   thresholdKmh: null,
   thresholdIsSample: true,
+  hostWeather: false, // the 3D host draws weather that changes by itself
+  weatherPlay: null, // while it does: { playing, phase, name, speed, why } (weather-play.js). Never kept, sent as state or put in a link
   sampleData: true,
   routeSessions: {},
   restoredSession: false,

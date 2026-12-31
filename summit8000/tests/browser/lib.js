@@ -62,14 +62,24 @@ async function goView(page, view) {
   await mounted(page, view);
 }
 
+/**
+ * Brings a list of the top bar into view. On a phone it is behind the peak capsule. After a change of the window's size
+ * the layout follows a moment later, so the capsule seen now may be gone when it is pressed: then it is looked at again.
+ */
+async function showList(page, id) {
+  for (let i = 0; i < 20 && !await page.locator(id).isVisible(); i++) {
+    await page.click('#where-btn', { timeout: 1000 }).catch(() => {});
+    await page.waitForTimeout(100);
+  }
+}
+
 /** Picks a route through the top-bar selectors, as a user would. */
 async function selectRoute(page, peakId, routeId) {
   const view = await page.evaluate(() => document.getElementById('view').dataset.view);
-  // On a phone the two lists are behind the peak capsule.
-  if (!await page.locator('#peak-select').isVisible()) await page.click('#where-btn');
+  await showList(page, '#peak-select');
   if (await page.locator('#peak-select').inputValue() !== peakId) await page.selectOption('#peak-select', peakId);
   await page.waitForFunction((id) => window.__summit.store.get().peak?.id === id, peakId);
-  if (await page.evaluate(() => window.__summit.store.get().route.id) !== routeId && !await page.locator('#route-select').isVisible()) await page.click('#where-btn');
+  if (await page.evaluate(() => window.__summit.store.get().route.id) !== routeId) await showList(page, '#route-select');
   if (await page.evaluate(() => window.__summit.store.get().route.id) !== routeId) await page.selectOption('#route-select', routeId);
   await page.waitForFunction((id) => window.__summit.store.get().route?.id === id, routeId);
   await mounted(page, view);

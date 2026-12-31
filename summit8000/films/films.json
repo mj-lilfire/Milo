@@ -1144,7 +1144,7 @@
   "hidden": {
    "strength": 0.35
   },
-  "summit_shape": "Summit shape partly estimated.",
+  "summit_shape": "Summit shape partly filled in: gap in the height data.",
   "from_map": "Some points on the line",
   "height_at": {
    "16x9": {
@@ -1161,6 +1161,7 @@
   },
   "side": {
    "summit": {
+    "16x9": "inside",
     "9x16": "above right"
    }
   }
@@ -1294,7 +1295,13 @@
     "lon": 86.92521,
     "m": 8849,
     "passing": true,
-    "source": "data/peaks.json: position from OpenStreetMap, 8,849 m"
+    "source": "data/peaks.json: position from OpenStreetMap, 8,849 m",
+    "drawn": {
+     "lat": 27.98815,
+     "lon": 86.92556,
+     "m": 8640,
+     "why": "the top of the distant ground in the PC scene (250 m steps), so that the line meets the mountain in the picture; the name and its published place are above"
+    }
    }
   ],
   "from_map": "",
@@ -1690,10 +1697,6 @@
   "plume_toward": 95,
   "least_lead": 0.015,
   "why_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame in the first second only, before the title has faded in; it is still the highest point",
-  "note_without_dashes": [
-   "Solid: from OpenStreetMap, matched by us. Upper route not shown: position not certain. Not for navigation.",
-   "Solid: OpenStreetMap, our match.\nUpper route not shown:\nposition not certain.\nNot for navigation."
-  ],
   "plume_length": 500,
   "side": {
    "summit": {
@@ -1708,7 +1711,13 @@
     "m": 8163,
     "passing": true,
     "source": "data/peaks.json: position from OpenStreetMap, 8,163 m",
-    "apart": 0.34
+    "apart": 0.34,
+    "drawn": {
+     "lat": 28.55097,
+     "lon": 84.5595,
+     "m": 7958,
+     "why": "the top of the distant ground in the PC scene (250 m steps), so that the line meets the mountain in the picture; the name and its published place are above"
+    }
    }
   ]
  },

@@ -504,7 +504,7 @@ export const buildAll = () => Object.fromEntries(Object.entries(buildReferences(
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const files = buildAll();
   if (process.argv.includes('--check')) {
-    const stale = Object.keys(files).filter((f) => { try { return text(`data/${f}`) !== files[f]; } catch { return true; } });
+    const stale = Object.keys(files).filter((f) => { try { return text(`data/${f}`).replace(/\r\n/g, '\n') !== files[f]; } catch { return true; } });
     if (stale.length) { console.error(`Out of date: ${stale.join(', ')}. Run node tools/build_references.mjs`); process.exit(1); }
     console.log('data/references.json and data/references-unnamed.json are up to date');
   } else if (process.argv.includes('--review')) {

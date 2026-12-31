@@ -525,7 +525,7 @@ function mount(host, ctx) {
   renderWind();
   renderProfile();
 
-  const faults = faultNote(store);
+  const faults = faultNote(store, { quiet: true });
   headWell.append(faults.node);
   s.stopFaults = faults.stop;
 

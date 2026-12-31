@@ -34,7 +34,7 @@ async function timedSelect(page, peakId, routeId) {
 
 // Allowances the documented rules give on each switched peak: [measured terrain, filled terrain] in metres.
 const SWITCHED = {
-  everest: [110, 122], lhotse: [105, 169], 'cho-oyu': [83, 153], shishapangma: [102, 241], makalu: [87, 440], k2: [80, 93],
+  everest: [110, 122], lhotse: [105, 169], 'cho-oyu': [83, 153], shishapangma: [60, 241], makalu: [87, 440], k2: [80, 93],
   'broad-peak': [131, 132], 'gasherbrum-ii': [83, 115], 'gasherbrum-i': [89, 125], 'nanga-parbat': [129, 129], manaslu: [140, 140],
 };
 // Peaks whose figure on measured terrain is the model disagreement; the others' is the summit check.
@@ -417,8 +417,8 @@ run('finer terrain on eleven peaks beside three 30 m peaks', async (browser) => 
         await save(page, `${id}-live.png`);
         await page.locator('#view .tv__caption summary').click();
         const list = await text(page, '#view .tv__caption ul:not(.tv__wplist)');
-        check(`${id}: the summit note says the top of the peak in the finer file is 30 m data, not measured`,
-          /Summit height: listed .*In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data \(Copernicus GLO-30\), shifted by about \+\d+ m to meet the measured data at the edge of a gap\./.test(list), (list.match(/Summit height:.{0,330}/) ?? [''])[0]);
+        check(`${id}: the summit note says the top of the peak in the finer file is not measured data, and what it is`,
+          (id === 'shishapangma' ? /Summit height: listed .*In the finer terrain file the top of this peak is not measured 8 m data: it is a smooth surface made by hand between the measured heights beside a gap\./ : /Summit height: listed .*In the finer terrain file the top of this peak is not measured 8 m data: it is 30 m data \(Copernicus GLO-30\), shifted by about \+\d+ m to meet the measured data at the edge of a gap\./).test(list), (list.match(/Summit height:.{0,330}/) ?? [''])[0]);
         if (id === 'makalu') check('makalu: the notes carry the file\u2019s warning about its vertical spread (25.6 m)', /differs by 25\.6 m between the lowest and the highest square\. Warning carried by the file: spread exceeds 15 m/.test(list), (list.match(/Vertical shift, checked.{0,220}/) ?? [''])[0]);
         await page.locator('#view .tv__caption summary').click();
       }

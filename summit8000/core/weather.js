@@ -43,11 +43,11 @@ export const LICENCE_NOTES = Object.freeze({
   note: 'Re-check every term on the primary licence page before sharing or selling anything built on these feeds.',
 });
 
-/** How far the reading of the forecast service's answers has been checked. One answer: Everest, 7 days, 3 models; 504 values and the times agreed with a calculation by hand. */
-export const SHAPE_CHECK = 'checked once against a real answer, 31 Dec 2026; missing hours in a real answer not yet seen';
+/** How far the reading of the forecast service's answers has been checked. Two answers for Everest, 7 days, 3 models: 504 values and the times of the first agreed with a calculation by hand; the second was loaded by the page itself in the Unreal app, and six hours at three heights agreed. */
+export const SHAPE_CHECK = 'checked against two real answers, 31 Dec 2026; missing hours in a real answer not yet seen';
 
 export const FLAGS = Object.freeze([
-  'Open-Meteo request parameters (latitude, longitude, elevation, hourly, models, forecast_days 0-16, wind_speed_unit, temperature_unit, timezone) and the pressure-level variable names were checked against the documentation pages on 2026-12-29. The way an answer is read was checked once against a real answer, 31 Dec 2026 (Everest, 7 days): 504 values and the times agreed with a calculation by hand. Missing hours in a real answer were not yet seen.',
+  'Open-Meteo request parameters (latitude, longitude, elevation, hourly, models, forecast_days 0-16, wind_speed_unit, temperature_unit, timezone) and the pressure-level variable names were checked against the documentation pages on 2026-12-29. The way an answer is read was checked against two real answers, 31 Dec 2026 (Everest, 7 days): 504 values and the times agreed with a calculation by hand. Missing hours in a real answer were not yet seen.',
   'Open-Meteo model identifiers read from the docs model selector on 2026-12-29: ecmwf_ifs025, ecmwf_aifs025_single, ncep_gfs_seamless, dwd_icon_seamless. The older gfs_seamless and icon_seamless no longer appear in the docs; whether the API still accepts them was not tested.',
   'The per-model key suffix convention (<variable>_<model>) in multi-model responses is the one a real answer used on 31 Dec 2026, for ecmwf_ifs025, ncep_gfs_seamless and dwd_icon_seamless.',
   '350 hPa is not a documented level of the Open-Meteo forecast API (levels: 1000...500, 400, 300, 250...30) or of ECMWF open data; it is listed only on the GFS API page. Whether requesting an unlisted level returns nulls or an error was not tested.',
