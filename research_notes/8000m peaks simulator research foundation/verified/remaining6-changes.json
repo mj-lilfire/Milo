@@ -187,7 +187,7 @@
     "checkedOn": "2026-12-29",
     "kind": "corrects",
     "verdict": "supported",
-    "verdictReason": "CHOY183012018: base of the ice cliff at about 6,700 m and its top at 6,750 m on a third rotation; CHOY163052016: the top of the ice cliff at 6,800 m on 17 September. Both NW side. 'Fixed lines with ascenders' is not in those HDB records; it is on Arnette's page (30 degrees, climbed on fixed rope), which should be added as source."
+    "verdictReason": "CHOY183012018: base of the ice cliff at about 6,700 m and its top at 6,750 m on a third rotation; CHOY163052016: 6,800 m for the top of the ice cliff, on 17 September. Both NW side. 'Fixed lines with ascenders' is not in those HDB records; it is on Arnette's page (30 degrees, climbed on fixed rope), which should be added as source."
    },
    {
     "file": "routes/cho-oyu-nw-ridge.json",
@@ -897,7 +897,7 @@
     "checkedOn": "2026-12-29",
     "kind": "new-flag",
     "verdict": "supported",
-    "verdictReason": "8000ers.com row: DHAULAGIRI I 8167 Np 28°41'48\" N 83°29'39\" E. Wikipedia raw infobox: coord|28|41|46|N|83|29|43|E. Stored position in peaks.json is 28.6983, 83.4875; I compute 8000ers.com at about 0.68 km and Wikipedia at about 0.80 km, both east-southeast, so 'about 0.7 km' is slightly low for the Wikipedia point. peaks.json coordsFlag records a GLO-30 high point (8128 m) at 44 m. Guide: main summit on the ridge's west part."
+    "verdictReason": "8000ers.com puts the summit at 28°41'48\" N 83°29'39\" E, height 8167 m. Wikipedia raw infobox: coord|28|41|46|N|83|29|43|E. Stored position in peaks.json is 28.6983, 83.4875; I compute 8000ers.com at about 0.68 km and Wikipedia at about 0.80 km, both east-southeast, so 'about 0.7 km' is slightly low for the Wikipedia point. peaks.json coordsFlag records a GLO-30 high point (8128 m) at 44 m. Guide: main summit on the ridge's west part."
    }
   ]
  },
@@ -951,7 +951,7 @@
     "checkedOn": "2026-12-29",
     "kind": "confirms",
     "verdict": "supported",
-    "verdictReason": "8000ers.com table row read verbatim: 'MANASLU 8163 Np 28°33'00\" N 84°33'39\" E NH MANSIRI HIMAL 3092 37,88'. Metres."
+    "verdictReason": "8000ers.com table read: height 8163 m, position 28°33'00\" N 84°33'39\" E, in the Mansiri Himal, prominence 3092 m."
    },
    {
     "file": "peaks.json",
@@ -1529,7 +1529,7 @@
     "checkedOn": "2026-12-29",
     "kind": "confirms",
     "verdict": "supported",
-    "verdictReason": "8000ers.com General Info table row reads 'GASHERBRUM I 8080 Pk/Chn (Sk) 35°43'27\" N 76°41'48\" E Kk BALTORO MUZTAGH 2155 26,67'. Metres; matches 8080."
+    "verdictReason": "8000ers.com General Info table read: height 8080 m, position 35°43'27\" N 76°41'48\" E, prominence 2155 m; matches 8080."
    },
    {
     "file": "peaks.json",
@@ -2023,7 +2023,7 @@
     "checkedOn": "2026-12-29",
     "kind": "corrects",
     "verdict": "supported",
-    "verdictReason": "8000ers.com table row read: 'GASHERBRUM II 8034 Pk/Chn (Sk) 35°45'27\" N 76°39'15\" E' = 35.7575, 76.6542; offset from the infobox is 3\" each way, about 120 m. Infobox coordinates_ref is peaklist.org. Wikipedia 'List of highest mountains on Earth' read: Coord|35|45|28|N|76|39|12|E. All three statements check; keeping coordsVerified false is consistent."
+    "verdictReason": "8000ers.com table read: height 8034 m, position 35°45'27\" N 76°39'15\" E = 35.7575, 76.6542; offset from the infobox is 3\" each way, about 120 m. Infobox coordinates_ref is peaklist.org. Wikipedia 'List of highest mountains on Earth' read: Coord|35|45|28|N|76|39|12|E. All three statements check; keeping coordsVerified false is consistent."
    },
    {
     "file": "routes/gasherbrum-ii-sw-ridge.json",
@@ -2380,7 +2380,7 @@
     "checkedOn": "2026-12-29",
     "kind": "confirms",
     "verdict": "supported",
-    "verdictReason": "8000ers.com general table row reads 'SHISHA PANGMA 8027 Chn (Tb) 28°21'09\" N 85°46'45\" E NH JUGAL HIMAL 2897 36,09'. 28 + 21/60 + 9/3600 = 28.3525."
+    "verdictReason": "8000ers.com general table read: height 8027 m, position 28°21'09\" N 85°46'45\" E, in the Jugal Himal, prominence 2897 m. 28 + 21/60 + 9/3600 = 28.3525."
    },
    {
     "file": "peaks.json",
@@ -2922,7 +2922,7 @@
     "checkedOn": "2026-12-29",
     "kind": "corrects",
     "verdict": "supported",
-    "verdictReason": "8000ers.com row 'SHISHA PANGMA 8027 Chn (Tb) 28°21'09\" N 85°46'45\" E NH JUGAL HIMAL 2897 36,09' = 28.3525, 85.7792. Wikipedia raw infobox 28|21|08|N|85|46|47|E citing Peakware = 28.3522, 85.7797. Separation about 60 m. Neither states which crest point."
+    "verdictReason": "8000ers.com position 28°21'09\" N 85°46'45\" E = 28.3525, 85.7792. Wikipedia raw infobox 28|21|08|N|85|46|47|E citing Peakware = 28.3522, 85.7797. Separation about 60 m. Neither states which crest point."
    },
    {
     "file": "routes/shishapangma-north.json",

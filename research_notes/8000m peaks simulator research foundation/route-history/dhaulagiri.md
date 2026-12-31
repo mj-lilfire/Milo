@@ -148,7 +148,7 @@ Notes on the firsts:
 ### 4. East Face to the Northeast Ridge (1980 line and 1985 winter line)
 
 - Id: `east-face-to-northeast-ridge`; status: climbed; also known as: E Face-NE Ridge, MacIntyre-Kurtyka route, Polish-British route
-- Line and character: The face begins at about 5,600 m below the Northeast Col and was climbed in 1980 in a single three-day push with three poor bivouacs, the party unroped for all but two pitches, to reach the Northeast Ridge at 7,650 m in storm. The climbers went down, and reached the summit nine days later by the Northeast Ridge. In December 1985 a Swiss trio climbed a line to the left of the 1980 route at night and continued to the summit.
+- Line and character: The face begins at about 5,600 m below the Northeast Col and was climbed in 1980 in a single three-day push with three poor bivouacs, the party unroped for all but two pitches, to reach the Northeast Ridge at 7,650 m in storm. The climbers went down, and reached the summit nine days later by the Northeast Ridge. In December 1985 a Swiss trio went up by night, left of the 1980 route, and continued to the summit.
 - Grade: not given by the sources read
 - First ascent: 1980-05-18 (spring), Nick Escourt Award Expedition to Dhaulagiri I (Poland, Italy, UK); summit: Voytek Kurtyka (Poland), Alex MacIntyre (UK), Rene Ghilini (Italy (Himalayan Database); F (8000ers.com); "Frenchman" (Wikipedia)), Ludwik Wilczynski (Poland); leader: Voytek Kurtyka, Alex MacIntyre; style: alpine style; no supplementary oxygen; no fixed ropes; no Sherpas above the Northeast Col.
   - The East Face itself was climbed on 6-9 May 1980 to the Northeast Ridge at 7,650 m and the party then went down. The 18 May 1980 summit was reached by the Northeast Ridge (with a variation onto the North Face), not in one push from the face. 8000ers.com and the Himalayan Database both list the ascent as "E Face-NE Ridge".
@@ -208,7 +208,7 @@ Notes on the firsts:
 ### 7. West Face to the Northwest Ridge (Czechoslovak route, 1984)
 
 - Id: `west-face-northwest-ridge-1984`; status: climbed; also known as: W Face-NW Ridge
-- Line and character: A line up the left side of the 4,000 m West Face to a small saddle on the Northwest Ridge, where Camp 5 was placed, and then along the ridge. The expedition reported the hardest ground between Camps 1 and 4 and above Camp 5: snow and ice at 60 degrees and rock that sometimes overhung, with a dangerous couloir, a 200 m traverse and a serac zone below Camp 4.
+- Line and character: A line on the 4,000 m West Face, keeping to its left side, to a small saddle on the Northwest Ridge, where Camp 5 was placed, and then along the ridge. The expedition reported the hardest ground between Camps 1 and 4 and above Camp 5: snow and ice at 60 degrees and rock that sometimes overhung, with a dangerous couloir, a 200 m traverse and a serac zone below Camp 4.
 - Grade: not given by the sources read
 - First ascent: 1984-10-23 (autumn), Czechoslovak Mountaineering Expedition Dhaulagiri 1984; summit: Jan Simon (Czechoslovakia), Karel Jakes (Czechoslovakia), Jaromir Stejskal (Czechoslovakia); leader: Jiri Novak; style: no Sherpa support or supplemental oxygen on the climb (ExplorersWeb); the Himalayan Database notes oxygen used by two other members for frostbite and altitude sickness.
 - First winter ascent: none found
@@ -635,7 +635,7 @@ How additions are stored: AAJ text is appended to the end of each route's `descr
 
 **Grades (20 `gradeSources` entries)**
 
-- Filled where null: East Face (1980 line compared with the Swiss route on the Courtes North Face; 1990 central-couloir line UIAA V, ice 60-65°), West Face 1984 (rock UIAA IV, ice 80°), South Face 1986 Polish line (UIAA VI-, ice 60-70° with passages of 85°, mixed UIAA V).
+- Filled where null: East Face (1980 line likened to the Swiss route of the Courtes in the Alps, on its north side; 1990 central-couloir line UIAA V, ice 60-65°), West Face 1984 (rock UIAA IV, ice 80°), South Face 1986 Polish line (UIAA VI-, ice 60-70° with passages of 85°, mixed UIAA V).
 - Added beside an existing grade, not replacing it: Southwest Pillar "UIAA VI, A2, 90°" (AAJ 1989) and "UIAA VI+ A2" (AAJ 2016); West Face 1991 "UIAA VI+", 75° rock; 1985 attempt on the same side of the face V to VI+, two pitches of VII, ice to 90°; Humar line The Mobitel Route (VI 5.10d A0 M7+, ca. 4000m) from the AAJ itself.
 - Recorded as without an AAJ grade, with the nearest descriptive quote, grade left null: Southwest Ridge, Southeast Ridge, Lower East Face 1987, Pear route, North Face direct, South Face 1981, South Face complete, 1977 spur, Northwest Ridge.
 

@@ -371,7 +371,7 @@
      }
     ],
     "leader": null,
-    "style": "broke trail and fixed ropes between Camp 3 and the summit",
+    "style": "broke trail and put fixed ropes on the way from Camp 3 to the top",
     "sourceUrl": "https://explorersweb.com/gasherbrum-ii-summits/",
     "usedFor": "the climber, the claim of a first, the style and the figures",
     "alsoThere": "the count is by the summit lists as they stood before the study of true summits",
@@ -1865,7 +1865,7 @@
    "status": "disputed",
    "statusNote": "The ascent itself is not questioned on the fetched pages; what is unsettled is whether it is a new route / first ascent of the West Face (see disputes).",
    "notable": [
-    "Jacek Czech and Borys Dedeszko turned back at 7,500 m and 7,800 m (ExplorersWeb).",
+    "Jacek Czech got to 7,500 m and Borys Dedeszko to 7,800 m (ExplorersWeb).",
     "Wikipedia's reference for the climb is titled 'New Route Up Big Face on Gasherbrum II' (Gripped, 2018-07-25; page not fetched)."
    ],
    "sources": [
@@ -2181,7 +2181,7 @@
    "side": "north and north-east side, China (Shaksgam, North Gasherbrum and East Nakpo glaciers)",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Lines tried from the Chinese side other than the 2007 Italian spur. 1998 (September-October): an expedition co-led by Daniel Mazur and Jonathan Otto fixed 700 m of rope on a 30 to 60 degree headwall, placed Camp I at 5,750 m and reached 6,400 m on the north face. 1999: a Japanese expedition led by Seisei Ajisaka, after reconnaissances judged the east ridge too long and the north ridge 'hopeless' for avalanches, approached by the East Nakpo Glacier, fixed 700 m of rope on a 500 m snow wall to the Nakpo-Sagan col (Camp III, 5,900 m) and reached 6,780 m on the northeast ridge before avalanches cut the route. 2006: the Swiss expedition that reached Gasherbrum II East had first aimed at the northeast pillar leading directly to the summit and left it because of ice avalanches. 2007: a Spanish team tried to complete the 2006 line to the main summit and failed on the northeast ridge.",
+   "description": "Lines tried from the Chinese side other than the 2007 Italian spur. 1998 (September-October): an expedition co-led by Daniel Mazur and Jonathan Otto fixed 700 m of rope on a 30 to 60 degree headwall, placed Camp I at 5,750 m and reached 6,400 m on the north face. 1999: a Japanese expedition led by Seisei Ajisaka, after reconnaissances judged the east ridge too long and the north ridge 'hopeless' for avalanches, approached by the East Nakpo Glacier, fixed 700 m of rope on a 500 m snow wall to the Nakpo-Sagan col (Camp III, 5,900 m) and reached 6,780 m on the northeast ridge before avalanches cut the route. 2006: the Swiss expedition that reached Gasherbrum II East had first aimed at the northeast pillar, which goes straight to the top, and left it because of ice avalanches. 2007: a Spanish team tried to complete the 2006 line to the main summit and failed on the northeast ridge.",
    "grade": null,
    "firstAscent": null,
    "firstWinterAscent": null,
@@ -2638,7 +2638,7 @@
    "date": "2007-07-18",
    "kind": "accident",
    "title": "Avalanche kills two on the normal route",
-   "text": "Two German climbers died in an avalanche on the normal route on 18 July 2007.",
+   "text": "On 18 July 2007 an avalanche on the normal route killed two German climbers.",
    "people": [
     "Ernst-Robert Zauner",
     "Arne Heckele"
@@ -3052,7 +3052,7 @@
    "date": "1985-07-14",
    "kind": "first",
    "title": "First hang-glider flight down from an 8000er (per the AAJ)",
-   "text": "Jean-Marc Boivin reached the summit in 16 hours from Base Camp, spent four hours freeing the glider from fresh snow and flew down in 20 to 25 minutes. A second AAJ report gives a different start and landing place - see disputes.",
+   "text": "Jean-Marc Boivin needed 16 hours from Base Camp to the top, spent four hours freeing the glider from fresh snow and flew down in 20 to 25 minutes. A second AAJ report gives a different start and landing place - see disputes.",
    "people": [
     "Jean-Marc Boivin"
    ],

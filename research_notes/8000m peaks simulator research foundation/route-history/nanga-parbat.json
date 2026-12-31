@@ -1423,7 +1423,7 @@
      "addedFrom": "aaj-pass"
     },
     {
-     "text": "2005 Korean ascent: camps at 5,280 m, 6,090 m, 6,850 m and 7,125 m on a line close to the 1970 route; ropes fixed to 7,550 m in the Merkl Icefield; summit snowfield at 7,850 m; at 9 p.m. they were on the ridge from the south to the central peak. and the summit at 10:41 p.m. on 14 July.",
+     "text": "2005 Korean ascent: camps at 5,280 m, 6,090 m, 6,850 m and 7,125 m on a line close to the 1970 route; ropes fixed to 7,550 m in the Merkl Icefield; summit snowfield at 7,850 m; at 9 p.m. they were on the ridge that joins the south and central peaks, and on the summit at 10:41 p.m. on 14 July.",
      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-himalaya-nanga-parbat-range-nanga-parbat-southeast-rupal-face/",
      "usedFor": "the figures",
      "alsoThere": "13 July: 10:30 pm from Camp 4 at 7,125 m; fixed rope to 7,550 m, then one thin rope of 50 m",
@@ -2460,7 +2460,7 @@
    "status": "climbed",
    "notable": [
     "Earned the 2006 Piolet d'Or (ExplorersWeb).",
-    "Came after a 2004 attempt by House and Bruce Miller, which ended at 7,500 m.",
+    "In 2004 House and Bruce Miller had tried it and ended at 7,500 m.",
     "Wikipedia: a very light and fast ascent by a new line straight up the face."
    ],
    "sources": [
@@ -2662,7 +2662,7 @@
      "addedFrom": "aaj-pass"
     },
     {
-     "text": "The couloir: left side; 150 m at 50°, 20 m of 80° ice, about 700 m of hard snow, then 200 m of 60°-65° blue ice under 10 cm of snow; second bivouac at 6,300 m about 100 m past the exit.",
+     "text": "The couloir: left side; 150 m at 50°, 20 m of 80° ice, about 700 m of hard snow, then 200 m of 60°-65° blue ice under 10 cm of snow; second bivouac 100 m or so after the exit, at 6,300 m.",
      "sourceUrl": "https://americanalpineclub.org/publications/aaj/nanga-parbat-austro-canadian-northwest-buttress-first-ascent/",
      "usedFor": "the line, the difficulty and the figures",
      "passage": 8,
@@ -2935,7 +2935,7 @@
    "side": "North-west side between the Diamir and Rakhiot flanks, Pakistan",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "The line first attempted in summer 2000 by Reinhold Messner, Hubert Messner, Hanspeter Eisendle and Wolfgang Tomaseth, between Diamir and Rakiot flanks. ExplorersWeb describes the January 2015 attempt by Mackiewicz and Revol on it: up the Diamir glacier, on its right side to a camp under Ganalo Peak, past large crevasses to a camp where the route proper starts, then camps at about 6,600 m and 7,200 m and a high point of 7,800 m. The pair summited 'from the Diamer side' on 25 January 2018. 8000ers.com files that ascent under 'NW Buttress - Kinshofer', the label of the 2009 route; a Wikipedia reference cites the American Alpine Journal report under the title 'First Complete Ascent of Northwest Face'. The exact line of the 2018 ascent could not be read on a fetched page (the AAJ report itself was unreachable). [AAJ pass] AAJ report of the 2018 ascent: the pair started on the north-west face line they had tried in 2014-15 (Camp 2 at 6,600 m), then on 23 January traversed right toward the 2009 Austrian-Canadian north-west buttress (night at 6,900 m), reached the buttress at 7,000 m on the 24th and generally followed it; at 7,200 m they went right on the level, up to 200 m lower than the 2009 party - mixed ground, then two snowy couloirs - to snow slopes under the summit pyramid and a crevasse camp at 7,300 m; they were across the plateau on the 25th, joined the normal line of the Kinshofer Route and followed it to the summit.",
+   "description": "The line first attempted in summer 2000 by Reinhold Messner, Hubert Messner, Hanspeter Eisendle and Wolfgang Tomaseth, between Diamir and Rakiot flanks. ExplorersWeb describes the January 2015 attempt by Mackiewicz and Revol on it: up the Diamir glacier, on its right side to a camp under Ganalo Peak, past large crevasses to a camp where the route proper starts, then camps at about 6,600 m and 7,200 m and a high point of 7,800 m. The pair summited 'from the Diamer side' on 25 January 2018. 8000ers.com files that ascent under 'NW Buttress - Kinshofer', the label of the 2009 route; a Wikipedia reference cites the American Alpine Journal report under the title 'First Complete Ascent of Northwest Face'. The exact line of the 2018 ascent could not be read on a fetched page (the AAJ report itself was unreachable). [AAJ pass] AAJ report of the 2018 ascent: the pair started on the north-west face line they had tried in 2014-15 (Camp 2 at 6,600 m), then on 23 January traversed right toward the 2009 Austrian-Canadian north-west buttress (night at 6,900 m), reached the buttress at 7,000 m on the 24th and generally followed it; at 7,200 m they went right on the level, up to 200 m lower than the 2009 party - mixed ground, then two snowy couloirs - to snow slopes under the summit pyramid and a crevasse camp at 7,300 m; they were across the plateau on the 25th, came onto the usual Kinshofer line and followed it to the summit.",
    "grade": "No grade given for the 2018 ascent. AAJ rates the terrain of the 2008 ski attempt on the same north-west face line (camps to 7,600 m, high point 7,760 m) 'F to PD+'; the 2019 French party reached the col between Ganalo Peak and Nanga Parbat by a gully of 300 m, snow and mixed up to M4.",
    "firstAscent": {
     "date": "2018-01-25",

@@ -1860,7 +1860,7 @@
           "addedFrom": "aaj-pass"
         },
         {
-          "text": "Seen from the neighbouring North Ridge party in 1990: a new route on the north face to the right of the north ridge route, reaching the north ridge near 7,700 m, with fixed rope up to about 8,100 m.",
+          "text": "Seen from the neighbouring North Ridge party in 1990: a new line on the north face, right of the north ridge route, reaching the north ridge near 7,700 m, with fixed rope up to about 8,100 m.",
           "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-north-ridge/",
           "usedFor": "the line and the figures",
           "passage": 4,
@@ -2726,7 +2726,7 @@
       "status": "attempted-only",
       "notable": [
         "1987: Voytek Kurtyka and Jean Troillet reached 6,400 m, where heavy snow and the danger of avalanches turned them round (ExplorersWeb).",
-        "2024-07-27: two climbers attempting a new alpine-style route on the West Face fell; they were seen motionless from a helicopter and could not be reached (ExplorersWeb). Fall height is given as 7,500 m in one report and 7,000 m in another. Numbers only are recorded here because the event is from 2023 onward."
+        "2024-07-27: two climbers fell on the West Face, where they were trying a new line in alpine style; they were seen motionless from a helicopter and could not be reached (ExplorersWeb). Fall height is given as 7,500 m in one report and 7,000 m in another. Numbers only are recorded here because the event is from 2023 onward."
       ],
       "sources": [
         {
@@ -3543,7 +3543,7 @@
       "date": "2024-07-27",
       "kind": "accident",
       "title": "2024: two climbers lost on a new West Face line",
-      "text": "Two climbers attempting a new alpine-style route on the West Face fell and could not be reached. Numbers only (event from 2023 onward).",
+      "text": "Two climbers fell on the West Face, where they were trying a new line in alpine style and could not be reached. Numbers only (event from 2023 onward).",
       "people": [],
       "sourceUrl": "https://explorersweb.com/update-hiraide-and-nakajima-fell-from-7500m-on-k2/",
       "usedFor": "the account of this route",
@@ -3832,7 +3832,7 @@
           "addedFrom": "aaj-pass"
         },
         {
-          "claim": "The same account calls Roskelley and Ridgeway (7 September) the first rope team to climb K2 without supplementary oxygen.",
+          "claim": "The same account says that no rope team had climbed K2 without supplementary oxygen before Roskelley and Ridgeway (7 September).",
           "sourceUrl": "https://americanalpineclub.org/publications/aaj/k2-the-end-of-a-40-year-american-quest/",
           "usedFor": "the claim of a first and whether oxygen was used",
           "alsoThere": "counted as the first rope team without oxygen, and the first back before dark",
@@ -4495,7 +4495,7 @@
     {
       "item": "First ascent of the Abruzzi Spur without bottled oxygen stated in words: 8000ers.com lists 12.07.1979 (Dacher, Messner) as a second dated line under route 1, and 02.09.1993 (Mazur, Pratt) as a second line under route 3, but the PDF has no column headings, so these are not recorded as firsts without oxygen on the route.",
       "status": "Partly answered",
-      "answer": "AAJ 1980 states Messner and Dacher used no oxygen on 12 July 1979, and AAJ 1994 gives the 1993 West Ridge ascent, but neither page uses the word 'first' for an oxygen-free ascent of the route. For 1978 the AAJ says Roskelley and Ridgeway were the first rope team to climb K2 without supplementary oxygen (they finished by the upper Abruzzi).",
+      "answer": "AAJ 1980 states Messner and Dacher used no oxygen on 12 July 1979, and AAJ 1994 gives the 1993 West Ridge ascent, but neither page uses the word 'first' for an oxygen-free ascent of the route. For 1978 the AAJ says that no rope team had climbed K2 without supplementary oxygen before Roskelley and Ridgeway (they finished by the upper Abruzzi).",
       "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-karakoram-k2/",
       "usedFor": "the date and whether oxygen was used",
       "alsoThere": "4:40 on 12 July, without oxygen",

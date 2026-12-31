@@ -49,7 +49,7 @@ Camp altitudes differ by 100–600 m between sources and seasons on every peak (
 - Himalayan Database entries for individual SW Face expeditions show 3–4 high camps used. — [Himalayan Database mirror, KANG22105](https://himalayan-database.climbing-history.org/expedition/KANG22105/2022)
 
 #### Makalu — Makalu La / Northwest Ridge ("French Route") (Nepal)
-- Summit 8,485 m; normal route goes via the Makalu La and the NW Ridge, the 1955 French first-ascent line. — [Expeditions Unlimited blog](https://expeditions-unlimited.com/en/blog/himalayas/makalu-8485-m-happy-page-history-himalayas); [ExplorersWeb, Makalu guide](https://explorersweb.com/makalu-a-climbers-guide/)
+- Summit 8,485 m; normal route by the Makalu La, then the NW Ridge, the 1955 French first-ascent line. — [Expeditions Unlimited blog](https://expeditions-unlimited.com/en/blog/himalayas/makalu-8485-m-happy-page-history-himalayas); [ExplorersWeb, Makalu guide](https://explorersweb.com/makalu-a-climbers-guide/)
 - Naming is inconsistent: Wikipedia describes the 1955 line as north face and northeast ridge via the Makalu La; most other sources say northwest ridge. — [Wikipedia: 1955 French Makalu expedition](https://en.wikipedia.org/wiki/1955_French_Makalu_expedition)
 - One expedition's full camp list (2016, Himalayan Database): BC 4,850 m; ABC 5,650 m; C1 6,150 m; C2 6,550 m; C3 7,400 m; C4 7,600 m. — [Himalayan Database mirror, MAKA16101](https://himalayan-database.climbing-history.org/expedition/MAKA16101/2016)
 - C3 is on the Makalu La, the wide col between Makalu and Makalu II, at ≈7,400–7,450 m. — [ExplorersWeb](https://explorersweb.com/summit-action-on-makalu-as-climbers-reach-camp-3/); [ExplorersWeb](https://explorersweb.com/makalu-summits-2/)

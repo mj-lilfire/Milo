@@ -76,7 +76,7 @@ Source keys
 | Statement | Source | Exact quote (open sources); in our words for the five sites |
 |---|---|---|
 | At the Yellow Band above C3 | WP-L | "The Lhotse standard climbing route follows the same path as Everest's South Col route up to the Yellow Band beyond Camp 3. After the Yellow Band, the routes diverge with climbers bound for Everest taking a left over the Geneva Spur up to the South Col, while Lhotse climbers take a right further up the Lhotse face." |
-| Cross the Yellow Band, then right | AA-L | from 23,500 ft over the band and then right, straight up the face; the Everest line goes on across the Geneva Spur to the South Col; checked against the page on 2026-12-29 |
+| Cross the Yellow Band, then right | AA-L | from 23,500 ft over the band and then right, straight up the face; the Everest line goes on to the South Col by the Geneva Spur; checked against the page on 2026-12-29 |
 | At the Yellow Band | AA-14 | the two ways part at the band; Lhotse's goes straight up to its high camp and the top; checked against the page on 2026-12-29 |
 | At Camp 3 | XW-70 | the ways part at Camp 3 after the ice wall of 1,125 m: Everest to the left for the South Col, Lhotse straight up the last couloir; checked against the page on 2026-12-29 |
 | At Camp 4 (loose) | XW-SK | the page has the two peaks share the way, and the crowds, as far as Camp 4; checked against the page on 2026-12-29 |

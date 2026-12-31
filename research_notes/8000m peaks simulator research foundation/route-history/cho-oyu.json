@@ -2709,7 +2709,7 @@
    "side": "north side, Tibet",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "ExplorersWeb: 1,000m of new climbing on the north side brought them to the north ridge, from the west. The Himalayan Database record gives a camp at 6500 m, then bivouacs at 7100 m (where the ridge was very narrow), 7350 m and 7550 m before the summit. American Alpine Journal: the AAJ 1998 note (credited to High Mountain Sports 181) gives: from the normal advanced base camp, Camp I on the Palung La (6500 m); Camp II at 6600 m on a clear rib left of the ridge, which bounds the triangular facet on its left; two more days up the rib on fresh snow over blue ice, up to 40°, with waist-deep snow in one part; from its top they went across to the standard route's highest camp (7600m) and summited on 21 May.",
+   "description": "ExplorersWeb: they came to the north ridge from the west, after new ground 1,000m high on the mountain's north side. The Himalayan Database record gives a camp at 6500 m, then bivouacs at 7100 m (where the ridge was very narrow), 7350 m and 7550 m before the summit. American Alpine Journal: the AAJ 1998 note (credited to High Mountain Sports 181) gives: from the normal advanced base camp, Camp I on the Palung La (6500 m); Camp II at 6600 m on a clear rib left of the ridge, which bounds the triangular facet on its left; two more days up the rib on fresh snow over blue ice, up to 40°, with waist-deep snow in one part; from its top they went across to the standard route's highest camp (7600m) and summited on 21 May.",
    "grade": "up to 40° on snow over blue ice (AAJ 1998; no letter grade printed)",
    "firstAscent": {
     "date": "1997-05-21",
@@ -2803,7 +2803,7 @@
    "side": "south-west face, Tibet side, left of the 1990 route",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A new line on the left side of the south-west face. The leader's email in the Himalayan Database: The new line is 50-60 degrees, with a single ice pitch of WI 4+, which one climber avoided on rock of UIAA V-. No rope was fixed. It joins the normal route high up, where four of the five bivouacked before summiting next day. American Alpine Journal: the line starts from an advanced base at 6200 m on the Gyabrag Lho Glacier and is to the left of the Swiss-Polish and Japanese routes. The 1100 m face is mainly ice and snow at 50-60°; at about 7200 m a narrow gully ends in a steep ice step of about 10 m, turned on rock to the right (UIAA V-) by the soloist and climbed direct by the four who followed. At about 7300 m it joins the 1986 Polish route on the west ridge, followed for the remaining 900 m (the normal route is met at about 7800 m). Single push of 14.5 hours; descent to Camp 2 (7000 m) on the normal route. The AAJ calls it a partial new route.",
+   "description": "A new line on the left side of the south-west face. The leader's email in the Himalayan Database: The new line is 50-60 degrees, with a single ice pitch of WI 4+, which one climber avoided on rock of UIAA V-. No rope was fixed. It joins the normal route high up, where four of the five bivouacked before summiting next day. American Alpine Journal: the line starts on the Gyabrag Lho Glacier, where the advanced base stood at 6200 m and is to the left of the Swiss-Polish and Japanese routes. The 1100 m face is mainly ice and snow at 50-60°; at about 7200 m a narrow gully ends in a steep ice step of about 10 m, turned on rock to the right (UIAA V-) by the soloist and climbed direct by the four who followed. At about 7300 m it joins the 1986 Polish route on the west ridge, followed for the remaining 900 m (the normal route is met at about 7800 m). Single push of 14.5 hours; descent to Camp 2 (7000 m) on the normal route. The AAJ calls it a partial new route.",
    "grade": "50-60 degrees, one ice pitch WI 4+ (bypassed on rock UIAA V-), as given in the Himalayan Database",
    "firstAscent": {
     "date": "2006-10-02",
@@ -3515,7 +3515,7 @@
    "side": "east (border) ridge reached over Ngojumba Kang from the Gokyo / Lungsampa side, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "Several 1980s parties tried to reach Cho Oyu along the east ridge from Ngojumba Kang. The 1984 Bristol party reached 7700 m and was stopped by a huge set of gullies falling into Tibet that it saw no way to pass. The east ridge itself was climbed in 1991 from the south-east ridge (separate entry). American Alpine Journal: the plan of these parties was the south face of Ngojumba Kang to the col on the west side of its summit (7746 m in the 1985 report), then three miles of east ridge to Cho Oyu. In 1984 the British-led party climbed the right side of the south face, with four camps to 23,000 ft, and reached the east ridge at 25,425 ft on 16 May. In 1985 two Americans climbed 400 m of 50° ice and then 60° ice to the col, traversed two miles of the ridge and were stopped where two large gendarmes block it: dropping to the Tibetan side they met 150 m without any ledge to cross on, a sheer face of bad rock above a 3000 m drop to Tibet.",
+   "description": "Several 1980s parties tried to reach Cho Oyu along the east ridge from Ngojumba Kang. The 1984 Bristol party reached 7700 m and was stopped by a huge set of gullies falling into Tibet that it saw no way to pass. The east ridge itself was climbed in 1991 from the south-east ridge (separate entry). American Alpine Journal: the plan of these parties was to climb Ngojumba Kang by the south face and gain the col west of its summit (7746 m in the 1985 report), then three miles of east ridge to Cho Oyu. In 1984 the British-led party climbed the right side of the south face, with four camps to 23,000 ft, and reached the east ridge at 25,425 ft on 16 May. In 1985 two Americans climbed 400 m of 50° ice and then 60° ice to the col, traversed two miles of the ridge and were stopped where two large gendarmes block it: dropping to the Tibetan side they met 150 m without any ledge to cross on, a sheer face of bad rock above a 3000 m drop to Tibet.",
    "grade": null,
    "firstAscent": null,
    "firstWinterAscent": null,
@@ -3670,7 +3670,7 @@
      "kind": "attempt"
     },
     {
-     "text": "Autumn 1986 (AAJ 1987): a Japanese party placed three camps on the south face of Ngozumba Kang, to 7500 m on 29 September, and gave up because of deep snow before moving to the normal route.",
+     "text": "Autumn 1986 (AAJ 1987): a Japanese party climbed on the south face of Ngozumba Kang with three camps, to 7500 m on 29 September, and gave up because of deep snow before moving to the normal route.",
      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-cho-oyu-9/",
      "usedFor": "the line",
      "passage": 1,
@@ -3740,7 +3740,7 @@
    "status": "attempted-only (new line climbed to Point 7,570 m and Camp 2 of the normal route in 2011; summit not reached)",
    "notable": [
     "The AAJ page prints the report without a byline in the text read; no climber name is entered here.",
-    "AAJ 2012 caption: Point 7,570 m was first climbed from the normal route in 1954 by Jean Juge of Raymond Lambert's expedition."
+    "AAJ 2012 caption: Jean Juge, a member of Raymond Lambert's 1954 expedition, was the first on Point 7,570 m, coming from the normal route."
    ],
    "sources": [
     {

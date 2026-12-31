@@ -1052,7 +1052,7 @@
    "side": "Southwest (Yalung) face, Nepal side, from the Yalung Glacier",
    "isNormalRoute": true,
    "matchesProjectRouteId": "kangchenjunga-sw-face",
-   "description": "Starts on the Yalung Glacier southwest of the peak and climbs the roughly 3000 m Yalung Face by the lower and upper icefalls to the Great Shelf, a sloping snow plateau at about 7500 m, then the snow Gangway and a traverse onto the southwest face to reach the west ridge close to the summit. Almost entirely snow, glacier and one icefall, with a little rock on the summit ridge; the 1955 party finished up a 6 m crack graded about 'very difficult'. It is now the normal route used by virtually all commercial expeditions. AAJ: Evans's first-ascent report: Base Camp at Pache's grave at the foot of the slopes west of the Hump (the top of the Western Buttress, 20,500 ft); Camp 1 half-way to the Hump, over the Hump to Camp 2 on the Plateau above the Lower Icefall, then the Upper Icefall (20,400–23,500 ft) to the Great Shelf, a hanging glacier tilted outwards between 23,500 and 25,500 ft; above it the Gangway, a steep ledge just east of the rock cirque called the Sickle. Camp 6 was cut into a 45-degree snow slope at 26,900 ft high on the Gangway. The summit pairs followed the Gangway for a few hundred feet, toward the col that parts the main and west summits, then slanted up rightward over the southwest face, partly on rock but mostly on snow or ice, to the west ridge above a cluster of pinnacles about 300 ft from the top; the final 20-ft crack can be avoided by snow on the south. Evans called the route intricate but, for Kangchenjunga, surprisingly safe. A 1989 American report describes the upper part as the Gangway, a 1400-ft ramp, then 1200 ft of slanting traverse on mixed ground; a 1980 German report gives a 40° snow couloir after the ramp and a delicate 500-ft traverse to the 20-ft crack.",
+   "description": "Starts on the Yalung Glacier southwest of the peak and climbs the roughly 3000 m Yalung Face by the lower and upper icefalls to the Great Shelf, a sloping snow plateau at about 7500 m, then the snow Gangway and a traverse across part of the southwest face, which gains the west ridge close to the summit. Almost entirely snow, glacier and one icefall, with a little rock on the summit ridge; the 1955 party finished up a 6 m crack graded about 'very difficult'. It is now the normal route used by virtually all commercial expeditions. AAJ: Evans's first-ascent report: Base Camp at Pache's grave at the foot of the slopes west of the Hump (the top of the Western Buttress, 20,500 ft); Camp 1 half-way to the Hump, over the Hump and past the Lower Icefall to Camp 2 on the Plateau, then the Upper Icefall (20,400–23,500 ft) to the Great Shelf, a hanging glacier tilted outwards between 23,500 and 25,500 ft; above it the Gangway, a steep ledge just east of the rock cirque called the Sickle. Camp 6 was cut into a 45-degree snow slope at 26,900 ft high on the Gangway. The summit pairs followed the Gangway for a few hundred feet, toward the col that parts the main and west summits, then slanted up rightward over the southwest face, partly on rock but mostly on snow or ice, to the west ridge above a cluster of pinnacles about 300 ft from the top; the final 20-ft crack can be avoided by snow on the south. Evans called the route intricate but, for Kangchenjunga, surprisingly safe. A 1989 American report describes the upper part as the Gangway, a 1400-ft ramp, then 1200 ft of slanting traverse on mixed ground; a 1980 German report gives a 40° snow couloir after the ramp and a delicate 500-ft traverse to the 20-ft crack.",
    "grade": "final rock crack about 'very difficult' (British grade) ignoring the altitude; no overall grade given",
    "firstAscent": {
     "date": "1955-05-25",
@@ -1350,7 +1350,7 @@
      "addedFrom": "aaj-pass"
     }
    ],
-   "descriptionAddedFromAaj": "Evans's first-ascent report: Base Camp at Pache's grave at the foot of the slopes west of the Hump (the top of the Western Buttress, 20,500 ft); Camp 1 half-way to the Hump, over the Hump to Camp 2 on the Plateau above the Lower Icefall, then the Upper Icefall (20,400–23,500 ft) to the Great Shelf, a hanging glacier tilted outwards between 23,500 and 25,500 ft; above it the Gangway, a steep ledge just east of the rock cirque called the Sickle. Camp 6 was cut into a 45-degree snow slope at 26,900 ft high on the Gangway. The summit pairs followed the Gangway for a few hundred feet, toward the col that parts the main and west summits, then slanted up rightward over the southwest face, partly on rock but mostly on snow or ice, to the west ridge above a cluster of pinnacles about 300 ft from the top; the final 20-ft crack can be avoided by snow on the south. Evans called the route intricate but, for Kangchenjunga, surprisingly safe. A 1989 American report describes the upper part as the Gangway, a 1400-ft ramp, then 1200 ft of slanting traverse on mixed ground; a 1980 German report gives a 40° snow couloir after the ramp and a delicate 500-ft traverse to the 20-ft crack.",
+   "descriptionAddedFromAaj": "Evans's first-ascent report: Base Camp at Pache's grave at the foot of the slopes west of the Hump (the top of the Western Buttress, 20,500 ft); Camp 1 half-way to the Hump, over the Hump and past the Lower Icefall to Camp 2 on the Plateau, then the Upper Icefall (20,400–23,500 ft) to the Great Shelf, a hanging glacier tilted outwards between 23,500 and 25,500 ft; above it the Gangway, a steep ledge just east of the rock cirque called the Sickle. Camp 6 was cut into a 45-degree snow slope at 26,900 ft high on the Gangway. The summit pairs followed the Gangway for a few hundred feet, toward the col that parts the main and west summits, then slanted up rightward over the southwest face, partly on rock but mostly on snow or ice, to the west ridge above a cluster of pinnacles about 300 ft from the top; the final 20-ft crack can be avoided by snow on the south. Evans called the route intricate but, for Kangchenjunga, surprisingly safe. A 1989 American report describes the upper part as the Gangway, a 1400-ft ramp, then 1200 ft of slanting traverse on mixed ground; a 1980 German report gives a 40° snow couloir after the ramp and a delicate 500-ft traverse to the 20-ft crack.",
    "descriptionSources": [
     {
      "url": "https://americanalpineclub.org/publications/aaj/kangchenjunga/",
@@ -2363,7 +2363,7 @@
    "side": "Northwest face, central part; Nepal side",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "First-ascent report (AAJ 1981): a new route on the north face to the right of the British route, on a face 11,500 ft high above the top of the Kangchenjunga Glacier, where the two very large rock bands and the summit rocks have snowfields or hanging glaciers between them, three in all. Camp I at 19,000 ft (site of British Camp II), Camp II at 21,325 ft on the first snowfield (reached past a 650 ft ice barrier the Japanese named the 'Ice Building'; avalanche and serac threat between Camps I and II), then a rock band of 1500 ft, the key to the climb, where fixing rope took ten days, to Camp III at 24,000 ft on the second icefield; Camp IV at 25,925 ft and 800 ft of rope in the couloir of snow over it. Warth (1983) says the British, Japanese and his own lines rejoin below the summit-pyramid rocks at about 7900 m.",
+   "description": "First-ascent report (AAJ 1981): a new line on the north face, right of the British route, on a face 11,500 ft high above the top of the Kangchenjunga Glacier, where the two very large rock bands and the summit rocks have snowfields or hanging glaciers between them, three in all. Camp I at 19,000 ft (site of British Camp II), Camp II at 21,325 ft on the first snowfield (reached past a 650 ft ice barrier the Japanese named the 'Ice Building'; avalanche and serac threat between Camps I and II), then a rock band of 1500 ft, the key to the climb, where fixing rope took ten days, to Camp III at 24,000 ft on the second icefield; Camp IV at 25,925 ft and 800 ft of rope in the couloir of snow over it. Warth (1983) says the British, Japanese and his own lines rejoin below the summit-pyramid rocks at about 7900 m.",
    "grade": "No grade in the first-ascent report. A 1998 party on the 'Czech Route' (the 1981 ascent that 'basically followed' this line) gave: Ice Building, 150 m of 40° blue ice at 6000 m; Rock Band (6800–7000 m) crux, 50 m of ice at Grade 5, then rock up to 5.9 (AAJ 1999).",
    "firstAscent": {
     "date": "1980-05-14",
@@ -2551,7 +2551,7 @@
      "1998: the first ascent of the mountain by a woman was by the 'Czech Route' on this face, without porters above Base Camp or supplementary oxygen (AAJ 1999)."
     ]
    },
-   "descriptionAddedFromAaj": "First-ascent report (AAJ 1981): a new route on the north face to the right of the British route, on a face 11,500 ft high above the top of the Kangchenjunga Glacier, where the two very large rock bands and the summit rocks have snowfields or hanging glaciers between them, three in all. Camp I at 19,000 ft (site of British Camp II), Camp II at 21,325 ft on the first snowfield (reached past a 650 ft ice barrier the Japanese named the 'Ice Building'; avalanche and serac threat between Camps I and II), then a rock band of 1500 ft, the key to the climb, where fixing rope took ten days, to Camp III at 24,000 ft on the second icefield; Camp IV at 25,925 ft and 800 ft of rope in the couloir of snow over it. Warth (1983) says the British, Japanese and his own lines rejoin below the summit-pyramid rocks at about 7900 m.",
+   "descriptionAddedFromAaj": "First-ascent report (AAJ 1981): a new line on the north face, right of the British route, on a face 11,500 ft high above the top of the Kangchenjunga Glacier, where the two very large rock bands and the summit rocks have snowfields or hanging glaciers between them, three in all. Camp I at 19,000 ft (site of British Camp II), Camp II at 21,325 ft on the first snowfield (reached past a 650 ft ice barrier the Japanese named the 'Ice Building'; avalanche and serac threat between Camps I and II), then a rock band of 1500 ft, the key to the climb, where fixing rope took ten days, to Camp III at 24,000 ft on the second icefield; Camp IV at 25,925 ft and 800 ft of rope in the couloir of snow over it. Warth (1983) says the British, Japanese and his own lines rejoin below the summit-pyramid rocks at about 7900 m.",
    "descriptionSources": [
     {
      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-kanchenjunga-north-face-direct/",
@@ -3024,7 +3024,7 @@
    "side": "Summit ridge from the south summit over the central summit direct to the main summit; Nepal–Sikkim border ridge",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "The Soviet south-to-west traverse team followed the summit ridges the whole way from the south summit over the central summit to the main summit on 1 May 1989, then continued to Yalung Kang on 2 May. Unlike the 1984 Japanese party they kept to the crest between the central and main summits. AAJ 1990 gives this team's day differently: south summit at 12:10 on 1 May, central summit at 3:40, then a traverse to Camp V between the main summit and Yalung Kang; the main summit and Yalung Kang (2:10 p.m.) on 2 May. All five finished on oxygen. No grade given.",
+   "description": "The Soviet south-to-west traverse team followed the summit ridges the whole way from the south summit over the central summit to the main summit on 1 May 1989, then continued to Yalung Kang on 2 May. Unlike the 1984 Japanese party they kept to the crest between the central and main summits. AAJ 1990 gives this team's day differently: south summit at 12:10 on 1 May, central summit at 3:40, then a traverse to Camp V, which stood between Yalung Kang and the main summit; the main summit and Yalung Kang (2:10 p.m.) on 2 May. All five finished on oxygen. No grade given.",
    "grade": null,
    "firstAscent": {
     "date": "1989-05-01",
@@ -3102,7 +3102,7 @@
      "addedFrom": "aaj-pass"
     }
    ],
-   "descriptionAddedFromAaj": "AAJ 1990 gives this team's day differently: south summit at 12:10 on 1 May, central summit at 3:40, then a traverse to Camp V between the main summit and Yalung Kang; the main summit and Yalung Kang (2:10 p.m.) on 2 May. All five finished on oxygen. No grade given.",
+   "descriptionAddedFromAaj": "AAJ 1990 gives this team's day differently: south summit at 12:10 on 1 May, central summit at 3:40, then a traverse to Camp V, which stood between Yalung Kang and the main summit; the main summit and Yalung Kang (2:10 p.m.) on 2 May. All five finished on oxygen. No grade given.",
    "descriptionSources": [
     {
      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-kangchenjunga-traverses/",
@@ -3761,7 +3761,7 @@
    "side": "West ridge from the main summit to Yalung Kang, descent by its south face; Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "AAJ 1990: the second Soviet traverse team, coming from the south and central summits, slept at Camp V between the main summit and Yalung Kang, climbed to the main summit on 2 May and reached Yalung Kang at 2:10 p.m., completing the traverse in the opposite direction to the first team. All five used oxygen by then. No description of the ground between the two summits is given.",
+   "description": "AAJ 1990: the second Soviet traverse team, coming from the south and central summits, slept at Camp V, which stood between Yalung Kang and the main summit, climbed to the main summit on 2 May and reached Yalung Kang at 2:10 p.m., completing the traverse in the opposite direction to the first team. All five used oxygen by then. No description of the ground between the two summits is given.",
    "grade": null,
    "firstAscent": {
     "date": "1989-05-02",
@@ -3833,7 +3833,7 @@
      "addedFrom": "aaj-pass"
     }
    ],
-   "descriptionAddedFromAaj": "AAJ 1990: the second Soviet traverse team, coming from the south and central summits, slept at Camp V between the main summit and Yalung Kang, climbed to the main summit on 2 May and reached Yalung Kang at 2:10 p.m., completing the traverse in the opposite direction to the first team. All five used oxygen by then. No description of the ground between the two summits is given.",
+   "descriptionAddedFromAaj": "AAJ 1990: the second Soviet traverse team, coming from the south and central summits, slept at Camp V, which stood between Yalung Kang and the main summit, climbed to the main summit on 2 May and reached Yalung Kang at 2:10 p.m., completing the traverse in the opposite direction to the first team. All five used oxygen by then. No description of the ground between the two summits is given.",
    "descriptionSources": [
     {
      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-kangchenjunga-traverses/",
@@ -4032,7 +4032,7 @@
    "side": "Summit ridge between the south and central summits; Nepal–Sikkim border",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "AAJ 1985: on 18 May 1984 three climbers left the South Peak at about 8:30 a.m. and followed the then untrodden ridge to the Central Peak; they reached the col between the two at 11 o'clock, where a rock wall took two hours, and the Central Peak at 4:30 p.m., then descended the couloir line prepared the day before to Central Camp V. No grade given.",
+   "description": "AAJ 1985: on 18 May 1984 three climbers left the South Peak at about 8:30 a.m. and followed the ridge toward the Central Peak, where nobody had been before; at 11 o'clock they were at the col between the two, where a rock wall took two hours, and the Central Peak at 4:30 p.m., then descended the couloir line prepared the day before to Central Camp V. No grade given.",
    "grade": null,
    "firstAscent": {
     "date": "1984-05-18",
@@ -4093,7 +4093,7 @@
      "addedFrom": "aaj-pass"
     }
    ],
-   "descriptionAddedFromAaj": "AAJ 1985: on 18 May 1984 three climbers left the South Peak at about 8:30 a.m. and followed the then untrodden ridge to the Central Peak; they reached the col between the two at 11 o'clock, where a rock wall took two hours, and the Central Peak at 4:30 p.m., then descended the couloir line prepared the day before to Central Camp V. No grade given.",
+   "descriptionAddedFromAaj": "AAJ 1985: on 18 May 1984 three climbers left the South Peak at about 8:30 a.m. and followed the ridge toward the Central Peak, where nobody had been before; at 11 o'clock they were at the col between the two, where a rock wall took two hours, and the Central Peak at 4:30 p.m., then descended the couloir line prepared the day before to Central Camp V. No grade given.",
    "descriptionSources": [
     {
      "url": "https://americanalpineclub.org/publications/aaj/asia-nepal-kangchenjunga-traverse/",
@@ -6879,7 +6879,7 @@
      "passage": 17
     },
     {
-     "claim": "AAJ 1990: the team reached the central summit at 3:40 p.m. on 1 May, went to Camp V between the main summit and Yalung Kang, and climbed the main summit on 2 May before Yalung Kang.",
+     "claim": "AAJ 1990: the team reached the central summit at 3:40 p.m. on 1 May, went to Camp V, which stood between Yalung Kang and the main summit, and climbed the main summit on 2 May before Yalung Kang.",
      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-kangchenjunga-traverses/",
      "usedFor": "the date and the difficulty",
      "alsoThere": "central summit at 3:40, camp between main and west; west summit at 2:10 pm on 2 May",

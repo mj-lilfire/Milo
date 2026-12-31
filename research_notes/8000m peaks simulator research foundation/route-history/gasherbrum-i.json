@@ -573,7 +573,7 @@
     "[aaj-pass] Japanese repeat reported in AAJ 1982: expedition led by Masahiro Maezawa; Hideaki Azuma and Kozo Shimotori reached the summit on 3 August from Camp IV at 22,650 ft and bivouacked at 25,250 ft on the way down.",
     "[aaj-pass] The AAJ editor only presumes that the ski party of 1982 came down by this route.",
     "[aaj-pass] A 1984 French attempt on this route led by Pierre Mazeaud got no further than 7,200 m, where the upper plateau was deep in snow (AAJ 1986).",
-    "[aaj-pass] AAJ 1987 says the southern approaches from the Abruzzi Glacier were banned because of the Siachen conflict; AAJ 1995 says the normal south-facing route was closed. See the access item."
+    "[aaj-pass] AAJ 1987 says the Siachen conflict had closed the ways in from the south, by the Abruzzi Glacier; AAJ 1995 says the normal south-facing route was closed. See the access item."
    ],
    "sources": [
     {
@@ -905,7 +905,7 @@
     "Fourth ascent of the mountain (Wikipedia).",
     "Team member Drago Bregar, alone at Camp 4 for a summit attempt, was lost on or about 10 July 1977; searches were stopped by snowfall.",
     "Naming differs: 8000ers.com 'SW Face to SW Ridge'; ExplorersWeb 'Southwest Ridge'; Wikipedia (Bregar article) 'a new route on the southwest face'.",
-    "[aaj-pass] Repeat reported in AAJ 1991: a Canadian expedition of eight under Gilbert Rioux climbed the route of the Yugoslavs; Pierre Bergeron and Christian Bernier reached the summit on 29 August.",
+    "[aaj-pass] Repeat reported in AAJ 1991: a Canadian expedition of eight under Gilbert Rioux climbed the route of the Yugoslavs; on 29 August Pierre Bergeron and Christian Bernier were on top.",
     "[aaj-pass] Repeat in 1992 (AAJ 1993): after a ten-member Japanese expedition led by Eiho Ohtani stopped at 7,900 m on the Slovene west-ridge route, Nazir Sabir, Rajab Shah and Mehrban Shah went in nine hours from Base Camp to Camp III and on 25 August to the summit.",
     "[aaj-pass] No overall grade is given in the first-ascent report; it gives a 50-degree snow face, a vertical rock and ice pitch below Camp II and a 70-degree couloir on the summit pyramid.",
     "[aaj-pass] A French party led by Jean-Jacques Prieur switched to this route from the south-west face and ended at 7,400 m in late July, in unsettled and very windy weather (AAJ 1992; year not printed in the note)."
@@ -1221,7 +1221,7 @@
    "side": "north-west face (8000ers.com: 'NW Face (German variant)'); Wikipedia calls it 'a new route on the north face'. Pakistan side. Its exact position relative to the Japanese Couloir is not stated in a fetched source (see notable).",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "A line on the north-west face first climbed by a German expedition. ExplorersWeb's route guide describes a line a little to the right of the Japanese Couloir, first used by a German team in the 1980s: an ice couloir from Camp 2 that narrows and steepens to a rocky spur with climbing and scrambling, reaching Camp 3 at about 7,000 m. Parties on the normal route still use it when the Japanese Couloir is loaded with fresh snow. The first-ascent report (AAJ 1983, 'North Face') calls it a partially new route and the seventh ascent of the mountain: Camp II at 21,000 ft on the Gasherbrum La, then loose rock of UIAA IV and V, the route's hardest part, to Camp III at 23,300 ft, where it meets the 1975 Habeler-Messner route, up to there well to its right; on the summit day the party strayed too far left, to a rib in the north face, and had to retrace its steps. A 1988 American party planned the German route on the north face, with the Japanese Couloir as the way to the high camp.",
+   "description": "A line on the north-west face first climbed by a German expedition. ExplorersWeb's route guide describes a line a little to the right of the Japanese Couloir, which Germans opened in the 1980s: an ice couloir from Camp 2 that narrows and steepens to a rocky spur with climbing and scrambling, reaching Camp 3 at about 7,000 m. Parties on the normal route still use it when the Japanese Couloir is loaded with fresh snow. The first-ascent report (AAJ 1983, 'North Face') calls it a partially new route and the seventh ascent of the mountain: Camp II at 21,000 ft on the Gasherbrum La, then loose rock of UIAA IV and V, the route's hardest part, to Camp III at 23,300 ft, where it meets the 1975 Habeler-Messner route, up to there well to its right; on the summit day the party strayed too far left, to a rib in the north face, and had to retrace its steps. A 1988 American party planned the German route on the north face, with the Japanese Couloir as the way to the high camp.",
    "grade": "UIAA IV and V on rotten rock between Camps II and III (AAJ 1983); no overall grade given",
    "firstAscent": {
     "date": "1982-07-22",
@@ -1345,7 +1345,7 @@
      "firstAscent.alsoSupportedBy"
     ],
     "previousValues": {
-     "description": "A line on the north-west face first climbed by a German expedition. ExplorersWeb's route guide describes a line a little to the right of the Japanese Couloir, first used by a German team in the 1980s: an ice couloir from Camp 2 that narrows and steepens to a rocky spur with climbing and scrambling, reaching Camp 3 at about 7,000 m. Parties on the normal route still use it when the Japanese Couloir is loaded with fresh snow.",
+     "description": "A line on the north-west face first climbed by a German expedition. ExplorersWeb's route guide describes a line a little to the right of the Japanese Couloir, which Germans opened in the 1980s: an ice couloir from Camp 2 that narrows and steepens to a rocky spur with climbing and scrambling, reaching Camp 3 at about 7,000 m. Parties on the normal route still use it when the Japanese Couloir is loaded with fresh snow.",
      "grade": null
     }
    }
@@ -3143,7 +3143,7 @@
    "date": "2011",
    "kind": "other",
    "title": "First winter attempt",
-   "text": "A three-man team spent more than 50 days on the first winter attempt, reaching 6,650 m on a partially new line and 7,050 m on the normal route. Their approach from Askole was the first time the trek had been done in winter.",
+   "text": "The first winter attempt, by a three-man team, lasted over 50 days, reaching 6,650 m on a partially new line and 7,050 m on the normal route. Their approach from Askole was the first time the trek had been done in winter.",
    "people": [
     "Louis Rousseau",
     "Gerfried Göschl",
@@ -3494,7 +3494,7 @@
    "date": "1986",
    "kind": "access",
    "title": "Southern approaches closed; all expeditions on the western side",
-   "text": "In 1986 every expedition based itself on the Gasherbrum Glacier on the western side because the army had closed the southern ways in from the Abruzzi Glacier on account of the fighting on the Siachen Glacier. A 1994 report says the south-facing route was still closed.",
+   "text": "In 1986 every expedition based itself west of the mountain, on the Gasherbrum Glacier, because the army had closed the southern ways in from the Abruzzi Glacier on account of the fighting on the Siachen Glacier. A 1994 report says the south-facing route was still closed.",
    "people": [],
    "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-pakistan-gasherbrum-i-hidden-peak-and-tragedy/",
    "usedFor": "this event",
@@ -3702,7 +3702,7 @@
    "date": "1996-07-17",
    "kind": "accident",
    "title": "Death at Camp III after a fall on the descent",
-   "text": "A Spanish climber who had reached the summit fell on the descent and was lowered by his partner to Camp III (7,200 m), where avalanche hazard ruled out a rescue; he died there. The AAJ note prints no year (1997 volume); 8000ers.com gives 17 July 1996.",
+   "text": "A Spanish climber who had reached the summit fell on the descent; his partner lowered him to Camp III (7,200 m), but avalanche hazard ruled out a rescue there; he died there. The AAJ note prints no year (1997 volume); 8000ers.com gives 17 July 1996.",
    "people": [
     "Manuel Álvarez"
    ],
@@ -4280,7 +4280,7 @@
      "passage": 1
     },
     {
-     "claim": "They climbed the face to the final rock band, then moved right to the south ridge; the complete face was still unclimbed after 2008 and was first climbed in 2017",
+     "claim": "On the face they came as far as the last rock band and then went off right to the south ridge; the complete face was still unclimbed after 2008 and was first climbed in 2017",
      "sourceUrl": "https://americanalpineclub.org/publications/aaj/satisfaction-five-epic-expeditions-and-finally-success-on-gasherbrum-is-southwest-face/",
      "usedFor": "the line",
      "passage": 16,

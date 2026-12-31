@@ -254,7 +254,7 @@ A 4,100 m alpine-style line up the Central Pillar with loose rock on a hard 5.9 
 - **Repeats:** No repeat found in the fetched sources; 8000ers.com counts 2 ascents (the first-ascent pair).
 - **Notable:**
   - Earned the 2006 Piolet d'Or (ExplorersWeb).
-  - Came after a 2004 attempt by House and Bruce Miller, which ended at 7,500 m.
+  - In 2004 House and Bruce Miller had tried it and ended at 7,500 m.
   - Wikipedia: a very light and fast ascent by a new line straight up the face.
 - **Sources:**
   - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=214 — (used for the line)

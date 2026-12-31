@@ -45,7 +45,7 @@ Only four clock times are given by the pages read: 03:00 start from Camp IV, 08:
 10. https://en.wikipedia.org/wiki/The_Summit_(2012_film) (read, not cited)
    - Documentary with reconstructions; four Sherpa who were on the mountain took part.
 11. https://explorersweb.com/what-will-happen-on-k2-this-season/
-   - crowds, delays, slow progress, then a piece of the Great Serac broke off; ropes cut as night fell; further avalanches next day; 11 dead and three seriously injured.
+   - crowding and delays, then ice broke off the Great Serac; ropes cut as night fell; further avalanches next day; 11 dead and three seriously injured.
    - General point that speed under the serac is impossible with a queue on the ropes.
 12. https://explorersweb.com/sure-enough-crowds-of-rookies-on-k2/
    - The collapse took away the fixed ropes and left the choice of descending unroped in the dark or waiting in the danger zone; another collapse next day; critics blamed numbers and reliance on personal Sherpa or guides.

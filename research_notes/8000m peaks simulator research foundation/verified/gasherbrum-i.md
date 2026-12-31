@@ -53,7 +53,7 @@ Not reachable: the AAJ articles (publications.americanalpineclub.org redirects t
 
 | Field | Current | Value found | Source | Exact quote (open sources); in our words for the five sites | Result |
 |---|---|---|---|---|---|
-| elevation | 8080 | 8080 m | 8K-GEN | in our words, as in the value given; checked against the page on 2026-12-29 | 8080 | Pk/Chn (Sk) | 35°43'27" | N | 76°41'48" | E | Kk | BALTORO MUZTAGH | 2155 | 26,67"; note under table: "for the Karakorum mountains they are from the Chinese snow map" | Confirms |
+| elevation | 8080 | 8080 m | 8K-GEN | in our words, as in the value given; prominence 2155 m, position 35°43'27" N 76°41'48" E; the note under the table names the Chinese snow map as the source for the Karakoram; checked against the page on 2026-12-29 | Confirms |
 | elevation | 8080 | 8080 m | WP-G1 | "elevation_m = 8080"; "11th highest mountain in the world at {{convert|8080|m|ft}}" | Confirms |
 | elevation | 8080 | 8,080 m | EW-GUIDE | 11th in the order of height; checked against the page on 2026-12-29 | Confirms |
 | elevation variant | flag: 8068 in one news source | 8068 m | AA-8000 | the page also lists the names Hidden Peak and K5; 26,444 ft; checked against the page on 2026-12-29 | Confirms the variant exists; it is on more than one page |

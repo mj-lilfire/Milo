@@ -74,7 +74,7 @@ Names appear only where a fetched source gives them for that event; nationality 
 
 **1. Southwest (Yalung) Face – 1955 British route** (`sw-face-yalung-1955`)
 - Also known as: Yalung Face; British 1955 SW Face route; standard southwest-face route; normal route
-- Description: Starts on the Yalung Glacier southwest of the peak and climbs the roughly 3000 m Yalung Face by the lower and upper icefalls to the Great Shelf, a sloping snow plateau at about 7500 m, then the snow Gangway and a traverse onto the southwest face to reach the west ridge close to the summit. Almost entirely snow, glacier and one icefall, with a little rock on the summit ridge; the 1955 party finished up a 6 m crack graded about 'very difficult'. It is now the normal route used by virtually all commercial expeditions.
+- Description: Starts on the Yalung Glacier southwest of the peak and climbs the roughly 3000 m Yalung Face by the lower and upper icefalls to the Great Shelf, a sloping snow plateau at about 7500 m, then the snow Gangway and a traverse across part of the southwest face, which gains the west ridge close to the summit. Almost entirely snow, glacier and one icefall, with a little rock on the summit ridge; the 1955 party finished up a 6 m crack graded about 'very difficult'. It is now the normal route used by virtually all commercial expeditions.
 - Grade: final rock crack about 'very difficult' (British grade) ignoring the altitude; no overall grade given
 - First winter ascent: 1986-01-11, Jerzy Kukuczka (Polish), Krzysztof Wielicki (Polish) (no supplemental oxygen)
 - First ascent 25 May 1955 (Band, Brown); second party Norman Hardie and Tony Streather summited 26 May 1955.

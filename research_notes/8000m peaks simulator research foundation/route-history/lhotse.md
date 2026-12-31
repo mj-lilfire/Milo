@@ -413,14 +413,14 @@ Winter history: Autumn-winter 1974: a Polish expedition led by Andrzej Zawada st
 | Rebuttal recorded from a member of her expedition. | https://www.himalayandatabase.com/scripts/getexprecrd.php#LHOT-961-02 | (used for this version; also there: against the doubt: a later climber found the same unusual snow and took as long) |
 | Wikipedia (Lhotse) states it as fact. | https://en.wikipedia.org/wiki/Lhotse | "on 10 May Chantal Mauduit became the first woman to reach the summit of Lhotse." |
 | Wikipedia (Chantal Mauduit) words it as a claim. | https://en.wikipedia.org/wiki/Chantal_Mauduit | "Lhotse (1996; claimed first woman solo, with no proof she reached the summit)" |
-| Next woman in the Himalayan Database summiter list, if the 1996 ascent is set aside. | https://www.himalayandatabase.com/scripts/peaksmtr.php#LHOT | "Christine Joyce Feld Boskoff / 1997 Spr / May 26 / 12:00 / USA" |
+| Next woman in the Himalayan Database summiter list, if the 1996 ascent is set aside. | https://www.himalayandatabase.com/scripts/peaksmtr.php#LHOT | (used for her ascent of 26 May 1997, at 12:00) |
 
 ### First woman to summit without supplementary oxygen
 
 | Version | Source | Quote |
 |---|---|---|
 | Wikipedia: Soňa Vomáčková, 12 May 1999. | https://en.wikipedia.org/wiki/Lhotse | "On 12 May 1999 Czech climber Soňa Vomáčková reached the main summit and thus became the first woman to reach it without supplemental oxygen." |
-| Himalayan Database summiter list (no-oxygen filter) includes Chantal Mauduit, 10 May 1996, three years earlier. | https://www.himalayandatabase.com/scripts/peaksmtr.php#LHOT | "Chantal Mauduit / 1996 Spr / May 10 / / France" |
+| Himalayan Database summiter list (no-oxygen filter) includes Chantal Mauduit, 10 May 1996, three years earlier. | https://www.himalayandatabase.com/scripts/peaksmtr.php#LHOT | (used for her ascent of 10 May 1996; no time is given) |
 
 ### Whether the 30 April 1981 solo ascent by Hristo (Christo) Prodanov was made without supplementary oxygen
 
@@ -442,7 +442,7 @@ Winter history: Autumn-winter 1974: a Polish expedition led by Andrzej Zawada st
 | Version | Source | Quote |
 |---|---|---|
 | 8000ers.com: a separate route, "SE Pillar". | https://www.8000ers.com/cms/download.html?func=startdown&id=211 | (used for the date and the line; also there: line 3 of its table, date 4 October 1989, 3 ascents counted, 3 of them without oxygen, height given as 8,382 m) |
-| Himalayan Database: "SE Ridge". | https://www.himalayandatabase.com/scripts/peakexp.php#LSHR | "1989 Aut / Nepal / S Korea / Han Gwang-Geol / SE Ridge / Success / 3" |
+| Himalayan Database: "SE Ridge". | https://www.himalayandatabase.com/scripts/peakexp.php#LSHR | (used for the line and the season, autumn 1989; 3 on top by the database's count) |
 
 ### Dates and heights of several fatal accidents differ between sources
 
@@ -460,7 +460,7 @@ Winter history: Autumn-winter 1974: a Polish expedition led by Andrzej Zawada st
 
 | Version | Source | Quote |
 |---|---|---|
-| 8000ers.com: Lhotse Central-Peak I 8410 m, Lhotse Shar 8382 m. | https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html | "Lhotse Shar / 8382 / c / 72 / 0,86 / C2" |
+| 8000ers.com: Lhotse Central-Peak I 8410 m, Lhotse Shar 8382 m. | https://www.8000ers.com/cms/en/8000ers-mainmenu-205.html | (used for the heights; Lhotse Shar 8382 m, prominence 72 m) |
 | Wikipedia (Lhotse): Lhotse Middle 8414 m, Lhotse Shar 8383 m. | https://en.wikipedia.org/wiki/Lhotse | "Lhotse Middle (also called Lhotse Central I or Lhotse East) at" |
 
 Other conflicts noted in the route entries: 8000ers.com counts the 1988 Swiss and 1998 Russian Lhotse Shar ascents under "SE Ridge" while the Himalayan Database calls them "SE Face" and "SE Ridge-SE Face-E Ridge"; the two sources place the 2006 Japanese 8475 m ridge point on different sides of the main summit; the 2007 Lhotse Shar summit time is 06:50 in the database header and "6:50 pm" in its narrative; 8000ers.com files the 1980 Jaeger disappearance under Lhotse "South Face" while the database files it under the Lhotse Shar south-east ridge.
@@ -599,7 +599,7 @@ New JSON fields used by this pass: `descriptionAdditions`, `gradeSource`, `grade
 - **Lhotse Shar - Lhotse Middle - Lhotse main ridge traverse (unclimbed)** (3 additions)
   - AAJ 1982: the ridge between Lhotse Shar and the main summit is described as a one-kilometre unclimbed rock ridge over two central summits. [asia-nepal-lhotse-shar-ascent-and-tragedy]
   - AAJ 1998: members of the 1997 party judged the section between Lhotse Middle and the main summit sharper and steeper than the section from Lhotse Shar to the middle summit. [asia-nepal-lhotse-intermediate-attempt-and-tragedy]
-  - AAJ 2002: the 2001 first-ascent party gained the lower part of the ridge that descends east from the main summit by a snow ramp, climbed down it to its lowest point and up the final 70 m crest of Lhotse Middle; the journal's feature article describes the summit ridge as full of roofs and cols at 8400-8500 m. [asia-nepal-khumbu-himal-lhotse-middle-first-ascent]
+  - AAJ 2002: the 2001 first-ascent party gained, by a snow ramp, the main summit's east ridge low down, climbed down it to its lowest point and up the final 70 m crest of Lhotse Middle; the journal's feature article describes the summit ridge as full of roofs and cols at 8400-8500 m. [asia-nepal-khumbu-himal-lhotse-middle-first-ascent]
 - **Lhotse Middle (8410 m): South Col - north ridge - upper north-east face (2001)** (4 additions)
   - AAJ 2002: Everest normal route to the South Col, then along Lhotse's north ridge (Camp 5 at 8120 m at the start of the traverse, near a column-like gendarme), then out over the top of the Kangshung face, with more than 1000 m of fixed rope, to a rock wall under the ridge. [asia-nepal-khumbu-himal-lhotse-middle-first-ascent]
   - A hard ramp of snow slanting left (an inside corner) leads to the low end of the ridge that runs down east from the main summit; the route goes down this ridge to its lowest point and up the final 70 m of steep narrow crest. [asia-nepal-khumbu-himal-lhotse-middle-first-ascent]

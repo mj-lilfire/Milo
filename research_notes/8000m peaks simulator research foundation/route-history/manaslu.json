@@ -1265,7 +1265,7 @@
    "repeats": "No repeat found: the Himalayan Database has only this expedition on \"NW Face-W Ridge\", and the 8000ers.com route table (to end of 2007) shows the figure 2 against the route.",
    "status": "climbed",
    "notable": [
-    "Third ascent of the mountain and the first by a route other than the north-east face (Himalayan Database ascent number \"3rd\")."
+    "Third ascent of the mountain, and until then the only one not made by the north-east face (Himalayan Database ascent number \"3rd\")."
    ],
    "sources": [
     {
@@ -1954,7 +1954,7 @@
      "usedFor": "the claim of a first",
      "passage": 4,
      "addedFrom": "aaj-pass",
-     "text": "Claimed in the report as the first ascent of Manaslu from the Pungen valley and the first time the Pungen La was reached."
+     "text": "By the report nobody had climbed Manaslu from the Pungen valley before, and it was the first time the Pungen La was reached."
     },
     {
      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-southeast-face-attempt/",
@@ -1975,7 +1975,7 @@
    "side": "South ridge from the Pungyen Glacier side; descent by the north-east face, Nepal",
    "isNormalRoute": false,
    "matchesProjectRouteId": null,
-   "description": "After abandoning the east face at 7200-7300m, three climbers went alpine style from base camp to the \"Polish saddle\" at 7000m and along the south ridge, at times under the crest, high on the east-face side, with bivouacs at 7400m and 7850m. The last rope-lengths to the top were very steep with dangerous avalanching snow; they carried everything over the summit and descended the normal route, completing the traverse in eight days.",
+   "description": "After abandoning the east face at 7200-7300m, three climbers went alpine style from base camp to the \"Polish saddle\" at 7000m and along the south ridge, at times under the crest, high on the east-face side, with bivouacs at 7400m and 7850m. The last rope-lengths to the top were very steep with dangerous avalanching snow; with all their loads they crossed the summit and came down the normal route, completing the traverse in eight days.",
    "grade": null,
    "firstAscent": {
     "date": "1991-05-06",
@@ -2402,7 +2402,7 @@
      "usedFor": "the date and the line",
      "passage": 5,
      "addedFrom": "aaj-pass",
-     "text": "American Alpine Journal 1987 (Józef Nyka): base camp at 4400m on 8 September; from 17 September to 26 October the team climbed the east ridge, hard and complex, as far as the lower plateau in very bad weather, then changed route; the ascent of 5-10 November went up the north-east face from the Manaslu Glacier with bivouacs at 5500, 6300, 7300, 7600 and 8000m; several pitches of hard mixed climbing between 7300 and 7500m and on the slopes of the eastern summit (7992m)."
+     "text": "American Alpine Journal 1987 (Józef Nyka): base camp at 4400m on 8 September; from 17 September to 26 October the team climbed the east ridge, hard and complex, as far as the lower plateau in very bad weather, then changed route; the ascent of 5-10 November went up the north-east face from the Manaslu Glacier with bivouacs at 5500, 6300, 7300, 7600 and 8000m; hard mixed ground for several rope-lengths, at 7300 to 7500m and on the slopes of the eastern summit (7992m)."
     },
     {
      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
@@ -2677,7 +2677,7 @@
      "usedFor": "the line and the figures",
      "passage": 9,
      "addedFrom": "aaj-pass",
-     "text": "American Alpine Journal 2007 (Lindsay Griffin): the pair left the glacier at 4900m and climbed slightly right of the Polish line of 1986, through deep snow to bivouacs at 5900m and 6500m (a large bergschrund cost two hours); at that point they were quite close to the 1986 line. Above a third bivouac at 7100m they went rightward to the East Pinnacle's lowest rocks (grade 5 cracks) and bivouacked at 7450m; next day they climbed the far right flank of the East Pinnacle over difficult mixed ground on compact granite, with a crux rock pitch overhanging by three metres (6a), reached the summit plateau, and climbed a 300m couloir to the top by 6 p.m.; they camped at 7600m on the normal route."
+     "text": "American Alpine Journal 2007 (Lindsay Griffin): the pair left the glacier at 4900m and climbed slightly right of the Polish line of 1986, through deep snow to bivouacs at 5900m and 6500m (a large bergschrund cost two hours); at that point they were quite close to the 1986 line. Above a third bivouac at 7100m they went rightward to the East Pinnacle's lowest rocks (grade 5 cracks) and bivouacked at 7450m; next day they climbed the far right flank of the East Pinnacle over difficult mixed ground on compact granite, with a crux rock pitch overhanging by three metres (6a), reached the summit plateau, and climbed a 300m couloir to the top by 6 p.m.; their camp that night was on the normal route at 7600m."
     },
     {
      "sourceUrl": "https://americanalpineclub.org/publications/aaj/asia-nepal-manaslu-himal-manaslu-kazakh-route/",
@@ -3579,7 +3579,7 @@
    "date": "1975-04-26",
    "kind": "other",
    "title": "First Spanish ascent of an 8000m peak",
-   "text": "Jeronimo Lopez, Gerardo Blazquez and Sonam Wolang Sherpa summited; ExplorersWeb describes 1975 as the first summit of an 8000m peak by a Spanish expedition.",
+   "text": "Jeronimo Lopez, Gerardo Blazquez and Sonam Wolang Sherpa summited; ExplorersWeb counts 1975 as the first time that a Spanish expedition climbed an 8000m peak.",
    "people": [
     "Jeronimo Lopez",
     "Gerardo Blazquez",
@@ -4345,7 +4345,7 @@
    "what": "Whether the Korean party of 25 September 1992 reached the highest point",
    "versions": [
     {
-     "claim": "The Korean expedition reported a summit by a Korean and his Sherpa on 25 September (as reported by Hawley).",
+     "claim": "The Korean expedition reported that a Korean was on top with his Sherpa on 25 September (as reported by Hawley).",
      "sourceUrl": "https://www.himalayandatabase.com/downloads/EAH%20Seasonal%20Stories.pdf",
      "usedFor": "the date, the line and the style",
      "alsoThere": "a Korean and his Sherpa on 25 September; three others on the 28th",

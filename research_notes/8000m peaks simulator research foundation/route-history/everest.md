@@ -394,7 +394,7 @@ Research notes for Summit 8000. Compiled 2026-12-30 from pages fetched that day.
 - **First winter ascent:** none found
 - **Repeats:** 8000ers.com route statistics to 2010: 4 ascents (the first-ascent party). No repeat found in fetched sources.
 - **Notable:**
-  - Since 2009, when a Korean team climbed the Southwest Face, no new route on Everest has been finished, and few have been tried. (Arnette)
+  - Since the Korean ascent of the Southwest Face in 2009, no new route on Everest has been finished, and few have been tried. (Arnette)
 - **Sources:** [8000ers.com](https://www.8000ers.com/cms/download.html?func=startdown&id=215), [alanarnette.com](https://www.alanarnette.com/2026/12/15/comparing-the-routes-of-everest-2027-edition/), [en.wikipedia.org](https://en.wikipedia.org/wiki/Timeline_of_Mount_Everest_expeditions)
 
 ### 22. East Ridge ('Fantasy Ridge')

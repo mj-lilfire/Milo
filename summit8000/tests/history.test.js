@@ -63,6 +63,7 @@ test('quotations are the research\u2019s, word for word', () => {
   });
   assert.equal(plainQuote('6.30&nbsp;am'), '6.30 am');
   each((id, d) => { for (const [u, q] of d.src) if (q) assert.doesNotMatch(d.urls[u], UNQUOTED_SITES, id); });
+  each((id, d) => { for (const [u, , note] of d.src) if (UNQUOTED_SITES.test(d.urls[u])) assert.ok(note?.length > 5, `${id}: no note says what ${d.urls[u]} is used for`); });
 });
 
 test('disputed and not found are kept as the research has them', () => {

@@ -222,7 +222,7 @@ Research notes for Summit 8000. Machine-readable copy: `/tmp/claude-0/s/25452635
 #### 12. North Face, right part / North Ridge from the west (Kotov-Pierson, 1997)
 
 - Id: `north-face-right-kotov-pierson-1997`. Also known as: N Face (right part) (8000ers.com route 11); N Ridge from W (Himalayan Database).
-- ExplorersWeb: 1,000m of new climbing on the north side brought them to the north ridge, from the west. The Himalayan Database record gives a camp at 6500 m, then bivouacs at 7100 m (where the ridge was very narrow), 7350 m and 7550 m before the summit.
+- ExplorersWeb: they came to the north ridge from the west, after new ground 1,000m high on the mountain's north side. The Himalayan Database record gives a camp at 6500 m, then bivouacs at 7100 m (where the ridge was very narrow), 7350 m and 7550 m before the summit.
 - First ascent: 1997-05-21, Georgi Kotov (Russia), William Earl (Bill) Pierson (USA); team: OTT (Out There Trekking) Cho Oyu Expedition - Group I (UK, Russia, USA); leader: Andrew Broom.
 - Sources name the line differently: N Face (right part) (8000ers.com) against 'N Ridge from W' (Himalayan Database) and the north ridge, reached from the west (ExplorersWeb).
 - Summit day 21 May: left at 5:30 am, on the summit at 12:30 pm, night at 7550m.
@@ -610,7 +610,7 @@ Independent check, 2026-12-30. The file was compared by script with the copy tak
 - Quotes: all 194 distinct AAJ quotes (68 pages) are on the cited page, in the cached copy and in a second, fresh fetch. No quote from before the pass was lost and no sourced value was overwritten.
 - Removed: "Tibetan expedition" from the nationality field of the nine summiters of 1 May 1985. It names the expedition, not a nationality; the field is now null.
 - Removed a personal detail: a quote on the 2011 Point 7,570 m line ended with a reference to the climber's family. It is cut to the grade.
-- Corrected: the first use of this route in winter (5 December 1985) is not what AAJ says; it now reads "Winter ascent". AAJ's own claim, probably the first alpine-style winter ascent of an 8000er, stays.
+- Corrected: the first use of this route in winter (5 December 1985) is not what AAJ says; it now reads "Winter ascent". AAJ's own claim, that probably no 8000er had been climbed alpine style in winter before, stays.
 - Corrected: the 2024 party was described as six Sherpas "and one client"; AAJ does not use that word for him, so the name is given instead.
 - South-west Pillar 1986 grade: the 45-55 degree slopes come from a 1989 repeat party, not the first ascent. The grade now says so and has its own quote.
 - First solo (1988): the AAJ quote supports a winter solo only, not the first solo of Cho Oyu. This is now noted beside it.

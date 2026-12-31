@@ -21,6 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { UNQUOTED_SITES } from '../core/cases.js';
 import { maskText, unknownCapitals } from './history_names.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -94,8 +95,9 @@ const SOURCE_LABEL = {
 
 /** What a source without a quotation supports, in our own words; null when the research has no note. */
 function noteOf(o, about) {
-  if (!o.usedFor) return about;
-  const first = o.supports ?? (SOURCE_LABELS.has(about) && !o.usedFor.includes(about) ? `the ${about}, with ${o.usedFor}` : o.usedFor);
+  if (!o.usedFor) return !o.quote && SOURCE_LABELS.has(about) ? `the ${about}` : about;
+  const said = o.supports ? o.supports.replace(/^[a-z]+$/, 'the $&') : null; // "line" is "the line"
+  const first = said ?? (SOURCE_LABELS.has(about) && !o.usedFor.includes(about) ? `the ${about}, with ${o.usedFor}` : o.usedFor);
   return o.alsoThere ? `${first.replace(/\.$/, '')}. Also there: ${o.alsoThere}` : first;
 }
 const SOURCE_LABELS = new Set(Object.values(SOURCE_LABEL));
@@ -333,8 +335,8 @@ function route(o, peakId, i, src) {
 // ---------- seasons ----------
 const URL_RE = /https?:\/\/[^\s;,)\]]+/g;
 /** A paragraph that carries its addresses in the text: they become sources and leave the text. */
-function paragraph(text, src, fallback = []) {
-  const s = [...text.matchAll(URL_RE)].map((m) => src.add(m[0].replace(/[.]$/, ''), null));
+function paragraph(text, src, fallback = [], about = 'this note on the seasons') {
+  const s = [...text.matchAll(URL_RE)].map((m) => src.add(m[0].replace(/[.]$/, ''), null, UNQUOTED_SITES.test(m[0]) ? about : null));
   const t = plainText(text.replace(/\s*Sources?:\s*(?=https?:|Himalayan|ExplorersWeb)[\s\S]*$/, '').replace(/\s*[([]\s*(?:https?:\/\/[^\s)\]]+[\s;,]*)+[)\]]/g, '').replace(URL_RE, '').replace(/\s*[;,]\s*(?=[.)]|$)/g, ''));
   const named = SITES.filter(([, label]) => new RegExp(`${label.replace(/\u2019s site/, '').replace('American Alpine Journal', 'AAJ|American Alpine Journal|Hawley').replace('Himalayan Database', 'Himalayan Database|HDB').replace('Alan Arnette', 'Arnette|alanarnette')}`).test(text)).map(([, l]) => l);
   return clean({ t, s: s.length ? uniq(s) : fallback, named: s.length ? [] : named });
@@ -347,7 +349,7 @@ function seasons(o, peakId, src, winterSources) {
     const ur = reader(u, `${where}.usualSeasons[${i}]`), out = clean({ season: plainText(ur.get('season')), key: seasonKey(u.season), months: plainText(ur.get('months')), note: plainText(ur.get('note')), s: sourcesOf(ur, u, src) });
     ur.done(); return out;
   });
-  const winter = paragraph(r.get('winter'), src);
+  const winter = paragraph(r.get('winter'), src, [], 'the account of winter climbing');
   winter.s = uniq([...(winter.s ?? []), ...collect(r.get('winterSources'), src, []), ...winterSources]);
   const listed = (k) => split2(additions(r.get(k), src, '', `${where}.${k}`));
   const split2 = (l) => l.filter((x) => !x.only).map((x) => clean({ t: x.t, s: x.s })).concat(l.filter((x) => x.only && x.label).map((x) => ({ t: x.label, s: x.s })));
