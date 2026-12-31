@@ -1,5 +1,7 @@
 # everest-1978-no-oxygen: names layer notes
 
+> Quotations from americanalpineclub.org, explorersweb.com, himalayandatabase.com, 8000ers.com and alanarnette.com are not kept in this file. Where one stood, the note says in our own words what the page says. The quotes that this file says were checked word for word against the pages were later taken out of the case file for these five sites; the checks and their dates stand. Quotations from Wikipedia and other open sources stay.
+
 Output: /tmp/claude-0/s/254526353871/scratchpad/cases-names/everest-1978-no-oxygen.json
 
 ## Counts
@@ -23,7 +25,7 @@ Output: /tmp/claude-0/s/254526353871/scratchpad/cases-names/everest-1978-no-oxyg
 5. Timeline 27: "Two further members, one of them an expedition doctor". Two members have summit date 11 May; one has Status Exp Doctor (p9), so the other is p10. A second expedition doctor (p12) did not summit, so there is no ambiguity.
 6. p7 quote contains "the Welsh climber"; the case says "British". Kept because it is the sentence that ties name to role; the layer itself records name and role only.
 7. p16 role: the case calls him "a correspondent"; the record heads the dispatches "from Ronald Faux" / "Letter from Ronald Faux" without the word correspondent. p18 is given by initials and surname only, as the record has it ("SR Sharma").
-8. p19, p20 ("two other Sherpas did not share the doubts"): named in one line of the record; no further identification, and one bears a non-Sherpa family name. Linked because the line is unambiguous; easy to drop.
+8. p19, p20 (*two other Sherpas did not share the doubts*): named in one line of the record; no further identification, and one bears a non-Sherpa family name. Linked because the line is unambiguous; easy to drop.
 9. Spellings follow the Himalayan Database. Nicknames in brackets there ("Raimund (Manni)", "Helmut (Helli)", "Josef (Josl)") are kept as variants. p6 appears as "Hans Robert Schauer" there; other spellings were not checked on a fetched page.
 10. Extra field: each person may carry `moreQuotes` (list of {sourceUrl, quote}) beyond the single `quote` the schema asks for, because several identities rest on two fragments (name heading plus a status or date field). Some of these fragments sit in sentences that state ages; ages were left out of the quoted fragments.
 11. otherRefs gives one phrase per person per entry; where an entry refers to the same person more than once (e.g. "the cameraman" / "The cameraman") only one phrase is listed.
@@ -35,7 +37,7 @@ Final counts: 17 people, 43 linked entries (26 timeline, 17 other), 97 person li
 
 People removed (3):
 - p18 (Tourism Ministry official): the record heads the note with initials, a surname and the word "Tourism" only. The role is not stated in words, so term 1 is not met.
-- p19, p20 ("two other Sherpas did not share the doubts"): one line in the record gives the two names without saying who they are or that they are Sherpas. Both names are common, and the link would attach a position in a dispute to them.
+- p19, p20 (two other Sherpas did not share the doubts): one line in the record gives the two names without saying who they are or that they are Sherpas. Both names are common, and the link would attach a position in a dispute to them.
 
 Links removed or re-keyed:
 - Timeline 6 removed (p3, "one of the pair became ill and turned back"): a health statement taken from the disputed Sherpa statements.
@@ -45,7 +47,7 @@ Links removed or re-keyed:
 - decisionPoints 3 and disputed 4: the cameraman (p7) removed, because both passages rest on a garbled second-hand line about what he was told or said.
 
 Quotes changed (names layer holds name and role only):
-- Dropped quotes that carried health details (p2 frostbite and snow blindness; p3 "got sick" and "could not feel his arms") and the cause-of-death quote for p8 (the cause is a disputed point in the case). p8 now rests on the member heading, the death date field and the member-list line marked (D).
+- Dropped quotes that carried health details (p2 frostbite and snow blindness; p3 sickness and loss of feeling in the arms) and the cause-of-death quote for p8 (the cause is a disputed point in the case). p8 now rests on the member heading, the death date field and the member-list line marked (D).
 - p7: the "Welsh climber" sentence is replaced by the member heading, Status { Film Crew }, High Pt { 7980 } and two record lines placing him on the South Col with the pair. The other film-crew member has no high point recorded, so the cameraman is unambiguous.
 - Member-record heading quotes are cut before the country, so no individual nationality sits in the layer.
 

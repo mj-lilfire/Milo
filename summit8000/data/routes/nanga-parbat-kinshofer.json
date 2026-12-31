@@ -287,7 +287,7 @@
     "turnaround": null
   },
   "oxygen": {
-    "typicalUse": "Most guided clients use bottled oxygen and in recent seasons (2023, 2025, 2026) started the summit push from Camp 3 (about 6,800-6,850 m) with no Camp 4. A minority each season climb without oxygen; for them skipping Camp 4 was called a serious mistake in 2023. In the 2023 emergency no oxygen was held at Camp 4; the only bottles were with guide teams at Camp 3. Acclimatisation guidance from one base-camp report: oxygen users to at least Camp 2, non-users to Camp 3. No flow rates or bottle counts sourced."
+    "typicalUse": "Most guided clients use bottled oxygen and in recent seasons (2023, 2025, 2026) started their summit day at Camp 3 (about 6,800-6,850 m) with no Camp 4. A minority each season climb without oxygen; for them skipping Camp 4 was called a serious mistake in 2023. In the 2023 emergency no oxygen was held at Camp 4; the only bottles were with guide teams at Camp 3. Acclimatisation guidance from one base-camp report: oxygen users to at least Camp 2, non-users to Camp 3. No flow rates or bottle counts sourced."
   },
   "sources": [
     "https://www.alpinejournal.org.uk/Contents/Contents_1999_files/AJ%201999%2034-38%20Hinkes%20Nanga%20Parbat.pdf",
@@ -323,7 +323,7 @@
     "gap: no cited turnaround time was found for any of the five Pakistan peaks (routes_pakistan.md Q2 Gaps); turnaround must be set and logged by the team",
     "summit-coords-variant: [superseded 2026-12-30: describes the position before that date and rests on pages that are no longer used; see summit-marker] Wikipedia's list page gives latitude 35 14 14 N and its Nanga Parbat infobox 35 14 15 N, about 31 m apart",
     "wall-altitude-sourced: read at source, the winter-2016 report gives the base of the Kinshofer Wall at 6,050 m while quoting a climber at 5,800 m as 200 m below the wall base and 400 m below Camp 2; a 2025 report gives a 150 m wall below a 6,000 m Camp 2. Wall height 150-200 m is consistent, absolute altitude is not; the wall stays out of the waypoints",
-    "fixed-rope-extent: commercial rope teams fixed to Camp 4 before the 2024 push, only to above Camp 3 before the 2025 push (then fixed on summit day), and to the summit on 30 June 2026; a 2016 summiter says the summit day is usually not technical and can be done without fixed line. c4-to-summit fixedRope is therefore left null",
+    "fixed-rope-extent: commercial rope teams fixed to Camp 4 before the 2024 push, only to above Camp 3 before the 2025 push (then fixed on summit day), and to the summit on 30 June 2026; a 2016 summiter says the summit day is usually not technical and can be climbed without rope. c4-to-summit fixedRope is therefore left null",
     "summit-day-range: 12-18 h per one operator and 10-12 h per another, merged here",
     "summit-day-range-basis: hoursRoundTrip 10-18 h assumes a Camp 4 start and is still from operator extracts; read at source are a 9 h 37 min ascent from a 7,100-7,200 m Camp 4 (06:00 to 15:37, winter 2016, no oxygen), a 27.5 h Camp 3 round trip without oxygen (2023), and an 11:30 summit by rope fixers from Camp 3 (30 June 2026)",
     "gap: oxygen flow rates and bottle counts, camp-to-camp times other than one Camp 2 to Camp 3 report, and upper-route feature altitudes not found",

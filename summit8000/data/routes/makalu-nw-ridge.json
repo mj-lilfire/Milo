@@ -242,7 +242,7 @@
         {
           "type": "serac",
           "severity": 2,
-          "note": "Passages among seracs between Camp 2 and Camp 3"
+          "note": "The way winds through seracs on the leg from Camp 2 to Camp 3"
         },
         {
           "type": "avalanche",
@@ -319,7 +319,7 @@
         {
           "type": "fall",
           "severity": 3,
-          "note": "Mixed rock and ice with some difficult sections up to the summit ridge; fixed rope is reported to end partway up the couloir in some seasons"
+          "note": "Rock and ice, difficult in places, as far as the summit ridge; fixed rope is reported to end partway up the couloir in some seasons"
         },
         {
           "type": "altitude",
@@ -380,7 +380,7 @@
     "gap: no sourced hazard detail for section(s): bc-to-abc; an empty hazard list means not sourced, not hazard-free",
     "single-climber-timings: hoursUp for c3-to-c4 (1.5 h) and c4-to-couloir (3.5-4 h) rest on one fast climber without oxygen in 2016; hoursRoundTrip 14-23 h rests on four individual accounts (2016 and 2025). Treat them as examples, not typical ranges",
     "foresummit: the summit ridge reaches a secondary (false) summit first; the true summit is about 120 m further along and some climbers have mistaken the foresummit for the top",
-    "camp-naming: sources disagree on what is called Base Camp. Himalayan Database records give BC 4,800-5,100 m and ABC 5,650-5,700 m ('Hillary BC (ABC)'); one guide calls a 5,250 m site 'Base Camp ... usually called Hillary Base Camp'; other reports give BC 5,200 m with ABC 6,100 m, or 'Base Camp (5,700m)'. Helicopters serve the roughly 5,700 m camp and most teams live there",
+    "camp-naming: sources disagree on what is called Base Camp. Himalayan Database records give BC 4,800-5,100 m and ABC 5,650-5,700 m ('Hillary BC (ABC)'); one guide has base camp at 5,250 m under the name Hillary Base Camp; other reports give BC 5,200 m with ABC 6,100 m, or 'Base Camp (5,700m)'. Helicopters serve the roughly 5,700 m camp and most teams live there",
     "totals: Himalayan Database Online (Spring-Summer 2026 update, read 2026-12-29): 398 expeditions, 187 successful; 976 ascents (574 member, 402 hired); 54 deaths (34 member, 20 hired), all routes. Supersedes 886 summits / 51 deaths in the research notes. Deaths by recorded cause (count of 54 rows): fall 13, AMS 12, illness 7, other 6, exposure/frostbite 3, avalanche 3, disappearance 3, exhaustion 3, falling rock/ice 2, crevasse 1, unknown 1; 14 of 54 at or above 8,000 m",
     "summit-times: Himalayan Database spring ascents 2016-2026 with a recorded time (440 of 550): median 08:35, middle half 06:30-10:20, one in ten at or after 13:00, 36 at or after 14:00, latest 17:40 (computed; includes rope-fixing teams). No source states a turnaround time",
     "utcOffsetMinutes: standard civil time for the country of the route's base camp",

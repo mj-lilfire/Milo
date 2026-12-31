@@ -1,5 +1,7 @@
 # Cho Oyu (8188 m): route history, first ascents and notable items
 
+> Quotations from americanalpineclub.org, explorersweb.com, himalayandatabase.com, 8000ers.com and alanarnette.com are not kept in this file or in its JSON. Where the text below speaks of a verbatim quote for every entry, that now holds for the open sources only; for these five sites each entry has a note in our own words and the page address. The checks against the pages were made before the quotations were taken out, and their dates stand.
+
 Research notes for Summit 8000. Machine-readable copy: `/tmp/claude-0/s/254526353871/scratchpad/history/cho-oyu.json` (same content). Compiled 2026-12-30.
 
 ## How to read this
@@ -27,27 +29,27 @@ Research notes for Summit 8000. Machine-readable copy: `/tmp/claude-0/s/25452635
 | First winter solo ascent of any 8000 m peak | 1988-02-06 | Fernando Garrido Velasco (Spain) | solo; no oxygen | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY874011987) |
 | First winter ascent of any 8000 m peak by a woman | 1993-02-10 | Marianne Daniele Chapuisat (Switzerland) | no oxygen; no hired staff above base camp | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY924011992) |
 | First solo of the South-west Face, by a new line | 1994-09-23 | Yasushi Yamanoi (Japan) | solo; new route | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY943041994) |
-| First complete ascent of the South-Southwest Ridge (Nepal side) | 2024-06-07 | Gelje Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Alasdair McKenzie (France) | fixed ropes, bottled oxygen | https://explorersweb.com/breaking-cho-oyu-summited-from-nepal/ |
+| South-Southwest Ridge climbed to the summit for the first time (Nepal side) | 2024-06-07 | Gelje Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Alasdair McKenzie (France) | fixed ropes, bottled oxygen | https://explorersweb.com/breaking-cho-oyu-summited-from-nepal/ |
 
 ## Routes (18 entries: 14 climbed, 4 attempted-only)
 
 | # | Route | Side | First ascent | By | Style | Grade | Status | Repeats |
 |---|---|---|---|---|---|---|---|---|
-| 1 | West Ridge - West Face (Tichy route), the normal route **(normal route; project id `cho-oyu-nw-ridge`)** | north-west side; on the Tibet (China) side of the border, reached from Nepal over the Nangpa La on the first ascent and from Tibet since the 1980s | 1954-10-19 | Herbert Tichy (Austria), Josef (Sepp) Joechler (Austria), Pasang Dawa Sherpa (IND (8000ers.com); 'Nepali' (ExplorersWeb); Nepal (Wikipedia timeline)) | no oxygen (Himalayan Database oxygen box 'Not Used') | - | climbed | By far the most climbed line. 8000ers.com lists 2722 ascents (1894 in its second column, read here as without bottled oxygen) of 2790 on the mountain to 30.06.2009. ExplorersWeb: 'Of all ascents, less than 100 took place on routes other than the normal one.' |
+| 1 | West Ridge - West Face (Tichy route), the normal route **(normal route; project id `cho-oyu-nw-ridge`)** | north-west side; on the Tibet (China) side of the border, reached from Nepal over the Nangpa La on the first ascent and from Tibet since the 1980s | 1954-10-19 | Herbert Tichy (Austria), Josef (Sepp) Joechler (Austria), Pasang Dawa Sherpa (IND (8000ers.com); 'Nepali' (ExplorersWeb); Nepal (Wikipedia timeline)) | no oxygen (Himalayan Database oxygen box 'Not Used') | - | climbed | By far the most climbed line. 8000ers.com lists 2722 ascents (1894 in its second column, read here as without bottled oxygen) of 2790 on the mountain to 30.06.2009. ExplorersWeb: Under 100 of all ascents were made by a route other than the normal one. |
 | 2 | West Face variant (Messner 1983 route) | south-west / west side, started from the Nepal side without crossing the Nangpa La, joining the normal route high on the west face | 1983-05-05 | Reinhold Messner (Italy), Michel Dacher (W Germany), Johann (Hans) Kammerlander (Italy) | no oxygen; three bivouacs above advance base (Biv1 6000m, Biv2 6600m, Biv3 7100m) | - | climbed | 8000ers.com lists 13 ascents (11 in its second column) to 30.06.2009. The Himalayan Database gives this route for the 1983, spring 1984 and autumn 1984 expeditions. |
 | 3 | Southeast Face (Austrian 1978 route) | south-east face, Nepal side, from the Lungsampa Glacier above Gokyo | 1978-10-27 | Eduard (Edi) Koblmueller (Austria), Alois Furtner (Austria) | no oxygen; no Sherpas; five-man party on a trekking permit, two to the summit | - | climbed (ascent marked disputed/unverified in the Himalayan Database; see disputes) | 8000ers.com lists 2 ascents (the first-ascent pair) to 30.06.2009. Later attempts on the face recorded by the Himalayan Database: 1982 spring (to 6900 m, fatal avalanche), 1982-83 winter (Messner, to 7500 m), 1988-89 and 1989-90 winters, 2000 autumn (to 7800 m, three deaths); none succeeded on this line. |
-| 4 | Southeast Pillar (Polish winter route, 1985) | south-east side, Nepal; ExplorersWeb places it 'along the border between Nepal and China' | 1985-02-12 | Maciej Berbeka (Poland), Maciej Jozef Pawlikowski (Poland) | no oxygen; new route (SE Pillar) | - | climbed | 8000ers.com lists 4 ascents (all without bottled oxygen) to 30.06.2009 - the two 1985 summit pairs. Second ascent 1985-02-15 by Zygmunt Andrzej Heinrich and Jerzy Kukuczka (Poland). A 1987 autumn West German attempt on the 'SE Pillar (Polish 1985 rte)' ended 'Route Difficulty' (Himalayan Database list). No non-winter ascent was found. |
+| 4 | Southeast Pillar (Polish winter route, 1985) | south-east side, Nepal; ExplorersWeb places it on the Nepal-China border | 1985-02-12 | Maciej Berbeka (Poland), Maciej Jozef Pawlikowski (Poland) | no oxygen; new route (SE Pillar) | - | climbed | 8000ers.com lists 4 ascents (all without bottled oxygen) to 30.06.2009 - the two 1985 summit pairs. Second ascent 1985-02-15 by Zygmunt Andrzej Heinrich and Jerzy Kukuczka (Poland). A 1987 autumn West German attempt on the 'SE Pillar (Polish 1985 rte)' ended 'Route Difficulty' (Himalayan Database list). No non-winter ascent was found. |
 | 5 | Southwest Pillar - West Face (Polish 1986 route) | south-west side from Nepal, joining the normal route on the west face | 1986-04-29 | Ryszard Gajewski (Poland), Maciej Jozef Pawlikowski (Poland) | no oxygen; no hired staff above base camp | - | climbed | 8000ers.com lists 16 ascents (all without bottled oxygen) to 30.06.2009. Repeated days later in May 1986 by the Swiss-led international party (summits 5, 9-11, 16 May), and in April 1989 alpine style by Carlos Buhler (USA) and Martin Zabaleta (Spain), who descended the normal route. |
-| 6 | North Face (Yugoslav/Slovenian 1988 route) and its 5 November variant | north face, Tibet, from the Palung Glacier | 1988-11-02 | Iztok Tomazin (Yugoslavia (Himalayan Database); SLO (8000ers.com)) | no oxygen; Tomazin alone from C3 to the top, descending the Tichy route (first traverse) | TD ('5th degree average difficulty (French TD - tres difficult like classical north face route in Alps)', Himalayan Database) | climbed | 8000ers.com lists 3 ascents on 5 a and 4 on 5 b to 30.06.2009; the Himalayan Database gives seven summiters in 1988 (2, 5, 8 and 9 November). No later ascent of the face route was found in the sources read. |
-| 7 | Southwest Face (Kurtyka-Loretan-Troillet, 1990) | south-west face, Tibet side, reached from the normal-route advance base camp | 1990-09-21 | Wojciech (Voytek) Kurtyka (Poland), Erhard Loretan (Switzerland), Jean Fernand Troillet (Switzerland) | alpine style, single push, no oxygen, no hired staff; bivouac at 8150 m; descent by the normal side | - | climbed | 8000ers.com lists 5 ascents to 30.06.2009. Second ascent 1994-09-25 by Taeko Nagao and Yuka Endo (Japan) ('1st woman on Loretan route'); in 2006 two Slovenians started up it and traversed left to the new 2006 line. |
-| 8 | Southeast Ridge - East Ridge (Russian 1991 route) | south-east ridge and east (border) ridge, Nepal side from the Gokyo valley | 1991-10-20 | Sergei Bogomolov (USSR (Himalayan Database); RUS (8000ers.com)), Valeri Pershin (USSR), Ivan Plotnikov (USSR), Evgeni Vinogradski (USSR), Aleksander N. (Al) Yakovenko (USSR) | no hired staff; oxygen box 'Descent' ticked (one summiter used oxygen in C3 after the summit); 8000ers.com marks four of the five as without oxygen | - | climbed | 8000ers.com lists 5 ascents (4 in its second column) to 30.06.2009 - the first-ascent party only. A Russian team attempted it in autumn 2024 and stopped at 7990 m ('Abandoned at 7990m due to lack of supplies and deep snow'). |
+| 6 | North Face (Yugoslav/Slovenian 1988 route) and its 5 November variant | north face, Tibet, from the Palung Glacier | 1988-11-02 | Iztok Tomazin (Yugoslavia (Himalayan Database); SLO (8000ers.com)) | no oxygen; Tomazin alone from C3 to the top, descending the Tichy route (first traverse) | TD (French scale, average difficulty of the 5th degree, compared with a classic north-face route in the Alps; Himalayan Database) | climbed | 8000ers.com lists 3 ascents on 5 a and 4 on 5 b to 30.06.2009; the Himalayan Database gives seven summiters in 1988 (2, 5, 8 and 9 November). No later ascent of the face route was found in the sources read. |
+| 7 | Southwest Face (Kurtyka-Loretan-Troillet, 1990) | south-west face, Tibet side, reached from the normal-route advance base camp | 1990-09-21 | Wojciech (Voytek) Kurtyka (Poland), Erhard Loretan (Switzerland), Jean Fernand Troillet (Switzerland) | alpine style, single push, no oxygen, no hired staff; bivouac at 8150 m; descent by the normal side | - | climbed | 8000ers.com lists 5 ascents to 30.06.2009. Second ascent 1994-09-25 by Taeko Nagao and Yuka Endo (Japan) (1st woman on Loretan route); in 2006 two Slovenians started up it and traversed left to the new 2006 line. |
+| 8 | Southeast Ridge - East Ridge (Russian 1991 route) | south-east ridge and east (border) ridge, Nepal side from the Gokyo valley | 1991-10-20 | Sergei Bogomolov (USSR (Himalayan Database); RUS (8000ers.com)), Valeri Pershin (USSR), Ivan Plotnikov (USSR), Evgeni Vinogradski (USSR), Aleksander N. (Al) Yakovenko (USSR) | no hired staff; oxygen box 'Descent' ticked (one summiter used oxygen in C3 after the summit); 8000ers.com marks four of the five as without oxygen | - | climbed | 8000ers.com lists 5 ascents (4 in its second column) to 30.06.2009 - the first-ascent party only. A Russian team attempted it in autumn 2024 and stopped at 7990 m, short of supplies and in deep snow. |
 | 9 | Southwest Ridge direct (Wielicki-Bianchi, 1993) | west / south-west side, Tibet, north of the Kurtyka-Loretan-Troillet face | 1993-09-18 | Krzysztof Wielicki (Poland), Marco Bianchi (Italy) | no oxygen; no hired staff above base camp | - | climbed | 8000ers.com lists 4 ascents (all without bottled oxygen) to 30.06.2009; the Himalayan Database gives a second pair from the same expedition on 1993-09-24 (Joao Garcia, Portugal; Piotr Pustelnik, Poland). |
 | 10 | Southwest Face, central part (Yamanoi solo, 1994) | south-west face, Tibet side | 1994-09-23 | Yasushi Yamanoi (Japan) | solo; no oxygen; no hired staff; one bivouac at 7600 m | - | climbed | 8000ers.com lists 1 ascent to 30.06.2009. No repeat found. |
 | 11 | North Ridge ('Free Tibet', 1996) | north ridge, Tibet, from the Palung La (col c. 6500 m) | 1996-09-28 | Oscar Cadiach Puig (Spain (Himalayan Database); 'Catalan' (ExplorersWeb)), Sebastian Ruckensteiner (Austria) | alpine style; no oxygen; no hired staff | - | climbed | 8000ers.com lists 2 ascents (both without bottled oxygen) to 30.06.2009 - the first-ascent pair. Two team-mates reached 7500 m on the ridge days later and crossed to the normal route. |
 | 12 | North Face, right part / North Ridge from the west (Kotov-Pierson, 1997) | north side, Tibet | 1997-05-21 | Georgi Kotov (Russia), William Earl (Bill) Pierson (USA) | no oxygen; three bivouacs above C1 | - | climbed | 8000ers.com lists 2 ascents (both without bottled oxygen) to 30.06.2009 - the first-ascent pair. No repeat found. |
-| 13 | Southwest Face, left part (Slovenian 2006 route) | south-west face, Tibet side, left of the 1990 route | 2006-10-02 | Pavle Kozjek (Slovenia) | no oxygen; no fixed rope; no hired staff; Kozjek to the summit in a day ('fourteen and a half hours') | 50-60 degrees, one ice pitch WI 4+ (bypassed on rock UIAA V-), as given in the Himalayan Database | climbed | 8000ers.com lists 5 ascents (all without bottled oxygen) to 30.06.2009 - Kozjek on 2 October and four team-mates on 3 October 2006 (Uros Samec, Aljaz Tratnik, Emil Tratnik, Marjan Kovac). |
+| 13 | Southwest Face, left part (Slovenian 2006 route) | south-west face, Tibet side, left of the 1990 route | 2006-10-02 | Pavle Kozjek (Slovenia) | no oxygen; no fixed rope; no hired staff; Kozjek was on the summit within a day (14.5 hours) | 50-60 degrees, one ice pitch WI 4+ (bypassed on rock UIAA V-), as given in the Himalayan Database | climbed | 8000ers.com lists 5 ascents (all without bottled oxygen) to 30.06.2009 - Kozjek on 2 October and four team-mates on 3 October 2006 (Uros Samec, Aljaz Tratnik, Emil Tratnik, Marjan Kovac). |
 | 14 | South-east (South) Face, Kazakh route (Urubko-Dedeshko, 2009) | south / south-east face, Nepal, from the Lungsampa Glacier; west of the 1978 Austrian line | 2009-05-11 | Denis Viktorovich Urubko (Kazakhstan), Boris Dedeshko (Kazakhstan) | alpine style; no oxygen; no hired staff; roped together throughout | - | climbed | 8000ers.com lists 2 ascents (both without bottled oxygen) to 30.06.2009. No repeat found; a Czech pair tried a new line beside it in November 2025 and retreated from 6400 m. |
-| 15 | South-Southwest Ridge from Nepal (SST - Nepal Route, 2024) | south-south-west ridge and upper south face, Nepal, from the Thame side (base camp east of the Sumna glacier) | 2024-06-07 | Gyalje (Gelje) Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Tenjing Gyalzen Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Alasdair Scot McKenzie (France), Chhangba Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Lakpa Temba Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Lakpa Tenji Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Ngima Ongda Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')) | fixed ropes and bottled oxygen ('modern siege style', ExplorersWeb); oxygen 'from just below C4 to the summit and down to C3' (Himalayan Database) | AD ('Overall grading of climb: AD (Assez-Difficile)', Himalayan Database) | climbed | No repeat found. Not in the 8000ers.com route table, whose statistics end 30.06.2009. |
+| 15 | South-Southwest Ridge from Nepal (SST - Nepal Route, 2024) | south-south-west ridge and upper south face, Nepal, from the Thame side (base camp east of the Sumna glacier) | 2024-06-07 | Gyalje (Gelje) Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Tenjing Gyalzen Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Alasdair Scot McKenzie (France), Chhangba Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Lakpa Temba Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Lakpa Tenji Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Ngima Ongda Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')) | fixed ropes and bottled oxygen ('modern siege style', ExplorersWeb); oxygen from a little below C4 to the summit, and on the way down as far as C3 (Himalayan Database) | AD for the climb as a whole (Assez-Difficile; Himalayan Database) | climbed | No repeat found. Not in the 8000ers.com route table, whose statistics end 30.06.2009. |
 | 16 | North-east Face (partial; Stangl 2001) | north-east face, Tibet, above the upper Gyabrag Glacier / Palung Ri side | - | - | - | - | attempted-only | - |
 | 17 | East Ridge via Ngojumba Kang (attempts 1983-1986) | east (border) ridge reached over Ngojumba Kang from the Gokyo / Lungsampa side, Nepal | - | - | - | - | attempted-only | - |
 | 18 | South-east Face, new line beside the Kazakh route (2025 attempt) | south-east face, Nepal, from Gokyo | - | - | - | - | attempted-only | - |
@@ -64,108 +66,108 @@ Research notes for Summit 8000. Machine-readable copy: `/tmp/claude-0/s/25452635
 - Other season: winter (Himalayan Database season, pre-solstice) - 1985-12-05, Dusan Becik (Czechoslovakia), Jaromir (Jaryk) Stejskal (Czechoslovakia); leader Roger Marshall.
 - Other season: summer (Himalayan Database season '1988 Sum'; the summit day itself is 1 September) - 1988-09-01, Marc Marie Bernard Batard (France), Sungdare Sherpa (None); leader Marc Batard.
 - Other season: spring (first success listed with host country China, i.e. approached from Tibet; 8000ers.com gives CHINA/TIBET first ascent 01.05.1985) - 1985-05-01, -; leader Rinchen Phuntsok.
-- 1952: first attempt, British expedition led by Eric Shipton, high point 6800 m (Himalayan Database CHOY-521-01: 'Attempt on Cho Oyu from Gyabrag Glacier to W Ridge. Reached 22,000 ft by Lowe, Hillary, Bourdillon and Gregory.').
-- 1954-10-28: a Swiss-French party led by Raymond Lambert reached 7700 m nine days after the first ascent ('Abandoned at 7700m due to onset of storms', Himalayan Database CHOY-543-02).
-- Direct finishes: the Himalayan Database lists many ascents as 'direct rte' variants; for the Taiwanese 1993 spring ascent it records 'New route from 2nd rock band, very steep mixed rock and ice; this route direct to summit.' (CHOY-931-03).
+- 1952: first attempt, British expedition led by Eric Shipton, high point 6800 m (Himalayan Database CHOY-521-01: HDB: a try from the Gyabrag Glacier to the W Ridge; Lowe, Hillary, Bourdillon and Gregory got to 22,000 ft).
+- 1954-10-28: a Swiss-French party led by Raymond Lambert reached 7700 m nine days after the first ascent (given up when storms began, Himalayan Database CHOY-543-02).
+- Direct finishes: the Himalayan Database lists many ascents as 'direct rte' variants; for the Taiwanese 1993 spring ascent it records a new line from the second rock band straight to the summit, on very steep mixed ground (CHOY-931-03).
 - 'W Corner' is the Himalayan Database label for seven 1994-1996 expeditions on this side (e.g. CHOY-941-08); no description of how it differs was read.
 - Since autumn 2024 China has required bottled oxygen above 7000 m and banned solo climbing on this route (ExplorersWeb).
 - Summit: a large plateau; the highest point is on its far (south-eastern) side - see disputes.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "1 a 19. 10. 1954 W Ridge - W Face 2722 1894 TICHY Herbert x A"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY543011954) - "Camp Sites BC(27/09,5485m),C1(29/09,5800m),C2(30/09,6200m),C3(03/10,6585m),C4(05/10,6980m),Smt(19/10)"
-  - https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/ - "An Austrian party led by Herbert Tichy summited via the northwest face after approaching via Nangpa La. Herbert Tichy, Sepp Joechler, and Pasang Dawa Sherpa reached the top without supplemental oxygen."
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883021988) - "Not difficult climb (easier than Gasherbrum II and Xixabangma) when much snow but snow may be dangerous when wind slabs are exposed."
-  - https://explorersweb.com/teams-to-climb-cho-oyu-with-some-strict-rules/ - "No solo climbers on the mountain. Supplementary O2 is mandatory from 7,000m up."
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the line and the figures)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY543011954) - (used for the date; also there: camps: base camp 5,485 m on 27 September, Camp 1 5,800 m on 29 September, Camp 2 6,200 m on 30 September, Camp 3 6,585 m on 3 October, Camp 4 6,980 m on 5 October, top on 19 October)
+  - https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/ - (used for the line, the style and whether oxygen was used)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883021988) - (used for the account of this route)
+  - https://explorersweb.com/teams-to-climb-cho-oyu-with-some-strict-rules/ - (used for the style, whether oxygen was used and the figures; also there: the rules in the source: no solo climbers, and bottled oxygen from 7,000 m)
   - https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw - "The mountain was first climbed on October 19, 1954, via the north-west ridge by [[Herbert Tichy]], {{ill|Joseph Jöchler|de|Sepp Jöchler}} and [[Sherpa (people)|Sherpa]] Pasang Dawa Lama of an [[Austria]]n expedition."
 
 #### 2. West Face variant (Messner 1983 route)
 
 - Id: `west-face-messner-1983-variant`. Also known as: W Face variant (8000ers.com route 1 b); W Ridge-W Face (Messner 1983 rte) (Himalayan Database); SW Ridge to W Face (Catalan 1984 report).
-- A lower-section variation to the Tichy route started from a base camp on the Nepal side. The leader's note in the Himalayan Database says they 'did a ridge on the southwest side to high point part of face', 'partly technically difficult from 6400m to 7400m; steep snow and ice fields and some rock'. The 1984 Catalan party called it 'much same as Tichy except between C1 and C2'.
+- A lower-section variation to the Tichy route started from a base camp on the Nepal side. The leader's note in the Himalayan Database says they took a ridge on the southwest side to the high part of the face, technically hard in places between 6400m and 7400m, on steep snow and ice with some rock. The 1984 Catalan party found it much like the Tichy route apart from the stretch between C1 and C2.
 - First ascent: 1983-05-05, Reinhold Messner (Italy), Michel Dacher (W Germany), Johann (Hans) Kammerlander (Italy); team: German Cho Oyu Expedition (Italy, W Germany); leader: Reinhold Messner.
 - Other season: autumn - 1984-09-20, -; leader Lluis Belvis Del Rio.
 - The first ascent by women (1984-05-13) is recorded on this line by the Himalayan Database.
 - Himalayan Database counts the 1983 climb as the 4th ascent of the mountain, i.e. it does not count the 1964 and 1979 claims.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "1 b 05. 05. 1983 W Face variant 13 11 MESSNER Reinhold x ITA"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY831011983) - "True southwest ridge is in China, so did a ridge on the southwest side to high point part of face. Partly technically difficult from 6400m to 7400m; steep snow and ice fields and some rock."
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY841011984) - "International Women's Cho Oyu Expedition | Vera Komarkova | W Ridge-W Face (Messner 1983 rte) | 7th | 1984-05-13"
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY831011983) - (used for the line and the figures)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY841011984) - (used for the date and the line)
 
 #### 3. Southeast Face (Austrian 1978 route)
 
 - Id: `southeast-face-austrian-1978`. Also known as: SE Face (8000ers.com route 2); right side of the South Face (ExplorersWeb); East Face (1978 report in the Himalayan Database).
-- From a base camp at 5000 m on the Lungsampa Glacier the party climbed an 'ice-saturated rock pillar' of about 1000 m to a plateau, crossed the three-kilometre plateau under avalanche walls, then climbed the summit wall. The expedition report in the Himalayan Database gives ice 'up to 70 degrees' in the steep wall belt and a final '60 degree steep bare ice trough'; later parties called the face very dangerous from avalanches.
+- From a base camp at 5000 m on the Lungsampa Glacier the party climbed an 'ice-saturated rock pillar' of about 1000 m to a plateau, crossed the three-kilometre plateau under avalanche walls, then climbed the summit wall. The expedition report in the Himalayan Database gives ice of up to 70 degrees in the steep wall belt and, last, a trough of bare ice at 60 degrees; later parties called the face very dangerous from avalanches.
 - First ascent: 1978-10-27, Eduard (Edi) Koblmueller (Austria), Alois Furtner (Austria); team: Austria, W Germany; leader: Eduard Koblmueller.
-- First route on the Nepal side and first route other than the 1954 line (Himalayan Database 'Achievements': '1st ascent of this face').
+- First route on the Nepal side and first route other than the 1954 line (Himalayan Database 'Achievements': (used for the claim of a first and the line)).
 - The party climbed on a trekking permit; Cho Oyu was then 'an unopened peak' (Himalayan Database).
 - Doubts about the ascent were voiced to Elizabeth Hawley by other parties, and the Himalayan Database ticks 'Success Disputed or Unverified'; Messner said he had seen the summit pictures - see disputes.
 - 1982-05-19: Reinhard Karl was killed when an ice avalanche hit Camp 2 at 6550 m on this face (Himalayan Database; 8000ers.com fatalities table).
-- 1982-12: first winter attempt on the mountain, by this face, to 7500 m ('Abandoned at 7500m due to dangerous seracs').
+- 1982-12: first winter attempt on the mountain, by this face, to 7500 m, where dangerous seracs ended it.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "2 27. 10. 1978 SE Face 2 2 KOBLMÜLLER Eduard x A"
-  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - "In October 1978, an Austrian party made the first ascent from the Nepalese side, via the right side of the South Face (Southeast Face)."
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - "Up to 70 degrees of steep bare ice, partially saturated with rock, and steep troughs filled with powder snow."
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY824011982) - "Its a dangerous face, more dangerous than difficult. Difficult part was pillar."
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the line; also there: line 2 of its table, date 27 October 1978, 2 ascents counted, 2 of them without oxygen)
+  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - (used for the year, the claim of a first and the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - (used for the difficulty)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY824011982) - (used for the line)
   - https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw - "*1978 [[Eduard Koblmueller|Edi Koblmüller]] and Alois Furtner of [[Austria]] summit via the extremely difficult southeast face."
 
 #### 4. Southeast Pillar (Polish winter route, 1985)
 
 - Id: `southeast-pillar-polish-1985`. Also known as: S Ridge (8000ers.com route 3); SE Pillar (Himalayan Database); south buttress (ExplorersWeb); 'Cho Oyu's Three-Kilometer-High Face' (AAJ 1986 article title cited by Wikipedia).
-- A pillar on the Nepal side climbed in winter with five camps (C5 at 7500 m). The leader's note in the Himalayan Database says 'Most difficult part of route was 1st 1000m of ridge. All afraid of rock fall.'
+- A pillar on the Nepal side climbed in winter with five camps (C5 at 7500 m). The leader's note in the Himalayan Database says that the first 1000m of the ridge were the hardest and that everyone feared falling rock.
 - First ascent: 1985-02-12, Maciej Berbeka (Poland), Maciej Jozef Pawlikowski (Poland); team: International Winter Cho Oyu Expedition 1984-85 (Poland, Canada); leader: Andrzej Zawada.
 - First winter ascent of this route: 1985-02-12, Maciej Berbeka (Poland), Maciej Jozef Pawlikowski (Poland) (no oxygen; new route (SE Pillar)).
-- First winter ascent of Cho Oyu, made by a new route; Wikipedia: 'the only winter ascent on an eight-thousander made on a new route'.
-- Kukuczka had summited Dhaulagiri earlier the same winter (ExplorersWeb: 'making him the first to climb two 8,000ers in one winter').
+- First winter ascent of Cho Oyu, made by a new route; Wikipedia: no other winter ascent of an eight-thousander has been made by a new route.
+- Kukuczka had summited Dhaulagiri earlier the same winter (ExplorersWeb: no one before had climbed two 8,000ers in the same winter).
 - The 2009 Kazakh route joins this line at about 8000 m (ExplorersWeb).
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "3 12. 02. 1985 S Ridge 4 4 BERBEKA Maciej x POL"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY844011984) - "Camp Sites BC(30/12,5200m),C1(08/01,5400m),C2(13/01,5700m),C3(29/01,6600m),C4(08/02,7200m),C5(11/02,7500m),Smt(12,15/02)"
-  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - "Then in 1985, during the first successful winter ascent, the Polish team went up the south buttress, along the border between Nepal and China."
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the date and the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY844011984) - (used for the date; also there: camps: base camp 5,200 m on 30 December, Camp 1 5,400 m on 8 January, Camp 2 5,700 m on 13 January, Camp 3 6,600 m on 29 January, Camp 4 7,200 m on 8 February, Camp 5 7,500 m on 11 February, top on 15 February)
+  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - (used for the claim of a first and the line)
   - https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw - "*1985 On February 12, [[Polish people|Poles]] [[Maciej Berbeka]] and [[Maciej Pawlikowski]] make the first winter ascent via a new route on the southeast face. It is the only winter ascent on an [[eight-thousander]] made on a new route and the first winter ascent without additional oxygen support."
 
 #### 5. Southwest Pillar - West Face (Polish 1986 route)
 
 - Id: `southwest-pillar-polish-1986`. Also known as: SW Ridge - W Face (8000ers.com route 4); SW Buttress (Himalayan Database 1989 note; 8000ers.com fatalities table 'SW Buttress').
-- A pillar/buttress on the south-west side reached from the Nepal side, joining the normal route high up; in 1989 the fourth bivouac was 'where buttress joins normal route on west side' (7480 m). A 1986 leader described it to the Himalayan Database as a 'Short direct route, technically more difficult than Tichy route', 'Very safe route without objective dangers and very beautiful ice ridges'; the Polish team fixed 700 m of rope.
+- A pillar/buttress on the south-west side reached from the Nepal side, joining the normal route high up; in 1989 the fourth bivouac was at the point where the buttress meets the normal route (7480 m). A 1986 leader described it to the Himalayan Database as short and direct, technically harder than the Tichy route, very safe from falling ice and rock, and with fine ice ridges; the Polish team fixed 700 m of rope.
 - First ascent: 1986-04-29, Ryszard Gajewski (Poland), Maciej Jozef Pawlikowski (Poland); team: Zakopane Spring 1986 Cho Oyu (Poland); leader: Ryszard Gajewski.
 - Other season: autumn (upper part only, reached from the normal route; three summiters; earliest autumn use of the line in the records read - the source does not call it a first) - 1993-09-30, -; leader Raymond Angeloz, Jean-Franck Charlet and Jean-Pierre Frachon (three leaders in the Himalayan Database member list).
 - Himalayan Database 'Achievements' field for the first ascent reads 'Variation on standard route'; the leader called it 'Very easy'.
 - 8000ers.com credits Gajewski and Pawlikowski on 29.04.1986; the Himalayan Database shows five team summiters over 29 April, 1 and 3 May.
 - 1986-10-20: Pierre-Alain Steiner (Switzerland) fell from about 6900 m to 6300 m during an alpine-style attempt on a new line on the face west-north-west of the summit and died on 23 October (Himalayan Database CHOY-863-01); the 8000ers.com fatalities table dates the death 20.10.1986 and files it under 'SW Buttress'.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "4 29. 04. 1986 SW Ridge - W Face 16 16 GAJEWSKI Ryszard x POL"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY861031986) - "Short direct route, technically more difficult than Tichy route but could be done by strong team without the 700m fixed rope put in by Poles. Very safe route without objective dangers and very beautiful ice ridges."
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY891011989) - "Started alpine-style push for summit on 4 April, got to top on 8th from 4th bivouac at 7480m and back to this biv to sleep night of 8th there."
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=173 - "9 STEINER Pierre-Alain CH 20. 10. 1986 SW Buttress Fall"
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the date and the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY861031986) - (used for the line and the style)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY891011989) - (used for the line, the style and the figures)
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=173 - (used for the date and the line)
 
 #### 6. North Face (Yugoslav/Slovenian 1988 route) and its 5 November variant
 
 - Id: `north-face-yugoslav-1988`. Also known as: N Face (8000ers.com route 5 a); N Face (variant) (8000ers.com route 5 b).
-- From a camp at the bergschrund at 6200 m on the Palung Glacier the route climbs a mostly snow and ice face, 'Some parts 55-60 degrees', to a couloir of ice-covered rock slabs from about 7800 m to 8150 m. 1700 m of rope was fixed between C2 and C3. The team graded it '5th degree average difficulty (French TD ...)'. On 5 and 9 November summit pairs avoided the couloir by a 'small traverse to Tichy route' (the 8000ers.com variant 5 b).
+- From a camp at the bergschrund at 6200 m on the Palung Glacier the route climbs a face mainly of snow and ice, in places 55-60 degrees, to a couloir with ice over rock slabs from about 7800 m to 8150 m. 1700 m of rope was fixed between C2 and C3. The team graded it '5th degree average difficulty (French TD ...)'. On 5 and 9 November summit pairs avoided the couloir by a small traverse to Tichy route (the 8000ers.com variant 5 b).
 - First ascent: 1988-11-02, Iztok Tomazin (Yugoslavia (Himalayan Database); SLO (8000ers.com)); team: Yugoslavia; leader: Roman Robas.
 - Other season: autumn - first ascent of the variant (8000ers.com 5 b) - 1988-11-05, Viktor (Viki) Groselj (Yugoslavia), Joze Rozman (Yugoslavia); leader Roman Robas.
-- Himalayan Database 'Achievements': '1st attempt of N Face; 1st ascent of face; 1st traverse'.
-- 8 Nov 1988: Radivoj Nadvesnik and Marko Prezelj climbed 'from C4 direct to top via couloir'.
+- Himalayan Database 'Achievements': The database counts it as the N Face's first attempt and first ascent, and as the first traverse.
+- 8 Nov 1988: Radivoj Nadvesnik and Marko Prezelj went straight up a couloir from C4 to the top.
 - Source conflict on who summited on 2 November: Wikipedia lists six climbers that day; the Himalayan Database and ExplorersWeb give Tomazin alone, the others on 5, 8 and 9 November. See disputes.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "5 a 02. 11. 1988 N Face 3 3 TOMAZIN Iztok x SLO"
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "5 b 05. 11. 1988 N Face (variant) 4 4 GROŠELJ Viktor (Viki) x SLO"
-  - https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/ - "On Nov. 2, 1988, Iztok Tomazin (climbing with a Yugoslavian team) reached the summit via the north face. He descended by the west ridge/west face. Two more team members, Viktor Groselj and Joze Rozman, topped out on Nov. 5. Their route was a slight variant, climbing to the right of Tomazin’s route from 7,500m."
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883071988) - "Some parts 55-60 degrees, avalanche 45+ degrees. Mostly snow and ice face."
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the date and the line)
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the date and the line)
+  - https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/ - (used for the date and the line; also there: two more members on top on 5 November, a little to the right from 7,500 m)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883071988) - (used for the line and the difficulty; also there: the face is mainly snow and ice)
   - https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw - "*1988 On November 2, a Slovenian expedition consisting of Iztok Tomazin, Roman Robas, Blaž Jereb, Rado Nadvešnik, Marko Prezelj and Jože Rozman reach the summit via the never before climbed north face."
 
 #### 7. Southwest Face (Kurtyka-Loretan-Troillet, 1990)
 
 - Id: `southwest-face-kurtyka-loretan-troillet-1990`. Also known as: SW Face (8000ers.com route 6); Loretan route (Himalayan Database); West Face (Himalayan Database 1993 note: 'Swiss-Kurtyka West Face').
-- A couloir about 1000 m high leads up the face, steepening into mixed rock and snow, then the ridge is followed to the summit plateau. Climbed in a single push at night with no tent or sleeping bags and no fixed rope; the Himalayan Database note gives 'total of 4 sections of 20-30m that were technically difficult'. The first ascensionists warned that snowfall would make it dangerous from avalanches.
+- A couloir about 1000 m high leads up the face, steepening into mixed rock and snow, then the ridge is followed to the summit plateau. Climbed in a single push at night with no tent or sleeping bags and no fixed rope; the Himalayan Database note counts four technically hard sections of 20 to 30 m each. The first ascensionists warned that snowfall would make it dangerous from avalanches.
 - First ascent: 1990-09-21, Wojciech (Voytek) Kurtyka (Poland), Erhard Loretan (Switzerland), Jean Fernand Troillet (Switzerland); team: Swiss-Polish Cho Oyu Expedition; leader: Voytek Kurtyka.
-- 'Fixed no rope: used rope and pitons only for belays' (Himalayan Database).
+- No rope was fixed; rope and pitons served for belays alone (Himalayan Database).
 - The same three went on to a new route on Shishapangma's south face on 3 October 1990 (Himalayan Database 'Other Smts' field).
 - 2010-10-03: Walter Nones (Italy) died in a fall from 7000 m during an attempt on the SW Face (Himalayan Database CHOY-103-27).
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "6 21. 09. 1990 SW Face 5 5 KURTYKA Wojciech x POL"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY903021990) - "Would not recommend route for anyone who cannot do quick ascent; if snowfall would be dangerous avalanching."
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY943041994) - "Achievements New route and 1st woman on Loretan route"
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY903021990) - (used for the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY943041994) - (used for the claim of a first and the line)
 
 #### 8. Southeast Ridge - East Ridge (Russian 1991 route)
 
@@ -175,133 +177,133 @@ Research notes for Summit 8000. Machine-readable copy: `/tmp/claude-0/s/25452635
 - Himalayan Database 'Achievements': '1st ascent of E Ridge'.
 - 1991-10-21: the expedition doctor, Yuri Grebeniuk, was killed by a falling stone in the gully on the descent (Himalayan Database; 8000ers.com fatalities table).
 - Earlier attempts to reach the east ridge over Ngojumba Kang (1983, 1984, 1985, 1986) all stopped at or before the gap - see the attempted-only entry.
-- A 2024 leader's summary: 'the main challenge on the East Ridge is to spend at least three nights around 8,000m' (ExplorersWeb).
+- A 2024 leader's summary: the East Ridge asks above all for three or more nights at around 8,000m (ExplorersWeb).
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "7 20. 10. 1991 SE Ridge - E Ridge 5 4 BOGOMOLOV Sergei x RUS"
-  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - "In the autumn of 1991, a Russian party climbed Cho Oyu by the extremely difficult and long southeast ridge-east ridge route. One of the team members died along the way."
-  - https://explorersweb.com/russians-return-to-south-side-of-cho-oyu/ - "It is a huge gap on the final rocky ridge, a vertical wall that must be rappeled down and climbed again on the other side. That section stopped many expeditions before 1991"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY243012024) - "Russian Cho Oyu Expedition 2024 | Andrey Vasiliev | S Face-E Ridge | Abandoned at 7990m due to lack of supplies and deep snow"
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the date and the line)
+  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - (used for the line and the accident)
+  - https://explorersweb.com/russians-return-to-south-side-of-cho-oyu/ - (used for the line; also there: the gap is a wall to abseil and then climb on its far side; it stopped several parties before 1991)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY243012024) - (used for the line and the figures)
 
 #### 9. Southwest Ridge direct (Wielicki-Bianchi, 1993)
 
 - Id: `southwest-ridge-direct-wielicki-bianchi-1993`. Also known as: SW Ridge direct (8000ers.com route 8); W Ridge-W Face from N (new line) (Himalayan Database).
-- The Himalayan Database note says the party 'Completed Polish 1986 ridge route via ridge ... running west & northwest from summit plateau' and 'north of Swiss-Kurtyka West Face'. 'Most difficult section in area of rock tower below C2 where fixed 400m total.' Two camps were used (C1 6600 m, C2 7000 m).
+- The Himalayan Database note says the party finished the Polish ridge route of 1986, on the ridge that runs west and northwest from the summit plateau, north of the Swiss-Kurtyka line on the West Face. It was hardest round a rock tower below C2, where they fixed 400m of rope in all. Two camps were used (C1 6600 m, C2 7000 m).
 - First ascent: 1993-09-18, Krzysztof Wielicki (Poland), Marco Bianchi (Italy); team: Polish International Expedition to Cho Oyu & Xixabangma; leader: Krzysztof Wielicki.
 - Himalayan Database 'Achievements' for the expedition: '1st Portuguese on top'.
 - The Himalayan Database ticks this expedition's route as a standard/commercial route even though it labels it '(new line)'; 8000ers.com counts it as a separate route.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "8 18. 09. 1993 SW Ridge direct 4 4 BIANCHI Marco x ITA"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY933071993) - "Completed Polish 1986 ridge route via ridge which is north of Nangpa Gosum ridge on Schneider map but is ridge running west & northwest from summit plateau once and north of Swiss-Kurtyka West Face; very steep South Face."
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY933071993) - (used for the line)
 
 #### 10. Southwest Face, central part (Yamanoi solo, 1994)
 
 - Id: `southwest-face-central-yamanoi-1994`. Also known as: SW Face (central part) (8000ers.com route 9); Left of Loretan rte (Himalayan Database).
-- A solo line on the face left of the 1990 route: a snow face with some hard ice to 7200 m, then 'couloir of rock and snow to right', one bivouac at 7600 m and very deep snow to the summit. The climber called it a 'good mixed route'. Descent was by the normal route.
+- A solo line on the face left of the 1990 route: a snow face with some hard ice to 7200 m, then a rock and snow couloir on the right, one bivouac at 7600 m and very deep snow to the summit. The climber called it a 'good mixed route'. Descent was by the normal route.
 - First ascent: 1994-09-23, Yasushi Yamanoi (Japan); team: Japan Cho Oyu Expedition 1994; leader: Taeko Nagao.
-- Wikipedia's timeline: '1994 First solo ascent via the South West face by Yasushi Yamanoi'.
-- Started 21 September from 6000 m at the foot of the face; summit at 4 pm on 23 September after '2-3 hrs searching for highest summit'.
+- Wikipedia's timeline: 1994: Yasushi Yamanoi's first solo ascent by the South West face.
+- Started 21 September from 6000 m at the foot of the face; summit at 4 pm on 23 September, after two to three hours of looking for the highest point.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "9 23. 09. 1994 SW Face (central part) 1 1 YAMANOI Yasushi x JAP"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY943041994) - "Japan Cho Oyu Expedition 1994 | Taeko Nagao | Left of Loretan rte up; W side down | 151 | 1994-09-23"
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the date and the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY943041994) - (used for the date and the line; also there: the database counts it as the 151st ascent)
   - https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw - "*1994 First solo ascent via the South West face by [[Yasushi Yamanoi]]."
 
 #### 11. North Ridge ('Free Tibet', 1996)
 
 - Id: `north-ridge-free-tibet-1996`. Also known as: N Ridge (8000ers.com route 10); N Ridge up; W side down (Himalayan Database).
-- From a camp at the Palung La at 6500 m the route follows the north ridge, 'very steep - 45-75 degrees', with a bivouac at 7500 m near point 7570 m. Climbed alpine style; descent by the normal route.
+- From a camp at the Palung La at 6500 m the route follows the north ridge, very steep - 45-75 degrees, with a bivouac at 7500 m near point 7570 m. Climbed alpine style; descent by the normal route.
 - First ascent: 1996-09-28, Oscar Cadiach Puig (Spain (Himalayan Database); 'Catalan' (ExplorersWeb)), Sebastian Ruckensteiner (Austria); team: Costra Daurada Cho Oyu Expedition 1996 (Spain, Austria); leader: Oscar Cadiach.
-- Earlier attempts recorded by the Himalayan Database: Italian 1988 ('N Ridge (to 6800m) from N' - 'On N Ridge above 6800m much blue ice but not very difficult'), Italian 1989 (to 6100 m), Australian 1990 ('N Buttress (to 6800m)'), a 1995 Croatia/Germany/Slovenia party ('NNW Ridge (to 6400m)'). In 1987 a Dutch climber tried a 'NNW Face from N' line before summiting by the normal route.
+- Earlier attempts recorded by the Himalayan Database: Italian 1988 (N Ridge from the north to 6800m; above that much blue ice, but not very hard), Italian 1989 (to 6100 m), Australian 1990 ('N Buttress (to 6800m)'), a 1995 Croatia/Germany/Slovenia party ('NNW Ridge (to 6400m)'). In 1987 a Dutch climber tried a 'NNW Face from N' line before summiting by the normal route.
 - Summit day: left the 7500 m bivouac at 9 am, top at 6 pm, back at the bivouac at 10 pm.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "10 28. 09. 1996 N Ridge 2 2 CADIACH Óscar x E"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY963211996) - "Left biv 2 7500m at 9:00 am and reached top 6:00 pm and returned to 7500m biv at 10:00 pm. 29th descended normal route to ABC in windy and cloudy weather (not very bad). Was nice route: route "impressive" (very steep - 45-75 degrees)."
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883031988) - "N Ridge route climbed to col 6517m and up Ridge to 6800m and down because new snow very soft and ridge steep and windy; avalanche danger too great."
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the date and the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY963211996) - (used for the line, the difficulty and the figures; also there: 9 am from the bivouac at 7,500 m, top at 6 pm, back at 10 pm; 45 to 75 degrees; down by the normal route on the 29th)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883031988) - (used for the line, the figures and the avalanche danger; also there: to a col at 6,517 m and up the ridge to 6,800 m; turned back for soft snow and avalanche danger)
 
 #### 12. North Face, right part / North Ridge from the west (Kotov-Pierson, 1997)
 
 - Id: `north-face-right-kotov-pierson-1997`. Also known as: N Face (right part) (8000ers.com route 11); N Ridge from W (Himalayan Database).
-- ExplorersWeb: 'They ascended by the north ridge from the west after 1,000m of new climbing on the north side of the peak.' The Himalayan Database record gives a camp at 6500 m, then bivouacs at 7100 m ('The ridge was very narrow'), 7350 m and 7550 m before the summit.
+- ExplorersWeb: 1,000m of new climbing on the north side brought them to the north ridge, from the west. The Himalayan Database record gives a camp at 6500 m, then bivouacs at 7100 m (where the ridge was very narrow), 7350 m and 7550 m before the summit.
 - First ascent: 1997-05-21, Georgi Kotov (Russia), William Earl (Bill) Pierson (USA); team: OTT (Out There Trekking) Cho Oyu Expedition - Group I (UK, Russia, USA); leader: Andrew Broom.
-- Sources name the line differently: 'N Face (right part)' (8000ers.com) against 'N Ridge from W' (Himalayan Database) and 'north ridge from the west' (ExplorersWeb).
-- Summit day 21 May: 'started at 5:30 am and reached summit at 12:30 pm and slept at 7550m'.
+- Sources name the line differently: N Face (right part) (8000ers.com) against 'N Ridge from W' (Himalayan Database) and the north ridge, reached from the west (ExplorersWeb).
+- Summit day 21 May: left at 5:30 am, on the summit at 12:30 pm, night at 7550m.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "11 21. 05. 1997 N Face (right part) 2 2 KOTOV Georgi x RUS"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY971151997) - "OTT (Out There Trekking) Cho Oyu Expedition - Group I | Andrew Broom | N Ridge from W | 254 | 1997-05-21"
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the date and the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY971151997) - (used for the date and the line; also there: the database counts it as the 254th ascent)
 
 #### 13. Southwest Face, left part (Slovenian 2006 route)
 
 - Id: `southwest-face-left-slovenian-2006`. Also known as: SW Face (left part) (8000ers.com route 12).
-- A new line on the left side of the south-west face. The leader's email in the Himalayan Database: 'New line has difficulties 50-60 degrees with one pitch on ice WI 4+. Pavle bypassed this pitch on rock UIAA V-. We fixed no rope.' It joins the normal route high up, where four of the five bivouacked before summiting next day.
+- A new line on the left side of the south-west face. The leader's email in the Himalayan Database: The new line is 50-60 degrees, with a single ice pitch of WI 4+, which one climber avoided on rock of UIAA V-. No rope was fixed. It joins the normal route high up, where four of the five bivouacked before summiting next day.
 - First ascent: 2006-10-02, Pavle Kozjek (Slovenia); team: Slovenian Cho Oyu 2006; leader: Uros Samec.
-- Samec and Aljaz Tratnik 'started up the Kurtyka-Loretan-Troillet route, but because of bad conditions traversed to the left to join the new line'.
+- Samec and Aljaz Tratnik began on the Kurtyka-Loretan-Troillet route but, conditions being bad, crossed left to the new line.
 - Summit times given: Kozjek 'Oct 2, 18:00 Chinese time (15:45 NST)'.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "12 02. 10. 2006 SW Face (left part) 5 5 KOZJEK Pavle x SLO"
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY063432006) - "Pavle Kozjek, Emil Tratnik and Marjan Kovac started a new route at left side."
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the date and the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY063432006) - (used for the line)
 
 #### 14. South-east (South) Face, Kazakh route (Urubko-Dedeshko, 2009)
 
 - Id: `southeast-face-kazakh-2009`. Also known as: S Face (8000ers.com route 13); SE Face (Himalayan Database); 'Reincarnation' (title of the AAJ 2010 article cited by the Himalayan Database; article not read).
-- From the base of the face at 5600 m: difficult rock 'averaging 50 degrees' to 5800 m 'where the grade became 90 degrees and sometimes overhanging', an ice slope of 45-50 (sometimes 70) degrees, a rock band from 7300 m to 7500 m, then a snow couloir with frequent avalanches. Four bivouacs (6000, 6660, 7100, 7600 m); descent by the same line. ExplorersWeb says it joins the 1985 Polish route at about 8000 m.
+- From the base of the face at 5600 m: hard rock of about 50 degrees on average to 5800 m, then vertical and in places overhanging, an ice slope of 45-50 (sometimes 70) degrees, a rock band from 7300 m to 7500 m, then a snow couloir with frequent avalanches. Four bivouacs (6000, 6660, 7100, 7600 m); descent by the same line. ExplorersWeb says it joins the 1985 Polish route at about 8000 m.
 - First ascent: 2009-05-11, Denis Viktorovich Urubko (Kazakhstan), Boris Dedeshko (Kazakhstan); team: Kazakhstani Cho Oyu; leader: Denis Urubko.
 - Urubko's fourteenth 8000 m peak.
-- 'They fixed a total of 1200m of rope but they removed the rope from each section ... They left none on the mountain.'
-- 'Urubko said this was the most dangerous climb of his extensive career.' (Himalayan Database)
-- ExplorersWeb (2024): 'the first successful ascent of the South Face of Cho Oyu since Denis Urubko and Boris Dedeshko’s new alpine-style route in 2009' refers to the 2024 SSW Ridge climb.
+- 1200m of rope was fixed in all, taken down again section by section; none stayed on the mountain.
+- Urubko told the Himalayan Database that no climb of his had been more dangerous.
+- ExplorersWeb (2024): what the source counts as the South Face's first success since the alpine-style route of Denis Urubko and Boris Dedeshko in 2009 is the 2024 SSW Ridge climb.
 - Sources:
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "13 11. 05. 2009 S Face 2 2 URUBKO Denis x KAZ"
-  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - "Urubko and partner Boris Dedeshko climbed Cho Oyu from the Nepalese side, via the Southeast Face. Their route connected at about 8,000m with the 1985 Polish route."
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY091022009) - "they climbed difficult rocks on a slope averaging 50 degrees of steepness to 5800m, where the grade became 90 degrees and sometimes overhanging."
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the date and the line)
+  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - (used for the line and the figures)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY091022009) - (used for the difficulty and the figures)
 
 #### 15. South-Southwest Ridge from Nepal (SST - Nepal Route, 2024)
 
 - Id: `south-southwest-ridge-nepal-2024`. Also known as: SSW Ridge (ExplorersWeb); SW Ridge (Himalayan Database); SST - Nepal Route.
-- Himalayan Database: 'Up SW shoulder of Cho Oyu (between Cho Oyu and Nangpai Gosum) to large snowy plateau at 7000m. From there following the SW Ridge, through a tough, treacherous couloir at 7500m, a short traverse into the South Face, and through the headwall summit couloir onto the summit plateau.' The crux was the first couloir at about 7500 m ('treacherous, loose slabs; rockfall'). Climbed with four camps, at least 7000 m of fixed rope and bottled oxygen.
-- First ascent: 2024-06-07, Gyalje (Gelje) Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Tenjing Gyalzen Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Alasdair Scot McKenzie (France), Chhangba Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Lakpa Temba Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Lakpa Tenji Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Ngima Ongda Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')); team: Seven Summit Treks (SST) Cho Oyu Expedition 2024 Spring; leader: Alasdair McKenzie (Himalayan Database leader field); 'It was Gelje Sherpa who led the team to the summit' (ExplorersWeb).
+- Himalayan Database: The line goes up the southwest shoulder, between Cho Oyu and Nangpai Gosum, to a wide snow plateau at 7000m, then along the SW Ridge, through a hard and unreliable couloir at 7500m, briefly onto the South Face and by a couloir in the headwall to the summit plateau. The crux was the first couloir at about 7500 m (unstable slabs; rockfall'). Climbed with four camps, at least 7000 m of fixed rope and bottled oxygen.
+- First ascent: 2024-06-07, Gyalje (Gelje) Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Tenjing Gyalzen Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Alasdair Scot McKenzie (France), Chhangba Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Lakpa Temba Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Lakpa Tenji Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')), Ngima Ongda Sherpa (Nepalese (ExplorersWeb describes the team as 'seven Nepalese and client Alasdair McKenzie of France')); team: Seven Summit Treks (SST) Cho Oyu Expedition 2024 Spring; leader: Alasdair McKenzie (Himalayan Database leader field); Gelje Sherpa was at the head of the team on the way to the summit (ExplorersWeb).
 - Earlier attempts on this ridge: USSR-Bulgaria 1990 (7850 m in the Himalayan Database; '8,050-8,100m' in expedition documents quoted by ExplorersWeb); Nepali winter teams 2021-22; autumn 2022 (7300 m); winter 2022-23 (7200 m); Russian team autumn 2023 (7350 m).
-- Summit time differs between sources: 8:35 pm (ExplorersWeb; Gelje Sherpa) and 'approx. 9:10 pm' (Himalayan Database).
-- The leader 'thinks the route won't be a suitable alternative for commercial Cho Oyu teams' and rated it 'more technical than K2 in his opinion' (Himalayan Database); Gelje Sherpa said it 'can be used commercially, although it is not suitable for beginners' (ExplorersWeb).
-- The team found on the summit 'the meteorological station installed by the Chinese in 2023'.
-- ExplorersWeb's 2022 history describes 'the southwest buttress (still unclimbed)' as one boundary of the South Face.
+- Summit time differs between sources: 8:35 pm (ExplorersWeb; Gelje Sherpa) and approx. 9:10 pm (Himalayan Database).
+- The leader does not see the route as an option for commercial Cho Oyu teams and finds it technically harder than K2 (Himalayan Database); Gelje Sherpa said that commercial use is possible, but not with beginners (ExplorersWeb).
+- On the summit the team found the weather station that a Chinese party set up in 2023.
+- ExplorersWeb's 2022 history names the southwest buttress, not climbed at that date, as one boundary of the South Face.
 - Sources:
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY241012024) - "Seven Summit Treks (SST) Cho Oyu Expedition 2024 Spring | Alasdair McKenzie | SW Ridge | 2024-06-07 | Camp Sites BC(03/05,5100m),C1(07/05,5700m),C2(25/05,6500m),C3(27/05,7000m),C4(06/06,7200m),Smt(07/06)"
-  - https://explorersweb.com/breaking-cho-oyu-summited-from-nepal/ - "It is also the first complete ascent of the SSW Ridge. Recent teams have chipped away at it unsuccessfully, including a Nepalese team led by Mingma Dorchi Sherpa, Gelje Sherpa himself in fall and winter, and a Russian team last fall."
-  - https://explorersweb.com/gelje-sherpa-new-route-up-south-side-of-cho-oyu/ - "The route will receive the name of the outfitter (SST – Nepal Route)."
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY903091990) - "Ask Tours & Visotnik Cho Oyu 1990 Expedition | Alexander Glushkovski | SW Ridge | Abandoned at 7850m due to weather and lack of time"
-  - https://explorersweb.com/cho-oyu-russians-run-out-of-time/ - "Andrey Vasiliev, Vitaly Shipilov, and Sergey Kondrashkin reached 7,350m on their latest foray up the SSW ridge on Oct. 25."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY241012024) - (used for the date and the line; also there: camps: base camp 5,100 m on 3 May, Camp 1 5,700 m on 7 May, Camp 2 6,500 m on 25 May, Camp 3 7,000 m on 27 May, Camp 4 7,200 m on 6 June, top on 7 June)
+  - https://explorersweb.com/breaking-cho-oyu-summited-from-nepal/ - (used for the claim of a first, the line and the style; also there: earlier tries were Nepalese and Russian)
+  - https://explorersweb.com/gelje-sherpa-new-route-up-south-side-of-cho-oyu/ - (used for the line; also there: the outfitter's name was to be given to the route)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY903091990) - (used for the line and the figures)
+  - https://explorersweb.com/cho-oyu-russians-run-out-of-time/ - (used for the line and the figures; also there: three Russians at 7,350 m on 25 October)
 
 #### 16. North-east Face (partial; Stangl 2001)
 
 - Id: `northeast-face-stangl-2001-attempt`. Also known as: NE Face (to 7400m) (Himalayan Database); Partial northeast face route (ExplorersWeb).
-- A solo attempt that climbed the north-east face to 7400 m, found the last section 'too difficult with powder snow on rock face', descended to 7000 m, traversed west under seracs and joined the normal route at 6800 m, by which the summit was reached on 24 September 2001.
+- A solo attempt that climbed the north-east face to 7400 m, found powder on rock too hard near the top, went down to 7000 m, crossed west below seracs and met the normal route at 6800 m, by which the summit was reached on 24 September 2001.
 - High point on the face 7400 m; Himalayan Database 'Achievements': 'New route attempted'.
-- ExplorersWeb dates it 'In the spring of 2001' and then gives September dates; the Himalayan Database files it under autumn 2001 (CHOY-013-19).
+- ExplorersWeb dates it In the spring of 2001 and then gives September dates; the Himalayan Database files it under autumn 2001 (CHOY-013-19).
 - Sources:
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY013192001) - "21st to C1 and from 7:00 pm (NST) started up NE Face of Cho Oyu to 7400m, then last section too difficult with powder snow on rock face so down to 7000m on face and under big seracs traversed to west and joined normal at 6800m"
-  - https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/ - "In the spring of 2001, Austrian Christian Stangl made a variation of the normal route. On Sept. 21, Stangl headed to Camp 1 and started up the northeast face to 7,400m."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY013192001) - (used for the line and the figures; also there: start at 7 pm on the 21st from Camp 1)
+  - https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/ - (used for the line and the figures; also there: start on 21 September; the high point on the face was 7,400 m)
 
 #### 17. East Ridge via Ngojumba Kang (attempts 1983-1986)
 
 - Id: `east-ridge-via-ngojumba-kang-attempts`. Also known as: E Ridge via Ngojumba Kang; SE Face-E Ridge (Bristol 1984).
-- Several 1980s parties tried to reach Cho Oyu along the east ridge from Ngojumba Kang. The 1984 Bristol party reached 7700 m and was stopped where a 'terrific gully system stretching down into Tibet ... was completely impossible to pass in any way'. The east ridge itself was climbed in 1991 from the south-east ridge (separate entry).
-- 1983 autumn, Japanese party: 7730 m, 'Abandoned at 7730m due to high winds and snowfall'.
-- 1984 spring, Bristol expedition: 7700 m, 'Abandoned at 7700m because route too difficult'; 'Terminated just below summit of Ngojumba Kang I'.
+- Several 1980s parties tried to reach Cho Oyu along the east ridge from Ngojumba Kang. The 1984 Bristol party reached 7700 m and was stopped by a huge set of gullies falling into Tibet that it saw no way to pass. The east ridge itself was climbed in 1991 from the south-east ridge (separate entry).
+- 1983 autumn, Japanese party: 7730 m, given up in high wind and snowfall.
+- 1984 spring, Bristol expedition: 7700 m, given up because the route was too hard, or stopped just under the top of Ngojumba Kang I.
 - 1985 spring, Polish-American party: 7800 m on this line, then success by the normal route.
-- 1986 spring: a party judged that '2000m fixed rope required for Ngojumba East Ridge to Cho Oyu plus 3 months time' and changed route; 1986 autumn Japanese party to 7500 m.
+- 1986 spring: a party judged that the Ngojumba East Ridge to Cho Oyu would need 2000m of fixed rope and three more months, and changed route; 1986 autumn Japanese party to 7500 m.
 - Sources:
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY841021984) - "3rd biv was highest point but on 17th May pushed along E Ridge to point where "terrific gully system stretching down into Tibet which was completely impossible to pass in any way.""
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY833021983) - "Fukuoka Tozan Kenkyukai Cho Oyu Expedition 1983 | Kazumi Shigeto | E Ridge via Ngojumba Kang | Abandoned at 7730m due to high winds and snowfall"
-  - https://www.himalayandatabase.com/scripts/peakexp.php (POST Peak_ID=CHOY, Pk_Year1=1950, Pk_Year2=2010, Season=0, Host=0) - "1985 Spr | Nepal | Poland, USA | Waclaw Otreba | E Ridge via S Face of Ngojumba Kang (to 7800m) / W Ridge-W Face from S | Success | 2 | | CHOY-851-01"
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY841021984) - (used for the date and the line)
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY833021983) - (used for the line and the figures)
+  - https://www.himalayandatabase.com/scripts/peakexp.php (POST Peak_ID=CHOY, Pk_Year1=1950, Pk_Year2=2010, Season=0, Host=0) - (used for the line and the figures; also there: 2 on top by the database's count; record CHOY-851-01)
 
 #### 18. South-east Face, new line beside the Kazakh route (2025 attempt)
 
 - Id: `southeast-face-new-line-2025-attempt`. Also known as: 'Golden Line' (the climber's working name, Himalayan Database).
-- A two-man alpine-style attempt on a new line on the south-east face next to the 2009 Kazakh route in November 2025. The Himalayan Database gives bivouacs at 5000 m and 6400 m and 'Abandoned at 6400m due to exhaustion'; ExplorersWeb reports that high winds forced the pair down.
+- A two-man alpine-style attempt on a new line on the south-east face next to the 2009 Kazakh route in November 2025. The Himalayan Database gives bivouacs at 5000 m and 6400 m and an end at 6400m from exhaustion; ExplorersWeb reports that high winds forced the pair down.
 - High point 6400 m on 2025-11-11 (Himalayan Database CHOY-253-01).
 - The two sources give different reasons for the retreat (exhaustion; high winds).
 - Sources:
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY253012025) - "14 Summits Cho Oyu Expedition 2025 | Marek Holecek | SE Face | Abandoned at 6400m due to exhaustion | Camp Sites BC,Biv1(10/11,5000m),Biv2(11/11,6400m),xxx"
-  - https://explorersweb.com/holecek-groh-bail-on-southeast-face-of-cho-oyu/ - "High winds forced Marek Holecek and Radoslav Groh of Czechia down from their attempted new route on Cho Oyu."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY253012025) - (used for the date, the line and the figures; also there: bivouacs at 5,000 m on 10 November and 6,400 m on 11 November)
+  - https://explorersweb.com/holecek-groh-bail-on-southeast-face-of-cho-oyu/ - (used for the line; also there: two Czechs turned back by strong wind)
 
 ## Seasons
 
@@ -314,7 +316,7 @@ Research notes for Summit 8000. Machine-readable copy: `/tmp/claude-0/s/25452635
 
 ### Winter
 
-First winter attempt: December 1982, Messner's party on the South-east Face, to 7500 m ('Abandoned at 7500m due to dangerous seracs', Himalayan Database CHOY-824-01). First winter ascent: 12 February 1985, Maciej Berbeka and Maciej Pawlikowski by the new SE Pillar route, followed on 15 February by Zygmunt Andrzej Heinrich and Jerzy Kukuczka; no bottled oxygen (ExplorersWeb; Himalayan Database CHOY-844-01). 5 December 1985: Dusan Becik and Jaromir Stejskal by the normal route (Himalayan Database winter season, before the solstice). 6 February 1988: Fernando Garrido, solo, normal route. 8 and 10 February 1993: seven members of a Spanish-led party, including Marianne Chapuisat. 26 January 1994: Juan Jose Garra and Jordi Magrina; the two Swiss co-leaders died. Winter attempts failed in 1988-89, 1989-90 (one death, 25 December 1989), 1990-91 and 1999-2000 (one death, 11/12 December 1999 per 8000ers.com). 3 December 2002: two Spanish climbers (pre-solstice). Winters 2021-22 and 2022-23: Nepali-led attempts on the south-south-west ridge from Nepal, high point 7200 m recorded for December 2022. ExplorersWeb: 'Fourteen mountaineers have climbed Cho Oyu in winter. None used bottled oxygen, and they all climbed independently, without Sherpa support.' Sources: https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ ; https://explorersweb.com/cho-oyu-1993-the-first-female-winter-ascent-of-an-8000m-peak/ ; Himalayan Database Peak Expedition Statistical Summary and expedition records CHOY-824-01, CHOY-844-01, CHOY-854-01, CHOY-874-01, CHOY-924-01, CHOY-934-01, CHOY-224-01; 8000ers.com fatalities table.
+First winter attempt: December 1982, Messner's party on the South-east Face, to 7500 m, where dangerous seracs ended it (Himalayan Database CHOY-824-01). First winter ascent: 12 February 1985, Maciej Berbeka and Maciej Pawlikowski by the new SE Pillar route, followed on 15 February by Zygmunt Andrzej Heinrich and Jerzy Kukuczka; no bottled oxygen (ExplorersWeb; Himalayan Database CHOY-844-01). 5 December 1985: Dusan Becik and Jaromir Stejskal by the normal route (Himalayan Database winter season, before the solstice). 6 February 1988: Fernando Garrido, solo, normal route. 8 and 10 February 1993: seven members of a Spanish-led party, including Marianne Chapuisat. 26 January 1994: Juan Jose Garra and Jordi Magrina; the two Swiss co-leaders died. Winter attempts failed in 1988-89, 1989-90 (one death, 25 December 1989), 1990-91 and 1999-2000 (one death, 11/12 December 1999 per 8000ers.com). 3 December 2002: two Spanish climbers (pre-solstice). Winters 2021-22 and 2022-23: Nepali-led attempts on the south-south-west ridge from Nepal, high point 7200 m recorded for December 2022. ExplorersWeb: Fourteen people have been on top of Cho Oyu in winter, all without bottled oxygen, on their own account and with no help from Sherpas. Sources: https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ ; https://explorersweb.com/cho-oyu-1993-the-first-female-winter-ascent-of-an-8000m-peak/ ; Himalayan Database Peak Expedition Statistical Summary and expedition records CHOY-824-01, CHOY-844-01, CHOY-854-01, CHOY-874-01, CHOY-924-01, CHOY-934-01, CHOY-224-01; 8000ers.com fatalities table.
 
 ### Notes
 
@@ -322,7 +324,7 @@ First winter attempt: December 1982, Messner's party on the South-east Face, to 
 - The Himalayan Database files a winter by the year in which it starts (the February 1985 ascent is '1984 Win'; Garrido's February 1988 ascent is '1987 Win').
 - Access drives the seasons on the normal route: the Tibet side was closed to foreigners in spring 2009, 'since COVID' as of December 2022, and again in spring and autumn 2026 (ExplorersWeb). The Himalayan Database rows for 2020-2023 show one or two expeditions a season.
 - 8000ers.com statistics for this peak stop at 30.06.2009 (fatalities draft to 31.12.2009). Its route table gives two figures per route with no column headings in the PDF text; they are read here as ascents and ascents without bottled oxygen (2790 and 1959 in total) - an interpretation, not a quoted heading.
-- 8000ers.com carries the notice 'No text, list, table or image on this site may be copied, republished or used to train AI without written permission.' Only single table rows are quoted here as citations; the owner should decide whether the app may show them.
+- 8000ers.com states that nothing on the site may be copied, republished or used for training AI unless it has agreed in writing. The tables are named here as sources, and no row is copied; the owner should decide whether the app may show them.
 - Himalayan Database quotes joined with ' | ' are the values of the record's form fields (sponsor, leader, route, ascent number, summit date) in that order; free-text quotes are from the record's route notes, which are Elizabeth Hawley's interview notes.
 - Checker note: home villages that the Himalayan Database prints after Sherpa members' names are a residence field, not a nationality, and are not reproduced; nationalityAsGiven is null where no fetched source states a nationality. Ages that appear in ExplorersWeb sentences are cut from quotes ('[...]' marks an elision inside a quote).
 
@@ -340,14 +342,14 @@ First winter attempt: December 1982, Messner's party on the South-east Face, to 
 | 1984-05-13 | first | First ascent by women | Vera Komarkova and Margita Dina Sterbova summited with Ang Rita Sherpa and Nuru Sherpa, using bottled oxygen. | Vera Komarkova, Margita Dina Sterbova, Ang Rita Sherpa, Nuru Sherpa | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY841011984) |
 | 1985-02-12 | first | First winter ascent, by a new route | Maciej Berbeka and Maciej Pawlikowski summited by the SE Pillar on 12 February; Zygmunt Andrzej Heinrich and Jerzy Kukuczka followed on 15 February and bivouacked on the descent. | Maciej Berbeka, Maciej Pawlikowski, Zygmunt Andrzej Heinrich, Jerzy Kukuczka | https://explorersweb.com/cho-oyu-1993-the-first-female-winter-ascent-of-an-8000m-peak/ |
 | 1986-10-20 | accident | Fatal fall during an alpine-style attempt on the west side | During a three-man Swiss attempt on a new line on the face west-north-west of the summit, Pierre-Alain Steiner fell from about 6900 m to 6300 m in strong wind on 20 October and died of his injuries on the evening of 23 October (Himalayan Database). 8000ers.com dates the death 20.10.1986. | Pierre-Alain Steiner | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY863011986) |
-| 1988-02-06 | first | First solo ascent; first winter solo of any 8000 m peak | Fernando Garrido climbed the normal route alone from his Camp 1 at 5850 m, reaching the summit at 6 pm. | Fernando Garrido | https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ |
+| 1988-02-06 | first | First solo ascent; no 8000 m peak had been soloed in winter before | Fernando Garrido climbed the normal route alone from his Camp 1 at 5850 m, reaching the summit at 6 pm. | Fernando Garrido | https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ |
 | 1988-09-12 | other | Summit descents on a single ski and by paraglider | On a French-led expedition two summiters descended from the summit to Camp 1 on single skis ('glacier surfed') and another flew by paraglider from the edge of the summit plateau at 8100 m to 5900 m. No source read calls either a first. | Bruno Gouvy, Veronique Perillat, Bruno Cormier | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883021988) |
 | 1988-11-02 | first | First ascent of the North Face and first traverse | Iztok Tomazin climbed the north face alone from Camp 3 and descended the normal route; six team-mates summited on 5, 8 and 9 November. | Iztok Tomazin | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883071988) |
 | 1989-12-25 | accident | Fatal fall on the South-east Face in winter | On a South Korean winter attempt the sirdar, Ang Lhakpa (Lhakpa Nuru Sherpa), fell 200 m from 7800 m; the attempt was abandoned. | Lhakpa Nuru (Ang Lhakpa) Sherpa | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY894021989) |
 | 1990-09-21 | first | South-west Face in a single push | Three climbers made the first ascent of the south-west face in one push without tent, sleeping bags or fixed rope. | Wojciech (Voytek) Kurtyka, Erhard Loretan, Jean Troillet | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY903021990) |
 | 1991-10-21 | accident | Rockfall death on the East Ridge descent | The day after the first ascent of the SE Ridge-East Ridge, the expedition doctor (Yuri Grebeniuk), who had turned back at 8000 m, was struck on the head by a falling stone while climbing out of the gully and died within a minute. | Yuri Grebeniuk | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY913101991) |
 | 1993-02-10 | first | First winter ascent of an 8000 m peak by a woman | Marianne Chapuisat summited on 10 February 1993 with two team-mates, two days after four others of the same Spanish-led expedition. ExplorersWeb's 2022 history gives the year as 1992; the Himalayan Database, Wikipedia and ExplorersWeb's 2026 article give 1993. | Marianne Chapuisat | https://explorersweb.com/cho-oyu-1993-the-first-female-winter-ascent-of-an-8000m-peak/ |
-| 1994-01 | accident | Two deaths on a winter expedition | On the winter expedition whose two other members summited on 26 January 1994, the two Swiss co-leaders died; 8000ers.com records 'Disappearance on 22nd, probably fall next day'. | Jean-Luc Beausire, Juan-Carlos Piedra | https://www.8000ers.com/cms/download.html?func=startdown&id=173 |
+| 1994-01 | accident | Two deaths on a winter expedition | On the winter expedition whose two other members summited on 26 January 1994, the two Swiss co-leaders died; 8000ers.com has him missing on the 22nd and thinks a fall on the next day probable. | Jean-Luc Beausire, Juan-Carlos Piedra | https://www.8000ers.com/cms/download.html?func=startdown&id=173 |
 | 1994-05-13 | record | Speed ascent claim, base camp to summit in 18 h 45 min | Wikipedia's timeline records a speed ascent by Carlos Carsolio. The cited source (Outside Online) was not reachable; unverified here. | Carlos Carsolio | https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw |
 | 2000-05-04 | accident | Two climbers disappear on the normal route | Two members of a Russian-Finnish expedition disappeared on 4 May 2000 and were presumed dead. | Pavel Bonadysenko, Noora Toivonen | https://www.8000ers.com/cms/download.html?func=startdown&id=173 |
 | 2000-09-20 | accident | Avalanche kills three on the South-east Face | Three Sherpas carrying loads between camps on a South Korean attempt on the south-east face were hit by an avalanche, swept 400-500 m into crevasses and died. The expedition later stopped at 7800 m. | Pasang Nima Sherpa, Pasang Nuru Sherpa, Pemba Gyalzen Sherpa | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY003112000) |
@@ -357,7 +359,7 @@ First winter attempt: December 1982, Messner's party on the South-east Face, to 
 | 2010-10-03 | accident | Fatal fall on the South-west Face | The leader of a three-man Italian attempt on the south-west face fell about 700 m from 7000 m after leaving his tent in strong wind. | Walter Nones | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY103272010) |
 | 2017 | record | BASE jump from 7700 m | Wikipedia records a BASE jump from 7700 m on Cho Oyu in 2017 (cited to Red Bull; the cited page was not reachable). | Valery Rozov | https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw |
 | 2021-12 to 2023-01 | other | Winter attempts from Nepal while Tibet was closed | Two Nepali teams attempted the south side in winter 2021-22 (no high point in the Himalayan Database; ExplorersWeb reports about 7600 m), and a team with two foreign clients reached 7200 m in December 2022. | Gelje Sherpa, Mingma Dorchi Sherpa | https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY224012022) |
-| 2024-06-07 | first | First complete ascent of the SSW Ridge, from Nepal | Seven climbers summited at night by a new route on the Nepal side, with fixed ropes and bottled oxygen; described by ExplorersWeb as the first successful ascent of the South Face since 2009. | Gelje Sherpa, Alasdair McKenzie, Tenjing Gyalzen Sherpa, Chhangba Sherpa, Lakpa Temba Sherpa, Lakpa Tenji Sherpa, Ngima Ongda Sherpa | https://explorersweb.com/breaking-cho-oyu-summited-from-nepal/ |
+| 2024-06-07 | first | First complete ascent of the SSW Ridge, from Nepal | Seven climbers summited at night by a new route on the Nepal side, with fixed ropes and bottled oxygen; ExplorersWeb counts it as the South Face's first success since 2009. | Gelje Sherpa, Alasdair McKenzie, Tenjing Gyalzen Sherpa, Chhangba Sherpa, Lakpa Temba Sherpa, Lakpa Tenji Sherpa, Ngima Ongda Sherpa | https://explorersweb.com/breaking-cho-oyu-summited-from-nepal/ |
 | 2024-09 | access | Tibet side reopens with an oxygen rule and a solo ban | When China reopened the normal route to foreign expeditions in autumn 2024, bottled oxygen became mandatory above 7000 m and solo climbing was not allowed. | - | https://explorersweb.com/teams-to-climb-cho-oyu-with-some-strict-rules/ |
 | 2026 | access | Tibet side closed to foreign climbers in spring and autumn 2026 | ExplorersWeb reported in February 2026 that Cho Oyu would be closed in spring and in August 2026 that it would stay closed for the autumn; permit fee quoted as $9,300. | - | https://explorersweb.com/cho-oyu-and-shisha-pangma-closed-again/ |
 | 1954 to 2025 | other | Totals in the Himalayan Database | All seasons to autumn 2025: 1362 expeditions, 866 successful; 2936 member and 1366 hired ascents (4302); 42 member and 10 hired deaths (52). The Peak Deaths Report lists 52 deaths, the latest dated 29 April 2019. | - | https://www.himalayandatabase.com/scripts/peakxstat.php (POST Peak_ID=CHOY) |
@@ -367,102 +369,102 @@ First winter attempt: December 1982, Messner's party on the South-east Face, to 
 ### 1964 claimed third ascent (Fritz Stammberger, 25 April 1964)
 
 - Stammberger reported reaching the main summit alone at 5 pm, his companion Phu Dorje stopping at a lower point.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY641011964) - "Stammberger and Phu Dorje reached lower peak 50m below main peak at 4 pm and Phu Dorje stayed at this lesser Hillary Peak and Stammberger went on to main summit at 5 pm with skis on back."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY641011964) - (used for this version; also there: the lower peak, 50 m below, at 4 pm; the main summit at 5 pm, one man only)
 - Not accepted: the Himalayan Database records the result as 'Success (Claimed)' with the claim box ticked, a high point of 8100 m and no summiters; Messner told Hawley it did not succeed.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY641011964) - "Stammberger did not succeed [on Cho Oyu, Spring 64]."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY641011964) - (used for this version)
 - Wikipedia calls it controversial for lack of proof.
   - https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw - "*1964 A controversial third ascent by a German expedition as there is no proof of reaching the summit."
 
 ### Solo claims by Mischa Saleki (1979 and 1995)
 
 - Saleki reported a solo ascent of the west ridge between 10 and 13 October 1979.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY793011979) - "This autumn again alone on main W Ridge. Crossed Nangpa La at end of Sept and in 10 days was on summit after ferrying loads by different approach to Ridge"
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY793011979) - (used for the line and the style; also there: alone on the West Ridge again that autumn: ten days from the pass to the top)
 - Not accepted by the Himalayan Database ('4th claimed', 'Success claimed'; the 1983 Messner ascent is counted 4th).
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY793011979) - "Messner does not believe Saleki reached summit of Cho Oyu in 1979, but he surely was on the mountain."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY793011979) - (used for this version; also there: Messner's view: on the mountain, but not on its summit)
 - 1995: again recorded only as a claim, though an observer thought it probable.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY951091995) - "Mischa Saleki was seen from below summit plateau, then disappeared from sight reappeared 1-2 hours later, so probably summitted."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY951091995) - (used for this version; also there: the opposite view: out of sight for one or two hours, so probably on top)
 
 ### 1978 South-east Face ascent (marked 'Success Disputed or Unverified' in the Himalayan Database)
 
 - The team reported reaching the summit on 27 October 1978; the Himalayan Database counts it as the 3rd ascent and 8000ers.com lists it as route 2. Messner said he had seen the pictures.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - "Austrians surely scaled Cho Oyu in '78 (via SE Face). Messner has seen their pictures."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - (used for the line; also there: the view that the 1978 ascent was real rests on photographs seen by Messner)
 - The leader's own account (1996 interview note).
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - "Summit reached on 27 Oct at about 6:00 pm, as sun was disappearing; saw Everest and everything from top"
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - (used for the date; also there: 27 October, about 6 pm, near sunset, with Everest in view)
 - A 1981 Japanese party on the south side told Hawley they did not believe it.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - "We don't believe Austro-Germany '78 party reached Cho Oyu summit via South Face because it's very difficult and great danger from daily avalanches. No sign of previous climbers on south side of Cho Oyu."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - (used for this version; also there: the opposite view: the face is too hard and avalanches fall daily, and no trace of others was seen)
 - A 1986 note records doubt about the line climbed.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - "Woerner & Haberl doubt Koblmueller climbed SE Face - think they did Tichy route - SE Face is very dangerous."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - (used for this version; also there: two climbers think that the 1978 pair were on the Tichy line and not on this face)
 - A 1981 note records further disbelief.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - "Gunter Hauser did not believe Austro-Germans reached summit and DAV did not also."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY783011978) - (used for this version; also there: Gunter Hauser and the German Alpine Club did not believe in the 1978 summit)
 - 8000ers.com lists the ascent as the first ascent of the SE Face with no qualification.
-  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - "2 27. 10. 1978 SE Face 2 2 KOBLMÜLLER Eduard x A"
+  - https://www.8000ers.com/cms/download.html?func=startdown&id=205 - (used for the line; also there: line 2 of its table, date 27 October 1978, 2 ascents counted, 2 of them without oxygen)
 
 ### 1989 South Korean autumn ascent: route and summit
 
 - The team first reported climbing by the Messner line from Nepal and reaching the summit on 2 September 1989.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY893011989) - "Went up mountain via Messner route, i.e., did not cross Nangpa La"
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY893011989) - (used for the line)
 - Other parties on the mountain said the team was on the normal route; the Himalayan Database ticks 'Success Disputed or Unverified'.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY893011989) - "Koreans were on normal route and crossed Nangpa La in both directions."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY893011989) - (used for the line; also there: the Koreans were on the normal route and crossed the Nangpa La both ways)
 - A later note says the summit was not reached.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY893011989) - "Mr. Yang of the Korean Alpine Federation reported to Jurgalski that Hong and Lee told him [Yang] that they did not summit."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY893011989) - (used for this version; also there: by a report through the Korean federation, both said they had not been on top)
 
 ### Where the summit is (plateau edge or highest point)
 
 - The true summit is across the plateau, where the Gokyo lakes come into view as well as Everest.
-  - https://explorersweb.com/cho-oyu-summit-where-is-it-exactly-2017-05-09-60289/ - "There is a large plateau and from the lower edge you can see Everest but are most definitely not at the summit, it is still further up the ridge and also with views of Everest."
+  - https://explorersweb.com/cho-oyu-summit-where-is-it-exactly-2017-05-09-60289/ - (used for this version; also there: Everest can be seen from the lower edge of the plateau, so the view is no proof of the summit)
 - Messner (1983): highest point on the south-east part of the plateau.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY831011983) - "Summit huge plateau with several points, highest of which is at southeast plateau."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY831011983) - (used for this version)
 - Individual ascents have been questioned or withdrawn on this ground (examples in Himalayan Database notes for 1986 and 1987).
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY871021987) - "Hans Pree told Eberhard Jurgalski by phone in March 2006 that he stopped at the summit plateau."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY871021987) - (used for this version; also there: by telephone in March 2006 he said that he had stopped at the summit plateau)
 
 ### What counts as a winter ascent (18 or 14 winter summiters)
 
 - Himalayan Database winter season: 18 summiters, including ascents on 5 December 1985 and 3 December 2002.
-  - https://www.himalayandatabase.com/scripts/peakxstat.php (POST Peak_ID=CHOY) - "1985 Win | 1 | 1 | 100.0 | 6 | 6 | 0 | 2 | 0 | 0 | 0"
+  - https://www.himalayandatabase.com/scripts/peakxstat.php (POST Peak_ID=CHOY) - (used for this version; also there: one expedition that winter, and it was successful)
 - Calendar winter only: 14.
-  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - "Thus, a total of 14 climbers summited Cho Oyu during calendar winter."
+  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - (used for this version; also there: 14 people on top in the calendar winter)
 
 ### Who reached the summit by the North Face on 2 November 1988 (source conflict)
 
 - Tomazin alone on 2 November; the other six on 5, 8 and 9 November.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883071988) - "On 2 Nov Tomazin alone from C3 to top and down Tichy route in unprepared descent to 6000m where met Skarja at 2:00 am on 3 Nov."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY883071988) - (used for the date, the climber, the line and the style; also there: alone from Camp 3 on 2 November and down the Tichy line without preparation; met a teammate at 6,000 m at 2 am)
 - ExplorersWeb agrees: Tomazin on 2 November, two more on 5 November.
-  - https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/ - "Two more team members, Viktor Groselj and Joze Rozman, topped out on Nov. 5."
+  - https://explorersweb.com/cho-oyus-climbing-routes-from-tibet/ - (used for the date; also there: two more members on 5 November)
 - Wikipedia's timeline puts six climbers on the summit on 2 November.
   - https://en.wikipedia.org/w/index.php?title=Cho_Oyu&action=raw - "*1988 On November 2, a Slovenian expedition consisting of Iztok Tomazin, Roman Robas, Blaž Jereb, Rado Nadvešnik, Marko Prezelj and Jože Rozman reach the summit via the never before climbed north face."
 
 ### Year of the first winter ascent of an 8000 m peak by a woman (1993 or 1992; source conflict)
 
 - 10 February 1993 (ExplorersWeb 2026; also Wikipedia and the Himalayan Database, which files the expedition under season '1992 Win' with summits on 8 and 10 February 1993).
-  - https://explorersweb.com/cho-oyu-1993-the-first-female-winter-ascent-of-an-8000m-peak/ - "Marianne Chapuisat of Switzerland reached the summit of 8,188m Cho Oyu on February 10, 1993, she became the first woman to climb an 8,000m peak in winter."
+  - https://explorersweb.com/cho-oyu-1993-the-first-female-winter-ascent-of-an-8000m-peak/ - (used for the date, the climber, the claim of a first and the figures; also there: 10 February 1993; counted as the first woman on an 8,000 m peak in winter)
 - Himalayan Database camp-site field: summits 8 and 10 February.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY924011992) - "BC(13/01,5070m),C1(20/01,5450m),C2(26/01,5850m),C3(30/01,6350m),C4(07/02,7400m),Smt(08,10/02)"
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY924011992) - (used for the date; also there: camps: base camp 5,070 m on 13 January, Camp 1 5,450 m on 20 January, Camp 2 5,850 m on 26 January, Camp 3 6,350 m on 30 January, Camp 4 7,400 m on 7 February, top on 10 February)
 - ExplorersWeb's 2022 history gives 10 February 1992.
-  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - "The 14 includes one woman, Marianne Chapuisat of Switzerland, who summited on February 10, 1992."
+  - https://explorersweb.com/a-brief-history-of-climbing-on-cho-oyu/ - (used for the date; also there: one of the 14 is a woman, on 10 February (the source prints 1992))
 
 ### 2024 SSW Ridge ascent: summit time and size of the summit party (source conflict)
 
 - 8:35 pm; seven summiters named.
-  - https://explorersweb.com/gelje-sherpa-new-route-up-south-side-of-cho-oyu/ - "The Seven Summit Treks team summited Cho Oyu on June 7 at 8:35 pm in the dark."
+  - https://explorersweb.com/gelje-sherpa-new-route-up-south-side-of-cho-oyu/ - (used for this version; also there: 8:35 pm on 7 June, after dark)
 - About 9:10 pm in the Himalayan Database note (which also records the 8:35 pm report); one member and six hired summiters.
-  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY241012024) - "Smt 07/06 by McKenzie and Sherpas except Ming Temba and Phurba Sherpa at approx. 9:10 pm (8:35 pm also report by Gelje Sherpa)."
+  - https://www.himalayandatabase.com/scripts/getexprecrd.php (POST ExpList=CHOY241012024) - (used for this version; also there: about 9:10 pm by the record, 8:35 pm by another account from the party)
 - ExplorersWeb's first report speaks of an eight-member team reaching the summit, while naming seven.
-  - https://explorersweb.com/breaking-cho-oyu-summited-from-nepal/ - "led an eight-member team, including Alasdair McKenzie of France, to the summit of Cho Oyu"
+  - https://explorersweb.com/breaking-cho-oyu-summited-from-nepal/ - (used for this version)
 
 ## Conflicts between sources
 
-- Route names differ by source. 8000ers.com "S Ridge" (1985) = Himalayan Database "SE Pillar" = ExplorersWeb "south buttress"/"Southeast Pillar". 8000ers.com "S Face" (2009) = Himalayan Database "SE Face". 8000ers.com "N Face (right part)" (1997) = Himalayan Database "N Ridge from W". 8000ers.com "SW Ridge - W Face" (1986) = Himalayan Database "SW Pillar-W Face (Polish 1986)"; the Himalayan Database itself calls the 1986 climb a "Variation on standard route".
+- Route names differ by source. 8000ers.com "S Ridge" (1985) = Himalayan Database "SE Pillar" = ExplorersWeb "south buttress"/"Southeast Pillar". 8000ers.com "S Face" (2009) = Himalayan Database "SE Face". 8000ers.com N Face (right part) (1997) = Himalayan Database "N Ridge from W". 8000ers.com "SW Ridge - W Face" (1986) = Himalayan Database "SW Pillar-W Face (Polish 1986)"; the Himalayan Database itself calls the 1986 climb a "Variation on standard route".
 - Count of routes: 8000ers.com numbers 13 routes with variants 1 b and 5 b (to mid-2009); ExplorersWeb (2022) says "There are 13 routes on Cho Oyu"; its 2024 Tibet-side article adds the 2001 partial north-east face line, which reached the summit by the normal route and is entered here as attempted-only. The 2024 SSW Ridge postdates both.
 - North Face, 2 November 1988: Wikipedia lists six summiters that day; the Himalayan Database and ExplorersWeb give Tomazin alone, with the rest on 5, 8 and 9 November.
 - First 1986 Polish route summiters: 8000ers.com names Gajewski and Pawlikowski (29.04.1986); the Himalayan Database shows five summiters over three days.
 - Chapuisat winter ascent: 10 February 1993 (Himalayan Database, Wikipedia, ExplorersWeb 2026) against "February 10, 1992" (ExplorersWeb 2022).
 - Nationalities: Pasang Dawa Lama/Sherpa is IND in 8000ers.com, "Nepali" in ExplorersWeb; the Himalayan Database prints a home village, not a nationality (not reproduced). Vera Komarkova is Czechoslovakia in the Himalayan Database, "Czechs" in ExplorersWeb, USA in Wikipedia. Soviet climbers of 1991 are USSR in the Himalayan Database and RUS in 8000ers.com; the 1988 Yugoslav team is SLO in 8000ers.com.
-- 1964 deaths: 8000ers.com dates them 4 and 6 May 1964 (cause "Exhaustion"); the Himalayan Database note has the second death on 7 May and the accidents field says "2 members died of AMS".
-- January 1994 deaths: 8000ers.com gives 23.01.1994 ("Disappearance on 22nd, probably fall next day"); the Himalayan Database summit date for the survivors is 26 January 1994.
+- 1964 deaths: 8000ers.com dates them 4 and 6 May 1964 (cause "Exhaustion"); the Himalayan Database note has the second death on 7 May and the accidents field gives altitude sickness as the cause of both deaths.
+- January 1994 deaths: 8000ers.com gives 23.01.1994 (missing on the 22nd, a fall on the next day thought probable); the Himalayan Database summit date for the survivors is 26 January 1994.
 - 2024 SSW Ridge summit time: 8:35 pm (ExplorersWeb) against about 9:10 pm (Himalayan Database). Leader: McKenzie in the Himalayan Database leader field; ExplorersWeb says Gelje Sherpa led the team to the summit.
 - 1990 SSW ridge attempt high point: 7850 m (Himalayan Database) against 8,050-8,100 m (expedition documents quoted by ExplorersWeb).
 - 2025 south-east face attempt: retreat due to exhaustion (Himalayan Database) or high winds (ExplorersWeb).
-- Stangl 2001: "In the spring of 2001" then September dates (ExplorersWeb); autumn 2001 in the Himalayan Database.
+- Stangl 2001: In the spring of 2001 then September dates (ExplorersWeb); autumn 2001 in the Himalayan Database.
 - Winter count: 18 (Himalayan Database season) against 14 (calendar winter, ExplorersWeb).
 - Totals: ExplorersWeb (2022) gives 3,923 ascents to 30 September 2020; the Himalayan Database season table sums to 4,302 to autumn 2025; 8000ers.com gives 2790 to 30.06.2009.
 
@@ -545,8 +547,8 @@ New JSON fields used by this pass: `descriptionAdditions` (sourced quotes behind
 
 Route descriptions (16 of the 18 existing routes; 62 quotes):
 
-- Normal route: 1952 high point; the 1986 camp-by-camp line (icefall with ice to 80 degrees, first rock band, west ridge at 7800 m, second rock band); 1992 "evident couloir" through the two rock bands; AAJ wording on difficulty ("probably the least difficult route on any 8000er"). No grade is printed.
-- Messner 1983 variant: start from the Nepal side of the Nangpa La, spur from 6000 m to 6350 m, south-west ridge to the west face; the first rock band (rock "at least 5.7" if taken direct) turned by a gully.
+- Normal route: 1952 high point; the 1986 camp-by-camp line (icefall with ice to 80 degrees, first rock band, west ridge at 7800 m, second rock band); 1992 "evident couloir" through the two rock bands; AAJ wording on difficulty (it may be the easiest route on any 8000 m peak). No grade is printed.
+- Messner 1983 variant: start from the Nepal side of the Nangpa La, spur from 6000 m to 6350 m, south-west ridge to the west face; the first rock band (rock at least 5.7 if taken direct) turned by a gully.
 - South-east Face 1978: no first-ascent report found; line described from the two 1982 attempts (icefall on the right of the face, ice plateau, ice face to 24,600 ft with a 70-80 degree ice buttress).
 - South-east Pillar 1985: the leader's feature article (spur between the south and east faces, 1200 m lower cliff, crux rock band below a serac, "Organ Pipes" ice face, camps to 7500 m).
 - South-west Pillar 1986: buttress 1.5 km right of the Messner line, rock face at 7000 m, joins the Tichy route at 7750 m; the 1989 alpine-style repeat's account.
@@ -582,7 +584,7 @@ New disputes (6), each with the existing version kept beside the new one:
 - Summit date of the 1990 South-west Face ascent: 21 September in Kurtyka's narrative, 20 September in the same article's Summary of Statistics.
 - Carsolio 1994 speed ascent: Wikipedia has 13 May and 18 h 45 min; the AAJ season report has 26 April and 19 hours.
 - High point of the 1990 Soviet-Bulgarian attempt on the SSW Ridge: 7850 m, 7800 m and 7600 m in three AAJ pages, beside the existing 7850 m and 8,050-8,100 m.
-- 1997 Kotov-Pierson line: "north ridge from the west" (ExplorersWeb) against a rib left of the ridge and a traverse to the 7600 m camp of the normal route (AAJ).
+- 1997 Kotov-Pierson line: the north ridge, reached from the west (ExplorersWeb) against a rib left of the ridge and a traverse to the 7600 m camp of the normal route (AAJ).
 - Second ascent 1958: Sonam Gyatso and leader Bunshah (existing) against Sonam Gyalzen and Bunshaw (AAJ 1959).
 
 Existing disputes extended with AAJ versions (14 versions across 8 disputes): 1964 Stammberger (the AAJ reports the summit as reached, on 26 April); Saleki 1979 (reported as made); 1978 South-east Face (three AAJ pages treat it as the first ascent of the face); 1989 Korean ascent (reported as made by the west ridge and face); where the summit is (four AAJ statements); North Face 2 November 1988 (the leader's own dates); Chapuisat (10 February 1993); 2024 summit time (9:10 pm).
@@ -608,7 +610,7 @@ Independent check, 2026-12-30. The file was compared by script with the copy tak
 - Quotes: all 194 distinct AAJ quotes (68 pages) are on the cited page, in the cached copy and in a second, fresh fetch. No quote from before the pass was lost and no sourced value was overwritten.
 - Removed: "Tibetan expedition" from the nationality field of the nine summiters of 1 May 1985. It names the expedition, not a nationality; the field is now null.
 - Removed a personal detail: a quote on the 2011 Point 7,570 m line ended with a reference to the climber's family. It is cut to the grade.
-- Corrected: "First winter use of this route" (5 December 1985) is not what AAJ says; it now reads "Winter ascent". AAJ's own claim, probably the first alpine-style winter ascent of an 8000er, stays.
+- Corrected: the first use of this route in winter (5 December 1985) is not what AAJ says; it now reads "Winter ascent". AAJ's own claim, probably the first alpine-style winter ascent of an 8000er, stays.
 - Corrected: the 2024 party was described as six Sherpas "and one client"; AAJ does not use that word for him, so the name is given instead.
 - South-west Pillar 1986 grade: the 45-55 degree slopes come from a 1989 repeat party, not the first ascent. The grade now says so and has its own quote.
 - First solo (1988): the AAJ quote supports a winter solo only, not the first solo of Cho Oyu. This is now noted beside it.

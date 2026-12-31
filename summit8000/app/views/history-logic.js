@@ -10,7 +10,7 @@ export { readShowNames, writeShowNames };
 const cache = new Map();
 /**
  * One file per peak and per names setting. With names hidden the file without names is the only
- * one asked for, so no name, quotation or address is in the page at all.
+ * one asked for, so no name, quotation, note or address is in the page at all.
  */
 export function loadHistory(fetchFn, baseUrl, peakId, showNames) {
   if (!/^[a-z0-9-]+$/.test(peakId)) return Promise.reject(new RangeError(`not a peak id: ${peakId}`));
@@ -39,7 +39,7 @@ export const SCOPE_LABELS = { whole: null, part: 'Grade of a part of the route, 
 export const OXYGEN_LABELS = { none: 'No bottled oxygen', used: 'Bottled oxygen used', mixed: 'Oxygen: the party or the sources differ' };
 export const NOT_DRAWN = 'No mapped line, so it is not drawn on the terrain';
 export const NOT_FOUND = 'Not found in the sources read';
-export const NAMES_OFF_NOTE = 'Names are hidden. The file with names is not loaded: people are counted instead, a name inside a sentence reads [name], and each source shows its site only, because a quotation or an address can carry a name.';
+export const NAMES_OFF_NOTE = 'Names are hidden. The file with names is not loaded: people are counted instead, a name inside a sentence reads [name], and each source shows its site only, because a quotation, a note or an address can carry a name.';
 export const NAMES_ON_NOTE = 'People are named as the linked public sources name them.';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

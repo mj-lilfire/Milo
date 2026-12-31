@@ -6,6 +6,7 @@ import {
   validateCase, validateNames, attachNames, namesIn, createCaseLoader, buildCaseIndex, buildReplay, positionForPlace, stepsAt, nextStep, prevStep,
   teamPositionAt, caseToPlanInput, parseCaseTime, HONESTY, WHAT_IF_NOTE, FLAGS, POSITION_BASIS,
   TIME_CERTAINTIES, ENTRY_KINDS, PLACE_CERTAINTIES, TEAM_PLACE_AT, DISPUTE_ABOUT, NO_SINGLE_PLACE, TEAM_NOT_PLACED,
+  UNQUOTED_SITES,
 } from '../core/cases.js';
 
 const DATA = fileURLToPath(new URL('../data/', import.meta.url));
@@ -95,7 +96,12 @@ test('validateCase reports an entry without a source, wherever it is', () => {
   const paths = [
     (c) => { c.timeline[1].sources = []; return /^timeline\[1\]\.sources: no source/; },
     (c) => { delete c.timeline[2].sources; return /^timeline\[2\]\.sources: no source/; },
-    (c) => { c.timeline[0].sources[0].quote = ' '; return /timeline\[0\]\.sources\[0\]\.quote/; },
+    (c) => { c.timeline[0].sources[0].quote = ' '; return /^timeline\[0\]\.sources\[0\]: quote: expected non-empty/; },
+    (c) => { delete c.timeline[0].sources[0].quote; return /^timeline\[0\]\.sources\[0\]: expected either quote or usedFor/; },
+    (c) => { c.timeline[0].sources[0].usedFor = 'the date'; return /^timeline\[0\]\.sources\[0\]: expected either quote or usedFor/; },
+    // A page of a site this project does not quote carries a note in our own words.
+    (c) => { c.timeline[0].sources[0].url = 'https://explorersweb.com/page/'; return /^timeline\[0\]\.sources\[0\]: this site is not quoted/; },
+    (c) => { c.timeline[0].sources = [{ url: 'https://explorersweb.com/page/', usedFor: 'the date' }]; c.timeline[1].sources = []; return /^timeline\[1\]\.sources: no source/; },
     (c) => { c.decisionPoints[0].sources = []; return /^decisionPoints\[0\]\.sources: no source/; },
     (c) => { c.disputed[0].versions[1].sources = []; return /^disputed\[0\]\.versions\[1\]\.sources: no source/; },
     (c) => { c.factorsCitedBySources[0].sources = []; return /^factorsCitedBySources\[0\]\.sources: no source/; },
@@ -167,6 +173,8 @@ test('validateCase checks the curated place, team-place and dispute fields', () 
   assert.equal(bad((c) => { c.timeline[1].disputeAbout = ['place', 'outcome']; c.timeline[1].disputeNote = 'Two camps are named.'; }), '');
 });
 
+// The words of the account, or what it says in our own words where its site is not quoted.
+const basisKey = (o) => ('basisNote' in o ? 'basisNote' : 'basis');
 test('the six real case files keep one shape: every curated field present on every team and entry', () => {
   for (const { file, caseData } of real) {
     for (const t of caseData.teams) assert.deepEqual(Object.keys(t), ['id', 'label', 'size', 'style', 'located', 'locatedNote'], file);
@@ -175,9 +183,9 @@ test('the six real case files keep one shape: every curated field present on eve
       assert.deepEqual(Object.keys(e), ['time', 'timeCertainty', 'teamIds', 'place', 'teamPlaces', 'kind', 'event', 'sources', 'disputeAbout', 'disputeNote'], where);
       assert.deepEqual(Object.keys(e.place), ['waypointId', 'altM', 'description', 'certainty', 'options'], where);
       assert.ok(PLACE_CERTAINTIES.includes(e.place.certainty), where);
-      for (const o of e.place.options) assert.deepEqual(Object.keys(o), ['role', 'waypointId', 'altM', 'altRangeM', 'description', 'basis'], where);
+      for (const o of e.place.options) assert.deepEqual(Object.keys(o), ['role', 'waypointId', 'altM', 'altRangeM', 'description', basisKey(o)], where);
       for (const t of e.teamPlaces) {
-        assert.deepEqual(Object.keys(t), ['teamId', 'at', 'part', 'waypointId', 'altM', 'description', 'basis'], where);
+        assert.deepEqual(Object.keys(t), ['teamId', 'at', 'part', 'waypointId', 'altM', 'description', basisKey(t)], where);
         assert.ok(TEAM_PLACE_AT.includes(t.at), where);
       }
       assert.ok(e.disputeAbout.every((d) => DISPUTE_ABOUT.includes(d)), where);
@@ -234,7 +242,7 @@ test('every real case builds a replay; steps keep every entry and its sources', 
       assert.ok(TIME_CERTAINTIES.includes(s.timeCertainty));
       assert.ok(ENTRY_KINDS.includes(s.kind));
       assert.equal(s.event, e.event);
-      assert.ok(s.sources.length >= 1 && s.sources.every((x) => x.url && x.quote), `${file} step ${i} sources`);
+      assert.ok(s.sources.length >= 1 && s.sources.every((x) => x.url && Boolean(x.quote) !== Boolean(x.usedFor)), `${file} step ${i} sources`);
       assert.deepEqual(s.teams.map((t) => t.id), e.teamIds);
       assert.ok(s.teams.every((t) => t.label.length > 0));
     });
@@ -355,7 +363,8 @@ test('options of a span or of alternatives are each placed on their own, or not 
       s.place.options.forEach((o, k) => {
         assert.equal(o.index, k);
         assert.equal(o.description, src[k].description);
-        assert.equal(o.basis, src[k].basis);
+        assert.equal(o.basis, src[k].basis ?? null);
+        assert.equal(o.basisNote, src[k].basisNote ?? null);
         if (o.position) { placed++; assert.equal(o.noPositionReason, null); if (src[k].waypointId) assert.equal(o.position.waypointId, src[k].waypointId); }
         else if (o.rangePositions) { ranges++; assert.equal(o.rangePositions.length, 2); assert.ok(src[k].altRangeM); }
         else { wordsOnly++; assert.ok(o.noPositionReason.length > 10); }
@@ -376,13 +385,13 @@ test('a team is placed at an entry only by that entry\'s own teamPlaces', () => 
         const item = e.teamPlaces[k];
         const team = caseData.teams.find((x) => x.id === t.teamId);
         const where = `${file} entry ${s.timelineIndex} ${t.teamId}`;
-        assert.equal(t.at, item.at); assert.equal(t.part, item.part); assert.equal(t.basis, item.basis);
+        assert.equal(t.at, item.at); assert.equal(t.part, item.part); assert.equal(t.basis, item.basis ?? null); assert.equal(t.basisNote, item.basisNote ?? null);
         if (t.placed) {
           counts.placed++;
           assert.equal(team.located, true, where);
           assert.notEqual(item.at, 'not-stated', where);
           assert.ok(item.waypointId !== null || item.altM !== null, where);
-          assert.ok(t.position && t.basis, where);
+          assert.ok(t.position && (t.basis || t.basisNote), where);
           // The team's own point, which need not be the place of the event.
           if (item.waypointId) assert.equal(t.position.waypointId, item.waypointId, where);
           assert.equal(t.notPlacedReason, null);
@@ -769,12 +778,12 @@ test('the six names files validate against their cases and carry only the agreed
     assert.deepEqual(Object.keys(n), ['caseId', 'people', 'timelineRefs', 'otherRefs'], file);
     for (const p of n.people) {
       // sourceNote and variantNotes are optional: how to find a record its address does not open, and where a spelling was read.
-      assert.deepEqual(Object.keys(p).filter((k) => !['sourceNote', 'variantNotes'].includes(k)), ['id', 'name', 'nameVariants', 'teamId', 'roleLabel', 'sourceUrl', 'quote'], file);
+      assert.deepEqual(Object.keys(p).filter((k) => !['sourceNote', 'variantNotes'].includes(k)), ['id', 'name', 'nameVariants', 'teamId', 'roleLabel', 'sourceUrl', UNQUOTED_SITES.test(p.sourceUrl) ? 'usedFor' : 'quote'], file);
       // A variant is a spelling only, so a search for names can match it.
       for (const v of p.nameVariants) assert.doesNotMatch(v, /\((?:[^()]*(?:HDB|\.com)[^()]*)\)\s*$/, `${file} ${p.id}: "${v}" carries a note`);
       if (p.variantNotes) assert.equal(p.variantNotes.length, p.nameVariants.length, `${file} ${p.id}`);
       assert.match(p.sourceUrl, /^https?:\/\//);
-      assert.ok(p.quote.length > 5 && p.roleLabel.length > 3);
+      assert.ok((p.quote ?? p.usedFor).length > 5 && p.roleLabel.length > 3);
     }
     // Names stay out of the case files: role wording is the text of record.
     const text = JSON.stringify(caseData);
@@ -1002,11 +1011,11 @@ test('names files: no first name of a person in a case file, source notes are ke
     const hits = [...tokens].filter((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(noUrls) && !NOT_A_NAME.has(t));
     assert.deepEqual(hits, [], `${file}: name tokens outside url fields`);
   }
-  assert.match(byId('k2-2022-july-22').caseData.timeline[14].sources[4].quote, /gave \[the client\] water/);
+  assert.match(byId('k2-2022-july-22').caseData.timeline[14].sources[4].usedFor, /gave him water/);
   const e96 = namesOf['everest-1996-may'].people;
   assert.match(e96.find((p) => p.id === 'p28').sourceNote, /EVER-961-15/);
   for (const id of ['p30', 'p31', 'p32']) assert.doesNotMatch(e96.find((p) => p.id === id).quote, /Subedar|Lance Naik|Head Constable/);
-  assert.doesNotMatch(namesOf['k2-2022-july-22'].people.find((p) => p.id === 'p9').quote, /last rites|closed his eyes/);
+  assert.doesNotMatch(namesOf['k2-2022-july-22'].people.find((p) => p.id === 'p9').usedFor, /last rites|closed his eyes/);
   // attachNames passes the notes on and counts the links of each person.
   const shown = attachNames(byId('everest-1996-may').caseData, namesOf['everest-1996-may']);
   assert.match(shown.people.find((p) => p.id === 'p28').sourceNote, /POST ExpList=EVER961151996/);

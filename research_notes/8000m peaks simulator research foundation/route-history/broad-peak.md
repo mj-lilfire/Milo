@@ -1,5 +1,7 @@
 # Broad Peak (8,051 m): route history, first ascents and notable items
 
+> Quotations from americanalpineclub.org, explorersweb.com, himalayandatabase.com, 8000ers.com and alanarnette.com are not kept in this file or in its JSON. Where the text below speaks of a verbatim quote for every entry, that now holds for the open sources only; for these five sites each entry has a note in our own words and the page address. The checks against the pages were made before the quotations were taken out, and their dates stand.
+
 Research notes for Summit 8000. Compiled 30 December 2026, then independently checked and corrected the same day (see Checker corrections at the end), from pages fetched in this session: 8000ers.com (route, fatality and nation tables, statistics to 31.12.2009), English Wikipedia, and ExplorersWeb. Every entry in the JSON twin of this file carries a source URL and a verbatim quote; this file is the readable version.
 
 **Main limitation:** the American Alpine Journal could not be read. Its article URLs now redirect to a host this session cannot reach, so route grades and first-hand route descriptions are missing throughout.
@@ -28,7 +30,7 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 | First Spanish ascent | 1981-08-05 | Enric Pujol (Catalan), Manuel Hernandez | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | First paraglider flight above an 8,000-metre summit (flight over the mountain, not an ascent) | 2016-07-23 | Antoine Girard (Frenchman) | https://en.wikipedia.org/wiki/Broad_Peak |
 | Youngest summiter (aged 17) | 2019-07-14 | Shehroze Kashif (Pakistan) | https://en.wikipedia.org/wiki/Broad_Peak |
-| Fastest reported ascent, Base Camp to summit in about seven hours (reported as a possible fastest known time, not verified at source) Note: Date from ExplorersWeb's paragliding history article: 'On July 19, 2022, French climber Benjamin Vedrines paraglided from Broad Peak's summit ridge after a speed ascent without supplemental oxygen'. The seven-hour time is reported second-hand and described at source as unverified. | 2022-07-19 | Benjamin Vedrines (France) | https://explorersweb.com/vedrines-summits-broad-peak-in-7-hours-plus-more-on-k2/ |
+| Fastest reported ascent, Base Camp to summit in about seven hours (reported as a possible fastest known time, not verified at source) Note: The date is from ExplorersWeb's article on paragliding: 19 July 2022, by paraglider off the summit ridge after a fast climb without oxygen. The seven-hour time is reported second-hand and described at source as unverified. | 2022-07-19 | Benjamin Vedrines (France) | https://explorersweb.com/vedrines-summits-broad-peak-in-7-hours-plus-more-on-k2/ |
 | Ski descent by a woman from the summit (announced as an attempt at the first female ski descent; reported as skied over two days) | 2023-07-19 | Anna Tybor (Poland) | https://explorersweb.com/ski-descents-from-gasherbrum-ii-and-broad-peak/ |
 
 ## Routes
@@ -39,14 +41,14 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 |---|---|---|---|---|---|---|
 | West Spur - Broad Col - North Ridge (normal route, 1957 Austrian route) | West side above the Godwin-Austen Glacier (Pakistan) | climbed (normal route) | 1957-06-09: Fritz Wintersteller (A), Marcus Schmuck (A), Kurt Diemberger (A), Hermann Buhl (A); no supplemental oxygen, no high-altitude porters, no base camp support (as given by Wikipedia) | 2013-03-05: Maciej Berbeka (Polish), Adam Bielecki (Polish), Tomasz Kowalski (Polish), Artur Małek (Polish); no supplemental oxygen; normal route | By far the most climbed line: the 8000ers.com route table (statistics to 31.12.2009) credits 374 of 385 main-summit ascents to this route. | broad-peak-west-face |
 | Traverse of Broad Peak North, Central and Main summits (west-northwest ridge start) | West-northwest ridge of Broad Peak North, then the skyline (frontier) ridge southwards to the main summit; Pakistan side | climbed | 1984-07-17: Jerzy Kukuczka (POL), Wojciech Kurtyka (POL); alpine style, new route (as given by Wikipedia) | - | The 8000ers.com route table (to 31.12.2009) counts 5 main-summit ascents under this route heading; the 2010 Basque party again traversed the skyline from Broad Peak North toward the main summit (see west-couloir-2010). | - |
-| West-southwest spur - West Face (Carsolio Route) | West-southwest spur and west-face headwall (Pakistan) | climbed | 1994-07-09: Carlos Carsolio (MEX); solo, without oxygen | - | Carsolio "believes no one has ever repeated his route" (ExplorersWeb, July 2026). The lower west-southwest spur was repeated by Iranians in 2009 and by Mariano Galvan in 2015, both without the headwall; the 8000ers.com table (to 2009) shows 1 ascent. | - |
+| West-southwest spur - West Face (Carsolio Route) | West-southwest spur and west-face headwall (Pakistan) | climbed | 1994-07-09: Carlos Carsolio (MEX); solo, without oxygen | - | Carsolio thinks that his route has not been repeated (ExplorersWeb, July 2026). The lower west-southwest spur was repeated by Iranians in 2009 and by Mariano Galvan in 2015, both without the headwall; the 8000ers.com table (to 2009) shows 1 ascent. | - |
 | Southwest Face - South Ridge | Southwest face and south ridge (Pakistan) | climbed | 2005-07-25: Denis Urubko (KAZ), Sergei Samoilov (KAZ); alpine style | - | 8000ers.com table (to 2009): 2 ascents, i.e. the first-ascent pair only. No repeat found in fetched sources. | - |
 | West Spur - West Face - North Ridge (2008 variant) | West face (Pakistan) | climbed | 2008-06-26: Jozef (Dodo) Kopold (SLK) | - | 8000ers.com table (to 2009): 1 ascent. | - |
 | Northwest Face - Broad Col - North Ridge | Northwest face to the Broad Col (Pakistan) | climbed | 2008-07-17: Victor Afanasiev (RUS), Valeri Babanov (RUS) | - | 8000ers.com table (to 2009): 2 ascents, i.e. the first-ascent pair only. | - |
 | West Couloir to Broad Peak North and skyline traverse (2010) | West side of Broad Peak North (Pakistan), then the skyline ridge | climbed | 2010: Iñurrategi, Vallejo, Zabalza | - | - | - |
-| Iranian route (Route Iran), upper Southwest/West Face from Camp 3 | Upper west / southwest face, right of the normal route above Camp 3 (Pakistan) | climbed | 2013-07-16: Aidin Bozorgi (Iranian), Pouya Keivan (Iranian), Mojtaba Jarahi (Iranian); alpine-style push above Camp 3; without supplemental oxygen (Wikipedia) | - | Carlos Carsolio "thinks the Pakistani team has actually repeated the 2013 Iranian route" in July 2026; that team says it climbed a new variation (see mirza-ali-legacy-route-2026 and disputes). | - |
+| Iranian route (Route Iran), upper Southwest/West Face from Camp 3 | Upper west / southwest face, right of the normal route above Camp 3 (Pakistan) | climbed | 2013-07-16: Aidin Bozorgi (Iranian), Pouya Keivan (Iranian), Mojtaba Jarahi (Iranian); alpine-style push above Camp 3; without supplemental oxygen (Wikipedia) | - | Carlos Carsolio's view in July 2026 is that the Pakistani team repeated the Iranian route of 2013; that team says it climbed a new variation (see mirza-ali-legacy-route-2026 and disputes). | - |
 | Carsolio lower section with right-hand finish to the summit ridge (2015 variation) | West-southwest spur and upper west face (Pakistan) | climbed | 2015: Mariano Galvan (Argentina) | - | - | - |
-| Mirza Ali Legacy Route (2026 summit-headwall variation) | West side of the summit area / headwall, direct to the Rocky Summit (Pakistan) | disputed | 2026-07-19: Juan Pablo Toro (Argentina); team on oxygen, fixing ropes; Toro without oxygen, accompanied by a high-altitude porter on oxygen | - | - | - |
+| Mirza Ali Legacy Route (2026 summit-headwall variation) | West side of the summit area / headwall, direct to the Rocky Summit (Pakistan) | disputed | 2026-07-19: Juan Pablo Toro (Argentina); team on oxygen, fixing ropes; Toro without oxygen, with a high-altitude porter who used oxygen | - | - | - |
 | Broad Peak Central: West Face - South Ridge (1975 Polish route) | West face to the col, then the south ridge of Broad Peak Central (Pakistan); leads to the subsidiary Central summit, not the main summit | climbed | 1975-07-28: Kazimierz Głazek (POL), Marek Kęsicki (POL), Janusz Kuliś (POL), Bohdan Nowaczyk (POL), Andrzej Sikorski (POL) | - | 8000ers.com table (to 2009): 5 ascents of Broad Peak Central by this route (the first-ascent party). | - |
 | Broad Peak Central: East Face from China | East face, Chinese (Shaksgam / Trans-Karakoram Tract) side; leads to the subsidiary Central summit, not the main summit | climbed | 1992-08-04: Òscar Cadiach (E), Enric Dalmau (E), Lluís Ràfols (E), Alberto Soncini (ITA) | - | 8000ers.com table (to 2009): 4 ascents (the first-ascent party). No repeat found. | - |
 | Broad Peak North: North Spur (1983) | North spur of Broad Peak North; leads to the subsidiary North summit, not the main summit | climbed | 1983-06: Renato Casarotto | - | - | - |
@@ -59,20 +61,20 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 
 - Id: `west-spur-broad-col-north-ridge`; also known as: West Spur; West Ridge; normal Austrian route; W Spur-Broad Col-N Ridge (8000ers.com route 1a); West Face / West Ridge
 - Grade: none given by any fetched source
-- Climbs the West Spur from the Godwin-Austen Glacier through a series of camps to the col (saddle) between Broad Peak Central and the main massif, then follows the long, exposed summit ridge over the Rocky Summit (foresummit, 8,028 m) to the main summit. Described at source as not technical but steep in places, with rockfall on the snow ramps below Camp 1, an avalanche-prone slope below the col, an icy gully in the last 50-60 vertical metres to the col, and a very long summit day. An AAJ photo caption reproduced by ExplorersWeb separates the "Normal route, as climbed today" from the "Original line (1957)" on the upper west side.
+- Goes from the Godwin-Austen Glacier up the West Spur, with several camps, to the col (saddle) between Broad Peak Central and the main massif, then follows the long, exposed summit ridge over the Rocky Summit (foresummit, 8,028 m) to the main summit. Described at source as not technical but steep in places, with rockfall on the snow ramps below Camp 1, an avalanche-prone slope below the col, an icy gully in the last 50-60 vertical metres to the col, and a very long summit day. An AAJ photo caption reproduced by ExplorersWeb shows the present normal route and the line of 1957 as two lines on the upper west side.
 - Note: A first attempt on 29 May 1957 ended at the forepeak (8,030 m), reached by Fritz Wintersteller and Kurt Diemberger; the main summit was reached on 9 June (Wikipedia).
-- Note: An AAJ caption reproduced by ExplorersWeb lists "Normal route, as climbed today (first ascent unknown, though climbed to nearly 7,000m in 1954)" separately from "Original line (1957)".
+- Note: An AAJ caption reproduced by ExplorersWeb lists today's normal route, whose first ascent it does not know but which was climbed to nearly 7,000m in 1954, apart from the line of 1957.
 - Note: 1982: Reinhold Messner climbed it with Sher Khan and Nazir Sabir "with a variation from the normal route at the start" (Wikipedia).
 - Note: 1984: Krzysztof Wielicki climbed it solo in one day (21.5 hours), given by Wikipedia as the first one-day ascent of an 8000-metre peak.
 - Note: All 21 main-peak fatalities listed by 8000ers.com to 2009 are assigned to this route.
 - Note: July 2019 normal-route account (Billi Bierling): Camp 1 5,500 m, Camp 2 6,100 m, Camp 3 6,900-7,200 m, saddle at about 7,600 m.
 - Note: The 5 March 2013 first winter ascent used this route; whether that date counts as winter is disputed (see disputes).
 - Sources:
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : "1 a 09. 06. 1957 W Spur-Broad Col-N Ridge 374 8051 WINTERSTELLER Fritz A"
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : (used for the date, the party, the claim of a first and the line; also there: line 1 a of its table, date 9 June 1957, 374 ascents counted, height given as 8,051 m)
   - https://en.wikipedia.org/wiki/Broad_Peak : "The first ascent took the West Spur and was accomplished without the aid of supplemental oxygen, high-altitude porters, or base camp support."
-  - https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ : "The standard route mounts the West Spur from the Godwin-Austen Glacier through a series of camps to a long, exposed summit ridge that can turn lethal in a whiteout or high winds."
-  - https://explorersweb.com/broad-peak-a-climbers-guide/ : "The crux to me was the last 50-60 vertical metres leading to the saddle. A narrowing slope turns into a gully where the rocks are covered with ice, not snow."
-  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : "5. Normal route, as climbed today (first ascent unknown, though climbed to nearly 7,000m in 1954). 6. Original line (1957)."
+  - https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ : (used for the line)
+  - https://explorersweb.com/broad-peak-a-climbers-guide/ : (used for the account of this route)
+  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : (used for the claim of a first, the line and the figures; also there: the numbered lines are the present normal route, climbed to nearly 7,000 m in 1954, and the line of 1957)
   - https://en.wikipedia.org/wiki/Reinhold_Messner : "The climb was carried out with a variation from the normal route at the start."
   - https://en.wikipedia.org/wiki/Broad_Peak : "A first attempt by the team was made on 29 May where Fritz Wintersteller and Kurt Diemberger reached the forepeak (8,030 m)."
 
@@ -85,9 +87,9 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 - Note: Wikipedia (Jerzy Kukuczka, table of ascents) lists the route as "Traverse of North, Middle, Rocky and Main Summits", with the comment "New Route, Alpine style".
 - Note: The 8000ers.com count of 5 ascents under this heading is not broken down by party in the fetched table; only Kukuczka and Kurtyka are named.
 - Sources:
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : "2 17. 07. 1984 Traverse from Broad North and Broad Central 5 8051 KUKUCZKA Jerzy POL"
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : "2 16. 07. 1984 Traverse from N Peak 5 8011 KUKUCZKA Jerzy POL"
-  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : "1. West-Northwest ridge, first climbed in 1984 by Kukuczka and Kurtyka to start their traverse of the three main summits via the skyline ridge, marked 3."
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : (used for the date and the party; also there: line 2 of its table, date 17 July 1984, 5 ascents counted, height given as 8,051 m)
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : (used for the date; also there: line 2 of its table, date 16 July 1984, 5 ascents counted, height given as 8,011 m)
+  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : (used for the claim of a first and the line)
   - https://en.wikipedia.org/wiki/Jerzy_Kukuczka : "Traverse of North, Middle, Rocky and Main Summits"
   - https://en.wikipedia.org/wiki/Wojciech_Kurtyka : "Traverse of all three Broad Peak summits, North (new route), Middle (or Central) and Main, alpine style, with Jerzy Kukuczka"
 
@@ -95,16 +97,16 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 
 - Id: `carsolio-route-1994`; also known as: Route Carsolio; The Carsolio Route; WSW Spur-W Face-N Ridge (8000ers.com route 1b); West-Southwest spur (1994)
 - Grade: none given by any fetched source
-- A solo line that, after an ice ramp, veers left and climbs the centre of the summit headwall directly to the false (Rocky) summit at just over 8,000 m, then follows the normal route along the ridge to the main summit. The first ascensionist describes mixed terrain and vertical rock pitches, a steep and extremely difficult headwall that gets harder with height. It avoids the long detour across the Broad Peak col.
-- Note: Wikipedia: Carsolio "became only the fifth person to establish a new solo route of an eight-thousander".
-- Note: Carsolio to ExplorersWeb: "It was the hardest climb I've ever done."
+- A solo line that, after an ice ramp, bears left and goes straight up the middle of the summit headwall to the false (Rocky) summit at just over 8,000 m, then follows the normal route along the ridge to the main summit. The first ascensionist describes mixed terrain and vertical rock pitches, a steep and extremely difficult headwall that gets harder with height. It avoids the long detour across the Broad Peak col.
+- Note: Wikipedia: by this count Carsolio was the fifth person to open a new route on an eight-thousander alone.
+- Note: Carsolio to ExplorersWeb: He called it the hardest climb of his life.
 - Note: 2013: a member of the Iranian team went missing along Carsolio's line on that team's first summit try, per an ExplorersWeb caption; a second ExplorersWeb sentence says a member "died during the attempt". Neither gives a name or date.
 - Sources:
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : "1 b 09. 07. 1994 WSW Spur-W Face-N Ridge 1 8051 CARSOLIO Carlos MEX"
-  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "After the ice ramp, my route veers left and then goes up the center of the face [headwall] directly to the false summit at just over 8,000m"
-  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "The headwall is steep and extremely difficult. It gets harder the higher you go."
-  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : "Carsolio climbed alone and without oxygen."
-  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : "7. West-Southwest spur (1994, repeated by Iranians in 2009)."
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : (used for the date, the climber and the line)
+  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the line and the figures)
+  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the account of this route)
+  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : (used for the style)
+  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : (used for the line)
   - https://en.wikipedia.org/wiki/Carlos_Carsolio : "On 9 July 1994 Carlos reached the summit solo of Broad Peak, establishing a new route on the west face of the mountain, now known as The Carsolio Route."
 
 #### Southwest Face - South Ridge
@@ -113,12 +115,12 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 - Grade: none given by any fetched source
 - A new line up the southwest face finishing by the south ridge, climbed in alpine style by a two-man party. No fetched source describes the pitches or gives a grade; the detailed account is in the American Alpine Journal, which could not be fetched in this session.
 - Note: Wikipedia lists it as "SW Face first climb, with Sergey Samoilov, in alpine style; 25 July 2005".
-- Note: ExplorersWeb (2026) words it as "a new alpine-style line up the peak's south face in 2005".
+- Note: ExplorersWeb (2026) speaks of a new line, alpine style, from 2005, on the south face.
 - Sources:
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : "3 25. 07. 2005 SW Face-S Ridge 2 8051 SAMOILOV Sergei KAZ"
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : (used for the date, the party and the line; also there: line 3 of its table, date 25 July 2005, 2 ascents counted, height given as 8,051 m)
   - https://en.wikipedia.org/wiki/Denis_Urubko : "SW Face first climb, with Sergey Samoilov, in alpine style; 25 July 2005"
-  - https://explorersweb.com/denis-urubko-heads-for-winter-broad-peak/ : "He first ascended the normal route in 2003 and opened a new alpine-style line up the peak’s south face in 2005."
-  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "(9) Southwest face and south ridge (2005)."
+  - https://explorersweb.com/denis-urubko-heads-for-winter-broad-peak/ : (used for the claim of a first, the line and the style; also there: he had climbed the normal route in 2003)
+  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the line; also there: number 9 in the list of lines: southwest face and south ridge, 2005)
 
 #### West Spur - West Face - North Ridge (2008 variant)
 
@@ -127,8 +129,8 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 - Listed by 8000ers.com as a variant of the west-side route: west spur, west face, then the north ridge to the main summit, climbed by one person. No fetched source describes the line or its difficulties.
 - Note: The 8000ers.com fatalities table records a disappearance on the normal route the next day (27.06.2008); Wikipedia's list of deaths dates it 30 June 2008 (see disputes).
 - Sources:
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : "1 c 26. 06. 2008 W Spur-W Face-N Ridge (variant) 1 8051 KOPOLD Jozef (Dodo) SLK"
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 : "BP 20 PLULÍK Vladimír (Vlado) SLK 27. 06. 2008 W Spur-Broad Col-N Ridge Disappearance"
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : (used for the date, the climber and the line)
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 : (used for the date, the line and the accident; also there: date 27 June 2008)
 
 #### Northwest Face - Broad Col - North Ridge
 
@@ -137,18 +139,18 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 - Listed by 8000ers.com as a 2008 line up the northwest face to the Broad Col, finishing by the north ridge (the normal summit ridge) to the main summit. No fetched source describes the climbing or gives a grade.
 - Note: The AAJ caption reproduced by ExplorersWeb lists a "West-Northwest ridge, 2008" (line 4) without naming the party; that this is the same climb as the 8000ers.com "NW Face-Broad Col-N Ridge" entry is an inference, not stated by either source.
 - Sources:
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : "1 d 17. 07. 2008 NW Face-Broad Col-N Ridge 2 8051 AFANASIEV Victor RUS"
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : "8051 BABANOV Valeri RUS"
-  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : "4. West-Northwest ridge, 2008."
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : (used for the date, the party and the line; also there: line 1 d of its table, date 17 July 2008, 2 ascents counted, height given as 8,051 m)
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : (used for the account of this route)
+  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : (used for the line)
 
 #### West Couloir to Broad Peak North and skyline traverse (2010)
 
 - Id: `west-couloir-north-peak-2010`; also known as: West Couloir
 - Grade: none given by any fetched source
 - A couloir on the west side leading to Broad Peak North, from which the party traversed the skyline ridge toward Broad Peak. Known here only from an American Alpine Journal photo caption reproduced by ExplorersWeb; no description of difficulties was found.
-- Note: The source gives surnames only and says the party "traversed the skyline toward Broad Peak"; it does not say which summits (Central, Rocky, Main) were reached, nor the month.
+- Note: The source gives surnames only and says that the party went along the skyline in the direction of Broad Peak; it does not say which summits (Central, Rocky, Main) were reached, nor the month.
 - Sources:
-  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "(2) West Couloir, first ascended in 2010 by Iñurrategi, Vallejo, and Zabalza, who first climbed Broad Peak North, then traversed the skyline toward Broad Peak."
+  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the year, the party, the claim of a first and the line; also there: number 2 in the list of lines: the West Couloir of 2010, to the North summit and along the skyline)
 
 #### Iranian route (Route Iran), upper Southwest/West Face from Camp 3
 
@@ -156,48 +158,48 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 - Grade: none given by any fetched source
 - Follows the normal route to Camp 3 (given as 6,800 m and as 7,000 m), then branches right onto new ground on the upper face, with mixed climbing and bivouacs at 7,350 m, 7,450 m and 8,000 m, joining the normal route high up. Climbed alpine style above Camp 3 after siege-style work on the lower Southwest Rib in 2009 and 2011. Carsolio describes it as lying much further right than his own line, on much easier terrain.
 - Note: All three summiters were lost on the descent: they took a wrong turn below the col, bivouacked twice more above 8,000 m, made last contact on 19 July and were declared dead on 22 July 2013.
-- Note: Earlier Arash efforts: 2009, 10 people climbed the lower half of the Southwest Rib to 6,800 m; 2011, six people fixed 350 m across a traverse.
-- Note: Sources describe it variously as "a new route" (Wikipedia), "a partial new route on the Southwest Face" and "a variation route from Camp 3 across the SW face" (ExplorersWeb).
+- Note: Earlier Arash efforts: in 2009 ten people went up the Southwest Rib's lower half, to 6,800 m; 2011, six people fixed 350 m across a traverse.
+- Note: Sources describe it variously as "a new route" (Wikipedia), and as a partly new route on the southwest face or a variation across it from Camp 3 (ExplorersWeb).
 - Sources:
-  - https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : "Early on July 16, they reached the top via their new route, a major achievement, partial though it was, joining the normal route higher up."
-  - https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : "On July 13, Bozorgi, Keivan, and Jarahi branched right onto the new line, facing poor weather and a shift from snow to rocky terrain."
-  - https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : "In 2009, a 10-person Arash team had climbed the lower half of the Southwest Rib to 6,800m before retreating because of an illness."
-  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "That route goes much further to the right than Galvan’s route, on much easier terrain."
+  - https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : (used for the date and the line; also there: top early on 16 July; a partial new line that joins the normal route further on)
+  - https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : (used for the date)
+  - https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : (used for the figures; also there: the 2009 party of ten turned back because of illness)
+  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the line)
   - https://en.wikipedia.org/wiki/Broad_Peak : "Three of them — Aidin Bozorgi, Pouya Keivan, and Mojtaba Jarahi — ascended successfully but during the descent all three of them were lost and declared dead."
 
 #### Carsolio lower section with right-hand finish to the summit ridge (2015 variation)
 
 - Id: `galvan-variation-2015`
 - Grade: none given by any fetched source
-- Repeats the lower section of the Carsolio route but avoids the headwall, climbing further right to reach the ridge about halfway between the false summit and the main summit. Known here only from Carlos Carsolio's statement to ExplorersWeb.
+- Repeats the lower section of the Carsolio route but avoids the headwall, climbing further right to reach the ridge half way from the false summit to the main one. Known here only from Carlos Carsolio's statement to ExplorersWeb.
 - Note: The source does not state the date or whether the main summit was reached; it is a second-hand description by Carsolio.
 - Sources:
-  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "In 2015, Mariano Galvan of Argentina repeated the lower section but avoided the headwall. Instead, he climbed further to the right and reached the ridge about halfway between the false summit and the main summit."
+  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the year, the climber and the line)
 
 #### Mirza Ali Legacy Route (2026 summit-headwall variation)
 
 - Id: `mirza-ali-legacy-route-2026`; also known as: Karakorum Expeditions variation
 - Grade: none given by any fetched source
-- A variation on the west side of the summit area that crosses the headwall and leads directly to the Rocky Summit, avoiding the long trip along the summit ridge. It was climbed with oxygen and fixed rope by a team seeking a faster, safer line for future expeditions. Whether the line is new is contested (see disputes).
+- A variation on the west side of the summit area over the headwall straight to the Rocky Summit, so that the long summit ridge is not needed. It was climbed with oxygen and fixed rope by a team seeking a faster, safer line for future expeditions. Whether the line is new is contested (see disputes).
 - Note: Novelty disputed: commentators compared it to Carsolio's 1994 line; Carsolio thinks it repeats the 2013 Iranian route; the team says it found no trace of earlier lines; ExplorersWeb concluded more detail (GPS tracks, topo) was needed.
-- Note: The ascent itself is not questioned by the source ("the ascent is not at stake").
+- Note: The source does not question the ascent itself.
 - Note: The other Pakistani summiters are not named in the fetched article.
 - Sources:
-  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : "The team leader named the route after himself – Mirza Ali Legacy Route."
-  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "Indeed, it crosses the headwall and leads directly to Broad Peak’s Rocky Summit, a secondary point close to the main summit. In particular, it avoids the long trip along the summit ridge."
-  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "In the end, we need further details to decide on whether the variation route is new."
+  - https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : (used for the line)
+  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the line)
+  - https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the line)
 
 #### Broad Peak Central: West Face - South Ridge (1975 Polish route)
 
 - Id: `central-west-face-south-ridge-1975`; also known as: W Face-S Ridge (8000ers.com Central route 1)
 - Grade: none given by any fetched source
-- Follows a line close to the 1957 Austrian route but on the crest of the ridge, with camps at 5,800 m, 6,550 m and 7,200 m, then climbs from the col to Broad Peak Central (8,011 m) with two hard rock sections near the top. It reaches the Central summit only.
+- Runs near the 1957 Austrian route but on the ridge crest itself, with camps at 5,800 m, 6,550 m and 7,200 m, then climbs from the col to Broad Peak Central (8,011 m) with two hard pieces of rock not far from the top. It reaches the Central summit only.
 - Note: First ascent of Broad Peak Central (8,011 m).
 - Note: Three of the five summiters died on the descent on 28-29 July 1975; only two survived.
 - Sources:
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : "1 28. 07. 1975 W Face-S Ridge 5 8011 GŁAZEK Kazimierz POL"
-  - https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : "The 15-member party set up Base Camp at 5,000m on the Godwin Austen Glacier on June 30, following a route close to the 1957 Austrian line but sticking to the ridge’s crest."
-  - https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : "The ascent was hard, with two challenging rock sections near the top."
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : (used for the date, the party, the line and the figures)
+  - https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : (used for the line; also there: base camp at 5,000 m on 30 June, on the Godwin-Austen Glacier)
+  - https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : (used for the account of this route)
 
 #### Broad Peak Central: East Face from China
 
@@ -208,7 +210,7 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 - Note: Kurt Diemberger took part in the 1991 reconnaissance and the 1992 expedition (Wikipedia).
 - Note: The Wikipedia Broad Peak timeline words this as "the first to reach the summit from the Chinese side"; 8000ers.com lists the height reached as 8011 (Central), not the 8051 m main summit.
 - Sources:
-  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : "3 04. 08. 1992 E Face 4 8011 CADIACH Óscar E"
+  - https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 : (used for the date, the party, the line and the figures; also there: line 3 of its table, date 4 August 1992, 4 ascents counted, height given as 8,011 m)
   - https://en.wikipedia.org/wiki/Broad_Peak_Central : "On 4 August 1992, a Spanish expedition made the first ascent of a route on the Chinese east side to Broad Peak Central (and thus the third ascent of this summit)."
   - https://en.wikipedia.org/wiki/Broad_Peak : "1992 On 4 August, Enric Dalmau Ferré, Òscar Cadiach, Alberto Soncini and Lluís Ràfols were the first to reach the summit from the Chinese side."
 
@@ -236,7 +238,7 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 - Id: `southwest-side-attempt-1954`; also known as: Herrligkoffer 1954 attempt
 - Grade: none given by any fetched source
 - The first attempt on the mountain, by the Munich expedition led by Karl Herrligkoffer in autumn 1954, on the southwest side up the Broad Peak glacier. It failed in storm and extreme cold.
-- Note: An AAJ caption reproduced by ExplorersWeb says today's normal route was "climbed to nearly 7,000m in 1954".
+- Note: An AAJ caption reproduced by ExplorersWeb says today's normal route was climbed to nearly 7,000m in 1954.
 - Sources:
   - https://en.wikipedia.org/wiki/Karl_Herrligkoffer : "An attempt was made on the SW side, up the Broad Peak glacier, this was unsuccessful."
   - https://en.wikipedia.org/wiki/Broad_Peak : "1954 First attempt by Dr. Karl Herrligkoffer of Germany on the SW side that failed due to a storm and extreme cold."
@@ -253,7 +255,7 @@ Research notes for Summit 8000. Compiled 30 December 2026, then independently ch
 
 1987-88: during a Polish K2 winter expedition, Maciej Berbeka reached the Rocky Summit (8,028 m) on 6 March 1988, the first time anyone had been above 8,000 m in winter in the Karakoram; he was told he had summited and learned later it was the lower foresummit (Wikipedia Broad Peak; ExplorersWeb looking-back-the-2013-broad-peak-tragedies). Winter 2006 and 2007: Simone Moro is listed with Broad Peak winter attempts (Wikipedia Simone_Moro). 2008-09: one winter expedition by a Polish-Canadian team, no summit (Wikipedia Broad Peak); Artur Hajzer is also credited with winter attempts (Wikipedia Artur_Hajzer). 2013: first and so far only winter ascent on 5 March by Maciej Berbeka, Adam Bielecki, Tomasz Kowalski and Artur Małek, without supplemental oxygen, by the normal route, expedition directed by Krzysztof Wielicki; Berbeka and Kowalski did not return (ExplorersWeb). The date falls after 28 February, so climbers who use meteorological winter treat it as a spring summit (ExplorersWeb newcomers-guide and climbers-define-winter). February 2020: Denis Urubko and Don Bowie fixed the route to 7,500 m; Bowie left ill and Urubko continued alone before being turned back by dangerous conditions and an avalanche close call (ExplorersWeb). Winter 2020-21: a small no-oxygen team (Alex Goldfarb, Zoltan Szlanko) announced an attempt; its outcome was not found in the pages fetched. Winter 2026-27 (in progress when this file was written, 30 December 2026): Denis Urubko and Vitaly Shkel are approaching for an attempt within meteorological winter, reported once as the normal Austrian route and once as a new route; Oswald Pereira has announced a solo attempt (ExplorersWeb, 1 October, 30 November and 28 December 2026).
 
-- Supplementary oxygen: a 2019 summiter interviewed by ExplorersWeb says oxygen "doesn't make sense on a low 8,000'er like Broad Peak" because in the Karakoram each climber carries their own bottles.
+- Supplementary oxygen: a 2019 summiter interviewed by ExplorersWeb sees no sense in oxygen on one of the lower eight-thousanders such as Broad Peak, because in the Karakoram each climber carries their own bottles.
 - Summit confusion: many parties stop at the Rocky Summit (foresummit, 8,028 m); from there the ridge descends and climbs again to the true summit about an hour away (ExplorersWeb climber's guide).
 - Season outcomes vary sharply: in summer 2009, 78 climbers attempted the mountain and only one reached the true summit; in 2025 there were no summits (ExplorersWeb).
 
@@ -268,55 +270,55 @@ Accidents from 2023 onward are given as numbers only.
 | 1957-06-27 | accident | Hermann Buhl killed on Chogolisa weeks after the first ascent | After Broad Peak, Buhl and Diemberger attempted nearby Chogolisa; Buhl walked over a cornice in a snowstorm and fell. Wikipedia gives his date of death as 27 June 1957. (The accident was on Chogolisa, not Broad Peak.) | Hermann Buhl, Kurt Diemberger | https://en.wikipedia.org/wiki/Hermann_Buhl |
 | 1975-07-28 | accident | First ascent of Broad Peak Central; three of five summiters die on the descent | Five Polish climbers reached the Central summit at 7:30 pm. On the descent one fell when a rappel rope came loose (8000ers.com: disappearance, 28 July); two more slipped and fell on 29 July. Two survived. | Kazimierz Głazek, Marek Kęsicki, Janusz Kuliś, Bohdan Nowaczyk, Andrzej Sikorski | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 1978 | other | Two-man ascent | Wikipedia credits Georges Bettembourg with "a two-man ascent of Broad Peak (1978)"; his partner is not named on the fetched page. | Georges Bettembourg | https://en.wikipedia.org/wiki/Georges_Bettembourg |
-| 1981-08-05 | accident | First Spanish ascent; fatal fall on the descent | Two climbers summited at 4 pm after a bivouac on the col; descending that evening below the col they slipped on a snow and ice plate and one died of a head injury. The survivor radioed Base Camp and descended. | Enric Pujol, Manuel Hernandez | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
+| 1981-08-05 | accident | First Spanish ascent; fatal fall on the descent | Two climbers summited at 4 pm, having spent the night on the col; on the way down in the evening, under the col, both lost their footing on hard snow and ice, and one died of a head injury. The survivor radioed Base Camp and descended. | Enric Pujol, Manuel Hernandez | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 1982-05-16 | accident | Avalanche death (year disputed: 1982 or 1985) | A Canadian climber died in an avalanche. 8000ers.com dates it 16.05.1982; ExplorersWeb and Wikipedia's list of deaths give May 1985 (see disputes). | Hans Frick | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 |
 | 1982-08-02 | record | Third 8000er of one season for Messner | Reinhold Messner summited with Nazir Sabir and Sher Khan on 2 August 1982, his third 8000-metre peak that year, with a variation from the normal route at the start. | Reinhold Messner, Nazir Sabir, Sher Khan | https://en.wikipedia.org/wiki/Reinhold_Messner |
 | 1982 | other | Alpine-style ascent of the normal route by Kukuczka and Kurtyka | Jerzy Kukuczka and Wojciech Kurtyka climbed the normal route in alpine style in 1982, two years before their traverse of the three summits. The 8000ers.com nations table gives 30.07.1982 as the date of the first Polish ascent. | Jerzy Kukuczka, Wojciech Kurtyka | https://en.wikipedia.org/wiki/Wojciech_Kurtyka |
-| 1983-06-29 | accident | Death from illness on the normal route | A British climber died of pulmonary edema on 29 June 1983. | Peter Thexton | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
+| 1983-06-29 | accident | Death from illness on the normal route | A British climber died on 29 June 1983 of fluid on the lungs (pulmonary edema). | Peter Thexton | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 1983-06-30 | first | First ascent by a woman | Krystyna Palmowska is credited as the first woman to summit, climbing in alpine style with Anna Czerwińska; Czerwińska's own Wikipedia climb list records her high point as the Rocky Summit (see disputes). | Krystyna Palmowska, Anna Czerwińska | https://en.wikipedia.org/wiki/Krystyna_Palmowska |
 | 1984-07-17 | first | First traverse of the three summits | Jerzy Kukuczka and Wojciech Kurtyka traversed Broad Peak North, Central and Main in alpine style, reaching Central on 16 July and the main summit on 17 July. | Jerzy Kukuczka, Wojciech Kurtyka | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 |
 | 1984 | record | First one-day ascent of an 8000-metre peak | Krzysztof Wielicki climbed Broad Peak solo in one day, in 21.5 hours. | Krzysztof Wielicki | https://en.wikipedia.org/wiki/Broad_Peak |
 | 1985-08-18 | accident | Drowning in a glacier stream above Base Camp | A Polish climber drowned crossing a glacial stream above Base Camp; 8000ers.com dates it 18.08.1985. | Barbara Kozlowska | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 |
-| 1986-08-22 | accident | Fall through a summit-ridge cornice | A British climber fell through a hole in the cornice of the summit ridge; ExplorersWeb places it at 7,900 m. | Liam Elliott | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 |
-| 1988-03-06 | dispute | Winter high point at the Rocky Summit, first reported as the summit | Maciej Berbeka reached the Rocky Summit (8,028 m) in winter during a K2 expedition. He was told he had summited and learned later that it was the foresummit; ExplorersWeb gives the shortfall as 23 m, Wikipedia's film article as 17 m. | Maciej Berbeka | https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ |
+| 1986-08-22 | accident | Fall through a summit-ridge cornice | A British climber fell where the cornice of the summit ridge had a hole; ExplorersWeb places it at 7,900 m. | Liam Elliott | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 |
+| 1988-03-06 | dispute | Winter high point at the Rocky Summit, first reported as the summit | Maciej Berbeka reached the Rocky Summit (8,028 m) in winter during a K2 expedition. At the time he was told it was the summit; later he learned that it was the foresummit; ExplorersWeb gives the shortfall as 23 m, Wikipedia's film article as 17 m. | Maciej Berbeka | https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ |
 | 1988-08-20 | accident | Avalanche death at the foresummit | A South Korean climber died in an avalanche; 8000ers.com places it at the foresummit on the normal route. | Yong-Il Jang | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 |
 | 1990-07-24 | accident | Fatal fall | A German climber died in a fall on the normal route. | Kurt Lyncke-Krüger | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 |
 | 1994-06-11 | accident | Death from altitude oedema at Base Camp | A Czech climber died of altitude oedema at Base Camp; ExplorersWeb gives pulmonary edema. | Bohuslav Bílek | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 |
 | 1994-06-22 | accident | Fatal fall | A Czech climber died in a fall on the normal route. | Alexej Himer | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 |
 | 1994-07-09 | first | Solo new route on the west face | Carlos Carsolio soloed a new route (Route Carsolio) without oxygen, ending up the headwall to the false summit and on to the main summit. | Carlos Carsolio | https://en.wikipedia.org/wiki/Broad_Peak |
 | 1995-07-12 | accident | Fatal fall | A South Korean climber died in a fall on the normal route. | Hyun-Jae Park | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 |
-| 1996-07-23 | accident | Three climbers die on the descent in bad weather | Three South Korean climbers died on the way down in bad weather; 8000ers.com dates all three 23.07.1996 with cause "Exposure?". | Dong-keun Han, Jae-mo Yang, Sun-taek Lim | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
-| 1997-06-16 | accident | Avalanche between Camp 3 and Camp 2 kills two | An avalanche swept away two climbers at about 7,000 m while they were descending between Camp 3 and Camp 2 on the standard route. | Jeffrey Ian Bubb, Fukuzo Yokotagawa | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
+| 1996-07-23 | accident | Three climbers die on the descent in bad weather | Three South Koreans died in bad weather during the descent; 8000ers.com dates all three 23.07.1996 with cause "Exposure?". | Dong-keun Han, Jae-mo Yang, Sun-taek Lim | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
+| 1997-06-16 | accident | Avalanche between Camp 3 and Camp 2 kills two | Two climbers going down the standard route from Camp 3 to Camp 2 were carried off by an avalanche at about 7,000 m. | Jeffrey Ian Bubb, Fukuzo Yokotagawa | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 1998-07-29 | accident | Two climbers disappear | Two French climbers vanished; 8000ers.com dates the disappearance 29.07.1998. | Pascale Bessieres, Eric Escoffier | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 1999-07-11 | accident | Climber lost on the normal route | A South Korean climber was lost on the normal route: 8000ers.com records a fall, ExplorersWeb a disappearance. The two sources also spell the name differently (HUN Seong-Kwan; Seung-Kwon Hur). | Seung-Kwon Hur | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 |
 | 2005-07-25 | first | Alpine-style first ascent of the Southwest Face | Denis Urubko and Sergei Samoilov climbed the southwest face and south ridge in alpine style. | Denis Urubko, Sergei Samoilov | https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=204 |
 | 2005 | rescue | Rescue from almost 8,000 m after a broken leg | Artur Hajzer broke his leg on a summit attempt and was rescued from almost 8,000 m. | Artur Hajzer | https://en.wikipedia.org/wiki/Artur_Hajzer |
-| 2006-07-08 | accident | Death from exhaustion after summiting; body recovered in 2007 | An Austrian climber collapsed from exhaustion and dehydration on the summit ridge after summiting and died the following morning. A recovery expedition the following year brought the body down; it is described as the highest such recovery at the time (7,900 m per ExplorersWeb, "over 8,000 metres" per Wikipedia). | Markus Kronthaler, Sepp Bachmair | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
+| 2006-07-08 | accident | Death from exhaustion after summiting; body recovered in 2007 | An Austrian climber collapsed from exhaustion and dehydration on the summit ridge after summiting and died the following morning. A recovery expedition the following year brought the body down; at the time no such recovery had been made higher (7,900 m per ExplorersWeb, "over 8,000 metres" per Wikipedia). | Markus Kronthaler, Sepp Bachmair | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 2008 | record | Solo ascents of Broad Peak, Gasherbrum I and Gasherbrum II in 16 days | Élisabeth Revol soloed the three peaks within 16 days without supplemental oxygen. | Élisabeth Revol | https://en.wikipedia.org/wiki/Broad_Peak |
-| 2009-07 | accident | Fatal slip descending from the Rocky Summit; one true summit all season | An Italian climber reached the Rocky Summit (8,028 m) in poor weather with her partner, then slipped on the descent at around 7,800 m and fell into a crevasse (8000ers.com dates it 18.07.2009). ExplorersWeb, citing data compiled for the American Alpine Journal, says 78 climbers attempted the mountain that summer and only one reached the true summit; Wikipedia says there were no summits that summer, and sources differ on the circumstances of the fall (see disputes). | Cristina Castagna, Giampaolo Casarotto | https://explorersweb.com/flashback-a-fatal-slip-on-broad-peak-2009/ |
+| 2009-07 | accident | Fatal slip descending from the Rocky Summit; one true summit all season | An Italian climber reached the Rocky Summit (8,028 m) in poor weather with her partner, then slipped on the descent at around 7,800 m and fell into a crevasse (8000ers.com dates it 18.07.2009). ExplorersWeb, with figures gathered for the American Alpine Journal, says that of 78 climbers on the mountain that summer one got to the true summit; Wikipedia says there were no summits that summer, and sources differ on the circumstances of the fall (see disputes). | Cristina Castagna, Giampaolo Casarotto | https://explorersweb.com/flashback-a-fatal-slip-on-broad-peak-2009/ |
 | 2011-07 | accident | Fall into a crevasse | A Hong Kong climber died after falling into a crevasse. | Jeffrey Wai Hung Chung | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 2012-07-31 | other | Unsupported Slovenian team breaks trail to the summit | Five members of a Slovenian team summited without supplementary oxygen or high-altitude porters and established the track in deep snow from Camp 4, used by seven more climbers the same day. | - | https://en.wikipedia.org/wiki/Broad_Peak |
 | 2012-07 | accident | Fatal fall | A Pakistani climber died in a fall in July 2012. | Muhammad Baqir | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 2012-07 | accident | Disappearance | A Czech climber disappeared in July 2012. | Zuzana Hofmannova | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 2013-03-05 | first | First winter ascent; two of the four summiters lost on the descent | Four Polish climbers summited between 5:20 pm and 6 pm without supplemental oxygen. Two reached Camp 4 that night; the other two did not, and were declared dead on 8 March. The remains of one were seen in 2022 at about 8,000 m and buried in 2023. | Maciej Berbeka, Adam Bielecki, Tomasz Kowalski, Artur Małek, Krzysztof Wielicki | https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ |
 | 2013-07-16 | accident | Iranian new line; all three summiters lost on the descent | Three Iranian climbers summited by a new line on the upper southwest face, took a wrong turn below the col on the way down, ran out of food and water, and were declared dead on 22 July. | Aidin Bozorgi, Pouya Keivan, Mojtaba Jarahi, Ramin Shojaei | https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ |
-| 2013-07 | accident | Death in a glacial stream near Base Camp | A German climber slipped into a glacial stream near Base Camp and died. | Dana Heide | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
-| 2013 | other | Review of the 2013 winter expedition | The Polish Mountaineering Association reviewed the expedition; ExplorersWeb reports that it cleared the expedition of major fault and recommended better radio protocols and team training. Its report dealt with radio communication, team cohesion and the late hour of the summit push. | - | https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ |
+| 2013-07 | accident | Death in a glacial stream near Base Camp | A German climber died after slipping into a glacier stream close to Base Camp. | Dana Heide | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
+| 2013 | other | Review of the 2013 winter expedition | The Polish Mountaineering Association reviewed the expedition; ExplorersWeb reports that it found no major fault by the expedition and asked for better radio rules and team training. Its report dealt with radio communication, team cohesion and the late hour of the summit push. | - | https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ |
 | 2015-07-25 | first | First ski descent | Andrzej Bargiel is credited with the first ski descent of Broad Peak, on 25 July 2015 (day from Wikipedia). A Wikipedia biography of Georges Bettembourg also mentions ski descents 'including Broad Peak' without detail (see disputes). | Andrzej Bargiel | https://explorersweb.com/anna-tybor-broad-peak-ski-descent/ |
 | 2015-07 | accident | Avalanche death | A Pakistani climber died in an avalanche in July 2015. | Qamber Ali Jangjupa | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 2016-07-23 | record | Paraglider soars above the summit | Antoine Girard climbed through cloudbase at 6,500 m and thermalled up the western slopes to above the summit in a seven-hour cross-country flight. | Antoine Girard | https://explorersweb.com/cross-country-paraglider-soars-broad-peak-2016-07-27-30462/ |
 | 2018-07 | rescue | Climber presumed dead located by drone | A climber missing for 36 hours after a fall while descending alone was located by a drone flown from K2 Base Camp and reached by a team already on the mountain. Sources differ on whether he had summited (see disputes). | Rick Allen, Bartek Bargiel, Sandy Allan | https://explorersweb.com/rick-allen-found-alive-on-broad-peak/ |
-| 2018 | accident | Avalanche death near Camp 2 | An Icelandic climber died in an avalanche near Camp 2 at 6,000 m. | Ingolfur Sveinsson | https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ |
+| 2018 | accident | Avalanche death near Camp 2 | An Icelandic climber was killed by an avalanche close to Camp 2, at 6,000 m. | Ingolfur Sveinsson | https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ |
 | 2019-07-14 | record | Youngest summiter | A 17-year-old Pakistani climber became the youngest person to summit. | Shehroze Kashif | https://en.wikipedia.org/wiki/Broad_Peak |
-| 2019-07 | other | Paraglider descent from the shoulder | A climber paraglided from the shoulder of Broad Peak and landed at Base Camp 17 minutes later. | Max Berger | https://explorersweb.com/40th-anniversary-first-paragliding-descent-from-an-8000m-summit/ |
-| 2020-02 | other | Winter attempt ends in a solo push | Denis Urubko and Don Bowie fixed the route to 7,500 m; Bowie was evacuated with a lung infection and Urubko stayed on alone, then retreated after a close call with an avalanche. | Denis Urubko, Don Bowie | https://explorersweb.com/denis-urubko-to-attempt-winter-broad-peak-and-a-new-route-on-everest/ |
+| 2019-07 | other | Paraglider descent from the shoulder | A climber took off by paraglider from Broad Peak's shoulder and was at Base Camp 17 minutes later. | Max Berger | https://explorersweb.com/40th-anniversary-first-paragliding-descent-from-an-8000m-summit/ |
+| 2020-02 | other | Winter attempt ends in a solo push | Denis Urubko and Don Bowie fixed the route to 7,500 m; Bowie was evacuated with a lung infection and Urubko stayed on alone, then went down when an avalanche nearly caught him. | Denis Urubko, Don Bowie | https://explorersweb.com/denis-urubko-to-attempt-winter-broad-peak-and-a-new-route-on-everest/ |
 | 2021-07-26 | other | Summit push stopped by avalanche risk at 7,500 m | Climbers on a summit push stopped at 7,500 m when unstable snow settled under them; a snow pit showed a weak layer under a hard slab. | - | https://explorersweb.com/last-man-on-broad-peak-on-a-risky-summit-push/ |
 | 2021-07 | accident | Fall from the summit ridge after summiting | A South Korean climber fell from the summit ridge after summiting and could not be rescued despite the efforts of another team. Wikipedia dates the summit 18 July 2021 and says he fell into a crevasse on the way down. | Kim Hong-bin, Vitaly Lazo | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 2022-07-19 | record | Seven-hour ascent and paraglider descent | Benjamin Vedrines was reported to have climbed from Base Camp to the summit in seven hours without oxygen, then flown down from the summit ridge; Denis Urubko climbed Base Camp to summit in under 15 hours the same day. | Benjamin Vedrines, Denis Urubko | https://explorersweb.com/vedrines-summits-broad-peak-in-7-hours-plus-more-on-k2/ |
 | 2022-07-21 | rescue | Climber brought down from 7,700-7,800 m by others abandoning their summit bids | A climber found in serious condition at 7,700-7,800 m was dragged down to 7,300 m and then to Camp 2 by climbers who gave up their own summit attempts. | Israfil Ashurli | https://explorersweb.com/rescue-on-broad-peak/ |
 | 2022-07 | accident | Fatal fall near the summit | A British climber fell near the summit in July 2022; two Pakistani climbers also died on the mountain that month. | Gordon Henderson, Sharif Sadpara, Imran Karim | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 2023-07-19 | other | Ski descent by a woman | A Polish skier summited at 5 pm and was back in Base Camp at 2 pm the next day, skiing down over two days. | Anna Tybor | https://explorersweb.com/ski-descents-from-gasherbrum-ii-and-broad-peak/ |
-| 2023 | other | Burial of a 2013 winter victim | A team recovered the remains of one of the two climbers lost in March 2013 and buried him in an ice cave. | - | https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ |
+| 2023 | other | Burial of a 2013 winter victim | A team found the remains of one of the two climbers lost in March 2013 and laid him to rest in an ice cave. | - | https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ |
 | 2024-08 | accident | Rockfall death | One climber was killed by falling rocks in August 2024. | - | https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ |
 | 2025-07-29 | other | Season ends with no summits | The last climber turned back at around 7,200 m at a large crevasse in steep unstable snow; ExplorersWeb reported the season closed without a summit. | - | https://explorersweb.com/another-failed-attempt-marks-the-end-of-season-on-broad-peak/ |
 | 2026-07-19 | dispute | Summit by a claimed new variation | A Pakistani team and one Argentine climber made the first summits of the season by a headwall variation they named and called new; others say it matches earlier lines (see disputes). | - | https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ |
@@ -330,33 +332,33 @@ Recorded with each side's source; none is resolved here.
 
 ### Whether the 5 March 2013 ascent counts as a winter ascent
 
-- It is the first winter ascent (calendar winter). Source: https://explorersweb.com/denis-urubko-to-attempt-winter-broad-peak-and-a-new-route-on-everest/ : "Interestingly, the Polish climbers summited on March 5, well within the calendar definition of winter"
-- Under the meteorological definition (1 December to end of February) it is a spring summit. Source: https://explorersweb.com/newcomers-guide-meteorological-vs-astronomical-winter-in-climbing/ : "Broad Peak summit on March 5, 2013, are both considered spring summits by those advocating for meteorological winter."
-- Simone Moro rejects the view that the Polish Broad Peak and Gasherbrum I climbs are not winter climbs. Source: https://explorersweb.com/climbers-define-winter/ : "I can’t accept Denis saying that the Polish Broad Peak and G1 winter ascents are not winter climbs because they [summited] in the first days of March"
+- It is the first winter ascent (calendar winter). Source: https://explorersweb.com/denis-urubko-to-attempt-winter-broad-peak-and-a-new-route-on-everest/ : (used for this version)
+- Under the meteorological definition (1 December to end of February) it is a spring summit. Source: https://explorersweb.com/newcomers-guide-meteorological-vs-astronomical-winter-in-climbing/ : (used for the date)
+- Simone Moro rejects the view that the Polish Broad Peak and Gasherbrum I climbs are not winter climbs. Source: https://explorersweb.com/climbers-define-winter/ : (used for this version; also there: the speaker rejects the view that ascents in the first days of March are not winter climbs)
 
 ### 1988 winter claim: summit or Rocky Summit
 
-- Berbeka was first told he had reached the summit. Source: https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : "Berbeka was told he had summited, only to learn later it was the slightly lower Rocky Summit, 23m shy of the true summit."
+- Berbeka was first told he had reached the summit. Source: https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : (used for this version; also there: the Rocky Summit is 23 m lower than the main one)
 - It was the Rocky Summit (8,028 m), not the main summit. Source: https://en.wikipedia.org/wiki/Broad_Peak : "Maciej Berbeka climbed to the 'Rocky Summit' (8028 m)"
 
 ### Whether the 2026 "Mirza Ali Legacy Route" is a new variation
 
-- The team: a new variation; they found no trace of an earlier route. Source: https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "We do not know which route Mr. Carsolio exactly used, as we neither found any trace of his route nor followed his footsteps"
-- Chronicler Rodrigo Granzotto: it is the upper section of Carsolio's 1994 route. Source: https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : "the line climbed by the Pakistanis is simply the upper section of Carsolio’s route, which was used again by an Iranian group in 2013."
-- Carlos Carsolio: it is not his line; it repeats the 2013 Iranian route. Source: https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "Carsolio thinks the Pakistani team has actually repeated the 2013 Iranian route."
-- ExplorersWeb: undecided pending further detail. Source: https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "In the end, we need further details to decide on whether the variation route is new."
+- The team: a new variation; they found no trace of an earlier route. Source: https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the line; also there: the later party found no trace of the 1994 line and does not know exactly where it went)
+- Chronicler Rodrigo Granzotto: it is the upper section of Carsolio's 1994 route. Source: https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : (used for the line; also there: in this view the Pakistani line is the top part of the 1994 route, used again in 2013)
+- Carlos Carsolio: it is not his line; it repeats the 2013 Iranian route. Source: https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the line)
+- ExplorersWeb: undecided pending further detail. Source: https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the line)
 
 ### Status of the 2013 Iranian line: new route, partial new route or variation
 
 - A new route. Source: https://en.wikipedia.org/wiki/Aidin_Bozorgi : "successfully completed a new route on the Southwest Face of Broad Peak they had been working on since 2009."
-- A partial new route joining the normal route high up. Source: https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ : "completed a partial new route on the Southwest Face of Broad Peak, but became disoriented on the descent."
-- A variation route from Camp 3. Source: https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : "Three members of the Iranian team reached the summit via a variation route from Camp 3 across the SW face."
+- A partial new route joining the normal route high up. Source: https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ : (used for the line)
+- A variation route from Camp 3. Source: https://explorersweb.com/broad-peak-variation-new-route-or-not-the-climbers-speak-out/ : (used for the line; also there: three Iranians reached the top by a variation from Camp 3 across the southwest face)
 
 ### Anatoli Boukreev 1997: main summit or foresummit / Central
 
 - Solo ascent of Broad Peak on 7 July 1997. Source: https://en.wikipedia.org/wiki/Broad_Peak : "1997 On 7 July, Anatoli Boukreev achieved a solo ascent."
-- He reached Broad Peak's foresummit. Source: https://explorersweb.com/remembering-anatoli-boukreev/ : "Broad Peak’s foresummit and Gasherbrum II in 1997."
-- He reached the Central Summit solo in 36 hours (same article, different wording and season). Source: https://explorersweb.com/remembering-anatoli-boukreev/ : "In the spring of 1997, he reached Broad Peak’s Central Summit solo in 36 hours."
+- He reached Broad Peak's foresummit. Source: https://explorersweb.com/remembering-anatoli-boukreev/ : (used for this version)
+- He reached the Central Summit solo in 36 hours (same article, different wording and season). Source: https://explorersweb.com/remembering-anatoli-boukreev/ : (used for the style)
 
 ### First ascent by a woman, 30 June 1983: one woman or two at the main summit
 
@@ -367,57 +369,57 @@ Recorded with each side's source; none is resolved here.
 ### Rick Allen 2018: summit reached or attempt
 
 - A successful solo summit before the fall. Source: https://en.wikipedia.org/wiki/Rick_Allen_(mountaineer) : "2018 - Broad Peak, solo summit"
-- A solo attempt. Source: https://explorersweb.com/rick-allen-found-alive-on-broad-peak/ : "Allen went missing at 8000m while descending on 9 July from a solo attempt on Broad Peak"
-- He was trying to open a new route. Source: https://explorersweb.com/game-changer-drones-in-the-himalaya/ : "Allen was trying to open a new route when he suffered a fall while descending."
+- A solo attempt. Source: https://explorersweb.com/rick-allen-found-alive-on-broad-peak/ : (used for the style; also there: missing at 8,000 m on 9 July, coming down from a solo try)
+- His aim was a new line. Source: https://explorersweb.com/game-changer-drones-in-the-himalaya/ : (used for the line)
 
 ### Date of the avalanche death of Hans Frick (Canada)
 
-- 16 May 1982. Source: https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 : "BP 2 FRICK Hans CAN 16. 05. 1982 W Spur-Broad Col-N Ridge Avalanche"
-- May 1985. Source: https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ : "In May 1985, Canadian Hans Frick died in one such slide."
+- 16 May 1982. Source: https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 : (used for the date, the climber and the accident; also there: date 16 May 1982)
+- May 1985. Source: https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ : (used for this version; also there: one man died in a slide there in May 1985)
 - 16 May 1985 (Wikipedia list of deaths on eight-thousanders). Source: https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders : "16 May 1985 Hans Frick"
 
 ### Where the 1954 attempt went, and who first climbed today's normal line
 
 - The 1954 attempt was on the southwest side, up the Broad Peak glacier. Source: https://en.wikipedia.org/wiki/Karl_Herrligkoffer : "An attempt was made on the SW side, up the Broad Peak glacier, this was unsuccessful."
-- Today's normal route was climbed to nearly 7,000 m in 1954 and differs from the original 1957 line; its first ascent is unknown. Source: https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : "5. Normal route, as climbed today (first ascent unknown, though climbed to nearly 7,000m in 1954). 6. Original line (1957)."
+- Today's normal route was climbed to nearly 7,000 m in 1954 and differs from the original 1957 line; its first ascent is unknown. Source: https://explorersweb.com/new-variation-on-broad-peak-similar-to-previous-solo-ascent/ : (used for the claim of a first, the line and the figures; also there: the numbered lines are the present normal route, climbed to nearly 7,000 m in 1954, and the line of 1957)
 
 ### Winter 2026-27 objective of Urubko and Shkel
 
-- A new route. Source: https://explorersweb.com/denis-urubko-to-attempt-winter-broad-peak-and-a-new-route-on-everest/ : "He will attempt a new route on winter Broad Peak"
-- The normal Austrian route. Source: https://explorersweb.com/denis-urubko-heads-for-winter-broad-peak/ : "The pair will climb the normal Austrian route during what’s called meteorological winter"
+- A new route. Source: https://explorersweb.com/denis-urubko-to-attempt-winter-broad-peak-and-a-new-route-on-everest/ : (used for the line)
+- The normal Austrian route. Source: https://explorersweb.com/denis-urubko-heads-for-winter-broad-peak/ : (used for the line; also there: the plan was the normal line in the winter of the weather calendar)
 
 ### Elevation of the main summit and of Broad Peak Central
 
 - Main summit 8,051 m; Central 8,011 m. Source: https://en.wikipedia.org/wiki/Broad_Peak : "two of the mountain's subsidiary peaks are eight-thousanders: Rocky Summit (8028 m) and Broad Peak Central (8011 m)"
-- Main summit 8,047 m in older usage. Source: https://explorersweb.com/broad-peak-a-climbers-guide/ : "describes the normal route up 8,047m Broad Peak"
+- Main summit 8,047 m in older usage. Source: https://explorersweb.com/broad-peak-a-climbers-guide/ : (used for the figures)
 - Central 8,016 m in the Wikipedia infobox for Broad Peak Central (the same article's first-ascent details match the 8,011 m summit of other sources). Source: https://en.wikipedia.org/wiki/Broad_Peak_Central : "8,016 m"
 
 ### First ski descent of Broad Peak
 
 - Andrzej Bargiel, 25 July 2015, was the first to climb and ski down Broad Peak. Source: https://en.wikipedia.org/wiki/Andrzej_Bargiel : "2015, July 25 – he was the first person to climb and ski down Broad Peak"
-- ExplorersWeb also credits Bargiel with the first ski descent, in 2015. Source: https://explorersweb.com/anna-tybor-broad-peak-ski-descent/ : "Polish skier Andrzej Bargiel made the first ski descent on Broad Peak in 2015."
+- ExplorersWeb also credits Bargiel with the first ski descent, in 2015. Source: https://explorersweb.com/anna-tybor-broad-peak-ski-descent/ : (used for the year, the climber, the claim of a first and the ski descent; also there: first ski descent, 2015)
 - Georges Bettembourg (two-man ascent, 1978) is said to have made ski descents including Broad Peak; no date, start height or line is given. Source: https://en.wikipedia.org/wiki/Georges_Bettembourg : "He also made numerous ski descents of big mountains including Broad Peak, Makalu II and Mont Blanc."
 
 ### Summer 2009: whether anyone reached the true summit, and the circumstances of the season's fatal fall
 
-- One of 78 climbers reached the true summit. Source: https://explorersweb.com/flashback-a-fatal-slip-on-broad-peak-2009/ : "78 climbers attempted the mountain that summer. Only one reached the true summit."
+- One of 78 climbers reached the true summit. Source: https://explorersweb.com/flashback-a-fatal-slip-on-broad-peak-2009/ : (used for this event)
 - No summits in winter or summer 2009. Source: https://en.wikipedia.org/wiki/Broad_Peak : "In the winter and summer of 2009, there were no summits."
-- The climber who died had reached the foresummit and slipped at around 7,800 m on the descent. Source: https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ : "reached the foresummit of Broad Peak with her partner, Giampaolo Casarotto, in poor weather. On the descent at around 7,800m, she slipped, struck rocks, and fell into a crevasse."
-- She vanished during a descent in bad weather from Camp 4 at 7,400 m. Source: https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : "In 2009, Italian Cristina Castagna vanished during a descent in bad weather from Camp 4 at 7,400m."
+- The climber who died had reached the foresummit and slipped at around 7,800 m on the descent. Source: https://explorersweb.com/broad-peak-seven-decades-of-fatalities/ : (used for the figures and the accident; also there: a slip at about 7,800 m on the way down from the foresummit, into a crevasse)
+- She disappeared on the way down from Camp 4 at 7,400 m in bad weather. Source: https://explorersweb.com/looking-back-the-2013-broad-peak-tragedies/ : (used for the figures; also there: the climber was Cristina Castagna, 2009)
 
 ### Date of the 1997 avalanche between Camp 3 and Camp 2 (two deaths)
 
-- 16 June 1997 (8000ers.com; ExplorersWeb agrees). Source: https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 : "BP 15 BUBB Jefferey USA 16. 06. 1997 W Spur-Broad Col-N Ridge Avalanche"
+- 16 June 1997 (8000ers.com; ExplorersWeb agrees). Source: https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 : (used for the date; also there: date 16 June 1997)
 - 16 July 1997 (Wikipedia list of deaths on eight-thousanders). Source: https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders : "16 July 1997 Jeffrey Ian Bubb"
 
 ### Date of the three deaths on the descent in July 1996
 
-- 23 July 1996 (8000ers.com). Source: https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 : "BP 13 HAN Dong-Keun SK 23. 07. 1996 W Spur-Broad Col-N Ridge Exposure?"
+- 23 July 1996 (8000ers.com). Source: https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 : (used for the date; also there: date 23 July 1996)
 - 20 July 1996 (Wikipedia list of deaths on eight-thousanders). Source: https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders : "20 July 1996 Dong-keun Han"
 
 ### Date of the 2008 disappearance on the normal route
 
-- 27 June 2008 (8000ers.com). Source: https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 : "BP 20 PLULÍK Vladimír (Vlado) SLK 27. 06. 2008 W Spur-Broad Col-N Ridge Disappearance"
+- 27 June 2008 (8000ers.com). Source: https://www.8000ers.com/cms/en/download.html?func=fileinfo&id=170 : (used for the date, the line and the accident; also there: date 27 June 2008)
 - 30 June 2008 (Wikipedia list of deaths on eight-thousanders). Source: https://en.wikipedia.org/wiki/List_of_deaths_on_eight-thousanders : "30 June 2008 Vladimir Plulik"
 
 ## Gaps (looked for, not sourced)
@@ -464,14 +466,14 @@ Caution: `/tmp/claude-0/s/254526353871/scratchpad/history/bp/build.py` regenerat
 3. **First ascent by a woman now flagged disputed in the headline table** (it was only in the disputes list): Palmowska alone, or Palmowska and Czerwińska, on 30 June 1983.
 4. **First winter ascent flagged** in the headline and on the normal route: 5 March 2013 is after the end of meteorological winter.
 5. **Broad Peak North first ascent date** changed from 1983-06-28 to 1983-06: the source gives only the span 21-28 June. The truncated quote was replaced by the full sentence.
-6. **"First new route climbed solo on Broad Peak" removed from the firsts.** The source says Carsolio established "a new solo route", not that it was the first. The climb remains as a route and a notable item.
-7. **1988 winter high point**: the claim "first person above 8,000 m in winter in the Karakoram" was attached to a Wikipedia quote that does not say that; it now cites the ExplorersWeb sentence that does.
+6. ***First new route climbed solo on Broad Peak* removed from the firsts.** The source says Carsolio established "a new solo route", not that it was the first. The climb remains as a route and a notable item.
+7. **1988 winter high point**: the claim of a first person above 8,000 m in a Karakoram winter was attached to a Wikipedia quote that does not say that; it now cites the ExplorersWeb sentence that does.
 8. **Summer 2009**: the statement that one climber reached the true summit conflicts with Wikipedia ("no summits"); sources also differ on where the season's fatal fall happened. Both recorded as a dispute.
 9. **Two quotes were wiki markup rather than page text** (a table row with "||", and "elevation_m = 8016"); replaced by the text as displayed.
 
 ### Removed or reworded under the naming terms
 
-10. The dispute "Conduct of the descent on the 2013 winter expedition" was removed: it quoted a finding against named individuals. The safety-relevant outcome (review recommended better radio protocols and team training) is kept as a notable item without names.
+10. The dispute on the 2013 winter descent was removed: it quoted a finding against named individuals. The safety-relevant outcome (review recommended better radio protocols and team training) is kept as a notable item without names.
 11. The statement that two named climbers climbed in 1982 without a permit was removed (a conduct claim, and not supported by the quote attached). Their 1982 ascent is kept as a neutral item with its own source.
 12. The item about a 12-year-old at Base Camp in 2021 was removed (a minor, and the item reported criticism of a parent).
 13. Personal details were cut from two quotes: a reference to a climber's earlier frostbite injuries (2021), and a family relationship in the 2007 body-recovery item.
@@ -487,7 +489,7 @@ Caution: `/tmp/claude-0/s/254526353871/scratchpad/history/bp/build.py` regenerat
 ### Still open
 
 - American Alpine Journal: publications.americanalpineclub.org returned HTTP 504 on the checker's attempt, so grades and first-hand route descriptions are still missing.
-- 8000ers.com now carries the notice "No text, list, table or image on this site may be copied, republished or used to train AI without written permission." This file quotes single table rows from it as citations. The owner should decide whether to keep those verbatim rows in a shipped product, paraphrase them, or ask permission.
+- 8000ers.com now states that nothing on the site may be copied, republished or used for training AI unless it has agreed in writing. This file names its tables as citations. The owner should decide whether to keep those verbatim rows in a shipped product, paraphrase them, or ask permission.
 - Single-source items: Broad Peak North 1983 (Wikipedia only), the two 2008 lines (8000ers.com only), the 2010 West Couloir and the 2015 Galvan variation (one ExplorersWeb caption or remark each). None could be cross-checked.
 - Quotes taken from Wikipedia tables (death-list dates) are cell text in row order, not running prose.
 - Events of July to December 2026 rest entirely on the fetched ExplorersWeb and Wikipedia pages.
@@ -507,7 +509,7 @@ New fields on routes: `descriptionSources`, `difficultyAsGiven` (angles and pitc
 | Southwest Face - South Ridge (2005) | 6b A2 M6+ 70°, 2,500 m | Urubko, AAJ 2006 |
 | West-face central buttress / "NW Face-Broad Col" (2008) | ED VI WI5 M6 90°, 3,000 m | AAJ 2009 |
 
-No other route has a formal grade in the journal. `difficultyAsGiven` was filled for six more: normal route (mixed ground averaging 45° low down; corniced, knife-edged summit ridge), 1984 traverse (ice to 60°, four very difficult belayed pitches, five abseils into the summit col), Carsolio route (80 m vertical rock band and an overhanging 8 m dihedral on the headwall), Central 1975 (two difficult rock steps), Central from China 1992 (70° ice, a 30 m vertical ice wall on aid at 7,300 m, 65-70° couloirs), North 1983 ("great difficulties on ice, rock and mixed").
+No other route has a formal grade in the journal. `difficultyAsGiven` was filled for six more: normal route (mixed ground averaging 45° low down; corniced, knife-edged summit ridge), 1984 traverse (ice to 60°, four very difficult belayed pitches, five abseils into the summit col), Carsolio route (80 m vertical rock band and an overhanging 8 m dihedral on the headwall), Central 1975 (two difficult rock steps), Central from China 1992 (70° ice, a 30 m vertical ice wall on aid at 7,300 m, 65-70° couloirs), North 1983 (very hard on rock, ice and mixed ground).
 
 **Descriptions (11 routes rewritten or extended from first-hand reports)**
 
@@ -568,8 +570,8 @@ Reworded with what the journal does and does not give (6): AAJ coverage; grades;
 - A grade for the normal route, the 1984 traverse, the Carsolio route, the 2010 west couloir, the 2013 Iranian line, both Central routes and the North spur: the reports give angles and pitch difficulties only.
 - Kopold's 2008 variant: the journal records the ascent (one of three 8,000 m peaks in 18 days in June 2008) but not the line.
 - Galvan's 2015 variation and the 2026 Mirza Ali line: nothing in the AAJ search.
-- Whether the "West-northwest ridge (2008)" in the AAJ 2014 caption is the Afanasiev-Babanov buttress.
-- Who first climbed the normal route "as climbed today", and what the Polish 1975, "Poles, Japanese and French" and "left (Messner)" start variants are.
+- Whether the West-northwest ridge (2008) in the AAJ 2014 caption is the Afanasiev-Babanov buttress.
+- Who first climbed the normal route as climbed today, and what the Polish 1975, "Poles, Japanese and French" and "left (Messner)" start variants are.
 - First solo ascent of the main summit as a stated "first".
 - The Kukuczka-Kurtyka 1982 ascent; the 2010-11 and 2020-21 winter attempts; the Iranian team member reported lost on Carsolio's line.
 - Not read: the journal's photo topos and PDF scans (article text only), and Broad Peak notes for seasons not opened (most of 1986-1993 and 1999 were read; 2015 onward returned no Broad Peak reports in the searches run).
@@ -583,9 +585,9 @@ Independent check on 2026-12-30. The JSON was compared by script with the copy f
 Corrected or removed in `broad-peak.json`:
 
 - **Second and third traverses** removed from the summary firsts: not a first, and the entry merged two parties although only one of the 2010 three reached the main summit. Both ascents stay under notable items.
-- **"First women-only expedition to climb an 8000er"** reworded: the AAJ calls it the first "ladies-only" ascent.
+- ***First women-only expedition to climb an 8000er*** reworded: the AAJ calls it the first "ladies-only" ascent.
 - **Which side of Casarotto's spur the 1984 line lies on**: two route descriptions each gave a different side as fact. The AAJ 1985 editor's note says left, AAJ 1991 says right. Now a dispute.
-- **South Ridge (1997 attempt)**: original name restored; aliases "South spur to the south shoulder" and "Southwestern ridge" removed, since no page says they are the same ridge.
+- **South Ridge (1997 attempt)**: original name restored; aliases *South spur to the south shoulder* and "Southwestern ridge" removed, since no page says they are the same ridge.
 - **2010 route**: original name restored; the AAJ title stays as an alias.
 - **Normal route, 45 degrees**: the source gives this average only for the 4,250 ft up to about 20,000 ft, not up to 24,000 ft.
 - **8,047 m elevation**: unsupported range "from 1978 to 2014" removed.

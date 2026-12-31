@@ -1,5 +1,7 @@
 # k2-2021-winter: place, team-position and dispute fields
 
+> Quotations from americanalpineclub.org, explorersweb.com, himalayandatabase.com, 8000ers.com and alanarnette.com are not kept in this file. Where one stood, the note says in our own words what the page says. The quotes that this file says were checked word for word against the pages were later taken out of the case file for these five sites; the checks and their dates stand. Quotations from Wikipedia and other open sources stay.
+
 Output: `/tmp/claude-0/s/254526353871/scratchpad/cases-v2/k2-2021-winter.json` (46 timeline entries, same order; parses).
 Nothing was changed except the additions below, eight place values set to null, and one timeCertainty. Event text, times, sources, descriptions, decision points and every other section are identical to the project file.
 All 62 cited pages were re-fetched; every `basis` quote was checked by script to be verbatim on a fetched page or among the file's own quotes. No person's name appears in any added field (script check against the names on the pages).
@@ -40,13 +42,13 @@ timeCertainty changed on one entry: 38 (5 Feb 12:00, last sighting) from `disput
 
 | # | time | was (waypointId, altM) | now | reason |
 |---|---|---|---|---|
-| 0 | 2020-12-29 | null, 7000 | null, null | Two accounts place the leaders' meeting differently: "up at 7,000m" and "talked in Camp 2". Both are options. |
+| 0 | 2020-12-29 | null, 7000 | null, null | Two accounts place the leaders' meeting differently: "up at 7,000m" and talked in Camp 2. Both are options. |
 | 2 | 2021-01-13 | bc, null | null, null | The entry covers climbers from Base Camp to Camp 2 and beyond. The source page gives separate positions, now in teamPlaces: team D and (by the report's own assumption) the team A leader in Camp 2, team B on its way to Camp 3, two no-oxygen climbers in Camp 1, two commercial clients on a Base Camp to Camp 2 round trip. |
-| 7 | 2021-01-15 | c3, 7350 | null, null | The entry's only source says the ten "will start up from Camps 3 and 4 simultaneously" and that "it is not clear who will leave from Camp 3 and who from Camp 4". |
+| 7 | 2021-01-15 | c3, 7350 | null, null | The entry's only source says that the ten start from Camps 3 and 4 together and that nobody could yet say who starts where. |
 | 8 | 2021-01-16T01:00 | c3, 7350 | null, null | Starting camp differs: Camp 3 in the team A leader's account and a later summary; Camps 3 and 4 in the announcement. |
-| 33 | 2021-02-05 | null, 7800 | null, null | Crevasse "at around 7,800m" in one account, "near 8,000m" in another. |
-| 36 | 2021-02-05T10:00 | bottleneck, 8200 | bottleneck, null | Turnaround at 8,200 m, 8,150 m, or "higher up the Bottleneck". Every account names the Bottleneck, so the waypoint stays. |
-| 37 | 2021-02-05 | null, 7000 | null, null | Fall "near the Japanese Camp 3", "at the beginning of the descent from C3", or "down the Black Pyramid section". |
+| 33 | 2021-02-05 | null, 7800 | null, null | Crevasse at around 7,800m in one account, near 8,000m in another. |
+| 36 | 2021-02-05T10:00 | bottleneck, 8200 | bottleneck, null | Turnaround at 8,200 m, 8,150 m, or higher up the Bottleneck. Every account names the Bottleneck, so the waypoint stays. |
+| 37 | 2021-02-05 | null, 7000 | null, null | Fall close to the Japanese Camp 3, at the start of the way down from C3, or on the Black Pyramid. |
 | 43 | 2021-02-06 | c3, 7300 | null, null | Three separate places in one entry: the survivor's descent from Camp 3 to Camp 1, and a helicopter flight to 7,000 m. |
 
 Entries marked span or alternatives with no value to remove (both were already null): 14 (fall below Camp 1, three versions) and 45 (three bodies between Camp 4 and just beneath 8,300 m).
@@ -64,9 +66,9 @@ Entries marked `not-stated`: 10 (sunrise at about 07:00; the interview gives no 
 
 1. **Entry 8, starting camp of the summit push.** I left the place null. The two later accounts both say Camp 3; only the announcement before the start says Camps 3 and 4. If you want one waypoint, c3 is the better supported, but the case file's own "not found" list still treats it as open.
 2. **Entry 7.** The same Camp 3 / Camp 4 uncertainty applies to where the ten were on the evening of 15 January. Entry 6's source says the three who reached Camp 4 went back to Camp 3; entry 7's own source says it did not know who was where.
-3. **Entry 4, which Camp 2 site.** The file's "not found" list says this is unknown. Another page the file already cites (the 15 January report used for entries 5 and 6) says the two older members were "at lower Camp 2, where they had remained all day". I used that as the basis and left the waypoint as c2. The "not found" line should probably be removed, and the entry may belong at the lower site (entered as waypoint null, about 6,500 m in entries 25 and 28). I did not change it because it is outside this task.
+3. **Entry 4, which Camp 2 site.** The file's "not found" list says this is unknown. Another page the file already cites (the 15 January report used for entries 5 and 6) puts the two older members at lower Camp 2 for the whole day. I used that as the basis and left the waypoint as c2. The "not found" line should probably be removed, and the entry may belong at the lower site (entered as waypoint null, about 6,500 m in entries 25 and 28). I did not change it because it is outside this task.
 4. **Entries 10 and 20 keep a description or waypoint that the sources do not support** (see above). Certainty says not-stated; the old values are still there for the other job to decide on.
-5. **Entry 45 description says two bodies were "above the Bottleneck".** The pages I checked say "just beneath 8,300m", "a few rope lengths below", and (unconfirmed) "around the base of the Bottleneck"; I found no page saying "above". Description left unchanged.
+5. **Entry 45 description says two bodies were "above the Bottleneck".** The pages I checked say a little under 8,300 m, some rope lengths lower, and (unconfirmed) near the foot of the Bottleneck; I found no page saying "above". Description left unchanged.
 6. **Entry 29, height of Camp 3.** The same camp is given as 7,300, 7,330, 7,350, 7,400 and 7,440 m in different accounts. I treated it as one stated place and kept altM 7300.
 7. **Entries 19 and 30 have a time dispute but timeCertainty other than `disputed`** (reported, approximate). The instruction covered only the opposite case, so I left them and explained in disputeNote. In 19 the dispute is about when two of the ten arrived, not about the entry's date.
 8. **Entry 2, team A.** The report says a climber of the leader's first name "is also in C2" and adds that it is assuming which one is meant. Recorded as Camp 2 with that caveat in the description.
@@ -79,14 +81,14 @@ Independent re-check: all 62 URLs cited anywhere in the case file were fetched a
 
 | # | field | was | now | why |
 |---|---|---|---|---|
-| 4 | place.waypointId and team D teamPlaces waypointId | c2 | null | The only quote that names the site says "at lower Camp 2". Waypoint c2 in the route file is the camp above House's Chimney (6,570-6,700 m); the lower site is entered without a waypoint in entries 25 and 28. No cited page gives a height for 15 January, so altM stays null. Certainty stays "stated" (lower Camp 2). |
-| 23 | commercial teamPlaces | elsewhere, with the plan sentence as basis | not-stated, no basis | The sentence is "According to plans, they should be resting either in Camp 1 ... or 100m below": a plan, not a reported position. |
+| 4 | place.waypointId and team D teamPlaces waypointId | c2 | null | The only quote that names the site says at lower Camp 2. Waypoint c2 in the route file is the camp above House's Chimney (6,570-6,700 m); the lower site is entered without a waypoint in entries 25 and 28. No cited page gives a height for 15 January, so altM stays null. Certainty stays "stated" (lower Camp 2). |
+| 23 | commercial teamPlaces | elsewhere, with the plan sentence as basis | not-stated, no basis | The sentence says only where they were due to rest, in Camp 1 or 100 m under it: a plan, not a reported position. |
 | 26 | no-o2 teamPlaces description | repeated the entry description, including the commercial team's Camp 2 sites | "Lower Camp 3 at about 7,000 m" | The item is about the two no-oxygen climbers only. |
 | 29 | no-o2 teamPlaces description | said the Italian climber carried the pair's tent | says a tent was carried up for the pair and that accounts differ on who carried it | One cited page has the Italian climber carrying it, another the Chilean climber. Place (Camp 3) unchanged. |
-| 43 | search teamPlaces altM | 7000 | null | "a search flight up to 7,000m" is the top of a sweep, not a position, and the team is marked located: false. Still entry-place; the 7,000 m stays in the entry's third option. |
-| 43 | commercial teamPlaces | elsewhere ("sent to Advanced Base Camp") | not-stated, no basis | The quotes say two Sherpa "will head up to meet him" and were "sent"; neither says where they were. |
-| 44 | place.certainty, place.altM, search teamPlaces altM | stated, 7000, 7000 | span, null, null; one option carrying 7,000 m as the top of the sweep | Same reason as 43: "reached about 7,000m" is the upper end of a helicopter search, lower end not given. |
-| 45 | team D teamPlaces basis | "attached to the winter K2 safety lines installed by the Nepali Sherpas" | "It was an incredibly dangerous search just beneath 8,300m." | The old quote gave no place; the new one carries the height in the description. |
+| 43 | search teamPlaces altM | 7000 | null | the 7,000 m of the search flight is the top of a sweep, not a position, and the team is marked located: false. Still entry-place; the 7,000 m stays in the entry's third option. |
+| 43 | commercial teamPlaces | elsewhere ("sent to Advanced Base Camp") | not-stated, no basis | The page says that two Sherpa were to go up toward him and were sent; neither says where they were. |
+| 44 | place.certainty, place.altM, search teamPlaces altM | stated, 7000, 7000 | span, null, null; one option carrying 7,000 m as the top of the sweep | Same reason as 43: reached about 7,000m is the upper end of a helicopter search, lower end not given. |
+| 45 | team D teamPlaces basis | the ropes of the Nepali team, to which the bodies were fixed | a very dangerous search a little under 8,300 m | The old passage gave no place; the new one carries the height in the description. |
 
 Checked and left as the curator had them:
 
@@ -99,7 +101,7 @@ Counts after correction: place.certainty stated 28, alternatives 7, relative 5, 
 
 Review fixes, 2026-12-30 (after the honesty review of the Replay view)
 
-- 13, 15: altM 8400 and 8600 removed from place and team item. The accounts say "200m below the summit" and "around 10m before reaching the summit"; the heights were derived.
+- 13, 15: altM 8400 and 8600 removed from place and team item. The accounts say 200 m under the top and about 10 m short of it; the heights were derived.
 - 25: altM 6500 removed from place and team item. No source of the entry gives a height for the lower Camp 2; the entry is one stated place with no point.
 - 9, 12: no data change; the engine no longer draws a team at a "relative" place, so the team is listed in words (it was drawn on Camp 4 and on the Bottleneck).
 - 7: unchanged; the view now words it "given in more than one way" because the case marks no place dispute there.

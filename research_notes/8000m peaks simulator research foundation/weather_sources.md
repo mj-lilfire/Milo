@@ -1,5 +1,7 @@
 # Free live and historical weather data for the fourteen 8000 m peaks, and how it compares with professional expedition forecasting
 
+> Quotations from americanalpineclub.org, explorersweb.com, himalayandatabase.com, 8000ers.com and alanarnette.com are not kept in this file. Where one stood, the note says in our own words what the page says. The page addresses stay. Quotations from Wikipedia and other open sources stay.
+
 > **Verification note (read first).** Research date: 29 Dec 2026. Every direct page fetch in this environment failed (hosts not in the session's network allowlist: www.ecmwf.int, open-meteo.com, essd.copernicus.org, pmc.ncbi.nlm.nih.gov, www.alanarnette.com). All findings below therefore come from **search-engine result summaries of the cited pages, not from reading the full pages**. Numbers that matter for licensing or engineering (rate limits, licence wording, level lists, retention) should be re-checked on the primary page before being built into the product. Where sources conflicted, or where a fact could only be recalled and not sourced, it is listed under Gaps rather than as a finding.
 
 ---
@@ -169,7 +171,7 @@ Most leading teams pay a human forecaster who compares several models, removes k
 
 ### Cited Findings
 - Michael Fagin (Everest Weather, everestweather.com, Redmond, Washington) has provided Everest expedition forecasts since 2003 and, with associates, covers the Himalaya, Karakoram and other major ranges; forecasts "start at $75". — [ExplorersWeb, Weather Wizards of the Greater Ranges](https://explorersweb.com/high-altitude-forecasting-the-weather-wizards-of-the-greater-ranges/)
-- Fagin reviews six forecast models each morning and applies experience to filter out bias; his site argues that "automated computer models are not looking at the big picture". — [Alan Arnette, free vs paid forecasts 2017](https://www.alanarnette.com/2017/04/06/everest-2017-free-paid-weather-forecasts/); [ExplorersWeb](https://explorersweb.com/high-altitude-forecasting-the-weather-wizards-of-the-greater-ranges/)
+- Fagin reviews six forecast models each morning and applies experience to filter out bias; his site argues that automatic models miss the larger picture. — [Alan Arnette, free vs paid forecasts 2017](https://www.alanarnette.com/2017/04/06/everest-2017-free-paid-weather-forecasts/); [ExplorersWeb](https://explorersweb.com/high-altitude-forecasting-the-weather-wizards-of-the-greater-ranges/)
 - Expeditions and individuals hire Fagin each spring for daily forecasts for Everest and other Himalayan peaks; he names the lack of real-time observations as the main obstacle. — [Scientific American Q&A](https://www.scientificamerican.com/article/meet-mount-everest-s-meteorologist-q-a/)
 - Karl Gabl (Austria) has forecast for climbers including Thomas Huber and David Lama on Denali, in Peru and in the Himalaya, sending simple good/bad reports by satellite text and flagging high winds or extreme cold. — [ExplorersWeb](https://explorersweb.com/high-altitude-forecasting-the-weather-wizards-of-the-greater-ranges/)
 - Marc De Keyser's expedition weather service is sold as an included item in operator price sheets. — [Mountain Professionals price sheet](https://www.mtnprofessionals.com/_files/ugd/6d9d36_7199943a9ae84ba7a0faf7bbc249850e.pdf)

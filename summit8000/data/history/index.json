@@ -8,7 +8,8 @@
    "disputes": 22,
    "gaps": 10,
    "sources": 167,
-   "quotes": 582
+   "quotes": 19,
+   "noted": 563
   },
   "broad-peak": {
    "routes": 16,
@@ -17,7 +18,8 @@
    "disputes": 25,
    "gaps": 16,
    "sources": 89,
-   "quotes": 301
+   "quotes": 44,
+   "noted": 257
   },
   "cho-oyu": {
    "routes": 19,
@@ -26,7 +28,8 @@
    "disputes": 15,
    "gaps": 13,
    "sources": 132,
-   "quotes": 345
+   "quotes": 10,
+   "noted": 335
   },
   "dhaulagiri": {
    "routes": 18,
@@ -35,7 +38,8 @@
    "disputes": 21,
    "gaps": 8,
    "sources": 135,
-   "quotes": 457
+   "quotes": 34,
+   "noted": 423
   },
   "everest": {
    "routes": 24,
@@ -44,7 +48,8 @@
    "disputes": 33,
    "gaps": 12,
    "sources": 104,
-   "quotes": 478
+   "quotes": 114,
+   "noted": 364
   },
   "gasherbrum-i": {
    "routes": 22,
@@ -53,7 +58,8 @@
    "disputes": 26,
    "gaps": 14,
    "sources": 94,
-   "quotes": 358
+   "quotes": 53,
+   "noted": 305
   },
   "gasherbrum-ii": {
    "routes": 13,
@@ -62,7 +68,8 @@
    "disputes": 22,
    "gaps": 8,
    "sources": 90,
-   "quotes": 310
+   "quotes": 61,
+   "noted": 249
   },
   "k2": {
    "routes": 17,
@@ -71,7 +78,8 @@
    "disputes": 18,
    "gaps": 15,
    "sources": 103,
-   "quotes": 380
+   "quotes": 61,
+   "noted": 319
   },
   "kangchenjunga": {
    "routes": 27,
@@ -80,7 +88,8 @@
    "disputes": 18,
    "gaps": 9,
    "sources": 88,
-   "quotes": 440
+   "quotes": 40,
+   "noted": 400
   },
   "lhotse": {
    "routes": 17,
@@ -89,7 +98,8 @@
    "disputes": 22,
    "gaps": 14,
    "sources": 139,
-   "quotes": 418
+   "quotes": 34,
+   "noted": 384
   },
   "makalu": {
    "routes": 16,
@@ -98,7 +108,8 @@
    "disputes": 16,
    "gaps": 15,
    "sources": 107,
-   "quotes": 355
+   "quotes": 19,
+   "noted": 336
   },
   "manaslu": {
    "routes": 18,
@@ -107,7 +118,8 @@
    "disputes": 31,
    "gaps": 9,
    "sources": 104,
-   "quotes": 452
+   "quotes": 31,
+   "noted": 421
   },
   "nanga-parbat": {
    "routes": 21,
@@ -116,7 +128,8 @@
    "disputes": 19,
    "gaps": 6,
    "sources": 111,
-   "quotes": 443
+   "quotes": 39,
+   "noted": 404
   },
   "shishapangma": {
    "routes": 22,
@@ -125,7 +138,8 @@
    "disputes": 25,
    "gaps": 22,
    "sources": 97,
-   "quotes": 368
+   "quotes": 55,
+   "noted": 313
   }
  }
 }

@@ -25,6 +25,7 @@
 //             options[] }              one or more for span and alternatives, else empty; each
 //                                      { role: "from"|"to"|"alternative"|null, waypointId|null,
 //                                        altM|null, altRangeM: {min,max}|null, description, basis|null }
+//                                        (or basisNote in place of basis, as below)
 //     teamPlaces[]                     exactly one per teamId, in the same order:
 //       { teamId,
 //         at,                          "entry-place" | "elsewhere" | "not-stated"
@@ -34,9 +35,13 @@
 //                                      stated is never drawn, whatever it carries here
 //         description|null,
 //         basis|null }                 the words of the account the placing rests on; required
-//                                      unless at is "not-stated", and absent when it is
+//                                      unless at is "not-stated", and absent when it is. Where the
+//                                      account is on a site this project does not quote, basisNote
+//                                      stands in its place: what the account says, in our own words
 //     kind                             "movement" | "decision" | "incident" | "weather" | "rescue" | "outcome"
 //     event, sources[] { url, quote, note? }
+//                                      or { url, usedFor, note? } for a site this project does not quote
+//                                      (UNQUOTED_SITES): what the page supports, in our own words
 //     disputeAbout[]                   any of "time" | "place" | "event" | "outcome"; "time" is present
 //                                      whenever timeCertainty is "disputed"
 //     disputeNote|null }               what differs, in words; required when disputeAbout is not empty
@@ -49,7 +54,7 @@
 // ---- Names file schema (data/cases/names/<id>.json), checked by validateNames ----
 // Kept apart from the case file: the role wording in the case stays the text of record.
 //   caseId
-//   people[] { id, name, nameVariants[], teamId|null, roleLabel, sourceUrl, quote,
+//   people[] { id, name, nameVariants[], teamId|null, roleLabel, sourceUrl, quote (or usedFor),
 //              sourceNote?,            how to find the record when the address alone does not open it
 //              variantNotes? }         one per variant (string or null): where that spelling was read
 //   timelineRefs[] { index, links[] { personId, phrase } }      phrase is an exact part of that entry's event
@@ -60,6 +65,20 @@
 
 import { hasHeight, typicalM } from './height.js';
 import { routePolylineKm, pointOnLeg, waypointSourcing, KM_PER_DEG_LON_EQ, KM_PER_DEG_LAT } from './routes.js';
+
+/**
+ * Sites whose pages are cited but not quoted: the American Alpine Journal, ExplorersWeb, the
+ * Himalayan Database, 8000ers.com and Alan Arnette's site. The data says in our own words what each
+ * of their pages supports, and links to it.
+ */
+export const UNQUOTED_SITES = /(?:^|\/\/|\.)(?:americanalpineclub\.org|explorersweb\.com|himalayandatabase\.com|8000ers\.com|alanarnette\.com)(?=$|[/:?#])/i;
+/** What is wrong with the words of a cited page: a quotation, or a note in our own words, never both. */
+function wordsError(s, url) {
+  const q = s.quote !== undefined, n = s.usedFor !== undefined;
+  if (q === n) return 'expected either quote or usedFor';
+  if (q && UNQUOTED_SITES.test(url)) return 'this site is not quoted; say in usedFor, in our own words, what the page supports';
+  return isStr(q ? s.quote : s.usedFor) ? null : `${q ? 'quote' : 'usedFor'}: expected non-empty string`;
+}
 
 export const TIME_CERTAINTIES = Object.freeze(['reported', 'approximate', 'disputed']);
 export const ENTRY_KINDS = Object.freeze(['movement', 'decision', 'incident', 'weather', 'rescue', 'outcome']);
@@ -147,14 +166,15 @@ function queryTime(time, utcOffsetMinutes) {
 
 function checkSources(sources, path, errors) {
   if (!Array.isArray(sources) || sources.length === 0) {
-    errors.push(`${path}.sources: no source; every entry needs at least one {url, quote}`);
+    errors.push(`${path}.sources: no source; every entry needs at least one {url, quote} or {url, usedFor}`);
     return;
   }
   sources.forEach((s, i) => {
     const p = `${path}.sources[${i}]`;
     if (!isObj(s)) { errors.push(`${p}: expected an object`); return; }
     if (!isStr(s.url)) errors.push(`${p}.url: expected non-empty string`);
-    if (!isStr(s.quote)) errors.push(`${p}.quote: expected non-empty string`);
+    const words = wordsError(s, s.url);
+    if (words) errors.push(`${p}: ${words}`);
     if (s.note !== undefined && !isStr(s.note)) errors.push(`${p}.note: expected non-empty string when present`);
   });
 }
@@ -214,7 +234,7 @@ export function validateCase(caseData, { route = null } = {}) {
     if (altM !== null && !(isNum(altM) && altM >= 0 && altM <= 9000)) errs.push(`${path}.altM: expected number in [0,9000] or null`);
   };
   // An altitude with no waypoint is drawn "at N m" and said to be the account's figure, so the
-  // figure has to be in the words of the entry: its event, a description, a basis or a source quote.
+  // figure has to be in the words of the entry: its event, a description, a basis, or the quote or note of a source.
   const figureIn = (altM, texts) => {
     const n = Math.round(altM);
     const forms = [String(n), n.toLocaleString('en-GB'), n.toLocaleString('en-GB').replace(',', ' ')];
@@ -222,8 +242,15 @@ export function validateCase(caseData, { route = null } = {}) {
   };
   const checkFigure = (pt, path, e, errs) => {
     if (!isObj(pt) || pt.waypointId !== null || !isNum(pt.altM)) return;
-    const texts = [e.event, e.place?.description, pt.description, pt.basis, ...(Array.isArray(e.sources) ? e.sources.flatMap((s) => (isObj(s) ? [s.quote, s.note] : [])) : [])];
-    if (!figureIn(pt.altM, texts)) errs.push(`${path}.altM: ${pt.altM} m is in none of the words of this entry (event, place, description, basis, source quotes); a figure worked out by the case author is not the account's and is not drawn`);
+    const texts = [e.event, e.place?.description, pt.description, pt.basis, pt.basisNote, ...(Array.isArray(e.sources) ? e.sources.flatMap((s) => (isObj(s) ? [s.quote, s.usedFor, s.note] : [])) : [])];
+    if (!figureIn(pt.altM, texts)) errs.push(`${path}.altM: ${pt.altM} m is in none of the words of this entry (event, place, description, basis, sources); a figure worked out by the case author is not the account's and is not drawn`);
+  };
+  // The words of the account a placing rests on (basis), or what it says in our own words (basisNote).
+  const basisOf = (o) => o.basis ?? o.basisNote ?? null;
+  const checkBasis = (o, q) => {
+    const ok = o.basisNote === undefined ? o.basis === null || isStr(o.basis) : o.basis === undefined && isStr(o.basisNote);
+    if (!ok) errors.push(`${q}.basis: expected non-empty string or null, or a basisNote in its place`);
+    return ok;
   };
   if (route && isKebab(c.routeId) && route.id !== c.routeId) errors.push(`routeId: case is on "${c.routeId}" but the route given is "${route.id}"`);
 
@@ -261,7 +288,7 @@ export function validateCase(caseData, { route = null } = {}) {
           checkFigure(o, q, e, errors);
           if (o.altRangeM !== null && !(isObj(o.altRangeM) && isNum(o.altRangeM.min) && isNum(o.altRangeM.max) && o.altRangeM.min >= 0 && o.altRangeM.max <= 9000 && o.altRangeM.min <= o.altRangeM.max)) errors.push(`${q}.altRangeM: expected {min, max} in [0,9000] or null`);
           if (!isStr(o.description)) errors.push(`${q}.description: expected non-empty string`);
-          if (o.basis !== null && !isStr(o.basis)) errors.push(`${q}.basis: expected non-empty string or null`);
+          checkBasis(o, q);
         });
       }
       if (!Array.isArray(e.teamPlaces)) errors.push(`${p}.teamPlaces: expected an array with one item per team in teamIds`);
@@ -275,9 +302,9 @@ export function validateCase(caseData, { route = null } = {}) {
           checkPoint(t.waypointId, t.altM, q, errors);
           checkFigure(t, q, e, errors);
           if (t.description !== null && !isStr(t.description)) errors.push(`${q}.description: expected non-empty string or null`);
-          if (t.basis !== null && !isStr(t.basis)) errors.push(`${q}.basis: expected non-empty string or null`);
-          else if (t.at === 'not-stated' && (t.basis !== null || t.waypointId !== null || t.altM !== null)) errors.push(`${q}: a team the account does not place carries no waypoint, altitude or basis`);
-          else if (TEAM_PLACE_AT.includes(t.at) && t.at !== 'not-stated' && t.basis === null) errors.push(`${q}.basis: a placed team needs the words of the account it rests on`);
+          const read = checkBasis(t, q);
+          if (read && t.at === 'not-stated' && (basisOf(t) !== null || t.waypointId !== null || t.altM !== null)) errors.push(`${q}: a team the account does not place carries no waypoint, altitude or basis`);
+          else if (read && TEAM_PLACE_AT.includes(t.at) && t.at !== 'not-stated' && basisOf(t) === null) errors.push(`${q}.basis: a placed team needs the words of the account it rests on, or a basisNote`);
         });
       }
       if (!Array.isArray(e.disputeAbout) || !e.disputeAbout.every((d) => DISPUTE_ABOUT.includes(d)) || new Set(e.disputeAbout).size !== e.disputeAbout.length) errors.push(`${p}.disputeAbout: expected an array of ${DISPUTE_ABOUT.join(', ')} (may be empty)`);
@@ -372,7 +399,9 @@ export function validateNames(namesData, caseData) {
     if (!isStr(p.id)) errors.push(`${q}.id: expected non-empty string`);
     else if (personIds.has(p.id)) errors.push(`${q}.id: duplicate id "${p.id}"`);
     else personIds.add(p.id);
-    for (const k of ['name', 'roleLabel', 'quote']) if (!isStr(p[k])) errors.push(`${q}.${k}: expected non-empty string`);
+    for (const k of ['name', 'roleLabel']) if (!isStr(p[k])) errors.push(`${q}.${k}: expected non-empty string`);
+    const words = wordsError(p, p.sourceUrl);
+    if (words) errors.push(`${q}: ${words}`);
     if (!isStr(p.sourceUrl) || !/^https?:\/\//.test(p.sourceUrl)) errors.push(`${q}.sourceUrl: a name needs the address of the public source it is taken from`);
     if (!Array.isArray(p.nameVariants) || !p.nameVariants.every(isStr)) errors.push(`${q}.nameVariants: expected an array of non-empty strings (may be empty)`);
     if (p.teamId !== null && !teamIds.has(p.teamId)) errors.push(`${q}.teamId: unknown team "${p.teamId}"`);
@@ -380,8 +409,8 @@ export function validateNames(namesData, caseData) {
     if (p.variantNotes !== undefined && !(Array.isArray(p.variantNotes) && Array.isArray(p.nameVariants) && p.variantNotes.length === p.nameVariants.length && p.variantNotes.every((v) => v === null || isStr(v)))) errors.push(`${q}.variantNotes: expected one item per name variant, each a non-empty string or null`);
     // A variant is a spelling of the name and nothing else, so that a check for names can match it.
     if (Array.isArray(p.nameVariants) && p.nameVariants.some((v) => isStr(v) && /\((?:[^()]*(?:HDB|\.com|\.org|member list|route details)[^()]*)\)\s*$/.test(v))) errors.push(`${q}.nameVariants: a variant carries a note on where it was read; that belongs in variantNotes`);
-    const extra = Object.keys(p).filter((k) => !['id', 'name', 'nameVariants', 'variantNotes', 'teamId', 'roleLabel', 'sourceUrl', 'sourceNote', 'quote'].includes(k));
-    if (extra.length) errors.push(`${q}: unexpected field ${extra.join(', ')}; a person carries a name, its variants, a team, a role label, a source address with an optional note, and a quote only`);
+    const extra = Object.keys(p).filter((k) => !['id', 'name', 'nameVariants', 'variantNotes', 'teamId', 'roleLabel', 'sourceUrl', 'sourceNote', 'quote', 'usedFor'].includes(k));
+    if (extra.length) errors.push(`${q}: unexpected field ${extra.join(', ')}; a person carries a name, its variants, a team, a role label, a source address with an optional note, and a quote (or a note in our own words) only`);
   });
   const checkLinks = (links, path, texts) => {
     if (!Array.isArray(links) || links.length === 0) { errors.push(`${path}.links: expected a non-empty array`); return; }
@@ -634,7 +663,7 @@ function resolveOption(o, index, line, route) {
     if (ends[0] && ends[1]) rangePositions = ends;
   }
   return {
-    index, role: o.role, waypointId: o.waypointId, altM: o.altM, altRangeM: o.altRangeM, description: o.description, basis: o.basis,
+    index, role: o.role, waypointId: o.waypointId, altM: o.altM, altRangeM: o.altRangeM, description: o.description, basis: o.basis ?? null, basisNote: o.basisNote ?? null,
     position: placed.position, positionBasis: placed.positionBasis, rangePositions,
     noPositionReason: placed.position || rangePositions ? null : placed.noPositionReason,
   };
@@ -655,7 +684,7 @@ export const TEAM_NOT_PLACED = Object.freeze({
 function resolveTeamPlace(t, team, line, route, placeCertainty = 'stated') {
   const base = {
     teamId: t.teamId, label: team.label, located: team.located, locatedNote: team.locatedNote,
-    at: t.at, part: t.part, waypointId: t.waypointId, altM: t.altM, description: t.description, basis: t.basis,
+    at: t.at, part: t.part, waypointId: t.waypointId, altM: t.altM, description: t.description, basis: t.basis ?? null, basisNote: t.basisNote ?? null,
   };
   const none = (reason) => ({ ...base, placed: false, position: null, positionBasis: null, notPlacedReason: reason });
   if (team.located === false) return none(TEAM_NOT_PLACED.notLocated);
@@ -774,7 +803,7 @@ function buildTracks(teams, steps) {
       if (!tp.placed) { brokenBy = brokenBy ?? s; continue; }
       const point = {
         stepIndex: s.index, time: s.time, timeMs: s.timeMs, timePrecision: s.timePrecision, timeCertainty: s.timeCertainty,
-        position: tp.position, positionBasis: tp.positionBasis, at: tp.at, part: tp.part, basis: tp.basis, estimated: false,
+        position: tp.position, positionBasis: tp.positionBasis, at: tp.at, part: tp.part, basis: tp.basis, basisNote: tp.basisNote, estimated: false,
       };
       if (prev) {
         let reason = null;
@@ -1324,7 +1353,7 @@ export function attachNames(caseData, namesData = null) {
     people: shown ? namesData.people.map((p) => ({
       id: p.id, name: p.name, nameVariants: [...p.nameVariants], teamId: p.teamId, teamLabel: p.teamId === null ? null : teamLabel.get(p.teamId),
       variantNotes: p.nameVariants.map((_, i) => p.variantNotes?.[i] ?? null),
-      roleLabel: p.roleLabel, sourceUrl: p.sourceUrl, sourceNote: p.sourceNote ?? null, quote: p.quote,
+      roleLabel: p.roleLabel, sourceUrl: p.sourceUrl, sourceNote: p.sourceNote ?? null, quote: p.quote ?? null, usedFor: p.usedFor ?? null,
       // How many texts of the case a link ties this person to; 0 for a person listed with no link.
       linkCount: linkCounts.get(p.id) ?? 0,
     })) : [],

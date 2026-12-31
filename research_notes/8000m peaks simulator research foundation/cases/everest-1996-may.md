@@ -27,9 +27,9 @@ Where a quoted source line contained a name, the quote was cut to a name-free fr
 2. **Wikipedia, 1996 Mount Everest disaster** — https://en.wikipedia.org/wiki/1996_Mount_Everest_disaster
    Narrative, the "Causes of the disaster" list (weather, turnaround not enforced, rope bottlenecks, oxygen plan, commercial pressure), the supplementary-oxygen dispute with the lead guide's own published explanation, radio problems, the storm-forecast claim, the pressure/oxygen estimate, fatality list with altitudes.
 3. **Himalayan Database, expedition record EVER-961-15 (Adventure Consultants)** — POST `ExpList=EVER961151996` to https://www.himalayandatabase.com/scripts/getexprecrd.php
-   Contemporaneous material: interview notes of 12-17 May 1996, a base camp letter written on 11 May while the rescue was in progress, and a base camp guide's statement of 13 May. Gives 23:30 start, rope delay "from S Summit up", wind and plume by the South Summit, 2:15 p.m. summit for the leader, 4:15 p.m. oxygen call, 5:45 p.m. last transmission, 8:30 p.m. base camp coordination, 4:45 a.m. radio call, 21 then 10 people above the Col, rescue high point, all teams but one stopping to help. Parts are early and were later superseded (see conflicts).
+   Contemporaneous material: interview notes of 12-17 May 1996, a base camp letter written on 11 May while the rescue was in progress, and a base camp guide's statement of 13 May. Gives 23:30 start, rope delay from S Summit up, wind and plume by the South Summit, 2:15 p.m. summit for the leader, 4:15 p.m. oxygen call, 5:45 p.m. last transmission, 8:30 p.m. base camp coordination, 4:45 a.m. radio call, 21 then 10 people above the Col, rescue high point, all teams but one stopping to help. Parts are early and were later superseded (see conflicts).
 4. **Himalayan Database, EVER-961-13 (Mountain Madness)** — POST `ExpList=EVER961131996`
-   Midnight start, snowfall at 4 p.m. and storm about 5 p.m., the leader's radio call "c. 3:15 pm", his condition and the sirdar's account of leaving him, roles on summit day (one guide fixing rope at the front, the leader at the rear to enforce the cut-off time), cause of death recorded as cerebral oedema.
+   Midnight start, snowfall at 4 p.m. and storm about 5 p.m., the leader's radio call c. 3:15 pm, his condition and the sirdar's account of leaving him, roles on summit day (one guide fixing rope at the front, the leader at the rear to enforce the cut-off time), cause of death recorded as cerebral oedema.
 5. **Himalayan Database, EVER-961-01 (Taiwanese expedition)** — POST `ExpList=EVER961011996`
    00:30 start, 3 p.m. summit, bivouac at 8300 m, Sherpa descending at 7:30 p.m., frostbite injuries.
 6. **Himalayan Database, EVER-961-10 (Indo-Tibetan Border Police, north side)** — POST `ExpList=EVER961101996`
@@ -62,17 +62,17 @@ Also read but not cited, because the page URL itself contains a person's name: W
 | Adventure Consultants start | 23:30 on 9 May (timeline; Himalayan Database) | shortly after midnight (main article) |
 | Turnaround time | 2 p.m. (both Wikipedia articles, ExplorersWeb) | 1 p.m. "in some sources" (timeline) |
 | Balcony delay | almost an hour, cause unclear (main article) | "accounts differ" on its size (timeline) |
-| Second rope delay | an hour at the Hillary Step (main article) | an hour "from S Summit up" (Himalayan Database) |
+| Second rope delay | an hour at the Hillary Step (main article) | an hour from S Summit up (Himalayan Database) |
 | Adventure Consultants leader on summit | soon after 2:30 p.m. (timeline) | 2:15 p.m. (Himalayan Database) |
-| Last client on summit | 4:00 p.m. (timeline) | leader calling for oxygen from the top of the Hillary Step at 4:15 p.m. (Himalayan Database letter); "even later" than 15:45 (main article) |
+| Last client on summit | 4:00 p.m. (timeline) | leader asking for oxygen at 4:15 p.m., from the top of the Hillary Step (Himalayan Database letter); "even later" than 15:45 (main article) |
 | Mountain Madness leader on summit | 15:45 (main article; timeline has the radio call at 3:45) | radio call c. 3:15 p.m. (Himalayan Database) |
 | Taiwanese leader on summit | 3 p.m., before the Mountain Madness leader (Himalayan Database) | after 15:45 (main article) |
 | Guide climbing back from the South Summit | attached to the 4:30 p.m. call (timeline) | 17:30 (main article); early Himalayan Database notes instead place him near Camp 4 with tracks toward the Lhotse Face |
 | Storm onset | snow 15:00 (main article); snow 4 p.m. (Himalayan Database) | storm 5 p.m. (ExplorersWeb, Himalayan Database); 18:00 (lead guide via main article; timeline) |
-| Forecast | forecasts reached the leaders (main article, citing one author) | storm "blew in unannounced" (ExplorersWeb) |
+| Forecast | forecasts reached the leaders (main article, citing one author) | storm came without warning (ExplorersWeb) |
 | Group reaches Camp 4 | about midnight (both Wikipedia articles) | 1 a.m., after a clearing at 12:30-1:00 (Himalayan Database) |
-| Distance of the huddle from camp | about 400 m (Wikipedia) | 300 m (ExplorersWeb, 2026); "500m above Camp 4" (ExplorersWeb, weekend piece) |
-| Frostbitten client walks into camp | 4:30 p.m. on 11 May (timeline; "next afternoon", ExplorersWeb) | "c5:00 am" in one Himalayan Database line, which sits beside "almost 20 hours" in the open in the same record |
+| Distance of the huddle from camp | about 400 m (Wikipedia) | 300 m (ExplorersWeb, 2026); 500m above Camp 4 (ExplorersWeb, weekend piece) |
+| Frostbitten client walks into camp | 4:30 p.m. on 11 May (timeline; "next afternoon", ExplorersWeb) | "c5:00 am" in one Himalayan Database line, which sits beside almost 20 hours in the open in the same record |
 | People on the route | 33 (Wikipedia) | 30 (ExplorersWeb) |
 | Mountain Madness on 6-7 May | Camp 1 on 6 May, Camp 2 on 7 May (timeline) | bypassed Camp 1, two nights at Camp 2; leader went down from Camp 2 with the sick client (main article) |
 | Leaders, guides and clients among the 33 | twenty-two (timeline) | twenty (main article) |
@@ -112,7 +112,7 @@ Done by a second agent that re-fetched every cited page and compared each entry 
 - Decision points, 8 of 10 corrected: removed statements no source makes (the client "hoped his vision would improve in daylight"; "the ridge above had no rope yet" as a reason for the 11:40 turnaround; "the leader did not survive to confirm it"); "a senior guide of the same company" changed to "a New Zealand guide who was at base camp", which is all the fetched pages say; the morning search on the Col now records both versions (found near death and left; reported dead); quotes added where the text relied on a page without quoting it.
 - Factors, 3 of 17 corrected: "rivalry between the two companies" is "between the two expedition leaders" in the source; the sirdar's reply is now given as he gave it rather than as "disputed the fatigue explanation"; the oxygen/pressure factor now cites the review for the pressure drop and notes the article's analysis is of conditions on 11 May.
 - Lessons, 6 of 12 corrected: the five BMJ-study lessons now each begin by saying they are general findings of a 1921-2006 population study that does not discuss this day; the cerebral-oedema lesson was rewritten to the authors' own wording (they speculate; the earlier text said confusion and loss of coordination "may be the first signs"); the weather lesson now gives its period (May 1975-2006) and denominators.
-- Disputed, 6 of 17 points changed, 7 versions added (now 56): two more versions of the last client's summit time from the Himalayan Database letter and statement; the summit-departure version corrected to say whom the source names (the team's sirdar); three smaller conflicts between the two Wikipedia articles added; the Indian expedition's original accusation now has its Himalayan Database quote. An inference ("which implies an earlier summit or a different sequence") was removed.
+- Disputed, 6 of 17 points changed, 7 versions added (now 56): two more versions of the last client's summit time from the Himalayan Database letter and statement; the summit-departure version corrected to say whom the source names (the team's sirdar); three smaller conflicts between the two Wikipedia articles added; the Indian expedition's original accusation now has its Himalayan Database quote. An inference (*which implies an earlier summit or a different sequence*) was removed.
 - North-side note: seven-man (Himalayan Database) versus six-man (Wikipedia) party recorded.
 - `notFound`: the 33-versus-35 count, which was in the researcher's report but missing from the JSON, added.
 

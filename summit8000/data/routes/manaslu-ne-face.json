@@ -5,7 +5,7 @@
   "season": {
     "main": "autumn (post-monsoon)",
     "summitWindow": null,
-    "notes": "Programme about 5 to 6.5 weeks (one 2013 team took 5 weeks against a stated normal 45 days). All commercial expeditions climb in September and October; about 93% of ascents in the Himalayan Database are in autumn. Climbers on oxygen usually make one acclimatisation rotation to Camp 3 before the summit push. Autumn permits run a month and can be extended until the season closes on 30 November. Spring leaves the summit rock bare and loose; autumn brings heavy snowfall and the avalanche cycles of 2012, 2022 and 2026."
+    "notes": "Programme about 5 to 6.5 weeks (one 2013 team took 5 weeks against a stated normal 45 days). Commercial expeditions all come in September and October; about 93% of ascents in the Himalayan Database are in autumn. Climbers on oxygen usually make one acclimatisation rotation to Camp 3 before the summit push. Autumn permits run a month and can be extended until the season closes on 30 November. Spring leaves the summit rock bare and loose; autumn brings heavy snowfall and the avalanche cycles of 2012, 2022 and 2026."
   },
   "utcOffsetMinutes": 345,
   "utcOffsetBasis": "Nepal Time (UTC+05:45), the civil time of Nepal.",
@@ -247,7 +247,7 @@
         {
           "type": "crowding",
           "severity": 2,
-          "note": "Queues on the fixed ropes through the serac area between Camp 1 and Camp 2 when all teams rotate at once (autumn 2026, over 1,000 people on the mountain)"
+          "note": "Queues on the ropes among the seracs from Camp 1 to Camp 2 when all teams rotate at once (autumn 2026, more than 1,000 people there)"
         }
       ],
       "hoursUp": {
@@ -384,7 +384,7 @@
     "true-summit: the true summit was often missed before 2021; older tracks may end at a foresummit",
     "calculation: summitDay.hoursRoundTrip is the sum of the sourced C4-summit ascent (4-8 h) and descent to C4 (2-4 h); it is not a quoted figure",
     "fixed-rope: fixed lines are stated from Camp 1 upward on steeper and crevassed sections. Above Camp 4 the 2026 season-start report says the rope team fixes to the summit (a statement of practice; in 2026 the ropes were later buried). Below Camp 1 the sources conflict, so bc-to-c1 stays null",
-    "season-2026: read at source. A record 493 to 500 foreign permits and over 1,000 people on the mountain. Four deaths: one at Base Camp (week of 7-13 September), one near 6,000 m from altitude illness (16 September), two in a slab avalanche that buried a tent at Camp 3 (20 September). An avalanche below Camp 4 buried fixed rope on 16 September. Only the rope-fixing party summited (17 September); outfitters cancelled on 22 September ahead of a cyclone. Whether the fatal slab was serac-triggered is not established. These deaths are not yet in the Himalayan Database, which ends at spring 2026",
+    "season-2026: read at source. A record 493 to 500 foreign permits and more than 1,000 people there. Four deaths: one at Base Camp (week of 7-13 September), one near 6,000 m from altitude illness (16 September), two in a slab avalanche that buried a tent at Camp 3 (20 September). An avalanche below Camp 4 buried fixed rope on 16 September. Only the rope-fixing party summited (17 September); outfitters cancelled on 22 September ahead of a cyclone. Whether the fatal slab was serac-triggered is not established. These deaths are not yet in the Himalayan Database, which ends at spring 2026",
     "c2 typical altitude (6,250 m) is the guide’s figure, the low end of the confirmed 6,250-6,400 m range; c1 typical 5,500 m is the guide’s figure for the lower of the two mapped sites",
     "statistics: Himalayan Database totals through spring 2026 are 3,927 ascents (2,124 member, 1,803 hired) and 90 deaths (72 member, 18 hired) from 824 expeditions; by season, deaths are 46 in spring, 42 in autumn and 2 in winter (season sums computed for this dataset). Autumn 2023, 2024 and 2025 recorded no deaths",
     "route-name: the same line is called the Northeast Ridge by ExplorersWeb (2026) and Alan Arnette, and the north-east face by ExplorersWeb's guide and Wikipedia",
@@ -407,9 +407,9 @@
       "'Debris to about 6,300 m' for the 2012 avalanche: not on any page read (nearest: a tent carried 'toward 6,000m')",
       "Whether the fatal 20 September 2026 slab avalanche was serac-triggered: only a photo caption links a serac fall to a September 2026 avalanche",
       "Himalayan Database figures for autumn 2026: the online database ends at spring 2026",
-      "Himalayan Database cause-of-death breakdown: the deaths report returned the site's Access Denied page; 'nearly half by avalanche' rests on one ExplorersWeb sentence",
+      "Himalayan Database cause-of-death breakdown: the deaths report returned the site's Access Denied page; the statement that nearly half died by avalanche rests on one ExplorersWeb sentence",
       "Fixed rope between Base Camp and Camp 1 (sections[0].fixedRope stays null): sources conflict",
-      "Height and distance between the usual pre-2021 stopping point and the true summit: the 8000ers.com 2022 dossier was not found on the site; only 'about 150m of steeper ridge' and 'those last exposed 20m' were read",
+      "Height and distance between the usual pre-2021 stopping point and the true summit: the 8000ers.com 2022 dossier was not found on the site; only a steeper 150 m of ridge and the exposed last 20 m were read",
       "American Alpine Journal material (1972 avalanche, 2012 accident report, Gildea 2021): publications.americanalpineclub.org redirects to a host the session cannot reach",
       "Hazard severities 1-3 remain editorial encodings, not sourced values"
     ],

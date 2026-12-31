@@ -45,12 +45,12 @@ Only four clock times are given by the pages read: 03:00 start from Camp IV, 08:
 10. https://en.wikipedia.org/wiki/The_Summit_(2012_film) (read, not cited)
    - Documentary with reconstructions; four Sherpa who were on the mountain took part.
 11. https://explorersweb.com/what-will-happen-on-k2-this-season/
-   - "crowds, delays, slow progress", then a piece of the Great Serac broke off; ropes cut as night fell; further avalanches next day; 11 dead and three seriously injured.
+   - crowds, delays, slow progress, then a piece of the Great Serac broke off; ropes cut as night fell; further avalanches next day; 11 dead and three seriously injured.
    - General point that speed under the serac is impossible with a queue on the ropes.
 12. https://explorersweb.com/sure-enough-crowds-of-rookies-on-k2/
    - The collapse took away the fixed ropes and left the choice of descending unroped in the dark or waiting in the danger zone; another collapse next day; critics blamed numbers and reliance on personal Sherpa or guides.
 13. https://explorersweb.com/italian-climber-accused-of-fake-summit-claims/ and https://explorersweb.com/crowded-kangchenjunga-like-a-little-everest-this-spring/ (read, not cited)
-   - One-line mentions only; the first says climbers were left stranded "at 8,500m".
+   - One-line mentions only; the first says climbers were left stranded at 8,500m.
 14. https://pmc.ncbi.nlm.nih.gov/articles/PMC6334742/ (read, not cited)
    - One paragraph: the Norit Sherpa member summited, descended through the night after the lines were cut, then went back up repeatedly on rescues.
 15. Three pages on a mountaineering blogger's site, one of the allowed hosts (read by the researcher, not cited; the URLs are not written out because the hostname is a person's name): a 2016 post on K2 and Everest, a 2020 post on winter K2 by the Abruzzi route, and the site's K2 FAQ
