@@ -29,7 +29,7 @@ FAINT = "Faint line: behind the mountain"
 
 
 class Terrain:
-    repaired = bool(os.environ.get("S8K_REPAIRED"))          # True: the ground of the new films, with gaps filled better (unreal/Tools/ground_repair); set by --repaired-ground. The app and the older films keep the old ground
+    repaired = os.environ.get("S8K_REPAIRED", "0") not in ("", "0")          # True: the ground of the new films, with gaps filled better (unreal/Tools/ground_repair); set by --repaired-ground. The app and the older films keep the old ground
 
     def __init__(self, peak, repaired=None):
         for d in ("terrain/hma/", "terrain/"):
@@ -47,7 +47,7 @@ class Terrain:
             if os.path.exists(f):
                 d = np.load(f); g = np.zeros(4033 * 4033, "f4"); g[d["cell"]] = d["change_dm"] / 1e4; self.change = g.reshape(4033, 4033)
                 self.half = json.load(open(os.path.join(ROOT, "terrain", "unreal", peak + "_unreal.json"), encoding="utf-8"))["extentKm"] / 2
-            elif "S8K_REPAIRED" not in os.environ: sys.exit(f"the repaired ground of {peak} is not in unreal/Tools/ground_repair")
+            else: sys.exit(f"the repaired ground of {peak} is not in unreal/Tools/ground_repair")
 
     def local(self, lat, lon):
         """km east, km north of the terrain centre"""

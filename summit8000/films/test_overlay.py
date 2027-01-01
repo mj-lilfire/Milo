@@ -208,7 +208,7 @@ def test_repaired_ground():
     """asked for, the ground is the one with its gaps filled better, as the PC session gave it (two of its own points on Nanga Parbat); not asked for, nothing changes, and the summit stays"""
     a, b = o.Terrain("nanga-parbat", False), o.Terrain("nanga-parbat", True); assert a.change is None and abs((b.at(-2.743, 1.779) - a.at(-2.743, 1.779)) * 1000 - 12.1) < .6 and abs((b.at(-2.738, 1.777) - a.at(-2.738, 1.777)) * 1000 - 10.7) < .6
     assert a.at(6, 6) == b.at(6, 6) and abs(float(a.at(0, 0) - b.at(0, 0))) < .001
-    if "S8K_REPAIRED" not in os.environ: assert o.Terrain("nanga-parbat").change is None
+    if os.environ.get("S8K_REPAIRED", "0") in ("", "0"): assert o.Terrain("nanga-parbat").change is None
 
 def test_two_names_close_together():
     """single pictures: two tops a few pixels apart get two plates that do not touch"""
