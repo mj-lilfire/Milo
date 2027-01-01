@@ -24,6 +24,7 @@ import os
 import unreal
 
 PATH_DIR, NAME = "/Game/Materials", os.environ.get("S8K_CLOUD_NAME", "S8K_M_Cloud")      # a name of its own for a test copy
+REAL = os.environ.get("S8K_CLOUD_REAL") == "1"               # placed banks heap up in all three directions instead of standing like curtains, and are broken down to small billows
 FINE = os.environ.get("S8K_CLOUD_FINE") == "1"               # quality test: firmer, broken edges with detail down to about 25 m
 TEX = "/Engine/EngineSky/VolumetricClouds/"
 
@@ -102,7 +103,12 @@ static const float4 BB[NB] = { %s };          // base m, top m, amount, density
 float alt = WorldPos.z / 100.0;
 float dk = length(q) / 1000.0;
 float brg = degrees(atan2(q.x, -q.y));
+#if S8K_REAL
+float3 pk = p;
+float w1 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(9000.0, 9000.0, 3200.0) + 0.13, 0).r;
+#else
 float w1 = Texture3DSampleLevel(Shape, ShapeSampler, float3(p.xy / 9000.0, 0.13), 0).r;
+#endif
 float w2 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(3300.0, 2600.0, 1500.0) + 0.23, 0).r;
 float w3 = Texture3DSampleLevel(Shape, ShapeSampler, p / float3(1100.0, 900.0, 520.0) + 0.61, 0).r;
 // Far off, the billows grow larger and less even, with gaps between them
@@ -130,6 +136,13 @@ for (int i = 0; i < NB; i++) {
     float fd = Texture3DSampleLevel(Erosion, ErosionSampler, pf / 330.0, 0).r * 0.52 + Texture3DSampleLevel(Erosion, ErosionSampler, pf / 120.0 + 0.3, 0).r * 0.31 + Texture3DSampleLevel(Erosion, ErosionSampler, pf / 45.0 + 0.7, 0).r * 0.17;
     float cut = lerp(0.35, 0.68, smoothstep(0.15, 0.55, m)) * (1.0 - smoothstep(0.12, 0.85, big));
     float bf = smoothstep(0.02, 0.38, saturate((big - fd * cut) / (1.0 - cut)));
+#if S8K_REAL
+    { // finer than the swells above: small heaps of about 480, 190, 75 and 30 m, edges soft where the cloud is thin
+      float h1 = Texture3DSampleLevel(Erosion, ErosionSampler, pf / 480.0 + 0.11, 0).r, h2 = Texture3DSampleLevel(Erosion, ErosionSampler, pf / 190.0 + 0.53, 0).r, h3 = Texture3DSampleLevel(Erosion, ErosionSampler, pk / 75.0 + 0.29, 0).r, h4 = Texture3DSampleLevel(Erosion, ErosionSampler, pk / 30.0 + 0.83, 0).r;
+      float hh = h1 * 0.38 + h2 * 0.28 + h3 * 0.20 + h4 * 0.14, ct = lerp(0.38, 0.74, smoothstep(0.15, 0.55, m)) * (1.0 - smoothstep(0.15, 1.0, big));
+      bf = smoothstep(0.02, 0.42, saturate((big - hh * ct) / (1.0 - ct)));
+    }
+#endif
     float veil = 0.05 * at * B.z * smoothstep(0.0, 0.10, m) * (1.0 - smoothstep(0.22, 0.55, m)) * smoothstep(0.42, 0.70, w2 * 0.6 + de * 0.4);
     deck += Density * B.w * (4.0 * bf * bf * lerp(0.70, 1.30, w2) + veil);
     continue;
@@ -228,7 +241,7 @@ def build_material(log):
     def ex(cls, x, y):
         return mel.create_material_expression(mat, cls, x, y)
     cu = ex(unreal.MaterialExpressionCustom, -400, 0)
-    cu.set_editor_property("code", "#define S8K_FINE %d\n#define S8K_T0 %.5f\n" % (FINE, float(os.environ.get("S8K_CLOUD_T0", "0"))) + HLSL.replace("//LAYERS", moved(layers_hlsl() + plume_hlsl())))
+    cu.set_editor_property("code", "#define S8K_REAL %d\n" % REAL + "#define S8K_FINE %d\n#define S8K_T0 %.5f\n" % (FINE, float(os.environ.get("S8K_CLOUD_T0", "0"))) + HLSL.replace("//LAYERS", moved(layers_hlsl() + plume_hlsl())))
     cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
     scalars = (("Coverage", "Cloud_GlobalCoverage", 0.0), ("Collar", "Collar", 0.0), ("CollarRadiusM", "CollarRadiusM", 7000.0),
                ("SummitXM", "SummitXM", 0.0), ("SummitYM", "SummitYM", 0.0), ("Density", "Density", 0.016), ("DriftMps", "DriftMps", 4.0))

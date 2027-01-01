@@ -35,7 +35,12 @@ float pw = 0.0, pRel = 0.5;
 // Quality test: inside the finer ground its own normal and relief count (Tools/fine_patch.py). Illustrative below 8 m.
 float3 N8 = N;
 { float2 pq = abs(pm.xy); pw = 1.0 - smoothstep(4900.0, 5020.0, max(pq.x, pq.y)); float2 nb = Patch.ba*2.0-1.0; N = normalize(lerp(N, float3(nb, sqrt(saturate(1.0-dot(nb,nb)))), pw)); pRel = Patch.r; }
-float slope = saturate(lerp(N.z, N8.z, 0.6*pw));   // the broad slope decides snow and rock, the fine one only helps
+#if S8K_REAL
+// Tools/real_ground.py: relief, snow and colour made for this very ground; PS = R snow, G rib or hollow, A streaks. In the wide square the relief is only seen in the light, it casts no shadow.
+float4 PS = lerp(WSnow, PSnow, pw); float toneR = lerp(WSnow.b, Patch.g, pw), pBri = PS.a - 0.5, pRib = PS.g - 0.5;
+{ float2 dg = (WRel.rg - 0.5) * 3.0 * (1.0 - pw); N = normalize(float3(N.xy - N.z*dg, N.z)); }
+#endif
+float slope = saturate(lerp(N.z, N8.z, 0.6*S8K_ALL));   // the broad slope decides snow and rock, the fine one only helps
 #else
 float slope = saturate(N.z);                  // 1 flat, 0 vertical
 #endif
@@ -60,7 +65,7 @@ float strata = lerp(S8K::hash(float3(bId,3.0,7.0)), S8K::hash(float3(bId+1.0,3.0
 float bt = bs*4.7 + 9.0*(nFine-0.47);
 float tId = floor(bt/34.0), tF = frac(bt/34.0);
 float thin = lerp(S8K::hash(float3(tId,5.0,2.0)), S8K::hash(float3(tId+1.0,5.0,2.0)), smoothstep(0.70,1.0,tF));
-float bedShow = bedded * smoothstep(0.86,0.55,slope);
+float bedShow = bedded * (S8K_REAL ? 0.35 : 1.0) * smoothstep(0.86,0.55,slope);
 // Beds read as broken ledges, not continuous paint stripes: they fade in and out along the face.
 bedShow *= 0.18 + 0.42*smoothstep(0.30,0.62,S8K::fbm(float3(pm.x/420.0, pm.y/420.0, pm.z/160.0), 3));
 float blotch = S8K::fbm(pm/260.0, 4)*1.6 - 0.25;           // massive rock: joint-bounded patches, no stripes
@@ -88,7 +93,9 @@ rock = lerp(rock, lime, smoothstep(8560.0,8630.0,bedZ+ybN));
 #else
 //@GEOLOGY@
 #endif
+#if !S8K_REAL
 rock *= lerp(0.70, 1.20, nFine) * lerp(0.80, 1.10, nMid);
+#endif
 { // cliffs: darker, with water and rockfall streaks down the fall line
   float2 awr = N.xy*N.xy / max(dot(N.xy,N.xy), 1e-4);
   float streak = awr.x*S8K::fbm(float3(pm.y/8.0, pm.z/220.0, 5.0),3) + awr.y*S8K::fbm(float3(pm.x/8.0, pm.z/220.0, 6.0),3);
@@ -187,10 +194,25 @@ snow = max(snow * (1.0 - bareRib), snowGul);
   snow = max(snow * (1.0 - bare), hold);
 }
 #endif
+#if S8K_REAL
+// Snow placed on this ground: the satellite's share of it, lying in the gullies and on the ledges that are really lit there. Illustrative below 8 to 10 m.
+snow = smoothstep(0.47, 0.53, PS.r + 0.55*(nTiny-0.44) + 0.20*(S8K::fbm(pm/0.9, 2)-0.37) - 0.3*saturate((0.42-snowSD)*8.0)*smoothstep(S8K_SNOWLINE, S8K_SNOWLINE - 400.0, alt));
+#endif
 float dust = smoothstep(0.43, 0.487, edge) * 0.20 * (1.0 - snow) * lerp(0.4, 1.0, smoothstep(0.35,0.75,nTiny*1.9));
+#if S8K_REAL
+dust = 0.0;                                                          // no grey rim round the snow
+#else
 rock *= lerp(1.0, lerp(0.62, 1.12, ribN), steepR);
+#endif
 #if S8K_PATCH
-{ float tn = saturate((Patch.g - 0.5)*1.6 + 0.5); float gy = dot(rock, float3(0.33,0.34,0.33)); rock = lerp(rock, lerp(float3(0.98,1.0,1.04)*gy*1.12, float3(1.16,1.0,0.80)*gy*0.92, tn), 0.7*pw); }      // grey to brown by layer, illustrative
+{ float tn = saturate((Patch.g - 0.5)*1.6 + 0.5); float gy = dot(rock, float3(0.33,0.34,0.33)); rock = lerp(rock, lerp(float3(0.98,1.0,1.04)*gy*1.12, float3(1.16,1.0,0.80)*gy*0.92, tn), 0.7*pw);
+#if S8K_REAL
+  // layers, streaks down the fall line, dark wet gullies and paler ribs, cracks. Illustrative.
+  float lay = saturate((toneR - 0.5)*2.0 + 0.5), jt = smoothstep(0.08, 0.0, abs(S8K::vnoise(float3(pm.xy/5.5, pm.z/9.0)) - 0.5)) * smoothstep(0.45, 0.62, S8K::fbm(pm/24.0, 2)*1.33);
+  float v = lerp(0.58, 1.34, lay) * (1.0 + 2.0*pBri) * lerp(0.48, 1.36, saturate(0.5 + 1.5*pRib)) * lerp(1.0, 0.75, jt);
+  float gr = dot(rock, float3(0.33,0.34,0.33)); rock = lerp(rock, gr.xxx * lerp(float3(1.02,1.0,0.98), float3(1.09,1.0,0.89), lay), 0.70) * clamp(v, 0.30, 1.9) * 0.88;
+#endif
+}
 #endif
 float ice = snow * smoothstep(0.56, 0.42, slope) * smoothstep(0.50, 0.72, nMid*1.9-0.4) * 0.35;
 // West-facing ice walls between 6,700 and 7,800 m (the Lhotse Face) show hard blue ice
@@ -219,6 +241,9 @@ snowCol = lerp(snowCol, float3(0.50,0.66,0.74), ice * 0.4 * max(gl, 0.25));
   ice = max(ice, max(max(bare * 0.6, crev), icecliff));
 }
 #endif
+#if S8K_REAL
+snowCol *= (1.0 + 0.45*pBri) * lerp(0.90, 1.02, saturate(0.5 + 1.2*pRib));      // wind-packed, drifted, a little greyer in the runnels
+#endif
 float3 col = lerp(lerp(rock, snowCol, dust), snowCol, snow);
 float rough = lerp(lerp(0.90, 0.75, nFine), lerp(lerp(0.70, 0.42, slab), 0.28, ice), snow);
 // Wind-cut snow relief (sastrugi, aligned with the westerlies) and runnels on steep faces.
@@ -230,8 +255,11 @@ float3 sg;
   sg = float3(S8K_HS(pm+float3(e,0,0))-h0, S8K_HS(pm+float3(0,e,0))-h0, S8K_HS(pm+float3(0,0,e))-h0) / e;
   sg -= dot(sg,N)*N;
 }
-N = normalize(N - steepR * lerp(0.85, 0.42, snow) * ribG);                 // illustrative rib relief, lighting only
-WorldN = normalize(N - snow * lerp(1.0, lerp(lerp(0.40, 0.18, smoothstep(0.75, 0.90, slope)), 0.85, 1.0 - smoothstep(180.0, 380.0, length(pm.xy))), pw) * sg);          // the finer ground has runnels of its own
+#if !S8K_REAL
+N = normalize(N - steepR * lerp(0.85, 0.42, snow) * ribG);
+#endif
+//                 // illustrative rib relief, lighting only
+WorldN = normalize(N - (S8K_REAL ? 0.45 : 1.0) * snow * lerp(1.0, lerp(lerp(0.40, 0.18, smoothstep(0.75, 0.90, slope)), 0.85, 1.0 - smoothstep(180.0, 380.0, length(pm.xy))), pw) * sg);          // the finer ground has runnels of its own
 float3 Nsnow = WorldN;
 #if S8K_MEGASCANS
 {
@@ -286,7 +314,7 @@ float strata = lerp(S8K::hash(float3(bId,3.0,7.0)), S8K::hash(float3(bId+1.0,3.0
 float bt = bs*4.7 + 9.0*(nFine-0.47);
 float tId = floor(bt/34.0), tF = frac(bt/34.0);
 float thin = lerp(S8K::hash(float3(tId,5.0,2.0)), S8K::hash(float3(tId+1.0,5.0,2.0)), smoothstep(0.70,1.0,tF));
-float bedShow = bedded * smoothstep(0.86,0.55,slope);
+float bedShow = bedded * (S8K_REAL ? 0.35 : 1.0) * smoothstep(0.86,0.55,slope);
 // Beds read as broken ledges, not continuous paint stripes: they fade in and out along the face.
 bedShow *= 0.18 + 0.42*smoothstep(0.30,0.62,S8K::fbm(float3(pm.x/420.0, pm.y/420.0, pm.z/160.0), 3));
 float blotch = S8K::fbm(pm/260.0, 4)*1.6 - 0.25;           // massive rock: joint-bounded patches, no stripes
@@ -450,7 +478,8 @@ def build_material(log):
     has_gl = os.path.exists(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_glacier.png"))
     has_fine = os.path.exists(os.path.join(c.UNREAL_DIR, "Generated", c.PEAK + "_fine.png"))
     has_patch = os.environ.get("S8K_PATCH") == "1"            # quality test only
-    for nm in ("WorldPos", "N", "Mask", "Sat") + (("Gl",) if has_gl else ()) + (("Fine",) if has_fine else ()) + (("Patch",) if has_patch else ()):
+    has_real = has_patch and os.environ.get("S8K_REAL") == "1"
+    for nm in ("WorldPos", "N", "Mask", "Sat") + (("Gl",) if has_gl else ()) + (("Fine",) if has_fine else ()) + (("Patch",) if has_patch else ()) + (("PSnow", "WSnow", "WRel") if has_real else ()):
         ci = unreal.CustomInput()
         ci.set_editor_property("input_name", nm)
         ins.append(ci)
@@ -462,7 +491,7 @@ def build_material(log):
     cu.set_editor_property("inputs", ins)
     code = TERRAIN_HLSL.replace("#if S8K_MEGASCANS", "#if S8K_MEGASCANS" if mega else "#if 0")
     code = code.replace("//@GEOLOGY@\n", "" if c.PEAK == "everest" else geology_hlsl(log))
-    cu.set_editor_property("code", "#define S8K_PATCH %d\n#define S8K_EDGE %.4f\n" % (has_patch, float(os.environ.get("S8K_EDGE", "0.015"))) + "#define S8K_EVEREST %d\n#define S8K_MEGASCANS %d\n#define S8K_GLACIER %d\n#define S8K_FINE %d\n#define S8K_VEG %d\n#define S8K_SNOWLINE %.1f\n" % (
+    cu.set_editor_property("code", "#define S8K_REAL %d\n#define S8K_ALL %s\n" % (has_real, "1.0" if has_real else "pw") + "#define S8K_PATCH %d\n#define S8K_EDGE %.4f\n" % (has_patch, float(os.environ.get("S8K_EDGE", "0.015"))) + "#define S8K_EVEREST %d\n#define S8K_MEGASCANS %d\n#define S8K_GLACIER %d\n#define S8K_FINE %d\n#define S8K_VEG %d\n#define S8K_SNOWLINE %.1f\n" % (
         1 if c.PEAK == "everest" else 0, 1 if mega else 0, 1 if has_gl else 0, 1 if has_fine else 0, 0 if (c.terrain_meta()["lon0"] < 78.0 and c.PEAK != "nanga-parbat") else 1, snowline_m()) + code)
     wn = unreal.CustomOutput()
     wn.set_editor_property("output_name", "WorldN")
@@ -528,6 +557,11 @@ def build_material(log):
         ps.set_editor_property("texture", pt); ps.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR); mel.connect_material_expressions(pu, "", ps, "UVs")
         pa = mel.create_material_expression(mat, unreal.MaterialExpressionAppendVector, -650, 1160)
         mel.connect_material_expressions(ps, "RGB", pa, "A"); mel.connect_material_expressions(ps, "A", pa, "B"); mel.connect_material_expressions(pa, "", cu, "Patch")
+        for k, (nm, file, at) in enumerate((("PSnow", "_psnow", pu), ("WSnow", "_wsnow", uv), ("WRel", "_wrel", uv)) if has_real else ()):
+            rs = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -850, 1330 + 170 * k); rs.set_editor_property("texture", import_texture(log, c.PEAK + file + ".png", "T_%s_%s" % (c.PASCAL, nm), unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP))
+            rs.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR); mel.connect_material_expressions(at, "", rs, "UVs")
+            ra = mel.create_material_expression(mat, unreal.MaterialExpressionAppendVector, -650, 1330 + 170 * k)
+            mel.connect_material_expressions(rs, "RGB", ra, "A"); mel.connect_material_expressions(rs, "A", ra, "B"); mel.connect_material_expressions(ra, "", cu, nm)
     rgb = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -150, 0)
     for k, v in (("r", True), ("g", True), ("b", True), ("a", False)):
         rgb.set_editor_property(k, v)

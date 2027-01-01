@@ -123,6 +123,8 @@ if os.path.exists(G + PEAK + "_route.obj"):
     c, r_ = np.int32(np.round(v[:, 0] / S)) + N // 2, np.int32(np.round(v[:, 1] / S)) + N // 2
     ok = (c >= 0) & (c < N) & (r_ >= 0) & (r_ < N); line[r_[ok], c[ok]] = 0; print("route points in the patch:", int(ok.sum()))
 keep = np.minimum(keep, smooth(40, 90, cv2.distanceTransform(line, cv2.DIST_L2, 5) * S))
+if os.environ.get("S8K_REAL") == "1":                                      # the ground for Tools/real_ground.py, which runs next
+    os.makedirs(G + "real", exist_ok=True); np.savez(G + "real/%s_base.npz" % PEAK, lin=np.float32(lin), base=np.float32(base), keep=np.float32(keep), rim=np.float32(rim), crest=np.float32(crest), snow=np.float32(snow), bed=np.float32(bed))
 r = np.clip(r * K, -3, 3) * keep * rim
 z = base + r / np.maximum(np.cos(np.radians(np.minimum(slope, 66))), 0.4)      # square to the slope, applied upright
 lim = 1.0 + 3.5 * (1 - smooth(-1.0, 2.0, crest)); knife = cv2.dilate(np.float32(gs(lin, 3) - gs(lin, 12)), np.ones((3, 3))); lim = np.minimum(lim, 1.0 + 3.5 * (1 - smooth(0.4, 1.5, knife)))      # the second one finds crests only a cell or two wide
