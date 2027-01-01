@@ -207,6 +207,7 @@ def main():
         shade = smoothstep(0.32, 0.22, vis); sv = ndi.gaussian_filter(np.where(vis < 0.30, vis, 0.0), 1.0)
         ref = ndi.gaussian_filter(ndi.percentile_filter(sv[::4, ::4], 88, size=19), 4.0); ref = np.asarray(Image.fromarray(ref.astype(np.float32)).resize((OUT_N, OUT_N), Image.BILINEAR))
         dark = smoothstep(0.74, 0.56, vis / np.maximum(ref, 0.02)) * shade
+        np.save(os.path.join(GEN, PEAK + "_ndsi%s.npy" % DRY), (np.clip(ndsi, -1, 1) * 100).astype(np.int8))      # a ratio, so shade hardly changes it: tells bare from badly lit
         was = snow.mean(); snow = np.minimum(snow, 1.0 - dark); print("rock found in the shade: %.1f%% of the square" % ((was - snow.mean()) * 100))
         old = os.path.join(GEN, PEAK + "_sat.png")             # bare on either day counts as bare: the least snow of the two days
         snow = np.minimum(snow, np.asarray(Image.open(old))[..., 3] / 255.0)

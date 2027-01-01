@@ -29,7 +29,7 @@ TEX = "/Engine/EngineSky/VolumetricClouds/"
 
 HLSL = r"""
 float3 p = WorldPos / 100.0;                                  // metres
-p.x -= DriftMps * T;
+p.x -= DriftMps * (T + S8K_T0);
 float2 q = WorldPos.xy / 100.0 - float2(SummitXM, SummitYM);
 float amt = saturate((Coverage + 0.4) / 1.15);
 float deck = 0.0;
@@ -146,7 +146,7 @@ PLUME_HLSL = r"""
   // Only sines, so Tools/plume_matte.py can work out exactly where it is and let it pass in front of a film's title.
   float3 r = float3(q.x * %(c).5f + q.y * %(s).5f, q.y * %(c).5f - q.x * %(s).5f, WorldPos.z / 100.0 - %(z).1f);      // x runs downwind
   if (r.x > -40.0 && r.x < %(len).1f) {
-    float x = max(r.x, 0.0), u = r.x - 14.0 * T;
+    float x = max(r.x, 0.0), u = r.x - 14.0 * (T + S8K_T0);
     float a1 = 0.22 * sin(u / 520.0 + 1.3) + 0.13 * sin(u / 210.0 + 4.1);
     float a2 = 0.20 * sin(u / 640.0 + 2.2) + 0.14 * sin(u / 260.0 + 0.4);
     float rad = 50.0 + 0.15 * x;
@@ -228,7 +228,7 @@ def build_material(log):
     def ex(cls, x, y):
         return mel.create_material_expression(mat, cls, x, y)
     cu = ex(unreal.MaterialExpressionCustom, -400, 0)
-    cu.set_editor_property("code", "#define S8K_FINE %d\n" % FINE + HLSL.replace("//LAYERS", moved(layers_hlsl() + plume_hlsl())))
+    cu.set_editor_property("code", "#define S8K_FINE %d\n#define S8K_T0 %.5f\n" % (FINE, float(os.environ.get("S8K_CLOUD_T0", "0"))) + HLSL.replace("//LAYERS", moved(layers_hlsl() + plume_hlsl())))
     cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
     scalars = (("Coverage", "Cloud_GlobalCoverage", 0.0), ("Collar", "Collar", 0.0), ("CollarRadiusM", "CollarRadiusM", 7000.0),
                ("SummitXM", "SummitXM", 0.0), ("SummitYM", "SummitYM", 0.0), ("Density", "Density", 0.016), ("DriftMps", "DriftMps", 4.0))
