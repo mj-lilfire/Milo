@@ -16,6 +16,9 @@ G = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Generated") 
 N, S = 4033, 2.5
 meta = json.load(open(G + "../../terrain/unreal/%s_unreal.json" % PEAK)); ext = meta["extentKm"] * 1000.0; cell = ext / (N - 1)
 h = np.fromfile(G + PEAK + "_4033.f32", "<f4").reshape(N, N)
+if os.environ.get("S8K_GAP") == "1":                                       # gaps filled without a step (gap_fill.py); back to the level's own ground before the edge of this finer area
+    g_ = np.fromfile(G + PEAK + "_4033_gap.f32", "<f4").reshape(N, N); a_ = np.abs(np.arange(N) - N // 2) * (json.load(open(G + "../../terrain/unreal/%s_unreal.json" % PEAK))["extentKm"] * 1000 / (N - 1)); in_ = np.clip((N // 2 * 2.5 - 150 - np.maximum(a_[None, :], a_[:, None])) / 250, 0, 1)
+    h = np.float32(h + (g_ - h) * in_ * in_ * (3 - 2 * in_))
 if os.path.exists(G + PEAK + "_knob.npz"):                                # a filled lump put right by Tools/knob_fix.py
     kz = np.load(G + PEAK + "_knob.npz"); h.ravel()[kz["cell"]] = kz["height"]; print("knob put right: %d cells" % len(kz["cell"]))
 ax = (np.arange(N) - N // 2) * S                                        # metres from the centre, east and south
