@@ -29,7 +29,9 @@ FAINT = "Faint line: behind the mountain"
 
 
 class Terrain:
-    def __init__(self, peak):
+    repaired = bool(os.environ.get("S8K_REPAIRED"))          # True: the ground of the new films, with gaps filled better (unreal/Tools/ground_repair); set by --repaired-ground. The app and the older films keep the old ground
+
+    def __init__(self, peak, repaired=None):
         for d in ("terrain/hma/", "terrain/"):
             p = os.path.join(ROOT, d + peak)
             if os.path.exists(p + ".json") and os.path.exists(p + ".bin"):
@@ -39,7 +41,13 @@ class Terrain:
         m = self.meta = json.load(open(p + ".json", encoding="utf-8"))
         self.n, self.hw = m["cols"], m["x1Km"]
         self.h = np.fromfile(p + ".bin", "<u2", self.n * self.n).reshape(self.n, self.n) / m["elevScale"] / 1000.0
-        self.lat0, self.lon0 = m["lat0"], m["lon0"]
+        self.lat0, self.lon0 = m["lat0"], m["lon0"]; self.change = None
+        if self.repaired if repaired is None else repaired:
+            f = os.path.join(ROOT, "unreal", "Tools", "ground_repair", peak + ".npz")
+            if os.path.exists(f):
+                d = np.load(f); g = np.zeros(4033 * 4033, "f4"); g[d["cell"]] = d["change_dm"] / 1e4; self.change = g.reshape(4033, 4033)
+                self.half = json.load(open(os.path.join(ROOT, "terrain", "unreal", peak + "_unreal.json"), encoding="utf-8"))["extentKm"] / 2
+            elif "S8K_REPAIRED" not in os.environ: sys.exit(f"the repaired ground of {peak} is not in unreal/Tools/ground_repair")
 
     def local(self, lat, lon):
         """km east, km north of the terrain centre"""
@@ -54,7 +62,12 @@ class Terrain:
         c, r = np.where(inside, c, 0), np.where(inside, r, 0)
         j, i = c.astype(int), r.astype(int); a, b = r - i, c - j; h = self.h
         v = (h[i, j] * (1 - b) + h[i, j + 1] * b) * (1 - a) + (h[i + 1, j] * (1 - b) + h[i + 1, j + 1] * b) * a
-        return np.where(inside, v, -9.0)
+        return np.where(inside, v if self.change is None else v + self.added(x, y), -9.0)
+
+    def added(self, x, y):
+        """km added by the repair; it fades out towards the edge of the finer area (fine_patch.py)"""
+        x, y = np.asarray(x, float), np.asarray(y, float); c, r = (x + self.half) / (2 * self.half) * 4032, (self.half - y) / (2 * self.half) * 4032; ok = (c >= 0) & (r >= 0) & (c < 4032) & (r < 4032); c, r = np.where(ok, c, 0), np.where(ok, r, 0); j, i = c.astype(int), r.astype(int); b, a = c - j, r - i; h = self.change
+        return np.where(ok, (h[i, j] * (1 - b) + h[i, j + 1] * b) * (1 - a) + (h[i + 1, j] * (1 - b) + h[i + 1, j + 1] * b) * a, 0) * np.clip((4.89 - np.maximum(abs(x), abs(y))) / .25, 0, 1)
 
 
 def route(route_id, ter):
@@ -606,8 +619,8 @@ def main():
     ap.add_argument("--camera", required=True); ap.add_argument("--plan", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--plates", help="clean Unreal frames or an AI-finished version: a 'folder/*.png' pattern or a video file")
     ap.add_argument("--plate-fps", type=float, help="if the plates run at another frame rate than the camera"); ap.add_argument("--plate-start", type=float, default=0, help="camera time in seconds of the first plate")
-    ap.add_argument("--no-matte", action="store_true", help="draw a title without mattes although the plan has a plume: for tests only"); ap.add_argument("--clouds", help="'folder/*.png', white = cloud hides the ground, black = none: one per frame, or fewer, spread evenly from the first frame to the last. The line stops at cloud"); ap.add_argument("--mattes", help="'folder/*.png', white = sky, one per camera frame: exact edges for the title"); ap.add_argument("--mp4"); ap.add_argument("--frames", help="first:last")
-    z = ap.parse_args(); cam, plan = (json.load(open(p, encoding="utf-8")) for p in (z.camera, z.plan)); N = len(cam["frames"])
+    ap.add_argument("--no-matte", action="store_true", help="draw a title without mattes although the plan has a plume: for tests only"); ap.add_argument("--clouds", help="'folder/*.png', white = cloud hides the ground, black = none: one per frame, or fewer, spread evenly from the first frame to the last. The line stops at cloud"); ap.add_argument("--mattes", help="'folder/*.png', white = sky, one per camera frame: exact edges for the title"); ap.add_argument("--mp4"); ap.add_argument("--frames", help="first:last"); ap.add_argument("--repaired-ground", action="store_true", help="the frames were rendered on the repaired ground (new films from January 2027, not K2's first one): lay the line on it")
+    z = ap.parse_args(); Terrain.repaired = Terrain.repaired or z.repaired_ground; cam, plan = (json.load(open(p, encoding="utf-8")) for p in (z.camera, z.plan)); N = len(cam["frames"])
     os.makedirs(z.out, exist_ok=True); o = Overlay(cam, plan); fps = z.plate_fps or cam["fps"]
     if (plan.get("title") or {}).get("plume") and z.plates and not (z.mattes or z.no_matte): sys.exit("this film has a plume beside its title: give --mattes, so the letters go behind the snow (see README)")
     if z.mattes:
