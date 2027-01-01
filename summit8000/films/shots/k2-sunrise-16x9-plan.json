@@ -21,7 +21,7 @@
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nMap data: © OpenStreetMap contributors. 3D visualisation. Sunrise shown faster than real time.\nFine rock and snow detail and cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: contains modified Copernicus Sentinel data 2025.\nMap data: © OpenStreetMap contributors. 3D visualisation. Sunrise shown faster than real time.\nFine rock and snow detail and cloud are illustrative.",
    "start": 13.45,
    "end": 17.6
   }

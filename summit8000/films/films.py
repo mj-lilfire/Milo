@@ -5,7 +5,15 @@ from PIL import Image, ImageDraw
 import overlay as o, sun
 
 HON = "Fine rock and snow detail and cloud are illustrative."
-SRC = "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel."
+YEARS = {"Lhotse": "Everest", "GasherbrumII": "GasherbrumIi"}          # Lhotse stands in the Everest scene
+def imagery(peak, years=None):
+    """the satellite credit in the wording its licence asks for, with the year of the pictures used (snow dates in unreal/embed-credits.json)"""
+    if not years: k = "".join(w if w in ("II",) else w.capitalize() for w in peak.replace("-ii", "-II").replace("annapurna-i", "annapurna-I").replace("gasherbrum-i", "gasherbrum-I").split("-")) if peak != "k2" else "K2"; D = json.load(open(os.path.join(o.ROOT, "unreal", "embed-credits.json"), encoding="utf-8"))["snow"]; years = D[YEARS.get(k, k)][-4:]
+    return f"Imagery: contains modified Copernicus Sentinel data {years}."
+def source(peak, years=None): return "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. " + imagery(peak, years)
+def osm(what=""):
+    """OpenStreetMap's credit for everything it gave: the ground itself is coloured with its glacier outlines, so it is owed in every film and picture, with or without a route"""
+    return (what.replace(" and ", ", ") + " and glaciers" if what else "Glaciers") + ": © OpenStreetMap contributors."
 def F(**k): return k
 FILMS = json.load(open(os.path.join(o.HERE, "films.json"), encoding="utf-8"))
 
@@ -64,11 +72,11 @@ def make(i):
         if q.get("height_at"): hc.pop("x", None); hc.update(q["height_at"][sh])          # a long name over pale snow: the height goes beside the title or on the sky, never on the face
         at = q.get("title_at", {}).get(sh)          # the title stands a little beside the middle or higher, so that the mountain leaves every letter readable (title_check.wrong); the height goes with it, the camera does not
         if at: hc.update({c: round(hc[c] + at[t] - v0, 4) for c, t, v0 in (("x", "x", .5), ("y", "foot", foot)) if isinstance(hc.get(c), (int, float))})
-        cr = SRC + "\nRoute: © OpenStreetMap contributors." + (" Dashed line: our approximation." if q["approx"] else "") + " 3D visualisation.\n" + ("Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if q.get("smoothed") else HON)
-        if v: cr = "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors." + ("\nDashed line: our approximation. 3D visualisation." if q["approx"] else "\n3D visualisation.") + ("\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative." if q.get("smoothed") else "\nFine rock and snow detail\nand cloud are illustrative.")
+        cr = source(q["peak"], q.get("imagery_years")) + "\n" + osm("Route") + (" Dashed line: our approximation." if q["approx"] else "") + " 3D visualisation.\n" + ("Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if q.get("smoothed") else HON)
+        if v: cr = "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. " + imagery(q["peak"], q.get("imagery_years")).replace("modified ", "modified\n") + "\n" + osm("Route") + ("\nDashed line: our approximation. 3D visualisation." if q["approx"] else "\n3D visualisation.") + ("\nFine rock and snow detail, smoothing of the\nsnow surface, and cloud are illustrative." if q.get("smoothed") else "\nFine rock and snow detail\nand cloud are illustrative.")
         if "from_map" in q:                                            # nothing solid is drawn: the route is ours, and OpenStreetMap is credited only for the points it gave ("" = none)
-            m_ = q["from_map"]; nl = "\n" if v else " "; was = "\nRoute: © OpenStreetMap contributors." + nl + "Dashed line: our approximation. 3D visualisation."; assert was in cr and not o.route(q["route"], ter)[0], i
-            cr = cr.replace(was, "\nDashed route: our approximation, not mapped." + (nl + m_ + ":" + nl + "© OpenStreetMap contributors." if m_ else "") + (" " if m_ or not v else "\n") + "3D visualisation.")
+            m_ = q["from_map"]; nl = "\n" if v else " "; was = "\n" + osm("Route") + nl + "Dashed line: our approximation. 3D visualisation."; assert was in cr and not o.route(q["route"], ter)[0], i
+            cr = cr.replace(was, "\nDashed route: our approximation, not mapped." + nl + osm(m_).replace(": ", ":" + (nl if m_ else " ")) + (" " if m_ or not v else "\n") + "3D visualisation.")
         if q.get("summit_shape"): cr += ("\n" if v else " ") + (q["summit_shape"].replace(": ", ":\n") if v else q["summit_shape"])
         a, b = q["draw"]; end = T - 3.1; assert end - .5 - a - b >= 4 - 1e-6, (i, "the whole route must stay up four seconds")
         pl = dict(peak=q["peak"], title=dict(text=name, start=.2 if v else 1.0, end=5.5 if v else 7.5, reveal=1.2 if v else 2.5, width=W[sh], **({} if at else {"foot": foot}), light=q["tone"], **({"plume": True} if q.get("title_plume") else {}), **(at or {})), summit_label=dict(text=q["label"], start=a + b, end=T + .4),

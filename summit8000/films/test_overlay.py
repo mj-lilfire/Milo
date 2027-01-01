@@ -83,22 +83,22 @@ def test_summit_dot_is_on_the_terrain_top():
 
 def test_every_credit_is_honest():
     import glob, json
-    for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json"):
+    for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json") + ["../unreal/Tools/k2-route-complete-plan-c.json", "../unreal/Tools/everest-south-col-plan-d.json"]:
         c = " ".join(k["text"].replace("\n", " ") for k in json.load(open(f, encoding="utf-8"))["captions"] if k["kind"] == "credit")
-        for w in ("Shean 2017", "Copernicus DEM", "Copernicus Sentinel", "3D visualisation", "Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if "dhaulagiri" in f else "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
+        for w in ("Shean 2017", "Copernicus DEM", "ontains modified Copernicus Sentinel data 202", "© OpenStreetMap contributors", "3D visualisation", "Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if "dhaulagiri" in f else "Fine rock and snow detail and cloud are illustrative."): assert w in c, (f, w)
 
 def test_the_map_is_credited_for_what_it_gave():
-    """"Route: © OpenStreetMap" only where a solid line is drawn; otherwise only the points that come from it, and nothing where none do"""
+    """glacier outlines in every film; "Route and glaciers" only where a solid line is drawn; otherwise only the points that come from the map"""
     import glob, json, os, films
     P = json.load(open(os.path.join(o.ROOT, "data", "peaks.json"), encoding="utf-8")); P = P if isinstance(P, list) else P["peaks"]
     for f in glob.glob("shots/*-plan.json") + glob.glob("examples/*-plan.json"):
         p = json.load(open(f, encoding="utf-8")); r = p.get("route"); c = " ".join(k["text"].replace("\n", " ") for k in p["captions"] if k["kind"] == "credit")
         if not r: assert "Route:" not in c, f; continue
-        solid = bool(o.route(r["id"], o.Terrain(p["peak"]))[0]); assert ("Route: © OpenStreetMap contributors." in c) == solid, (f, c)
+        solid = bool(o.route(r["id"], o.Terrain(p["peak"]))[0]); assert ("Route and glaciers: © OpenStreetMap contributors." in c) == solid, (f, c)
         if solid: continue
         A = json.load(open(f"approx/{r['id']}.anchors.json", encoding="utf-8")); summit = not A.get("summit_decided") and next(q for q in P if q["id"] == p["peak"])["summit"]["kind"] == "osm-node"
         points = any("OpenStreetMap node" in json.dumps(a.get("sources", a.get("source", ""))) for a in A["anchors"] + A.get("marks", []))
-        assert "Dashed route: our approximation, not mapped." in c and ("Summit" in c.split("©")[0].split("not mapped.")[1]) == summit and ("OpenStreetMap" in c) == (summit or points), (f, c, summit, points)
+        assert "Dashed route: our approximation, not mapped." in c and ("Summit" in c.split("©")[0].split("not mapped.")[1]) == summit and "glaciers: ©" in c.lower() and ("Glaciers: ©" not in c) == (summit or points), (f, c, summit, points)
 
 def test_the_approximate_label_waits_for_the_line():
     """in every film with dashes, wide and phone: the label never points at a place the line has not reached, and it does come"""
@@ -202,7 +202,7 @@ def test_pictures_are_clean():
         q = r["route_px"]; assert r["hidden_part_left_out"] == (r["line"] and q["behind"] > 3 * q["seen"]) and (pc.MOST_BEHIND in r["note"]) == r["hidden_part_left_out"] and not (r["hidden_part_left_out"] and any("Faint line" in k or "Gap" in k for k in r["text"])), (n, r["text"])
         assert r["route_name"] == (pc.ROUTE[p.q["route"]] if r["line"] else None) and ("Solid:" not in r["note"] or r["route_px"]["solid"] > 8 or r["route_px"]["solid_behind"] > 150), n
         q = dict(r["route_px"], **(dict(behind=0, solid_behind=0, dashed_behind=0) if r["hidden_part_left_out"] else {})); solid, dash = (r["line"] and (q[k] > 8 or (q["behind"] > 25 and q[k + "_behind"] > 8)) for k in ("solid", "dashed"))
-        assert ("Route: ©" in r["credit"]) == solid and ("our approximation" in r["credit"]) == dash and (r["note"] == pc.OTHER_SIDE) == (not r["line"]) and (n != "broad-peak" or not r["summit_dot"]), (n, r["note"], r["credit"])
+        assert ("Route and glaciers: ©" in r["credit"]) == solid and "glaciers: © OpenStreetMap contributors" in r["credit"].lower().replace("openstreetmap", "OpenStreetMap") and "ontains modified Copernicus Sentinel data 202" in r["credit"] and ("our approximation" in r["credit"]) == dash and (r["note"] == pc.OTHER_SIDE) == (not r["line"]) and (n != "broad-peak" or not r["summit_dot"]), (n, r["note"], r["credit"])
 
 def test_two_names_close_together():
     """single pictures: two tops a few pixels apart get two plates that do not touch"""

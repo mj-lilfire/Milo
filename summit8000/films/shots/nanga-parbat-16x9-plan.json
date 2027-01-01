@@ -60,7 +60,7 @@
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nDashed route: our approximation, not mapped. Summit and Base Camp positions: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: contains modified Copernicus Sentinel data 2025.\nDashed route: our approximation, not mapped. Summit, Base Camp positions and glaciers: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
    "start": 32.949999999999996,
    "end": 36.6
   }

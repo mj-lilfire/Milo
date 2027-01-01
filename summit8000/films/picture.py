@@ -27,6 +27,7 @@ def overlap(a, b, m=0): return a[0] < b[2] + m and b[0] < a[2] + m and a[1] < b[
 
 class Picture(o.Overlay):
     def __init__(self, cam, peak, names=(), clouds=None, matte=None, photo=None, measured=None):
+        self.years = cam.get("imagery_years")          # "2024 and 2025" where the snow comes from two satellite days
         self.measured = measured if measured is not None else cam.get("measured")
         q = self.q = films.FILMS[FILM[peak]]; self.peak = peak; R = dict(id=q["route"], start=0, draw_seconds=.2, end=2.4, camps=list(q["camps"]), hidden={"strength": .35}); [R.update({k: q[k]}) for k in ("heights", "on_line") if q.get(k)]
         if q["approx"]: R["approximate"] = True
@@ -195,11 +196,11 @@ class Picture(o.Overlay):
             if self.most_behind: out = [k for k in out if not k.startswith(("Gap", "Lower", "Route below", "Upper", "Not for"))] + [MOST_BEHIND, "Not for navigation."]
             note = " ".join(out)
             if r["cloud"] > 25: note = note.replace("Not for navigation.", CLOUD_GAP + " Not for navigation.")
-        named = bool(self.dot); src = "Summit position: © OpenStreetMap contributors." if named and self.osm_summit else ""
-        if solid: src = "Route: © OpenStreetMap contributors." + (" Dashed line: our approximation." if dash else "")
-        elif dash: p = q["from_map"] if "from_map" in q else "Summit position" if self.osm_summit and named else ""; src = "Dashed route: our approximation, not mapped." + (f" {p}: © OpenStreetMap contributors." if p else "")
-        terrain, shape = films.SRC, q.get("summit_shape")
-        if self.measured is not None and self.measured < .5: terrain, shape = "Terrain: Copernicus DEM 30 m; no 8 m data on the ground in view. Imagery: Copernicus Sentinel.", None if shape and "30 m" in shape else shape
+        named = bool(self.dot); src = films.osm("Summit position" if named and self.osm_summit else "")
+        if solid: src = films.osm("Route") + (" Dashed line: our approximation." if dash else "")
+        elif dash: p = q["from_map"] if "from_map" in q else "Summit position" if self.osm_summit and named else ""; src = "Dashed route: our approximation, not mapped." + " " + films.osm(p)
+        years = self.years; terrain, shape = films.source(self.peak, years), q.get("summit_shape")
+        if self.measured is not None and self.measured < .5: terrain, shape = "Terrain: Copernicus DEM 30 m; no 8 m data on the ground in view. " + films.imagery(self.peak, years), None if shape and "30 m" in shape else shape
         elif self.measured is not None and self.measured < 50: terrain += f" About {self.measured:.0f}% of the ground in view from 8 m data."
         return note, terrain + "\n" + (src + " " if src else "") + "3D visualisation.\n" + ("Fine rock and snow detail, smoothing of the snow surface, and cloud are illustrative." if q.get("smoothed") else films.HON) + (" " + shape if shape else "")
 

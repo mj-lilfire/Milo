@@ -122,7 +122,7 @@ A `marks` entry in an approx file names a mapped pass. With `say` (for example "
 
 When to dash and when to leave a gap (creative director, 30 December 2026): dashed if the possible ways start and end at the same places and lie within 500 m of each other (a firm limit), with the true size of the doubt in the caption; otherwise a gap.
 
-Credits: "Route: © OpenStreetMap contributors" only where a solid line is drawn. Where everything is dashed: "Dashed route: our approximation, not mapped.", and OpenStreetMap is credited for the points it gave (`from_map` in films.json), or not at all if it gave none.
+Credits: the ground uses glacier outlines from OpenStreetMap, so it is credited in every film and picture, clean ones included: "Glaciers: © OpenStreetMap contributors." The satellite credit reads "contains modified Copernicus Sentinel data YEAR". "Route and glaciers" only where a solid line is drawn. Where everything is dashed: "Dashed route: our approximation, not mapped.", and OpenStreetMap is credited for the points it gave (`from_map` in films.json), or for the glaciers alone if it gave none.
 
 Titles: at most 35 % of the letters may be hidden, and nothing by other mountains. `title_check.py` tests this with the distant ranges in the scene (`../terrain/ring`, out to 150 km), which the other checks here do not have. In practice the opening camera stands at or below the summit.
 Names: no name box may lie on the route line, change side or blink; tested for every film.

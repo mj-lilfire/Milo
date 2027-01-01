@@ -41,7 +41,7 @@
    "kind": "credit",
    "start": 24.9,
    "end": 28.6,
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: Copernicus Sentinel.\nRoute: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative."
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: contains modified Copernicus Sentinel data 2025.\nRoute and glaciers: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative."
   }
  ]
 }

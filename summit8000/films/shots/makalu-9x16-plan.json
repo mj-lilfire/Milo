@@ -49,10 +49,10 @@
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: Copernicus Sentinel.\nDashed route: our approximation, not mapped.\nMakalu La position:\n© OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: contains modified\nCopernicus Sentinel data 2024.\nDashed route: our approximation, not mapped.\nMakalu La position and glaciers:\n© OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
    "start": 32.949999999999996,
    "end": 36.6,
-   "y": 0.5356
+   "y": 0.5174
   }
  ]
 }
