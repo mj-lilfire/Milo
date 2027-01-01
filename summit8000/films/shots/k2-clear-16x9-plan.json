@@ -22,7 +22,8 @@
   "camps": [
    "c1"
   ],
-  "approximate": true
+  "approximate": true,
+  "side": {}
  },
  "captions": [
   {

@@ -94,7 +94,12 @@
   "note_next_redraw": [
    "Solid: from OpenStreetMap; its mapper marks the part up to Camp 1 as estimated. Dashed: approximate, not mapped. Not for navigation.",
    "Solid: OpenStreetMap; estimated\nby its mapper up to Camp 1.\nDashed: approximate, not mapped.\nNot for navigation."
-  ]
+  ],
+  "side": {
+   "summit": {
+    "9x16": "above right"
+   }
+  }
  },
  "manaslu": {
   "peak": "manaslu",
@@ -1739,8 +1744,8 @@
    "c2": 5700
   },
   "snow": "29 April 2024",
-  "least_lead": 0.015,
-  "why_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame; it is still the highest point",
+  "least_lead": 0.013,
+  "why_lead": "On the phone view the east end of the crest stands only 1.4 to 1.6 percent of the frame below the summit while the title is up, on the old and on the repaired ground; the summit is still the highest point",
   "height_at": {
    "16x9": {
     "x": 0.831,
