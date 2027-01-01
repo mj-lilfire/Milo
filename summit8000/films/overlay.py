@@ -395,6 +395,50 @@ class Overlay:
             self._cs = T
         return self._cs
 
+    GAPS, RISES = (60, 110, 170, 240, 320), (0, -1.2, 1.2, -2.6, 2.6, -4, 4)          # how far the label may stand from the line, and how many of its own heights higher or lower
+    plan_label = True                                                  # single pictures choose by the one moment they show
+
+    def _mass(self, c, D, nx=96):
+        """nx wide map of the picture: True where the mountain itself (ground nearer than 3 km behind distance D) lies under it, False over sky and far country"""
+        ny = round(nx * self.H / self.W); x, y = np.meshgrid((np.arange(nx) + .5) * self.W / nx, (np.arange(ny) + .5) * self.H / ny); v = c.fw + ((x - self.W / 2) / c.f)[..., None] * c.rt + ((self.H / 2 - y) / c.f)[..., None] * c.up; v = v / np.hypot(v[..., 0], v[..., 1])[..., None]; hit = np.zeros(x.shape, bool)
+        for s in np.arange(.5, D + 3, .12): q = ~hit; hit[q] = self.ter.at(c.p[0] + v[q][:, 0] * s, c.p[1] + v[q][:, 1] * s) > c.p[2] + v[q][:, 2] * s
+        return hit
+
+    def _plan_label(self, lines, f, S):
+        """one place for "Approximate, not mapped" for the whole time it is up: beside the ridge in the sky or over far country if there is such a place, on the mountain itself last. Sets the spot on the line, the side, the gap and the rise, which then stay"""
+        d = ImageDraw.Draw(Image.new("RGBA", (self.W * S, self.H * S))); r = self.plan["route"]; x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; m = 10 * self.u * S; w, h = max(d.textlength(q, font=f) for q in lines), f.size * 1.25 * len(lines); keep = self.drawn, self.held, self.extra, getattr(self, "_cl", None); M = []; q = self.plan.get("summit_label")
+        for t in np.linspace(r["start"] + .45 * r["draw_seconds"], r["end"] - .3, 13):
+            i = min(int(t * self.fps), len(self.cam["frames"]) - 1); c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), self.W, self.H); c.t = t; self._cl = self._cloud_mask(i); self.drawn, self.held, self.extra = [], [], 0; k = min((t - r["start"]) / r["draw_seconds"], 1); up = k * k * (3 - 2 * k) * self.total
+            for n in self.plan.get("neighbours", []): self._neighbour(d, c, n, t, S)
+            if q: self._labels(d, c, 0, self.total, S, None, summit=q["text"])
+            held = self.held + [tuple(v * S for v in self._caption(Image.new("L", (1, 1)), k_, 1, S, measure=True)) for k_ in self.plan.get("captions", []) if k_["kind"] in ("note", "faint") and "x" in k_ and k_["start"] < t < k_["end"]]; P, far, ink = [], [], []
+            for n, (Q, s) in enumerate(self.pieces):
+                x, y, ok = c.project(Q); on = (self._vis(c, Q, s) | bool(r.get("hidden"))) & ok & (x * S > x0) & (x * S < x1) & (y * S > y0) & (y * S < y1) & self._clear(x, y); ink.append(np.c_[x, y][ok] * S)
+                if n >= self.solid: P.append(np.c_[x, y][on] * S); far.append(s[on])
+            P, far = np.concatenate(P), np.concatenate(far)
+            if len(P): e = self.pieces[-1][0][len(self.pieces[-1][0]) // 2]; M.append((P, far, np.concatenate(ink), held, self._mass(c, float(np.hypot(*(e - c.p)[:2]))), up))
+        self.drawn, self.held, self.extra, self._cl = keep; best = None
+        if not M: return
+        far = np.concatenate([k[1] for k in M]); a, b = np.percentile(far, (0, 100))
+        for z in (.5, .35, .65, .2, .8):
+            pin = a + z * (b - a)
+            for sd in ((-1, 1) if not r.get("approx_side") else (r["approx_side"],)):
+                for gap in self.GAPS:
+                    for dy in self.RISES:
+                        cost, up_ = 0, 0
+                        for P, fr, ink, held, mass, up in M:
+                            if up < pin: continue
+                            up_ += 1; j = int(np.abs(fr - pin).argmin())
+                            if abs(fr[j] - pin) > .15: cost += 25; continue
+                            bx = P[j, 0] + sd * gap * self.u * S - (w if sd < 0 else 0); by = P[j, 1] + dy * h - h / 2; B = (bx - m, by - m, bx + w + m, by + h + m)
+                            if B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1 or any(B[0] < k[2] and k[0] < B[2] and B[1] < k[3] and k[1] < B[3] for k in held): cost += 25; continue
+                            g = mass.shape[1] / (self.W * S); under = mass[int(B[1] * g):int(B[3] * g) + 1, int(B[0] * g):int(B[2] * g) + 1].mean(); e = 5 * self.u * S; hit = ((ink[:, 0] > B[0] - e) & (ink[:, 0] < B[2] + e) & (ink[:, 1] > B[1] - e) & (ink[:, 1] < B[3] + e)).any()          # touching the route even once counts as much as a place outside the picture
+                            cost += 12 * under + 40 * hit
+                        if not up_: continue
+                        cost = cost / up_ + gap / 60 + abs(dy) * .4 + abs(z - .5) * 4 + 6 * max(0, .7 - up_ / len(M))
+                        if best is None or cost < best[0]: best = (cost, pin, sd, gap, dy)
+        if best: self._pin, self._al = float(best[1]), (-1, *best[2:])
+
     def _approx_label(self, d, c, a, upto, S):
         """No dashed line without its label: this is drawn by the overlay itself, not by the plan. Its place is kept free from the start, but it appears only once the line has reached the spot it points to"""
         x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; L = []; allp = []; far = []
@@ -403,15 +447,16 @@ class Overlay:
             if n >= self.solid: L.append(np.c_[x, y][v] * S); far.append(s[v])
         L = np.concatenate(L); far = np.concatenate(far); allp = np.concatenate(allp); f = font((26 if self.W > self.H else 30) * self.u * S, 600, 100); lines = ["Approximate, not mapped"] if self.W > self.H else ["Approximate,", "not mapped"]; m = 10 * self.u * S
         if not len(L): return
-        w, lh = max(d.textlength(q, font=f) for q in lines), f.size * 1.25; h = lh * len(lines); best = None; g = L[len(L) // 2] if getattr(self, "_al", None) is None else None
+        w, lh = max(d.textlength(q, font=f) for q in lines), f.size * 1.25; h = lh * len(lines); best = None
+        if self.plan_label and hasattr(c, "t") and getattr(self, "_al", None) is None: self._plan_label(lines, f, S)
         caps = [tuple(v * S for v in self._caption(Image.new("L", (1, 1)), k, 1, S, measure=True)) for k in self.plan.get("captions", []) if k["kind"] in ("note", "faint") and "x" in k and k["start"] < c.t < k["end"]] if hasattr(c, "t") else []     # whatever was drawn before, keep off these
         pin = getattr(self, "_pin", None)                             # once chosen, the label keeps to one place on the mountain, not to a share of the visible line, which jumps when a ridge hides a part
         for t in ((-1,) if pin is not None else ()) + (.5, .35, .65, .2, .8):
             at = int(np.abs(far - pin).argmin()) if t < 0 else int(t * (len(L) - 1)); px, py = L[at]
             if t < 0 and abs(far[at] - pin) > .15: continue
             for sd in ((-1, 1) if not self.plan["route"].get("approx_side") else (self.plan["route"]["approx_side"],)):          # "approx_side": 1 keeps it right of the line where the left will run out of room
-                for gap in (60, 110, 170, 240):
-                    for dy in (0, -1.2, 1.2, -2.6, 2.6):
+                for gap in self.GAPS:
+                    for dy in self.RISES:
                         bx = px + sd * gap * self.u * S - (w if sd < 0 else 0); by = py + dy * h - h / 2; B = (bx - m, by - m, bx + w + m, by + h + m)
                         if B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1 or any(B[0] < q[2] and q[0] < B[2] and B[1] < q[3] and q[1] < B[3] for q in self.held): continue
                         hit = ((allp[:, 0] > B[0]) & (allp[:, 0] < B[2]) & (allp[:, 1] > B[1]) & (allp[:, 1] < B[3])).sum(); last = getattr(self, "_al", (t, sd, gap, dy)); sc = 500 * any(B[0] < q[2] and q[0] < B[2] and B[1] < q[3] and q[1] < B[3] for q in caps) + 5 * hit + gap / 60 + abs(dy) * .4 + (0 if t < 0 else abs(t - .5) * 2) + (0 if last[1:] == (sd, gap, dy) and (t < 0 or pin is None) else 14)

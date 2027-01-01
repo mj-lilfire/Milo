@@ -213,11 +213,27 @@ def test_the_note_explains_only_what_the_cloud_leaves():
         f = os.path.join(D, f"{top}.png"); Image.fromarray(((y > top) * 255).astype("uint8")).save(f); seen, q = n.adapt(c, p, [f])
         if want == (): assert q is None and not seen["solid"] and not seen["dashed"], seen
         elif want is None: assert q == p and seen["solid"] and seen["dashed"] and not seen["cloud"], seen
-        else: assert all(w in N(q) for w in want) and "Solid" not in N(q) and not seen["solid"] and not n.check_text.check(c, q), (seen, N(q))
-    see = dict(solid=5, dashed=0, faint=0, cloud=0, behind=0)
+        else: assert "Route and" not in json.dumps(q["captions"]) and "Dashed route: our approximation, not mapped. Summit position and glaciers: © OpenStreetMap contributors. 3D" in json.dumps(q["captions"], ensure_ascii=False) and all(w in N(q) for w in want) and "Solid" not in N(q) and not seen["solid"] and not n.check_text.check(c, q), (seen, N(q))
+    import picture as pc
+    k, cam, names = next(q for q in _pictures(all_=True) if q[0] == "k2")          # the same for the single picture: mapped pieces that lie under cloud are not credited, without cloud they are
+    for top, want in ((.62, False), (2, True)): f = os.path.join(D, f"p{top}.png"); Image.fromarray(((y > top) * 255).astype("uint8")).save(f); v = pc.Picture(dict(cam, width=1920, height=1080), k, names, f); v.draw(); assert ("Route and glaciers" in v.report["credit"]) == want == ("Solid:" in v.report["note"]) and "glaciers: ©" in v.report["credit"] and v.report["line"], (top, v.report["credit"], v.report["note"], v.report["route_px"])
+    see = dict(solid=5, dashed=0, faint=0, faint_solid=0, cloud=0, behind=0)
     for f in json.load(open("films.json", encoding="utf-8")).values():
         for j, w in enumerate(f["note"]): assert max(map(len, n.note(w, dict(see, dashed=5, cloud=5), bool(j), True).split("\n"))) <= (36 if j else 110), w
         assert "Dashed" not in n.note(f["note"][0], see, False, True) and "Solid" not in n.note(f["note"][0], dict(see, solid=0, dashed=5), False, True)
+
+def test_the_approximate_label_stands_beside_the_mountain():
+    """films: "Approximate, not mapped" has one place for the whole time, in the sky or over far country; on the mountain only in the narrow upright films that have no room beside it"""
+    import json, make_camera as m
+    L = [(n, sh, None) for n, q in json.load(open("films.json", encoding="utf-8")).items() if q["approx"] for sh in ("16x9", "9x16")] + [("k2-first", "16x9", "../unreal/Tools/k2-route-complete-plan-c.json")]
+    for n, sh, f in share(L):
+        c, _ = m.build(json.load(open(f"shots/{n}.json", encoding="utf-8")), sh); p = json.load(open(f or f"shots/{n}-{sh}-plan.json", encoding="utf-8")); r = p["route"]; v = o.Overlay(dict(c, width=c["width"] // 4, height=c["height"] // 4), p); seen, places = [], set()
+        for t in np.arange(r["start"] + r["draw_seconds"], r["end"] - .3, 1.5):
+            i = int(t * 24); v.frame(i); b = v.approx_label
+            if not b: continue
+            k = o.Camera(c["frames"][i], c["space"], v.W, v.H); q = v.pieces[-1][0]; M = v._mass(k, float(np.hypot(*(q[len(q) // 2] - k.p)[:2]))); g = M.shape[1] / v.W; seen.append(M[int(b[1] * g):int(b[3] * g) + 1, int(b[0] * g):int(b[2] * g) + 1].mean()); places.add(v._al[1:])
+        assert len(places) == 1, (n, sh, places)
+        assert np.mean(seen) < .3 or (n, sh) in (("nanga-parbat", "9x16"), ("shishapangma", "9x16"), ("kangchenjunga", "9x16"), ("cho-oyu", "9x16")), (n, sh, seen)
 
 def test_repaired_ground():
     """asked for, the ground is the one with its gaps filled better, as the PC session gave it (two of its own points on Nanga Parbat); not asked for, nothing changes, and the summit stays"""

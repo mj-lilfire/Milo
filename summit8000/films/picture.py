@@ -26,6 +26,7 @@ def load_camera(path, peak):
 def overlap(a, b, m=0): return a[0] < b[2] + m and b[0] < a[2] + m and a[1] < b[3] + m and b[1] < a[3] + m
 
 class Picture(o.Overlay):
+    plan_label = False
     def __init__(self, cam, peak, names=(), clouds=None, matte=None, photo=None, measured=None):
         self.years = cam.get("imagery_years")          # "2024 and 2025" where the snow comes from two satellite days
         self.measured = measured if measured is not None else cam.get("measured")
@@ -180,7 +181,8 @@ class Picture(o.Overlay):
         """what of the route this picture shows, as length on screen: seen / behind the mountain / under cloud, and which kinds are seen"""
         r = dict(seen=0., behind=0., cloud=0., solid=0., dashed=0., solid_behind=0., dashed_behind=0.); self.ink = []
         for n, (P, s) in enumerate(self.pieces):
-            x, y, ok = self.c.project(P + [0, 0, self.lift]); on = ok & (x > 0) & (x < self.W) & (y > 0) & (y < self.H); vis = self._vis(self.c, P, s); clear = self._clear(x, y); L = np.r_[0, np.hypot(np.diff(x), np.diff(y))] / self.u; a = L[on & vis & clear].sum(); r["seen"] += a; r["solid" if n < self.solid else "dashed"] += a; b = L[on & ~vis].sum(); r["behind"] += b; r["solid_behind" if n < self.solid else "dashed_behind"] += b; r["cloud"] += L[on & vis & ~clear].sum(); self.ink.append(np.c_[x, y][on & clear])
+            x, y, ok = self.c.project(P + [0, 0, self.lift]); on = ok & (x > 0) & (x < self.W) & (y > 0) & (y < self.H); vis = self._vis(self.c, P, s); clear = self._clear(x, y); L = np.r_[0, np.hypot(np.diff(x), np.diff(y))] / self.u; a = L[on & vis & clear].sum(); r["seen"] += a; r["solid" if n < self.solid else "dashed"] += a; b = L[on & ~vis].sum(); r["behind"] += b; r["solid_behind" if n < self.solid else "dashed_behind"] += L[on & ~vis & clear].sum();          # what is drawn faintly: not where cloud covers it
+            r["cloud"] += L[on & vis & ~clear].sum(); self.ink.append(np.c_[x, y][on & clear])
         self.report["route_px"] = {k: round(float(v)) for k, v in r.items()}; return r
 
     def words(self, r):
@@ -259,7 +261,7 @@ class Picture(o.Overlay):
         for q in self.names: self.report["names"][q[0]] = self.draw_name(d, q, S)
         if hgt: self.draw_height(im, hgt[0], S); self.report["route_name"] = hgt[0]["route"]
         note, credit = self.words(r if show else None)
-        key = show and self.plan["route"].get("hidden") and r["behind"] > 25; self.slim_text(im, [(note + (" " + o.FAINT + "." if key else ""), True)] + [(k, False) for k in credit.split("\n")], S)
+        key = show and self.plan["route"].get("hidden") and r["solid_behind"] + r["dashed_behind"] > 25; self.slim_text(im, [(note + (" " + o.FAINT + "." if key else ""), True)] + [(k, False) for k in credit.split("\n")], S)
         self.report.update(note=note, credit=credit, drawn={k: [round(float(v)) for v in b] for k, b in self.drawn}, summit=[round(float(sx)), round(float(sy))], summit_dot=bool(self.dot)); return im.resize((W, H), Image.LANCZOS)
 
 def main():
