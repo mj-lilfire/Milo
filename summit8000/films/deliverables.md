@@ -22,7 +22,7 @@ Steps: planned → test still → rendered → accepted → sent.
 | Gasherbrum II | `shots/gasherbrum-ii.json`, or `gasherbrum-ii-b.json` with more sun | planned | planned |
 | Shishapangma | `shots/shishapangma.json` | planned | planned |
 | Cho Oyu | `shots/cho-oyu.json` | planned; released 30 December, last in the stills list | planned |
-| Nanga Parbat | `shots/nanga-parbat.json` | stills accepted; rendering on the morning of 31 December | planned |
+| Nanga Parbat | `shots/nanga-parbat.json` | finished and with the owner, named so by the creative director on 1 January 2027 | not made |
 | Kangchenjunga | `shots/kangchenjunga.json` | planned | planned |
 | Annapurna I | `shots/annapurna.json` | planned | planned |
 | Everest, North Col | `shots/everest-north-col.json` | planned | planned |
@@ -41,3 +41,5 @@ The seven films sent on 31 December are small copies with sound. The delivery se
 - Full-quality files stay on the PC in `summit8000/unreal/Renders/movies/`.
 
 Last updated 31 December 2026.
+
+Credits: the eight films with the owner (K2, Everest South Col, Lhotse, Makalu, Nanga Parbat, Dhaulagiri, Manaslu, Gasherbrum I) and the first fourteen titled pictures carry the older credit, without the glacier outlines and the year of the satellite pictures. The films are not redrawn; if one is posted before its new version is ready, the full credit goes into its description. The pictures are drawn again.
