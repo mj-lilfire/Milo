@@ -1071,7 +1071,7 @@
   "label": "Shishapangma",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-09-28T18:47",
+  "when": "2025-04-10T19:46",
   "still": 26,
   "camps": [
    "abc"
@@ -1081,8 +1081,8 @@
    6.5
   ],
   "rock": 7,
-  "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
-  "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks, a cloud bank far behind that hides the foot of the distant range, and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "light": "Low evening sun from the west, from the right of the camera at the title and behind it at the end: the whole Northwest Face and the ridge the route climbs glow, while long shadows fill the basins.",
+  "cloud": "A flat cloud sea far behind the mountain and thin mist in the basins below it; the face and the route stay clear. No high veil. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Dashed: approximate, not mapped. Gap: middle part not shown, position not certain. Not for navigation.",
    "Dashed: approximate, not mapped.\nGap: middle part not shown,\nposition not certain.\nNot for navigation."
@@ -1090,66 +1090,66 @@
   "keys": [
    {
     "t": 0,
-    "km": 17.8,
+    "km": 19.8,
     "alt": 7900,
     "fov": [
-     16,
-     10.8
+     14.38,
+     9.71
     ]
    },
    {
     "t": 8.5,
-    "km": 17.8,
+    "km": 19.8,
     "alt": 7950,
     "fov": [
-     16,
-     10.8
+     14.38,
+     9.71
     ]
    },
    {
     "t": 21,
-    "km": 17.5,
+    "km": 19.5,
     "alt": 8900,
     "fov": [
-     33,
-     15.2
+     29.62,
+     13.64
     ],
     "at": [
      [
-      0.5,
+      0.6,
       0.17
      ],
      [
-      0.5,
+      0.64,
       0.42
      ]
     ]
    },
    {
     "t": 40,
-    "km": 17.2,
+    "km": 19.2,
     "alt": 8950,
     "fov": [
-     32,
-     15.2
+     28.67,
+     13.62
     ],
     "at": [
      [
-      0.5,
+      0.6,
       0.17
      ],
      [
-      0.5,
+      0.64,
       0.42
      ]
     ]
    }
   ],
   "arc": [
-   306,
-   360
+   315,
+   276
   ],
-  "when_end": "2025-09-28T19:17",
+  "when_end": "2025-04-10T19:57",
   "seconds": 40,
   "stills": [
    4,
@@ -1159,24 +1159,23 @@
   "cloud_layers": [
    {
     "name": "behind",
-    "from": 86,
-    "to": 220,
+    "from": 55,
+    "to": 173,
     "inner": 7,
     "outer": 30,
     "base": 5200,
-    "top": 7000,
+    "top": 8000,
     "amount": 0.8,
-    "density": 1,
-    "top_9x16": 8100
+    "density": 1
    },
    {
     "name": "front",
-    "from": 276,
-    "to": 30,
+    "from": 245,
+    "to": 343,
     "inner": 5.5,
-    "outer": 13.2,
+    "outer": 15.2,
     "base": 3000,
-    "top": 5700,
+    "top": 5800,
     "amount": 0.8,
     "density": 0.3
    }
@@ -1186,6 +1185,7 @@
   },
   "summit_shape": "Summit shape partly filled in: gap in the height data.",
   "from_map": "Some points on the line",
+  "snow": "26 April 2024",
   "height_at": {
    "16x9": {
     "x": 0.831,
@@ -1197,12 +1197,6 @@
    "9x16": {
     "y": 0.338,
     "shade": "letters"
-   }
-  },
-  "side": {
-   "summit": {
-    "16x9": "inside",
-    "9x16": "above right"
    }
   }
  },
@@ -1626,8 +1620,8 @@
   "title": "ANNAPURNA",
   "label": "Annapurna I",
   "approx": true,
-  "tone": "day",
-  "when": "2025-01-25T14:30",
+  "tone": "sunset",
+  "when": "2025-05-15T17:57",
   "still": 26,
   "camps": [
    "c1",
@@ -1638,38 +1632,38 @@
    6.5
   ],
   "rock": 7,
-  "light": "A clear winter afternoon, the sun about 30 degrees high and sinking, from the southwest: off to the right at the title and fully side-on by the end, so the ribs keep their shadows and the mapped line stays in sun. Warm white, not orange. If the stills fail, the fallback is the June evening plan in commit 35a274d.",
-  "cloud": "Cold, clear winter air. Low broken cloud in the valleys, with gaps and deep blue shadow between the banks, tops catching the light; a clean dark blue sky above, no high veil or haze; and a short, thin plume off the summit from a westerly wind, blowing toward 95 degrees, no longer than about 500 m so that it stays clear of the letters. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "light": "Low evening sun from the west-northwest across the North Face: every rib keeps its shadow and the mapped line stays in sun.",
+  "cloud": "A cloud sea fills the valley north of the mountain with its top at about 4,900 m, just below Camp 1, and hides the ground that is already in shade. A bank far behind; no plume, no high veil. The face and the route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
-   "Solid: from OpenStreetMap, matched by us. Dashed: approximate, not mapped. Gap: not certain. Not for navigation.",
+   "Solid: from OpenStreetMap, matched by us.\nDashed: approximate, not mapped. Gap: not certain.\nNot for navigation.",
    "Solid: OpenStreetMap, our match.\nDashed: approximate, not mapped.\nGap: position not certain.\nNot for navigation."
   ],
   "keys": [
    {
     "t": 0,
-    "km": 18.0,
-    "alt": 8350,
+    "km": 21.0,
+    "alt": 9050,
     "fov": [
-     13,
-     7.8
+     11.14,
+     6.69
     ]
    },
    {
     "t": 8.5,
-    "km": 18.0,
-    "alt": 8350,
+    "km": 21.0,
+    "alt": 9050,
     "fov": [
-     13,
-     7.8
+     11.14,
+     6.69
     ]
    },
    {
     "t": 23,
-    "km": 18.5,
-    "alt": 8700,
+    "km": 21.5,
+    "alt": 9400,
     "fov": [
-     31,
-     18.5
+     26.67,
+     15.92
     ],
     "at": [
      [
@@ -1677,18 +1671,18 @@
       0.18
      ],
      [
-      0.82,
-      0.44
+      0.8,
+      0.5
      ]
     ]
    },
    {
     "t": 40,
-    "km": 18.3,
-    "alt": 8800,
+    "km": 21.3,
+    "alt": 9500,
     "fov": [
-     31,
-     18.5
+     26.63,
+     15.89
     ],
     "at": [
      [
@@ -1696,17 +1690,17 @@
       0.18
      ],
      [
-      0.82,
-      0.44
+      0.8,
+      0.5
      ]
     ]
    }
   ],
   "arc": [
-   252,
-   290
+   354,
+   318
   ],
-  "when_end": "2025-01-25T14:55",
+  "when_end": "2025-05-15T18:06",
   "seconds": 40,
   "stills": [
    4,
@@ -1716,25 +1710,25 @@
   "cloud_layers": [
    {
     "name": "behind",
-    "from": 32,
-    "to": 150,
+    "from": 102,
+    "to": 212,
     "inner": 7,
     "outer": 30,
     "base": 5200,
-    "top": 8100,
+    "top": 7200,
     "amount": 0.8,
     "density": 1
    },
    {
     "name": "front",
-    "from": 222,
-    "to": 314,
+    "from": 292,
+    "to": 22,
     "inner": 5.5,
-    "outer": 14.0,
+    "outer": 17.0,
     "base": 3000,
-    "top": 5000,
+    "top": 4950,
     "amount": 0.8,
-    "density": 0.3
+    "density": 1
    }
   ],
   "hidden": {
@@ -1744,33 +1738,30 @@
    "c1": 5000,
    "c2": 5700
   },
-  "title_plume": true,
-  "plume_toward": 95,
+  "snow": "29 April 2024",
   "least_lead": 0.015,
-  "why_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame in the first second only, before the title has faded in; it is still the highest point",
-  "plume_length": 500,
+  "why_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame; it is still the highest point",
+  "height_at": {
+   "16x9": {
+    "x": 0.831,
+    "y": 0.408,
+    "align": "left",
+    "size": 21,
+    "shade": "letters"
+   },
+   "9x16": {
+    "y": 0.33,
+    "shade": "letters"
+   }
+  },
   "side": {
    "summit": {
     "9x16": "above"
+   },
+   "c2": {
+    "16x9": "above"
    }
-  },
-  "neighbours": [
-   {
-    "name": "Manaslu",
-    "lat": 28.5499829,
-    "lon": 84.5597284,
-    "m": 8163,
-    "passing": true,
-    "source": "data/peaks.json: position from OpenStreetMap, 8,163 m",
-    "apart": 0.34,
-    "drawn": {
-     "lat": 28.55097,
-     "lon": 84.5595,
-     "m": 7958,
-     "why": "the top of the distant ground in the PC scene (250 m steps), so that the line meets the mountain in the picture; the name and its published place are above"
-    }
-   }
-  ]
+  }
  },
  "everest-north-col": {
   "peak": "everest",
@@ -1778,8 +1769,8 @@
   "title": "EVEREST",
   "label": "Everest",
   "approx": false,
-  "tone": "day",
-  "when": "2025-05-20T05:30",
+  "tone": "sunset",
+  "when": "2025-05-15T18:05",
   "still": 26,
   "camps": [
    "c1",
@@ -1790,8 +1781,8 @@
    6.5
   ],
   "rock": 7,
-  "light": "Sunrise from the east-northeast. The Northeast Ridge catches fire first, then the light spills down the North Ridge as the camera turns toward it; the Great Couloir stays blue.",
-  "cloud": "A short, thin summit plume from a westerly wind, blowing toward 110 degrees, no longer than about 500 m: a longer one would run across the left half of the title, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+  "light": "Last light from the west-northwest on the North Face and the North and Northeast Ridges. The Rongbuk valleys are already blue.",
+  "cloud": "Evening cloud far behind the mountain and mist over the shaded glaciers; no plume. The face and the route above the North Col stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
   "note": [
    "Solid: from OpenStreetMap. A 118 m gap is left open. Not for navigation.",
    "Solid: from OpenStreetMap.\nA 118 m gap is left open.\nNot for navigation."
@@ -1802,7 +1793,7 @@
     "km": 18,
     "alt": 8900,
     "fov": [
-     15,
+     15.0,
      8.8
     ]
    },
@@ -1811,7 +1802,7 @@
     "km": 18,
     "alt": 8950,
     "fov": [
-     15,
+     15.0,
      8.8
     ]
    },
@@ -1820,16 +1811,16 @@
     "km": 18,
     "alt": 9400,
     "fov": [
-     30,
+     30.0,
      14.5
     ],
     "at": [
      [
-      0.45,
+      0.6,
       0.2
      ],
      [
-      0.36,
+      0.64,
       0.36
      ]
     ]
@@ -1839,26 +1830,26 @@
     "km": 18,
     "alt": 9500,
     "fov": [
-     30,
+     30.0,
      14.5
     ],
     "at": [
      [
-      0.45,
+      0.6,
       0.2
      ],
      [
-      0.36,
+      0.64,
       0.36
      ]
     ]
    }
   ],
   "arc": [
-   352,
-   400
+   330,
+   293
   ],
-  "when_end": "2025-05-20T06:00",
+  "when_end": "2025-05-15T18:16",
   "seconds": 38,
   "stills": [
    4,
@@ -1868,14 +1859,25 @@
   "cloud_layers": [
    {
     "name": "behind",
-    "from": 132,
-    "to": 260,
+    "from": 71,
+    "to": 188,
     "inner": 7,
     "outer": 30,
     "base": 5200,
-    "top": 8900,
+    "top": 9200,
     "amount": 0.8,
     "density": 1
+   },
+   {
+    "name": "front",
+    "from": 261,
+    "to": 358,
+    "inner": 5.5,
+    "outer": 14,
+    "base": 3000,
+    "top": 6300,
+    "amount": 0.8,
+    "density": 0.3
    }
   ],
   "hidden": {
@@ -1885,30 +1887,33 @@
    "c1": 7020,
    "c3": 8300
   },
-  "title_plume": true,
-  "plume_toward": 110,
-  "plume_length": 500,
-  "steady": [
-   "16x9",
-   "9x16"
-  ],
-  "side": {
-   "c3": {
-    "16x9": "inside",
-    "9x16": 1
-   },
-   "c1": {
-    "9x16": "above"
-   }
-  },
+  "snow": "2 March 2025",
   "title_at": {
    "16x9": {
-    "x": 0.49,
-    "foot": 0.403
+    "x": 0.48,
+    "foot": 0.408
    },
    "9x16": {
     "x": 0.48,
-    "foot": 0.403
+    "foot": 0.398
+   }
+  },
+  "height_at": {
+   "16x9": {
+    "x": 0.768,
+    "y": 0.408,
+    "align": "left",
+    "shade": "letters"
+   },
+   "9x16": {
+    "y": 0.303,
+    "shade": "letters"
+   }
+  },
+  "side": {
+   "c1": {
+    "16x9": "above",
+    "9x16": -1
    }
   }
  },

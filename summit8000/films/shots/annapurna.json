@@ -13,52 +13,50 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "Cold, clear winter air. Low broken cloud in the valleys, with gaps and deep blue shadow between the banks, tops catching the light; a clean dark blue sky above, no high veil or haze; and a short, thin plume off the summit from a westerly wind, blowing toward 95 degrees, no longer than about 500 m so that it stays clear of the letters. The north face and the mapped route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "A clear winter afternoon, the sun about 30 degrees high and sinking, from the southwest: off to the right at the title and fully side-on by the end, so the ribs keep their shadows and the mapped line stays in sun. Warm white, not orange. If the stills fail, the fallback is the June evening plan in commit 35a274d.",
- "sun_stands_for": "2025-01-25T14:30 local time, moving on to 14:55 by the end",
+ "cloud": "A cloud sea fills the valley north of the mountain with its top at about 4,900 m, just below Camp 1, and hides the ground that is already in shade. A bank far behind; no plume, no high veil. The face and the route stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "Low evening sun from the west-northwest across the North Face: every rib keeps its shadow and the mapped line stays in sun.",
+ "sun_stands_for": "2025-05-15T17:57 local time, moving on to 18:06 by the end",
  "least_lead": 0.015,
- "why_least_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame in the first second only, before the title has faded in; it is still the highest point",
+ "why_least_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame; it is still the highest point",
  "sun": [
   {
    "t": 0,
-   "azimuth": 216.89,
-   "height": 33.37
+   "azimuth": 285.83,
+   "height": 10.88
   },
   {
    "t": 40,
-   "azimuth": 222.49,
-   "height": 29.86
+   "azimuth": 286.81,
+   "height": 8.98
   }
  ],
- "plume_length_m": 500,
- "plume_toward_degrees": 95,
  "cloud_layers": [
   {
    "name": "behind",
-   "from": 32,
-   "to": 150,
+   "from": 102,
+   "to": 212,
    "inner": 7,
    "outer": 30,
    "base": 5200,
-   "top": 8100,
+   "top": 7200,
    "amount": 0.8,
    "density": 1
   },
   {
    "name": "front",
-   "from": 222,
-   "to": 314,
+   "from": 292,
+   "to": 22,
    "inner": 5.5,
-   "outer": 14.0,
+   "outer": 17.0,
    "base": 3000,
-   "top": 5000,
+   "top": 4950,
    "amount": 0.8,
-   "density": 0.3
+   "density": 1
   }
  ],
  "arc": {
-  "from": 252,
-  "to": 290
+  "from": 354,
+  "to": 318
  },
  "test_stills_seconds": [
   4,
@@ -68,11 +66,11 @@
  "keys": [
   {
    "t": 0,
-   "km": 18.0,
-   "alt": 8350,
+   "km": 21.0,
+   "alt": 9050,
    "hfov": {
-    "16x9": 13,
-    "9x16": 7.8
+    "16x9": 11.14,
+    "9x16": 6.69
    },
    "summit_at": {
     "16x9": [
@@ -87,11 +85,11 @@
   },
   {
    "t": 8.5,
-   "km": 18.0,
-   "alt": 8350,
+   "km": 21.0,
+   "alt": 9050,
    "hfov": {
-    "16x9": 13,
-    "9x16": 7.8
+    "16x9": 11.14,
+    "9x16": 6.69
    },
    "summit_at": {
     "16x9": [
@@ -106,11 +104,11 @@
   },
   {
    "t": 23,
-   "km": 18.5,
-   "alt": 8700,
+   "km": 21.5,
+   "alt": 9400,
    "hfov": {
-    "16x9": 31,
-    "9x16": 18.5
+    "16x9": 26.67,
+    "9x16": 15.92
    },
    "summit_at": {
     "16x9": [
@@ -118,18 +116,18 @@
      0.18
     ],
     "9x16": [
-     0.82,
-     0.44
+     0.8,
+     0.5
     ]
    }
   },
   {
    "t": 40,
-   "km": 18.3,
-   "alt": 8800,
+   "km": 21.3,
+   "alt": 9500,
    "hfov": {
-    "16x9": 31,
-    "9x16": 18.5
+    "16x9": 26.63,
+    "9x16": 15.89
    },
    "summit_at": {
     "16x9": [
@@ -137,8 +135,8 @@
      0.18
     ],
     "9x16": [
-     0.82,
-     0.44
+     0.8,
+     0.5
     ]
    }
   }

@@ -13,49 +13,48 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "Dust haze over the Tibetan plateau, warm at the horizon. A few high ice-cloud streaks, a cloud bank far behind that hides the foot of the distant range, and no cloud near the mountain. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "Low autumn sun from the west-southwest, side-on. Soft amber light over the brown plateau and long shadows across the snow basin.",
- "sun_stands_for": "2025-09-28T18:47 local time, moving on to 19:17 by the end",
+ "cloud": "A flat cloud sea far behind the mountain and thin mist in the basins below it; the face and the route stay clear. No high veil. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "Low evening sun from the west, from the right of the camera at the title and behind it at the end: the whole Northwest Face and the ridge the route climbs glow, while long shadows fill the basins.",
+ "sun_stands_for": "2025-04-10T19:46 local time, moving on to 19:57 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 258.14,
-   "height": 16.5
+   "azimuth": 273.44,
+   "height": 10.89
   },
   {
    "t": 40,
-   "azimuth": 261.96,
-   "height": 10.0
+   "azimuth": 274.72,
+   "height": 8.48
   }
  ],
  "cloud_layers": [
   {
    "name": "behind",
-   "from": 86,
-   "to": 220,
+   "from": 55,
+   "to": 173,
    "inner": 7,
    "outer": 30,
    "base": 5200,
-   "top": 7000,
+   "top": 8000,
    "amount": 0.8,
-   "density": 1,
-   "top_9x16": 8100
+   "density": 1
   },
   {
    "name": "front",
-   "from": 276,
-   "to": 30,
+   "from": 245,
+   "to": 343,
    "inner": 5.5,
-   "outer": 13.2,
+   "outer": 15.2,
    "base": 3000,
-   "top": 5700,
+   "top": 5800,
    "amount": 0.8,
    "density": 0.3
   }
  ],
  "arc": {
-  "from": 306,
-  "to": 360
+  "from": 315,
+  "to": 276
  },
  "test_stills_seconds": [
   4,
@@ -65,11 +64,11 @@
  "keys": [
   {
    "t": 0,
-   "km": 17.8,
+   "km": 19.8,
    "alt": 7900,
    "hfov": {
-    "16x9": 16,
-    "9x16": 10.8
+    "16x9": 14.38,
+    "9x16": 9.71
    },
    "summit_at": {
     "16x9": [
@@ -84,11 +83,11 @@
   },
   {
    "t": 8.5,
-   "km": 17.8,
+   "km": 19.8,
    "alt": 7950,
    "hfov": {
-    "16x9": 16,
-    "9x16": 10.8
+    "16x9": 14.38,
+    "9x16": 9.71
    },
    "summit_at": {
     "16x9": [
@@ -103,38 +102,38 @@
   },
   {
    "t": 21,
-   "km": 17.5,
+   "km": 19.5,
    "alt": 8900,
    "hfov": {
-    "16x9": 33,
-    "9x16": 15.2
+    "16x9": 29.62,
+    "9x16": 13.64
    },
    "summit_at": {
     "16x9": [
-     0.5,
+     0.6,
      0.17
     ],
     "9x16": [
-     0.5,
+     0.64,
      0.42
     ]
    }
   },
   {
    "t": 40,
-   "km": 17.2,
+   "km": 19.2,
    "alt": 8950,
    "hfov": {
-    "16x9": 32,
-    "9x16": 15.2
+    "16x9": 28.67,
+    "9x16": 13.62
    },
    "summit_at": {
     "16x9": [
-     0.5,
+     0.6,
      0.17
     ],
     "9x16": [
-     0.5,
+     0.64,
      0.42
     ]
    }

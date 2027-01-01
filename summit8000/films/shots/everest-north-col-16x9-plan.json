@@ -6,10 +6,9 @@
   "end": 7.5,
   "reveal": 2.5,
   "width": 0.47600000000000003,
-  "light": "day",
-  "plume": true,
-  "x": 0.49,
-  "foot": 0.403
+  "light": "sunset",
+  "x": 0.48,
+  "foot": 0.408
  },
  "summit_label": {
   "text": "Everest",
@@ -33,9 +32,8 @@
    "c3": 8300
   },
   "climbing_order": true,
-  "steady": true,
   "side": {
-   "c3": "inside"
+   "c1": "above"
   }
  },
  "captions": [
@@ -44,31 +42,32 @@
    "text": "8,849 METRES",
    "start": 2.6,
    "end": 7.0,
-   "x": 0.758,
-   "y": 0.403,
-   "align": "left"
+   "y": 0.408,
+   "align": "left",
+   "x": 0.748,
+   "shade": "letters"
   },
   {
    "kind": "note",
    "start": 14.5,
    "end": 34.699999999999996,
    "text": "Solid: from OpenStreetMap. A 118 m gap is left open. Not for navigation.",
-   "y": 0.8425,
+   "y": 0.9288,
    "size": 22,
    "with_line": true,
-   "x": 0.2486
+   "x": 0.5
   },
   {
    "kind": "faint",
    "start": 14.5,
    "end": 34.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.9288,
-   "x": 0.1388
+   "y": 0.7993,
+   "x": 0.5
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: contains modified Copernicus Sentinel data 2025.\nRoute and glaciers: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: contains modified Copernicus Sentinel data 2025.\nRoute and glaciers: © OpenStreetMap contributors. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.\nLight as on 15 May, snow cover as on 2 March 2025.",
    "start": 34.949999999999996,
    "end": 38.6
   }

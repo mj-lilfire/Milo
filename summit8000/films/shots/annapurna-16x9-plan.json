@@ -7,8 +7,7 @@
   "reveal": 2.5,
   "width": 0.6,
   "foot": 0.408,
-  "light": "day",
-  "plume": true
+  "light": "sunset"
  },
  "summit_label": {
   "text": "Annapurna I",
@@ -33,7 +32,9 @@
    "c2": 5700
   },
   "climbing_order": true,
-  "side": {}
+  "side": {
+   "c2": "above"
+  }
  },
  "captions": [
   {
@@ -41,48 +42,35 @@
    "text": "8,091 METRES",
    "start": 2.6,
    "end": 7.0,
-   "y": "auto"
+   "y": 0.408,
+   "x": 0.831,
+   "align": "left",
+   "size": 21,
+   "shade": "letters"
   },
   {
    "kind": "note",
    "start": 16.5,
    "end": 36.699999999999996,
-   "text": "Solid: from OpenStreetMap, matched by us. Dashed: approximate, not mapped. Gap: not certain. Not for navigation.",
-   "y": 0.9288,
+   "text": "Solid: from OpenStreetMap, matched by us.\nDashed: approximate, not mapped. Gap: not certain.\nNot for navigation.",
+   "y": 0.8718,
    "size": 22,
    "with_line": true,
-   "x": 0.5112
+   "x": 0.601
   },
   {
    "kind": "faint",
    "start": 16.5,
    "end": 36.699999999999996,
    "text": "Faint line: behind the mountain",
-   "y": 0.8209,
-   "x": 0.5
+   "y": 0.7993,
+   "x": 0.5903
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: contains modified Copernicus Sentinel data 2024.\nRoute and glaciers: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: contains modified Copernicus Sentinel data 2024.\nRoute and glaciers: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.\nLight as on 15 May, snow cover as on 29 April 2024.",
    "start": 36.949999999999996,
    "end": 40.6
-  }
- ],
- "neighbours": [
-  {
-   "name": "Manaslu",
-   "lat": 28.5499829,
-   "lon": 84.5597284,
-   "m": 8163,
-   "passing": true,
-   "source": "data/peaks.json: position from OpenStreetMap, 8,163 m",
-   "apart": 0.34,
-   "drawn": {
-    "lat": 28.55097,
-    "lon": 84.5595,
-    "m": 7958,
-    "why": "the top of the distant ground in the PC scene (250 m steps), so that the line meets the mountain in the picture; the name and its published place are above"
-   }
   }
  ]
 }

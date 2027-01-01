@@ -13,39 +13,48 @@
  "nearest_rock_km": 7,
  "least_sky": 0.05,
  "test_still_seconds": 26,
- "cloud": "A short, thin summit plume from a westerly wind, blowing toward 110 degrees, no longer than about 500 m: a longer one would run across the left half of the title, lit from below, and frozen mist on the Rongbuk Glacier. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
- "light": "Sunrise from the east-northeast. The Northeast Ridge catches fire first, then the light spills down the North Ridge as the camera turns toward it; the Great Couloir stays blue.",
- "sun_stands_for": "2025-05-20T05:30 local time, moving on to 06:00 by the end",
+ "cloud": "Evening cloud far behind the mountain and mist over the shaded glaciers; no plume. The face and the route above the North Col stay clear. The heights and places in cloud_layers are where it must sit to be in the picture and off the route.",
+ "light": "Last light from the west-northwest on the North Face and the North and Northeast Ridges. The Rongbuk valleys are already blue.",
+ "sun_stands_for": "2025-05-15T18:05 local time, moving on to 18:16 by the end",
  "sun": [
   {
    "t": 0,
-   "azimuth": 69.6,
-   "height": 4.26
+   "azimuth": 288.14,
+   "height": 6.4
   },
   {
    "t": 38,
-   "azimuth": 72.85,
-   "height": 10.53
+   "azimuth": 289.36,
+   "height": 4.1
   }
  ],
- "plume_length_m": 500,
- "plume_toward_degrees": 110,
  "cloud_layers": [
   {
    "name": "behind",
-   "from": 132,
-   "to": 260,
+   "from": 71,
+   "to": 188,
    "inner": 7,
    "outer": 30,
    "base": 5200,
-   "top": 8900,
+   "top": 9200,
    "amount": 0.8,
    "density": 1
+  },
+  {
+   "name": "front",
+   "from": 261,
+   "to": 358,
+   "inner": 5.5,
+   "outer": 14,
+   "base": 3000,
+   "top": 6300,
+   "amount": 0.8,
+   "density": 0.3
   }
  ],
  "arc": {
-  "from": 352,
-  "to": 400
+  "from": 330,
+  "to": 293
  },
  "test_stills_seconds": [
   4,
@@ -58,7 +67,7 @@
    "km": 18,
    "alt": 8900,
    "hfov": {
-    "16x9": 15,
+    "16x9": 15.0,
     "9x16": 8.8
    },
    "summit_at": {
@@ -77,7 +86,7 @@
    "km": 18,
    "alt": 8950,
    "hfov": {
-    "16x9": 15,
+    "16x9": 15.0,
     "9x16": 8.8
    },
    "summit_at": {
@@ -96,16 +105,16 @@
    "km": 18,
    "alt": 9400,
    "hfov": {
-    "16x9": 30,
+    "16x9": 30.0,
     "9x16": 14.5
    },
    "summit_at": {
     "16x9": [
-     0.45,
+     0.6,
      0.2
     ],
     "9x16": [
-     0.36,
+     0.64,
      0.36
     ]
    }
@@ -115,16 +124,16 @@
    "km": 18,
    "alt": 9500,
    "hfov": {
-    "16x9": 30,
+    "16x9": 30.0,
     "9x16": 14.5
    },
    "summit_at": {
     "16x9": [
-     0.45,
+     0.6,
      0.2
     ],
     "9x16": [
-     0.36,
+     0.64,
      0.36
     ]
    }

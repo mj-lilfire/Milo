@@ -410,7 +410,7 @@ class Overlay:
     def _plan_label(self, lines, f, S):
         """one place for "Approximate, not mapped" for the whole time it is up: beside the ridge in the sky or over far country if there is such a place, on the mountain itself last. Sets the spot on the line, the side, the gap and the rise, which then stay"""
         d = ImageDraw.Draw(Image.new("RGBA", (self.W * S, self.H * S))); r = self.plan["route"]; x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; m = 10 * self.u * S; w, h = max(d.textlength(q, font=f) for q in lines), f.size * 1.25 * len(lines); keep = self.drawn, self.held, self.extra, getattr(self, "_cl", None); M = []; q = self.plan.get("summit_label")
-        for t in np.linspace(r["start"] + .45 * r["draw_seconds"], r["end"] - .3, 13):
+        for t in np.linspace(r["start"] + .45 * r["draw_seconds"], r["end"] - .3, 21):
             i = min(int(t * self.fps), len(self.cam["frames"]) - 1); c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), self.W, self.H); c.t = t; self._cl = self._cloud_mask(i); self.drawn, self.held, self.extra = [], [], 0; k = min((t - r["start"]) / r["draw_seconds"], 1); up = k * k * (3 - 2 * k) * self.total
             for n in self.plan.get("neighbours", []): self._neighbour(d, c, n, t, S)
             if q: self._labels(d, c, 0, self.total, S, None, summit=q["text"])
@@ -428,7 +428,7 @@ class Overlay:
             for sd in ((-1, 1) if not r.get("approx_side") else (r["approx_side"],)):
                 for gap in self.GAPS:
                     for dy in self.RISES:
-                        cost, up_ = 0, 0
+                        cost, up_, hits = 0, 0, False
                         for P, fr, ink, held, mass, back, up in M:
                             if up < pin: continue
                             up_ += 1; j = int(np.abs(fr - pin).argmin())
@@ -436,12 +436,13 @@ class Overlay:
                             bx = P[j, 0] + sd * gap * self.u * S - (w if sd < 0 else 0); by = P[j, 1] + dy * h - h / 2; B = (bx - m, by - m, bx + w + m, by + h + m)
                             if B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1 or any(B[0] < k[2] and k[0] < B[2] and B[1] < k[3] and k[1] < B[3] for k in held): cost += 25; continue
                             g = mass.shape[1] / (self.W * S); z_ = slice(int(B[1] * g), int(B[3] * g) + 1), slice(int(B[0] * g), int(B[2] * g) + 1); under = mass[z_].mean() + .2 * back[z_].mean();          # a little: a summit further back is better left free too, if sky or cloud is as near
-                            e = 5 * self.u * S; hit = ((ink[:, 0] > B[0] - e) & (ink[:, 0] < B[2] + e) & (ink[:, 1] > B[1] - e) & (ink[:, 1] < B[3] + e)).any()          # touching the route even once counts as much as a place outside the picture
-                            cost += 12 * under + 40 * hit
+                            e = 9 * self.u * S; hit = ((ink[:, 0] > B[0] - e) & (ink[:, 0] < B[2] + e) & (ink[:, 1] > B[1] - e) & (ink[:, 1] < B[3] + e)).any()          # touching the route even once costs more than lying on the mountain all the time
+                            z_ = np.linspace(.02, .98, 30); lx, ly = P[j, 0] + ((B[0] if sd > 0 else B[2]) - P[j, 0]) * z_, P[j, 1] + ((B[1] + B[3]) / 2 - P[j, 1]) * z_; through = any(((lx > k[0]) & (lx < k[2]) & (ly > k[1]) & (ly < k[3])).any() for k in held)          # its thin line must not run through another name
+                            cost += 12 * under + 25 * through; hits |= bool(hit)
                         if not up_: continue
-                        cost = cost / up_ + gap / 60 + abs(dy) * .4 + abs(z - .5) * 4 + 6 * max(0, .7 - up_ / len(M))
+                        cost = cost / up_ + 40 * hits + gap / 60 + abs(dy) * .4 + abs(z - .5) * 4 + 6 * max(0, .7 - up_ / len(M))
                         if best is None or cost < best[0]: best = (cost, pin, sd, gap, dy)
-        if best: self._pin, self._al = float(best[1]), (-1, *best[2:])
+        if best: self._pin, self._al = float(best[1]), (-1, *best[2:]); self._planned = self._pin, self._al
 
     def _approx_label(self, d, c, a, upto, S):
         """No dashed line without its label: this is drawn by the overlay itself, not by the plan. Its place is kept free from the start, but it appears only once the line has reached the spot it points to"""
@@ -454,6 +455,10 @@ class Overlay:
         w, lh = max(d.textlength(q, font=f) for q in lines), f.size * 1.25; h = lh * len(lines); best = None
         if self.plan_label and hasattr(c, "t") and getattr(self, "_al", None) is None: self._plan_label(lines, f, S)
         caps = [tuple(v * S for v in self._caption(Image.new("L", (1, 1)), k, 1, S, measure=True)) for k in self.plan.get("captions", []) if k["kind"] in ("note", "faint") and "x" in k and k["start"] < c.t < k["end"]] if hasattr(c, "t") else []     # whatever was drawn before, keep off these
+        if getattr(self, "_planned", None):
+            self._pin, self._al = self._planned                       # a moment in which the spot is hidden does not change the plan
+            self.approx_at = self._pin
+            if upto < self._pin: return                               # the line is not there yet: nothing to place, nothing to keep free
         pin = getattr(self, "_pin", None)                             # once chosen, the label keeps to one place on the mountain, not to a share of the visible line, which jumps when a ridge hides a part
         for t in ((-1,) if pin is not None else ()) + (.5, .35, .65, .2, .8):
             at = int(np.abs(far - pin).argmin()) if t < 0 else int(t * (len(L) - 1)); px, py = L[at]

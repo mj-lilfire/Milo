@@ -9,4 +9,4 @@ Film `annapurna`, route `annapurna-north-face`. For films only, not for navigati
 - **Left out:** The stretch from about 5,900 to 7,500 m. The guide shows French, German and Dutch Rib lines there, and two ribs side by side on our ground both fit. A gap is left.
 - **Left out:** The listed high camp does not fit the ground and is not used.
 
-Sun: calculated for 2025-01-25 14:30 local time, moving on to 14:55 during the shot. Snow, rock detail and cloud are illustrative.
+Sun: calculated for 2025-05-15 17:57 local time, moving on to 18:06 during the shot. Snow, rock detail and cloud are illustrative.

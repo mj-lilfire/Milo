@@ -7,8 +7,7 @@
   "reveal": 1.2,
   "width": 0.76,
   "foot": 0.413,
-  "light": "day",
-  "plume": true
+  "light": "sunset"
  },
  "summit_label": {
   "text": "Annapurna I",
@@ -43,7 +42,8 @@
    "text": "8,091 METRES",
    "start": 1.0,
    "end": 5.2,
-   "y": "auto"
+   "y": 0.33,
+   "shade": "letters"
   },
   {
    "kind": "note",
@@ -53,7 +53,7 @@
    "y": 0.5807,
    "size": 28,
    "with_line": true,
-   "x": 0.6468
+   "x": 0.4066
   },
   {
    "kind": "faint",
@@ -61,31 +61,14 @@
    "end": 36.699999999999996,
    "text": "Faint line: behind the mountain",
    "y": 0.4796,
-   "x": 0.4532
+   "x": 0.4064
   },
   {
    "kind": "credit",
-   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: contains modified\nCopernicus Sentinel data 2024.\nRoute and glaciers: © OpenStreetMap contributors.\nDashed line: our approximation. 3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.",
+   "text": "Terrain: NASA HMA 8 m (Shean 2017),\nCopernicus DEM. Imagery: contains modified\nCopernicus Sentinel data 2024.\nRoute and glaciers: © OpenStreetMap contributors.\nDashed line: our approximation. 3D visualisation.\nFine rock and snow detail\nand cloud are illustrative.\nLight as on 15 May, snow as on 29 April 2024.",
    "start": 36.949999999999996,
    "end": 40.6,
-   "y": 0.5356
-  }
- ],
- "neighbours": [
-  {
-   "name": "Manaslu",
-   "lat": 28.5499829,
-   "lon": 84.5597284,
-   "m": 8163,
-   "passing": true,
-   "source": "data/peaks.json: position from OpenStreetMap, 8,163 m",
-   "apart": 0.34,
-   "drawn": {
-    "lat": 28.55097,
-    "lon": 84.5595,
-    "m": 7958,
-    "why": "the top of the distant ground in the PC scene (250 m steps), so that the line meets the mountain in the picture; the name and its published place are above"
-   }
+   "y": 0.5174
   }
  ]
 }
