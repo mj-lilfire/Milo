@@ -27,6 +27,12 @@ cap = np.maximum(top[lab], base); hit = ~fixed & (out > cap); out[hit] = cap[hit
 if P in ("manaslu", "gasherbrum-ii", "broad-peak"):                                   # here the highest ground is itself filled, or lies beside a gap: the summit must not move, so the old ground stays round it
     Y, X = np.ogrid[:n, :n]; near = np.hypot(X - n // 2, Y - n // 2) * s < 1500; z = np.where(near, f, 0); tops = list(zip(*np.nonzero((z == nd.maximum_filter(z, 37)) & (z > z.max() - (250 if P == "broad-peak" else 1)))))
     r = np.min([np.hypot(X - j, Y - i) * s for i, j in tops], 0); k_ = np.clip((r - 80) / 170, 0, 1); k_ = k_ * k_ * (3 - 2 * k_); out = np.where(fixed, f, f + (out - f) * k_).astype(np.float32); print("old ground kept round %d tops" % len(tops))
+if P != "nanga-parbat":                                                                # Nanga Parbat's film was rendered before this step, and its skyline needs none
+    # Low measured cells at a gap's edge pull the filled ground down with them, high ones up. Inside the gap the ground must not leave the range of its two sources (the first filling and the
+    # 30 m surface): K2's Shoulder had sunk 65 m below both. Nothing changes at the measured edge; the correction is whole from about 60 m in.
+    t = np.clip((nd.distance_transform_edt(~fixed) * s - 4) / 60, 0, 1); t = t * t * (3 - 2 * t); lo, hi = np.minimum(f, base), np.maximum(f, base)
+    for _ in range(4):
+        up, dn = (np.where(fixed, 0, np.clip(q, 0, None)) for q in (lo - out, out - hi)); out = np.where(fixed, out, out + (nd.gaussian_filter(nd.maximum_filter(up, 3), 3) - nd.gaussian_filter(nd.maximum_filter(dn, 3), 3)) * t).astype(np.float32)
 assert (out[fixed] == f[fixed]).all(); out.astype("<f4").tofile(G + P + "_4033_gap.f32")
 def steps(z): return sum(int((np.abs(x - (np.roll(x, 2, a) + np.roll(x, -2, a)) / 2)[np.diff(good.astype(int), axis=a) != 0] > 20).sum()) for a in (0, 1) for x in [np.diff(z, axis=a)])
 ch = np.abs(out - f)[~fixed]; print("%s: solver %d, measured %.0f%%, steps over 20 m at gap edges %d > %d; filled ground moved: median %.1f m, 99%% %.0f m, most %.0f m; held at the edge's height: %d cells" % (P, info, good.mean() * 100, steps(f), steps(out), np.median(ch), np.percentile(ch, 99), ch.max(), hit.sum()))

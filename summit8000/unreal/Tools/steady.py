@@ -5,9 +5,11 @@ from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+EXT = os.environ.get("S8K_EXT", ".png")                                                     # .jpg: a third of the room, full colour resolution
+
 
 def work(a):
-    fs, k, out = a; to = out + "/" + os.path.basename(fs[k])
+    fs, k, out = a; to = out + "/" + os.path.basename(fs[k])[:-4] + EXT
     if os.path.exists(to): return 0
     import grade
     cv2.setNumThreads(2); c = cv2.imread(fs[k])[..., :3]; H, W = c.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); flow = cv2.DISOpticalFlow_create(1); g = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY)
@@ -17,7 +19,7 @@ def work(a):
         b = cv2.imread(fs[j])[..., :3]; f = flow.calc(g, cv2.cvtColor(b, cv2.COLOR_BGR2GRAY), None); mx, my = xx + f[..., 0], yy + f[..., 1]
         w = cv2.remap(b, mx, my, cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
         e = np.abs(cv2.GaussianBlur(w, (0, 0), 1.2) - cs).max(2); q = np.clip(1.6 - e / 5.0, 0, 1) * ((mx >= 0) & (mx <= W - 1) & (my >= 0) & (my <= H - 1)); q = q[..., None].astype(np.float32); S += w * q; N += q
-    o = grade.grade(np.uint16(np.clip(S / N, 0, 255) * 257)) * 255; o += np.random.default_rng(7).random((H, W, 1), np.float32); t = to + ".tmp.png"; cv2.imwrite(t, np.uint8(np.clip(o, 0, 255))); os.replace(t, to); return 1
+    o = grade.grade(np.uint16(np.clip(S / N, 0, 255) * 257)) * 255; o += np.random.default_rng(7).random((H, W, 1), np.float32); t = to + ".tmp" + EXT; cv2.imwrite(t, np.uint8(np.clip(o, 0, 255)), [1, 98, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111] if EXT == ".jpg" else []); os.replace(t, to); return 1
 
 
 if __name__ == "__main__":

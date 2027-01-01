@@ -3,7 +3,7 @@ No invented detail, no grain, no flare; the sky (smooth) is not sharpened."""
 import glob, os, sys
 from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
-X = np.linspace(0, 1, 65536); LOOK = os.environ.get("S8K_GRADE", "B")
+X = np.linspace(0, 1, 65536); LOOK = os.environ.get("S8K_GRADE", "A")
 K = {"A": ((0, 0), (0.06, 0.036), (0.18, 0.140), (0.38, 0.345), (0.58, 0.545), (0.76, 0.700), (0.90, 0.830), (1, 0.945)),          # bright snow a third of a stop lower
      "B": ((0, 0), (0.06, 0.030), (0.18, 0.124), (0.38, 0.315), (0.58, 0.505), (0.76, 0.655), (0.90, 0.790), (1, 0.925))}[LOOK]      # nearly half a stop, more contrast
 COOL = {"A": 0.35, "B": 0.55}[LOOK]                                                           # how much of the cream goes out of bright snow and cloud
