@@ -241,6 +241,17 @@ def test_repaired_ground():
     assert a.at(6, 6) == b.at(6, 6) and abs(float(a.at(0, 0) - b.at(0, 0))) < .001
     if os.environ.get("S8K_REPAIRED", "0") in ("", "0"): assert o.Terrain("nanga-parbat").change is None
 
+def test_the_line_lies_on_the_filmed_ground():
+    """new films: where our ground is coarser than the filmed one, the line takes the heights the PC session measured at its points; on the old ground, and for routes that fit, it stays as it is"""
+    import json, make_camera as m
+    L = json.load(open("../unreal/line_heights.json", encoding="utf-8")); was = o.Terrain.repaired
+    try:
+        for n in ("annapurna", "gasherbrum-ii", "k2-clear", "broad-peak", "makalu", "gasherbrum-i", "lhotse"):
+            c, _ = m.build(json.load(open(f"shots/{n}.json", encoding="utf-8")), "16x9"); p = json.load(open(f"shots/{n}-16x9-plan.json", encoding="utf-8")); c = dict(c, width=480, height=270); o.Terrain.repaired = True; v = o.Overlay(c, p); o.Terrain.repaired = False; w = o.Overlay(c, p); q = next((q for q in L.values() if q.get("route") == p["route"]["id"] and q.get("line")), None)
+            assert not w._ours and bool(v._ours) == bool(q), n
+            if q: z = np.concatenate([P[:, 2] for P, _ in v.pieces]) * 1000; assert len(z) == len(q["line"]) and abs(z - [k[3] for k in q["line"]]).max() < .11, n
+    finally: o.Terrain.repaired = was
+
 def test_two_names_close_together():
     """single pictures: two tops a few pixels apart get two plates that do not touch"""
     import picture as pc

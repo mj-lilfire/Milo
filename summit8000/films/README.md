@@ -142,3 +142,5 @@ Ground repaired in the Unreal scene after a line was made: `python ground_check.
 When the cloud masks of a film are there, before its titles are drawn: `python cloud_note.py --camera CAMERA --plan PLAN --clouds "masks/*.png" --out NEW-PLAN` (with `--repaired-ground` for new films). It measures which kinds of line the cloud leaves in view, takes out sentences about lines that never show, adds "No line where cloud hides it." where that is so, and writes the plan to use. Order on the PC: `film_masks.py`, `ridge_masks.py` (so that cloud far behind a crest does not cut a line lying on it), `cloud_note.py`, `overlay.py`.
 
 The label "Approximate, not mapped" chooses one place for the whole time it is up: in the sky or over far country beside the ridge if there is room, on the mountain last. `approx_side` in films.json still forces a side.
+
+With `--repaired-ground` the line also takes its heights from `unreal/line_heights.json` on the six routes where our copy of the ground is more than 15 m off the filmed one. After changing one of these routes, run `python ../unreal/Tools/line_heights.py` on the PC; until then the overlay stops with a message.

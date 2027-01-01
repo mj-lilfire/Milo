@@ -250,8 +250,28 @@ class Overlay:
                 c["alt"] = r["heights"][c["id"]]
                 if c["estimated"] and c["alt"] and self.pieces: L = np.concatenate([p for p, _ in self.pieces]); up = np.flatnonzero(L[:, 2] * 1000 >= c["alt"]); c["p"] = L[up[0]].copy() if len(up) else c["p"]     # an estimated camp sits where the line reaches that height
         if r and r.get("approximate"): q, self.total = approximate(r["id"], self.ter, self.total); self.pieces = self.pieces + q; self.sure = approximate.sure
+        self._ours = {}
+        if r and self.ter.change is not None: self._true_heights(r["id"])
         self.u = min(self.W, self.H) / 1080.0; self.side = dict((plan.get("route") or {}).get("side", {})); self.drawn = []          # "side": -1 asks for a camp's label on the left
         if r and r.get("hidden") and not any(k["kind"] == "faint" and k["text"].replace("\n", " ") == FAINT for k in plan.get("captions", [])): raise ValueError(f"a plan that shows hidden parts needs a caption of kind 'faint' saying '{FAINT}'")
+
+    def _true_heights(self, rid):
+        """our copy of the ground is coarser than the one the film is rendered from: where the PC session found a route more than 15 m off (unreal/line_heights.json), the line takes the height of the real one at every point.
+        What hides the line is still judged from our own ground, so for that the line's own old points are kept. It makes the line sit on the picture, not the route more certain"""
+        f = os.path.join(ROOT, "unreal", "line_heights.json")
+        if not os.path.exists(f): return
+        L = next((q["line"] for q in json.load(open(f, encoding="utf-8")).values() if q.get("route") == rid and q.get("line")), None)
+        if not L: return
+        A = np.array([[q[1], -q[2], q[3]] for q in L]) / 1000; new = []
+        for P, s in self.pieces:
+            d = np.hypot(P[:, None, 0] - A[None, :, 0], P[:, None, 1] - A[None, :, 1]); j = d.argmin(1)
+            if d.min(1).max() > .004: sys.exit(f"{rid}: the route has changed since unreal/line_heights.json was made; run unreal/Tools/line_heights.py again on the PC")
+            Q = P.copy(); Q[:, 2] = A[j, 2]; self._ours[id(Q)] = P; new.append((Q, s))
+        self.pieces = new
+
+    def _seen(self, c, P):
+        """which points of a piece of the line the ground leaves in view"""
+        return c.visible(self._ours.get(id(P), P), self.ter)
 
     def frame(self, i):
         t = i / self.fps; S = 2; W, H, u = self.W, self.H, self.u
@@ -356,7 +376,7 @@ class Overlay:
                 if self._faint(t) <= 0: continue
                 c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), 1000, 1000 * self.H / self.W); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); up = f * f * (3 - 2 * f) * self.total; long = 0; was, self._cl = getattr(self, "_cl", None), self._cloud_mask(int(t * self.fps))
                 for P, s in self.pieces:
-                    x, y, ok = c.project(P); g = ~self._bridge(c.visible(P, self.ter), s) & (self._cloudy(x * self.W / 1000, y * self.W / 1000) < .4) & ok & (s <= up) & (x > 0) & (x < 1000) & (y > 0) & (y < c.H); long += (np.hypot(np.diff(x), np.diff(y)) * (g[1:] & g[:-1])).sum()
+                    x, y, ok = c.project(P); g = ~self._bridge(self._seen(c, P), s) & (self._cloudy(x * self.W / 1000, y * self.W / 1000) < .4) & ok & (s <= up) & (x > 0) & (x < 1000) & (y > 0) & (y < c.H); long += (np.hypot(np.diff(x), np.diff(y)) * (g[1:] & g[:-1])).sum()
                 self._cl = was
                 if long > 2: T.append(t)
             self._fw = (max(T[0] - .4, r["start"]), T[-1] + .6) if T else None
@@ -372,7 +392,7 @@ class Overlay:
             r = self.plan["route"]; self._ls = None
             for t in np.arange(r["start"], r["end"], .25):
                 c, up = self._at(t); long = 0
-                for P, s in self.pieces: x, y, ok = c.project(P); g = (self._bridge(c.visible(P, self.ter), s) | (self._faint(t) > 0)) & ok & (s <= up) & (x > 0) & (x < 1000) & (y > 0) & (y < c.H); long += (np.hypot(np.diff(x), np.diff(y)) * (g[1:] & g[:-1])).sum()
+                for P, s in self.pieces: x, y, ok = c.project(P); g = (self._bridge(self._seen(c, P), s) | (self._faint(t) > 0)) & ok & (s <= up) & (x > 0) & (x < 1000) & (y > 0) & (y < c.H); long += (np.hypot(np.diff(x), np.diff(y)) * (g[1:] & g[:-1])).sum()
                 if long > 4: self._ls = max(float(t) - .2, r["start"]); break
         return self._ls
 
@@ -502,7 +522,7 @@ class Overlay:
     def _vis(self, c, P, s):
         key = (id(P), tuple(np.round(c.p, 6)))
         if getattr(self, "_vk", {}).get(key) is None:
-            self._vk = {k: v for k, v in getattr(self, "_vk", {}).items() if k[1] == key[1]}; self._vk[key] = self._bridge(c.visible(P, self.ter), s)
+            self._vk = {k: v for k, v in getattr(self, "_vk", {}).items() if k[1] == key[1]}; self._vk[key] = self._bridge(self._seen(c, P), s)
         return self._vk[key]
 
     @staticmethod
