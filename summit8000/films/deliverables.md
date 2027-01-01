@@ -8,6 +8,7 @@ Steps: planned → test still → rendered → accepted → sent.
 |---|---|---|---|
 | Everest, South Col, the current Everest film | `Everest_south_col_d_titled_small.mp4`, 40 s, 1920 x 1080, 22.5 MB | **accepted**, and **sent** to the owner on the morning of 31 December | not made yet |
 | Everest, South Col, earlier version, replaced | `Everest_final_titled.mp4` | not accepted; replaced by the film above | - |
+| Fourteen single pictures in 4K, all 8,000 m mountains, with title and route | `Renders/best/<peak>_titled.png` on the PC, 3840 x 2160, drawn with 98b6870 | **accepted** (layouts) and reported by the delivery session as **sent** to the owner on 1 January 2027, about 00:40 UTC, as original PNGs; the same pictures without titles (`<peak>.png`) not sent | not made |
 | K2, finished film with the full route | `K2_route_d_titled_small.mp4`, 28 s, 1920 x 1080, 20.1 MB | **accepted**, and **sent** to the owner on the morning of 31 December; replaces the earlier version sent on 30 December | not made yet |
 | K2, second version, replaced | `K2_route_titled.mp4` | acceptance withdrawn; not confirmed as sent | - |
 | K2, earlier version, replaced | `K2_final_titled.mp4` | sent 30 December as a 22.3 MB copy; replaced by the film above | - |
