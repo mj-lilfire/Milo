@@ -1,0 +1,122 @@
+{
+ "id": "annapurna-low-sun",
+ "peak": "annapurna-i",
+ "route": "annapurna-north-face",
+ "summit": [
+  28.595671,
+  83.82079
+ ],
+ "summit_m": 8093,
+ "fps": 24,
+ "seconds": 40,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 26,
+ "cloud": "not planned yet",
+ "light": "candidate for low evening sun",
+ "sun_stands_for": "2025-05-15T18:00 local time, moving on to 18:10 by the end",
+ "least_lead": 0.015,
+ "why_least_lead": "On the phone view the summit leads by 1.6 to 2 percent of the frame in the first second only, before the title has faded in; it is still the highest point",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 286.15,
+   "height": 10.24
+  },
+  {
+   "t": 40,
+   "azimuth": 287.25,
+   "height": 8.14
+  }
+ ],
+ "plume_length_m": 500,
+ "plume_toward_degrees": 95,
+ "arc": {
+  "from": 348.0,
+  "to": 312.0
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "km": 21.0,
+   "alt": 8650.0,
+   "hfov": {
+    "16x9": 11.14,
+    "9x16": 6.69
+   },
+   "summit_at": {
+    "16x9": [
+     0.4682,
+     0.37
+    ],
+    "9x16": [
+     0.4597,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 8.5,
+   "km": 21.0,
+   "alt": 8650.0,
+   "hfov": {
+    "16x9": 11.14,
+    "9x16": 6.69
+   },
+   "summit_at": {
+    "16x9": [
+     0.4682,
+     0.37
+    ],
+    "9x16": [
+     0.4597,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 23,
+   "km": 21.5,
+   "alt": 9000.0,
+   "hfov": {
+    "16x9": 26.67,
+    "9x16": 15.92
+   },
+   "summit_at": {
+    "16x9": [
+     0.74,
+     0.18
+    ],
+    "9x16": [
+     0.82,
+     0.44
+    ]
+   }
+  },
+  {
+   "t": 40,
+   "km": 21.3,
+   "alt": 9100.0,
+   "hfov": {
+    "16x9": 26.63,
+    "9x16": 15.89
+   },
+   "summit_at": {
+    "16x9": [
+     0.7,
+     0.18
+    ],
+    "9x16": [
+     0.82,
+     0.44
+    ]
+   }
+  }
+ ]
+}

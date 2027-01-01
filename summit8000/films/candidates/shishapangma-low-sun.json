@@ -1,0 +1,118 @@
+{
+ "id": "shishapangma-low-sun",
+ "peak": "shishapangma",
+ "route": "shishapangma-north",
+ "summit": [
+  28.352222,
+  85.779722
+ ],
+ "summit_m": 8021,
+ "fps": 24,
+ "seconds": 40,
+ "title_until": 8,
+ "nearest_rock_km": 7,
+ "least_sky": 0.05,
+ "test_still_seconds": 26,
+ "cloud": "not planned yet",
+ "light": "candidate for low evening sun",
+ "sun_stands_for": "2025-05-15T20:06 local time, moving on to 20:16 by the end",
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 286.07,
+   "height": 10.42
+  },
+  {
+   "t": 40,
+   "azimuth": 287.15,
+   "height": 8.31
+  }
+ ],
+ "arc": {
+  "from": 308.0,
+  "to": 273
+ },
+ "test_stills_seconds": [
+  4,
+  18,
+  30
+ ],
+ "keys": [
+  {
+   "t": 0,
+   "km": 19.8,
+   "alt": 7900.0,
+   "hfov": {
+    "16x9": 14.38,
+    "9x16": 9.71
+   },
+   "summit_at": {
+    "16x9": [
+     0.4786,
+     0.37
+    ],
+    "9x16": [
+     0.4729,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 8.5,
+   "km": 19.8,
+   "alt": 7950.0,
+   "hfov": {
+    "16x9": 14.38,
+    "9x16": 9.71
+   },
+   "summit_at": {
+    "16x9": [
+     0.4786,
+     0.37
+    ],
+    "9x16": [
+     0.4729,
+     0.385
+    ]
+   }
+  },
+  {
+   "t": 21,
+   "km": 19.5,
+   "alt": 8900.0,
+   "hfov": {
+    "16x9": 29.62,
+    "9x16": 13.64
+   },
+   "summit_at": {
+    "16x9": [
+     0.5,
+     0.17
+    ],
+    "9x16": [
+     0.5,
+     0.42
+    ]
+   }
+  },
+  {
+   "t": 40,
+   "km": 19.2,
+   "alt": 8950.0,
+   "hfov": {
+    "16x9": 28.67,
+    "9x16": 13.62
+   },
+   "summit_at": {
+    "16x9": [
+     0.5,
+     0.17
+    ],
+    "9x16": [
+     0.5,
+     0.42
+    ]
+   }
+  }
+ ]
+}
