@@ -24,6 +24,9 @@ A = diags(np.full(k, 4 + (s / 300.0) ** 2)) - coo_matrix((np.ones(sum(map(len, R
 out = f.copy(); far = ~fixed & ~m; out[far] = base[far]; out[m] = base[m] + u
 lab, cnt = nd.label(~fixed, np.ones((3, 3))); rim = fixed & nd.binary_dilation(~fixed, np.ones((3, 3))); top = nd.maximum(np.where(rim, f, -1e9), nd.grey_dilation(lab, size=3), np.arange(cnt + 1))
 cap = np.maximum(top[lab], base); hit = ~fixed & (out > cap); out[hit] = cap[hit]
+if P in ("manaslu", "gasherbrum-ii", "broad-peak"):                                   # here the highest ground is itself filled, or lies beside a gap: the summit must not move, so the old ground stays round it
+    Y, X = np.ogrid[:n, :n]; near = np.hypot(X - n // 2, Y - n // 2) * s < 1500; z = np.where(near, f, 0); tops = list(zip(*np.nonzero((z == nd.maximum_filter(z, 37)) & (z > z.max() - (250 if P == "broad-peak" else 1)))))
+    r = np.min([np.hypot(X - j, Y - i) * s for i, j in tops], 0); k_ = np.clip((r - 80) / 170, 0, 1); k_ = k_ * k_ * (3 - 2 * k_); out = np.where(fixed, f, f + (out - f) * k_).astype(np.float32); print("old ground kept round %d tops" % len(tops))
 assert (out[fixed] == f[fixed]).all(); out.astype("<f4").tofile(G + P + "_4033_gap.f32")
 def steps(z): return sum(int((np.abs(x - (np.roll(x, 2, a) + np.roll(x, -2, a)) / 2)[np.diff(good.astype(int), axis=a) != 0] > 20).sum()) for a in (0, 1) for x in [np.diff(z, axis=a)])
 ch = np.abs(out - f)[~fixed]; print("%s: solver %d, measured %.0f%%, steps over 20 m at gap edges %d > %d; filled ground moved: median %.1f m, 99%% %.0f m, most %.0f m; held at the edge's height: %d cells" % (P, info, good.mean() * 100, steps(f), steps(out), np.median(ch), np.percentile(ch, 99), ch.max(), hit.sum()))
