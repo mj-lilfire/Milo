@@ -204,6 +204,21 @@ def test_pictures_are_clean():
         q = dict(r["route_px"], **(dict(behind=0, solid_behind=0, dashed_behind=0) if r["hidden_part_left_out"] else {})); solid, dash = (r["line"] and (q[k] > 8 or (q["behind"] > 25 and q[k + "_behind"] > 8)) for k in ("solid", "dashed"))
         assert ("Route and glaciers: ©" in r["credit"]) == solid and "glaciers: © OpenStreetMap contributors" in r["credit"].lower().replace("openstreetmap", "OpenStreetMap") and "ontains modified Copernicus Sentinel data 202" in r["credit"] and ("our approximation" in r["credit"]) == dash and (r["note"] == pc.OTHER_SIDE) == (not r["line"]) and (n != "broad-peak" or not r["summit_dot"]), (n, r["note"], r["credit"])
 
+def test_the_note_explains_only_what_the_cloud_leaves():
+    """with cloud over the lower half of K2 the mapped line never shows: its sentence goes, the cloud is named; without cloud the note stays as it is; with cloud over everything no plan is written"""
+    import json, tempfile, cloud_note as n, make_camera as m
+    from PIL import Image
+    c, _ = m.build(json.load(open("shots/k2-first.json", encoding="utf-8")), "16x9"); p = json.load(open("../unreal/Tools/k2-route-complete-plan-c.json", encoding="utf-8")); y = np.mgrid[:270, :480][0] / 270; D = tempfile.mkdtemp(); N = lambda q: next(k["text"] for k in q["captions"] if k["kind"] == "note")
+    for top, want in ((.5, ("Dashed: approximate", "No line where cloud hides it.")), (2, None), (-1, ())):
+        f = os.path.join(D, f"{top}.png"); Image.fromarray(((y > top) * 255).astype("uint8")).save(f); seen, q = n.adapt(c, p, [f])
+        if want == (): assert q is None and not seen["solid"] and not seen["dashed"], seen
+        elif want is None: assert q == p and seen["solid"] and seen["dashed"] and not seen["cloud"], seen
+        else: assert all(w in N(q) for w in want) and "Solid" not in N(q) and not seen["solid"] and not n.check_text.check(c, q), (seen, N(q))
+    see = dict(solid=5, dashed=0, faint=0, cloud=0, behind=0)
+    for f in json.load(open("films.json", encoding="utf-8")).values():
+        for j, w in enumerate(f["note"]): assert max(map(len, n.note(w, dict(see, dashed=5, cloud=5), bool(j), True).split("\n"))) <= (36 if j else 110), w
+        assert "Dashed" not in n.note(f["note"][0], see, False, True) and "Solid" not in n.note(f["note"][0], dict(see, solid=0, dashed=5), False, True)
+
 def test_repaired_ground():
     """asked for, the ground is the one with its gaps filled better, as the PC session gave it (two of its own points on Nanga Parbat); not asked for, nothing changes, and the summit stays"""
     a, b = o.Terrain("nanga-parbat", False), o.Terrain("nanga-parbat", True); assert a.change is None and abs((b.at(-2.743, 1.779) - a.at(-2.743, 1.779)) * 1000 - 12.1) < .6 and abs((b.at(-2.738, 1.777) - a.at(-2.738, 1.777)) * 1000 - 10.7) < .6

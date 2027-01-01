@@ -354,9 +354,10 @@ class Overlay:
             r = self.plan["route"]; T = []
             for t in np.arange(r["start"], r["end"], .25):
                 if self._faint(t) <= 0: continue
-                c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), 1000, 1000 * self.H / self.W); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); up = f * f * (3 - 2 * f) * self.total; long = 0
+                c = Camera(self.cam["frames"][min(int(t * self.fps), len(self.cam["frames"]) - 1)], self.cam.get("space", "local"), 1000, 1000 * self.H / self.W); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); up = f * f * (3 - 2 * f) * self.total; long = 0; was, self._cl = getattr(self, "_cl", None), self._cloud_mask(int(t * self.fps))
                 for P, s in self.pieces:
-                    x, y, ok = c.project(P); g = ~self._bridge(c.visible(P, self.ter), s) & ok & (s <= up) & (x > 0) & (x < 1000) & (y > 0) & (y < c.H); long += (np.hypot(np.diff(x), np.diff(y)) * (g[1:] & g[:-1])).sum()
+                    x, y, ok = c.project(P); g = ~self._bridge(c.visible(P, self.ter), s) & (self._cloudy(x * self.W / 1000, y * self.W / 1000) < .4) & ok & (s <= up) & (x > 0) & (x < 1000) & (y > 0) & (y < c.H); long += (np.hypot(np.diff(x), np.diff(y)) * (g[1:] & g[:-1])).sum()
+                self._cl = was
                 if long > 2: T.append(t)
             self._fw = (max(T[0] - .4, r["start"]), T[-1] + .6) if T else None
         return self._fw
