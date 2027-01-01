@@ -30,12 +30,13 @@ PY
   [ "$S8K_SMOOTH_SKY" = 1 ] && [ ! -f "$P/sky_smoothed.txt" ] && { python Tools/smooth_sky.py "$P" || exit 1; }
   [ -f "$P/sky_smoothed.txt" ] && [ ! -f "$P/sky_dots.json" ] && { python Tools/sky_dots.py "$P" || exit 1; }
 fi
-for x in clean titled titled_small; do [ -e "Renders/movies/$3_$x.mp4" ] && { echo "STOPPED: Renders/movies/$3_$x.mp4 exists; give the film a new name"; exit 1; }; done
+for x in $([ "$S8K_HAVE_CLEAN" = 1 ] || echo clean) titled titled_small; do [ -e "Renders/movies/$3_$x.mp4" ] && { echo "STOPPED: Renders/movies/$3_$x.mp4 exists; give the film a new name"; exit 1; }; done
 mkdir -p "$P/titled" Renders/movies; rm -f "$P"/titled/*.png; K=${S8K_TITLE_JOBS:-1}; STEP=$(( (N + K - 1) / K ))
+CL=""; [ -d "$P/clouds" ] && { [ "$(ls "$P"/clouds/*.png | wc -l)" = "$N" ] || { echo "STOPPED: a cloud mask is missing"; exit 1; }; CL="$P/clouds/*.png"; }      # Tools/film_masks.py
 for k in $(seq 0 $((K-1))); do a=$((k*STEP)); b=$((a+STEP)); [ $b -gt $N ] && b=$N; [ $a -ge $N ] && continue
-  ( cd "${S8K_FILMS:-../films}" && python overlay.py --camera "$CAM" --plan "$2" --plates "$P/$STEM.*.png" $( [ -n "$MAT" ] && printf '%s ' --mattes ) ${MAT:+"$P/matte/*.png"} --out "$P/titled/part$k" --frames $a:$b >"$P/titled/log$k.txt" 2>&1 ) & done; wait
+  ( cd "${S8K_FILMS:-../films}" && python overlay.py --camera "$CAM" --plan "$2" --plates "$P/$STEM.*.png" $( [ -n "$MAT" ] && printf '%s ' --mattes ) ${MAT:+"$P/matte/*.png"} ${CL:+--clouds} ${CL:+"$CL"} --out "$P/titled/part$k" --frames $a:$b >"$P/titled/log$k.txt" 2>&1 ) & done; wait
 mv "$P"/titled/part*/*.png "$P/titled/" 2>/dev/null; rmdir "$P"/titled/part* 2>/dev/null
 echo "titled frames: $(ls "$P"/titled/*.png | wc -l) of $N; matte: ${MAT:+yes}"
 enc() { ffmpeg -n -loglevel error -framerate 24 -start_number $3 -i "$1" -i "$M" -c:v libx264 -crf ${4:-17} -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k -af "afade=t=in:d=2,afade=t=out:st=$(python -c "print(max($D-3,0))"):d=3" -t $D -movflags +faststart "$2" && echo "wrote $2"; }
 S0=$(ls "$P"/$STEM.*.png | head -1 | sed 's/.*\.\([0-9]*\)\.png/\1/' | sed 's/^0*\(.\)/\1/')
-enc "$P/$STEM.%04d.png" "Renders/movies/$3_clean.mp4" $S0 & enc "$P/titled/%05d.png" "Renders/movies/$3_titled.mp4" 0 & enc "$P/titled/%05d.png" "Renders/movies/$3_titled_small.mp4" 0 21 & wait
+[ "$S8K_HAVE_CLEAN" = 1 ] || enc "$P/$STEM.%04d.png" "Renders/movies/$3_clean.mp4" $S0 & enc "$P/titled/%05d.png" "Renders/movies/$3_titled.mp4" 0 & enc "$P/titled/%05d.png" "Renders/movies/$3_titled_small.mp4" 0 21 & wait
