@@ -13,6 +13,8 @@ raw = np.fromfile(SRC + meta["heightmap"], "<u2").reshape(n0, n0); b30 = meta["z
 base = nd.zoom(b30, n / n0, order=3, mode="nearest", grid_mode=False)[:n, :n].astype(np.float32); d = f - base
 fixed = good.copy(); pf = HERE + "/ground_patches/%s.npz" % P
 if os.path.exists(pf): fixed.ravel()[np.load(pf)["cell"]] = True                    # heights settled by hand stay
+kf = G + P + "_knob.npz"
+if os.path.exists(kf): kz = np.load(kf); f.ravel()[kz["cell"]] = kz["height"]; fixed.ravel()[kz["cell"]] = True; d = f - base      # and lumps put right by knob_fix.py
 ext = nd.distance_transform_edt(~fixed) ; todo = ~fixed & (ext < 110)                # about 1 km: beyond that the shift is nothing
 c = slice(1, n - 1); m = np.zeros_like(todo); m[c, c] = todo[c, c]; idx = -np.ones((n, n), int); k = int(m.sum()); idx[m] = np.arange(k); I, J = np.nonzero(m)
 rhs = np.zeros(k); R, C = [], []
