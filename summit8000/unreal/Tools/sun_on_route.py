@@ -1,4 +1,4 @@
-"""sun_on_route.py <peak> <camera.json> <route id> <days a,b,..> <frames a,b,c> <heights of the sun 3,5,..>   mornings and evenings of every day
+"""sun_on_route.py <peak> <camera.json> <route id> <days a,b,..> <frames a,b,c> <heights of the sun 3,5,..> [only ground above this height in metres: the top of the cloud sea]   mornings and evenings of every day
 How much of the mountain in view, and of the ground around the route in view, the sun reaches: shadows cast by the whole 32 km square, no cloud. For choosing a low light that leaves the route side lit."""
 import json, os, sys
 import numpy as np
@@ -36,7 +36,7 @@ C = json.load(open(cam)).get("space"); V = []
 if C != "unreal": sys.exit("camera is in '%s' space; this needs an Unreal camera file" % C)
 top = H[c - 400:c + 400, c - 400:c + 400].max()
 for f in map(int, fr.split(",")):
-    G = view(F[f]); M = G[(np.hypot(G[:, 0], G[:, 1]) < 9000) & (G[:, 2] > top - 3500)]; near = np.zeros(len(M), bool)
+    G = view(F[f]); M = G[(np.hypot(G[:, 0], G[:, 1]) < 9000) & (G[:, 2] > (float(sys.argv[7]) if len(sys.argv) > 7 else top - 3500))]; near = np.zeros(len(M), bool)
     for i in range(0, len(R), 5): near |= ((M - R[i]) ** 2).sum(1) < 350 ** 2
     V.append((M, near)); print("frame %d: %d points of the mountain, %d near the route" % (f, len(M), near.sum()))
 for day in map(int, days.split(",")):
