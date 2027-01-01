@@ -364,6 +364,7 @@ def add_job(queue, shot, seq_path, out_dir, depth=False):
         if path_trace:
             # Keep geometry 150 km away in the ray-traced scene, and use the path tracer's own atmosphere.
             for k, v in (("r.RayTracing.Culling", 0.0), ("r.PathTracing.EnableReferenceAtmosphere", 1.0),
+                         ("r.RayTracing.Geometry.Landscape.LODsUpdateEveryFrame", -1.0),      # the ground never moves; the default rebuilds all of it for every sample (19 s a frame became 1.8)
                          ("r.PathTracing.MaxBounces", 8.0)) + ((("r.PathTracing.Denoiser", 1.0), ("r.PathTracing.MaxBounces", 5.0)) if FLY else ()):
                 cv.add_or_update_console_variable(k, v)
             # Placed cloud banks and the snow plume have finer edges than the default cloud map can see: that gave bright
@@ -387,6 +388,8 @@ def tick(dt):
             state["executor"] = sub.render_queue_with_executor(unreal.MoviePipelinePIEExecutor)
             state["started"] = True
             log("render started")
+            if os.environ.get("S8K_CSV"):      # where the time goes: Saved/Profiling/CSV
+                unreal.SystemLibrary.execute_console_command(None, "r.GPUCsvStatsEnabled 1"); unreal.SystemLibrary.execute_console_command(None, "csvprofile start")
             return
         sub = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
         if not sub.is_rendering():
