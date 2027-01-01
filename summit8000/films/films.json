@@ -1356,7 +1356,7 @@
   "label": "Nanga Parbat",
   "approx": true,
   "tone": "sunset",
-  "when": "2025-08-05T18:15",
+  "when": "2025-08-05T18:31",
   "still": 26,
   "camps": [
    "bc"
@@ -1436,7 +1436,7 @@
    342,
    304
   ],
-  "when_end": "2025-08-05T18:45",
+  "when_end": "2025-08-05T18:43",
   "seconds": 36,
   "stills": [
    4,
@@ -1472,7 +1472,8 @@
     "y": 0.338,
     "shade": "letters"
    }
-  }
+  },
+  "snow": "5 July 2025"
  },
  "kangchenjunga": {
   "peak": "kangchenjunga",
