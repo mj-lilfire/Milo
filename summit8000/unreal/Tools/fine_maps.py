@@ -23,6 +23,11 @@ _lon = json.load(open(os.path.join(GEN, "..", "..", "terrain", "unreal", PEAK + 
 SNOWLINE = 4800.0 if PEAK == "nanga-parbat" else 5200.0 if _lon < 78.0 else 5800.0 if PEAK in ("cho-oyu", "shishapangma") else 5500.0   # as Scripts/build_scene.py
 h = np.fromfile(os.path.join(GEN, PEAK + "_4033.f32"), dtype="<f4").reshape(N, N)
 cell = 32000.0 / (N - 1)
+GAP = os.environ.get("S8K_GAP") == "1"                                    # test copies with the repaired gaps: curvature and normals must belong to THAT ground, or old steps stay as blobs of snow and dark spots
+if GAP:
+    if not DRY: sys.exit("S8K_GAP needs S8K_DRY: the app's own maps stay as they are")
+    cell = json.load(open(os.path.join(GEN, "..", "..", "terrain", "unreal", PEAK + "_unreal.json")))["extentKm"] * 1000.0 / (N - 1); g_ = np.fromfile(os.path.join(GEN, PEAK + "_4033_gap.f32"), dtype="<f4").reshape(N, N)
+    a_ = np.abs(np.arange(N) - N // 2) * cell; in_ = np.clip((N // 2 * 2.5 - 150 - np.maximum(a_[None, :], a_[:, None])) / 250, 0, 1); h = np.float32(h + (g_ - h) * in_ * in_ * (3 - 2 * in_))      # as Tools/fine_patch.py
 
 lap = ndi.gaussian_laplace(h, 1.0)                       # > 0 in hollows
 cav = np.clip(0.5 - lap * 0.22, 0.0, 1.0)
