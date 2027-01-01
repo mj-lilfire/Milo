@@ -16,6 +16,7 @@ Image.MAX_IMAGE_PIXELS = None; T0 = time.time()
 P = sys.argv[1]; WHAT = sys.argv[2] if len(sys.argv) > 2 else "both"; G = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Generated") + "/"; DRY = "_dry" * (os.environ.get("S8K_DRY") == "1")
 say = lambda *a: print("%5.0f s" % (time.time() - T0), *a, flush=True)
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+lerp = lambda a, b, t: a + (b - a) * t
 ext = json.load(open(G + "../../terrain/unreal/%s_unreal.json" % P))["extentKm"] * 1000.0; geo = json.load(open(G + "../research/geology_units.json", encoding="utf-8"))[P]["dip"]
 sat = np.asarray(Image.open(G + P + "_sat%s.png" % DRY))[..., 3].astype(np.float32) / 255
 SOFT = P == "dhaulagiri"                                                   # all from 30 m data: less, or the smooth surface shows even stripes
@@ -63,22 +64,24 @@ def build(base, S, seed):
     r = steep * (0.55 + 0.45 * wild) * (-1.15 * np.clip(g1, -1.7, 2.8) - 1.20 * np.clip(g2, -1.7, 2.8) - 0.60 * np.clip(g3, -1.7, 2.8) + 1.15 * ledge + 1.35 * tooth) + (1 - steep) * 0.15 * tooth
     r = np.float32(r - gs(r, 55)) * (0.6 if SOFT else 1)
     # snow: the satellite's share, put where this ground holds it
-    t = np.float32((ax + ext / 2) / ext * 4096 - 0.5); f = np.clip(cv2.remap(sat, *np.meshgrid(t, t), cv2.INTER_CUBIC), 0, 1); share = np.clip(0.25 * gs(f, 9) + 0.75 * gs(f, 34), 0, 1); share = np.maximum(share, 0.045 * steep * some(90, 500, 0.0, 1.2))
+    t = np.float32((ax + ext / 2) / ext * 4096 - 0.5); f = np.clip(cv2.remap(sat, *np.meshgrid(t, t), cv2.INTER_CUBIC), 0, 1); plain = some(140, 900, -0.25, 0.55); share = np.clip(lerp(0.25, 0.70, plain) * gs(f, 9) + lerp(0.75, 0.30, plain) * gs(f, 34), 0, 1);          # plain: large walls of bare rock and large sheets of snow, as the satellite has them, with little fine pattern
+    share = np.maximum(share, 0.045 * (1 - plain) * steep * some(90, 500, 0.0, 1.2))
     cosi = 1 / np.sqrt(1 + gx * gx + gy * gy); zr = base + np.clip(r, -3, 3) / np.maximum(cosi, 0.4); a, b = grad(gs(zr, 2.0)); fine = np.degrees(np.arctan(np.hypot(a, b))); hol = gs(zr, 4) - zr; wide = gs(zr, 26) - gs(zr, 7)        # above 0: lower than around
     u = lambda a, w: np.clip(norm(a, w), -2.5, 2.5)
     like = 0.66 * u(wide, 60) - 0.60 * u(gs(fine, 7), 60) + 0.45 * u(gs(hol, 2.5), 40) - 0.45 * u(gs(fine, 2.5), 30) + 0.50 * np.clip(g2, -2, 2.2) + 0.50 * np.clip(gs(g3, 1.5), -2, 2.2) + 0.25 * u(gs(streaks(fallx, fally, 30), 1.6), 40) - 0.50 * u(gs(tooth, 1.5), 30) + 0.45 * np.tanh(L1) * some(50, 300, -0.5, 1.0) + 0.40 * np.tanh(L2) + 0.30 * u(noise(3.0), 20)
+    b = gs(like, 9); like = lerp(like, 0.75 * b / (b.std() + 1e-4) * like.std() + 0.45 * like + 0.35 * like.std() * np.clip(gs(tooth, 1.5), -2, 2), plain)
     mu = gs(like, 32); sd = np.sqrt(gs((like - mu) ** 2, 32)) + 1e-4; d = np.float32((like - mu) / sd - ndtri(1 - np.clip(share, 0.004, 0.996)))
     for _ in range(2): d = d + np.clip((gs(share, 30) - gs(d > 0, 30)) * 2.2, -1, 1)          # put the share right where the spread is not even
     d = np.float32(np.where(share > 0.985, np.maximum(d, 0.6), np.where(share < 0.006, np.minimum(d, -0.6), d)))
     for on, least in ((True, 45.0), (False, 30.0)):                                       # crumbs look like sprinkled rice: leave them out
-        m = np.uint8((d > 0) == on); _, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8); small = st[:, 4] * S * S < least; small[0] = False; d = np.where(small[lab], -0.3 if on else 0.3, d)
+        m = np.uint8((d > 0) == on); _, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8); big = np.bincount(lab.ravel(), plain.ravel(), len(st)) / np.maximum(st[:, 4], 1); small = st[:, 4] * S * S < least * (1 + 14 * big); small[0] = False; d = np.where(small[lab], -0.3 if on else 0.3, d)
     d = np.float32(d); snow = smooth(-0.16, 0.16, d); say("snow: satellite %.2f%%, placed %.2f%%, worst 100 m stretch %.0f points" % (100 * f.mean(), 100 * snow.mean(), 100 * abs(gs(snow - f, 50)).max()))
     # snow lies smooth: it fills the small relief; on steep snow shallow runnels stay, and the wind leaves low ridges
     wind = streaks(np.float32(0.94) + 0.25 * np.float32(np.tanh(norm(noise(60), 400))), np.float32(0.34) * np.ones_like(base) + 0.3 * np.float32(np.tanh(norm(noise(60), 400))), 45)
-    sn = gs(snow, 2.0); run = steep * (0.35 + 0.65 * wild) * (-0.16 * np.clip(g2, -1.5, 2.2) - 0.24 * np.clip(g1, -1.5, 2.2) - 0.06 * np.clip(g3, -1.5, 2.2)) + 0.06 * norm(noise(24), 120) + 0.030 * u(gs(wind, 3.0), 40) * some(80, 500, -0.5, 1.2)
+    sn = gs(snow, 2.0); run = steep * (0.35 + 0.65 * wild) * (-0.16 * np.clip(g2, -1.5, 2.2) - 0.24 * np.clip(g1, -1.5, 2.2) - 0.06 * np.clip(g3, -1.5, 2.2)) + 0.04 * norm(noise(24), 120) + 0.22 * norm(noise(70), 350) * (1 - steep) + 0.012 * u(gs(wind, 3.0), 40) * some(80, 500, 0.0, 1.4)          # broad faint waves, hardly any combing
     r = np.float32(r * (1 - sn) + sn * (0.50 * gs(r, 7) + run))
     down = u(gs(streaks(fallx, fally, 60), 1.8), 50)
-    A = (1 - sn) * (0.16 * down * steep + 0.10 * u(noise(3.5), 25)) + sn * (0.10 * u(gs(wind, 2.5), 50) + 0.10 * u(noise(45), 300))
+    A = (1 - sn) * (0.16 * down * steep + 0.10 * u(noise(3.5), 25)) + sn * (0.035 * u(gs(wind, 2.5), 50) * some(80, 500, 0.0, 1.4) + 0.10 * u(noise(45), 300))
     tone = 0.5 + 0.22 * np.tanh(beds(70.0, 900.0, 3) * 2.2) + 0.09 * np.tanh(beds(23.0, 260.0, 4) * 2.2) * some(70, 400, -0.5, 1.0)
     return r, d, np.float32(tone), np.float32(np.clip(-0.16 * u(wide, 60) - 0.16 * u(hol, 20), -0.5, 0.5)), L2, np.float32(A), cosi, f, slope, gs, grad
 
