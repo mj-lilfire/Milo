@@ -4,7 +4,7 @@ import json, os, sys
 import numpy as np
 from scipy.ndimage import map_coordinates as mc
 U = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); P, cam, rid, days, fr, els = sys.argv[1:7]; D = np.radians
-S = os.path.dirname(U); J = json.load(open(S + "/terrain/unreal/%s_unreal.json" % P)); n = 4033; c = 2016; s = J["extentKm"] * 1000 / 4032; H = np.fromfile(U + "/Generated/%s_4033.f32" % P, "<f4").reshape(n, n); gy, gx = np.gradient(H, s)
+S = os.path.dirname(U); J = json.load(open(S + "/terrain/unreal/%s_unreal.json" % P)); n = 4033; c = 2016; s = J["extentKm"] * 1000 / 4032; H = np.fromfile(U + "/Generated/%s_4033%s.f32" % (P, "_gap" * (os.environ.get("S8K_GAP") == "1")), "<f4").reshape(n, n); gy, gx = np.gradient(H, s)
 at = lambda G, a: mc(G, [a[:, 1] / s + c, a[:, 0] / s + c], order=1, cval=0, mode="constant"); F = json.load(open(cam))["frames"]
 os.chdir(S + "/films"); sys.path.insert(0, "."); import overlay as o
 te = o.Terrain(P, False); so, _, tot = (list(o.route(rid, te)) + [0])[:3]; tot = tot if isinstance(tot, (int, float)) else 0; so = [p for p in so if isinstance(p, (list, tuple))]; da = o.approximate(rid, te, tot)[0] if os.path.exists("approx/%s.json" % rid) else []; R = np.concatenate([p[0] for p in list(so) + list(da)]) * 1000; R[:, 1] *= -1                # east, SOUTH, metres
