@@ -398,11 +398,14 @@ class Overlay:
     GAPS, RISES = (60, 110, 170, 240, 320), (0, -1.2, 1.2, -2.6, 2.6, -4, 4)          # how far the label may stand from the line, and how many of its own heights higher or lower
     plan_label = True                                                  # single pictures choose by the one moment they show
 
-    def _mass(self, c, D, nx=96):
-        """nx wide map of the picture: True where the mountain itself (ground nearer than 3 km behind distance D) lies under it, False over sky and far country"""
+    def _mass(self, c, D, nx=96, far=False):
+        """nx wide map of the picture: True where the mountain itself (ground nearer than 3 km behind distance D) lies under it, False over sky and far country. far=True: also a second map, True over country further back that no cloud hides"""
         ny = round(nx * self.H / self.W); x, y = np.meshgrid((np.arange(nx) + .5) * self.W / nx, (np.arange(ny) + .5) * self.H / ny); v = c.fw + ((x - self.W / 2) / c.f)[..., None] * c.rt + ((self.H / 2 - y) / c.f)[..., None] * c.up; v = v / np.hypot(v[..., 0], v[..., 1])[..., None]; hit = np.zeros(x.shape, bool)
         for s in np.arange(.5, D + 3, .12): q = ~hit; hit[q] = self.ter.at(c.p[0] + v[q][:, 0] * s, c.p[1] + v[q][:, 1] * s) > c.p[2] + v[q][:, 2] * s
-        return hit
+        if not far: return hit
+        back = np.zeros(x.shape, bool)
+        for s in np.arange(D + 3, D + 24, .25): q = ~(hit | back); back[q] = self.ter.at(c.p[0] + v[q][:, 0] * s, c.p[1] + v[q][:, 1] * s) > c.p[2] + v[q][:, 2] * s
+        return hit, back & (self._cloudy(x.ravel(), y.ravel()).reshape(x.shape) < .5)
 
     def _plan_label(self, lines, f, S):
         """one place for "Approximate, not mapped" for the whole time it is up: beside the ridge in the sky or over far country if there is such a place, on the mountain itself last. Sets the spot on the line, the side, the gap and the rise, which then stay"""
@@ -416,7 +419,7 @@ class Overlay:
                 x, y, ok = c.project(Q); on = (self._vis(c, Q, s) | bool(r.get("hidden"))) & ok & (x * S > x0) & (x * S < x1) & (y * S > y0) & (y * S < y1) & self._clear(x, y); ink.append(np.c_[x, y][ok] * S)
                 if n >= self.solid: P.append(np.c_[x, y][on] * S); far.append(s[on])
             P, far = np.concatenate(P), np.concatenate(far)
-            if len(P): e = self.pieces[-1][0][len(self.pieces[-1][0]) // 2]; M.append((P, far, np.concatenate(ink), held, self._mass(c, float(np.hypot(*(e - c.p)[:2]))), up))
+            if len(P): e = self.pieces[-1][0][len(self.pieces[-1][0]) // 2]; M.append((P, far, np.concatenate(ink), held, *self._mass(c, float(np.hypot(*(e - c.p)[:2])), far=True), up))
         self.drawn, self.held, self.extra, self._cl = keep; best = None
         if not M: return
         far = np.concatenate([k[1] for k in M]); a, b = np.percentile(far, (0, 100))
@@ -426,13 +429,14 @@ class Overlay:
                 for gap in self.GAPS:
                     for dy in self.RISES:
                         cost, up_ = 0, 0
-                        for P, fr, ink, held, mass, up in M:
+                        for P, fr, ink, held, mass, back, up in M:
                             if up < pin: continue
                             up_ += 1; j = int(np.abs(fr - pin).argmin())
                             if abs(fr[j] - pin) > .15: cost += 25; continue
                             bx = P[j, 0] + sd * gap * self.u * S - (w if sd < 0 else 0); by = P[j, 1] + dy * h - h / 2; B = (bx - m, by - m, bx + w + m, by + h + m)
                             if B[0] < x0 or B[2] > x1 or B[1] < y0 or B[3] > y1 or any(B[0] < k[2] and k[0] < B[2] and B[1] < k[3] and k[1] < B[3] for k in held): cost += 25; continue
-                            g = mass.shape[1] / (self.W * S); under = mass[int(B[1] * g):int(B[3] * g) + 1, int(B[0] * g):int(B[2] * g) + 1].mean(); e = 5 * self.u * S; hit = ((ink[:, 0] > B[0] - e) & (ink[:, 0] < B[2] + e) & (ink[:, 1] > B[1] - e) & (ink[:, 1] < B[3] + e)).any()          # touching the route even once counts as much as a place outside the picture
+                            g = mass.shape[1] / (self.W * S); z_ = slice(int(B[1] * g), int(B[3] * g) + 1), slice(int(B[0] * g), int(B[2] * g) + 1); under = mass[z_].mean() + .2 * back[z_].mean();          # a little: a summit further back is better left free too, if sky or cloud is as near
+                            e = 5 * self.u * S; hit = ((ink[:, 0] > B[0] - e) & (ink[:, 0] < B[2] + e) & (ink[:, 1] > B[1] - e) & (ink[:, 1] < B[3] + e)).any()          # touching the route even once counts as much as a place outside the picture
                             cost += 12 * under + 40 * hit
                         if not up_: continue
                         cost = cost / up_ + gap / 60 + abs(dy) * .4 + abs(z - .5) * 4 + 6 * max(0, .7 - up_ / len(M))
