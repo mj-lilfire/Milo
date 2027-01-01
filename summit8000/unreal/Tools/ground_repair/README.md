@@ -7,4 +7,6 @@ In the test levels the change fades out between about 4.6 and 4.9 km from the ce
 
 route_points_moved.json: for every route, the samples (every 5 m, straight between the points in data/routes) whose ground moved by more than 10 m: metres east and south of the centre, old and new height. The dashed film lines follow ridges between the points and must be checked against the ground itself.
 
+Updated 1 January 2027, evening, for the mountains whose repair was corrected (filled ground kept within its two sources): K2, Kangchenjunga, Gasherbrum I, Gasherbrum II, Broad Peak, Annapurna. route_points_moved.json was not remade for them.
+
 Heights: NASA HMA 8 m DEM (Shean 2017), Copernicus DEM (c) DLR/Airbus.
