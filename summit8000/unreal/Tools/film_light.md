@@ -6,14 +6,16 @@ Rule: at least about 80 % of the ground near the route in sun at the early, midd
 |---|---|---|
 | Nanga Parbat | 5 sinking to 2.5-3 degrees, evening | 5 August |
 | Lhotse | about 5, evening | 15 May |
-| Everest | 7 to 10, evening (5 gives 82 %) | 15 May |
+| Everest South Col | 7, evening; 10 if the test frame shows that the icefall cannot be read in shade | 15 May |
 | Kangchenjunga | about 5, evening | 21 November (in May the route side is in shade) |
 | Makalu | about 7, evening | 15 May |
-| Annapurna | about 18 sinking to 12, evening | 10 April. NOT 17 October: late in the film the upper route then lies in shade whatever the height of the sun |
+| Annapurna | about 18 sinking to 12, evening; its test frame decides whether it needs another path | 10 April. NOT 17 October: late in the film the upper route then lies in shade whatever the height of the sun |
 | Gasherbrum I | 10 sinking to 7, evening | 17 October |
-| Manaslu | 7 to 10, morning | 15 May |
-| Dhaulagiri | 7 to 10, morning, if a cloud sea hides the ground below about 5,800 m as in its picture; without it the late part needs another path | 15 May |
+| Manaslu | 7, morning | 15 May |
+| Dhaulagiri | 7, morning, if a cloud sea hides the ground below about 5,800 m as in its picture; without it the late part needs another path | 15 May |
 | K2, late-autumn sunrise | 3.5 rising to 5, morning | 21 November |
 
 Corrected on 1 January: only ground above the cloud sea counts (last argument of the tool).
 The calculation knows no cloud shadow and no mountain beyond the 32 km square (Everest and Lhotse 36 km).
+
+Order after the owner's yes: Nanga Parbat, K2 late-autumn sunrise, Makalu, Lhotse, Everest South Col, then the rest, Annapurna last.
