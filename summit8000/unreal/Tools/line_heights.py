@@ -18,4 +18,5 @@ for name in sys.argv[1:] or [f[:-5] for f in sorted(os.listdir("shots")) if f.en
             bad += [dict(part=kind, east=round(float(r[0])), south=round(float(-r[1])), ground=round(float(g), 1), line=round(float(r[2]), 1)) for r, g, e in zip(R, z, d) if abs(e) > 15]
         al = np.array(al); print("%-22s %-28s most %5.1f m, 95%% within %4.1f, over 15 m: %3d of %d points %s" % (name, rid, al.max(), np.percentile(al, 95), len(bad), len(al), "" if gap else "(unrepaired ground)")); out[name] = dict(peak=P, route=rid, most=round(float(al.max()), 1), points=len(al), over15=len(bad), columns=["part", "metres east", "metres south", "our ground", "line"], line=allp if len(bad) else [])
     except Exception as e: print(name, rid, "FAILED", repr(e)[:200])
+f = "../unreal/line_heights.json"; out = {**(json.load(open(f)) if os.path.exists(f) else {}), **out}      # routes not asked for stay as they are
 json.dump(out, open("../unreal/line_heights.json", "w"), separators=(",", ":"))
