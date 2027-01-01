@@ -26,5 +26,6 @@
  "hour": 16.24999999999996,
  "level": "cho-oyu",
  "measured": 96,
- "measuredTop500": 97
+ "measuredTop500": 97,
+ "imagery_years": "2023, 2025"
 }
