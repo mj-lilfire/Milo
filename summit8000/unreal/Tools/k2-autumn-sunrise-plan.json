@@ -1,0 +1,61 @@
+{
+ "peak": "k2",
+ "title": {
+  "text": "K2",
+  "start": 1.0,
+  "end": 7.8,
+  "reveal": 2.5,
+  "width": 0.19,
+  "foot": 0.411,
+  "light": "sunset"
+ },
+ "route": {
+  "id": "k2-abruzzi",
+  "start": 14.9,
+  "end": 24.9,
+  "draw_seconds": 7.0,
+  "camps": [
+   "c1"
+  ],
+  "approximate": true,
+  "approx_side": 1
+ },
+ "captions": [
+  {
+   "kind": "height",
+   "text": "8,611 METRES",
+   "start": 2.6,
+   "end": 7.2,
+   "y": 0.411,
+   "x": 0.625,
+   "align": "left",
+   "shade": "letters"
+  },
+  {
+   "kind": "height",
+   "text": "LATE-AUTUMN SUNRISE",
+   "start": 2.9,
+   "end": 7.2,
+   "x": 0.625,
+   "y": 0.446,
+   "align": "left",
+   "size": 17,
+   "shade": "letters"
+  },
+  {
+   "kind": "note",
+   "start": 14.9,
+   "end": 24.7,
+   "text": "Solid: from OpenStreetMap; its mapper marks the part up to Camp 1 as estimated.\nDashed: approximate, not mapped, least certain near the top. Not for navigation.",
+   "y": 0.8652,
+   "size": 24,
+   "x": 0.3098
+  },
+  {
+   "kind": "credit",
+   "start": 24.9,
+   "end": 28.6,
+   "text": "Terrain: NASA HMA 8 m (Shean 2017), Copernicus DEM. Imagery: contains modified Copernicus Sentinel data 2025.\nRoute and glaciers: © OpenStreetMap contributors. Dashed line: our approximation. 3D visualisation.\nFine rock and snow detail and cloud are illustrative.\nLight as on 21 November, snow cover as on 23 September 2025 (gaps: 5 July 2025)."
+  }
+ ]
+}
