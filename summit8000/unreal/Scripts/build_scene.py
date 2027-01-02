@@ -43,10 +43,11 @@ struct S8K {
   static float4 cell(Texture2D T, SamplerState Q, float2 u, float2 c, float k, float lod){
     float a = (h2(c, k).x - 0.5)*0.7, cs = cos(a), sn = sin(a); float4 q = T.SampleLevel(Q, float2(cs*u.x - sn*u.y, sn*u.x + cs*u.y) + h2(c, k+1.0), lod); float2 g = (q.rg - 0.5)*4.0;
     return float4(cs*g.x + sn*g.y, -sn*g.x + cs*g.y, q.b, q.a); }
-  static float4 scan(Texture2D T, SamplerState Q, float2 u, float k, float lod){
+  static float4 scan(Texture2D T, SamplerState Q, float2 u0, float k, float lod, float2 dip){   // dip: cosine and sine of the tilt, so joints do not run level
+    float2 u = float2(dip.x*u0.x - dip.y*u0.y, dip.y*u0.x + dip.x*u0.y);
     float2 s = float2(u.x + 0.57735*u.y, 1.1547*u.y) * 1.3, b = floor(s), f = s - b; float z = 1.0 - f.x - f.y, o = step(z, 0.0), o2 = 2.0*o - 1.0;
     float3 w = pow(saturate(float3(-z*o2, o - f.y*o2, o - f.x*o2)), 6.0); w /= w.x + w.y + w.z;
-    return w.x*cell(T,Q,u,b+float2(o,o),k,lod) + w.y*cell(T,Q,u,b+float2(o,1.0-o),k,lod) + w.z*cell(T,Q,u,b+float2(1.0-o,o),k,lod); }
+    float4 r = w.x*cell(T,Q,u,b+float2(o,o),k,lod) + w.y*cell(T,Q,u,b+float2(o,1.0-o),k,lod) + w.z*cell(T,Q,u,b+float2(1.0-o,o),k,lod);  return float4(dip.x*r.x + dip.y*r.y, -dip.y*r.x + dip.x*r.y, r.zw); }
 #endif
 };
 float3 pm = WorldPos / 100.0;                 // metres
@@ -237,7 +238,7 @@ rock *= lerp(1.0, lerp(0.62, 1.12, ribN), steepR);
 #if S8K_REAL
   // layers, streaks down the fall line, dark wet gullies and paler ribs, cracks. Illustrative.
   float lay = saturate((toneR - 0.5)*2.0 + 0.5), jt = smoothstep(0.08, 0.0, abs(S8K::vnoise(float3(pm.xy/5.5, pm.z/9.0)) - 0.5)) * smoothstep(0.45, 0.62, S8K::fbm(pm/24.0, 2)*1.33);
-  float v = lerp(0.58, 1.34, lay) * (1.0 + 2.0*pBri) * lerp(0.48, 1.36, saturate(0.5 + 1.5*pRib)) * lerp(1.0, 0.75, jt);
+  float v = lerp(0.58, 1.34, lay) * (1.0 + (S8K_ROCKSCAN ? 1.1 : 2.0)*pBri) * (S8K_ROCKSCAN ? lerp(0.66, 1.22, saturate(0.5 + 1.5*pRib)) : lerp(0.48, 1.36, saturate(0.5 + 1.5*pRib))) * lerp(1.0, 0.75, jt);
   float gr = dot(rock, float3(0.33,0.34,0.33)); rock = lerp(rock, gr.xxx * lerp(float3(1.02,1.0,0.98), float3(1.09,1.0,0.89), lay), 0.70) * clamp(v, 0.30, 1.9) * 0.88;
 #endif
 }
@@ -339,11 +340,11 @@ float3 Nsnow = WorldN;
 if (snow < 0.99)
 { // Joints and broken blocks of photographed rock, far larger than life because one picture point is 1 to 2 m here. Light and shade only: no height and no snow is changed, the colour stays ours. ILLUSTRATIVE, not this mountain's rock.
   float3 w = pow(abs(N8), 4.0); w /= w.x + w.y + w.z; float3 g = float3(0,0,0); float tone = 1.0;
-  const float tile[3] = { 700.0, 230.0, 330.0 }, amp[3] = { 0.9, 0.5, 1.0 }, seed[3] = { 1.0, 5.0, 9.0 };
+  const float tile[3] = { 700.0, 230.0, 330.0 }, amp[3] = { 0.95, 0.35, 1.15 }, seed[3] = { 1.0, 5.0, 9.0 }; const float2 dip[3] = { float2(0.93,0.37), float2(0.88,-0.47), float2(0.97,0.24) };
   for (int k = 0; k < 3; k++) {
     float lod = log2(1.1 * 2048.0 / tile[k]), a = amp[k] * (0.35 + 0.65*smoothstep(0.34, 0.62, S8K::fbm(pm/(2.2*tile[k]) + seed[k], 3)*1.14)), mean = k == 2 ? 0.973 : 0.788; float4 rx, ry, rz;
-    if (k == 2) { rx = S8K::scan(ScanB, ScanBSampler, float2(pm.y,-pm.z)/tile[k], seed[k], lod); ry = S8K::scan(ScanB, ScanBSampler, float2(pm.x,-pm.z)/tile[k], seed[k]+3.0, lod); rz = S8K::scan(ScanB, ScanBSampler, pm.xy/tile[k], seed[k]+6.0, lod); }
-    else        { rx = S8K::scan(ScanA, ScanASampler, float2(pm.y,-pm.z)/tile[k], seed[k], lod); ry = S8K::scan(ScanA, ScanASampler, float2(pm.x,-pm.z)/tile[k], seed[k]+3.0, lod); rz = S8K::scan(ScanA, ScanASampler, pm.xy/tile[k], seed[k]+6.0, lod); }
+    if (k == 2) { rx = S8K::scan(ScanB, ScanBSampler, float2(pm.y,-pm.z)/tile[k], seed[k], lod, dip[k]); ry = S8K::scan(ScanB, ScanBSampler, float2(pm.x,-pm.z)/tile[k], seed[k]+3.0, lod, dip[k]); rz = S8K::scan(ScanB, ScanBSampler, pm.xy/tile[k], seed[k]+6.0, lod, dip[k]); }
+    else        { rx = S8K::scan(ScanA, ScanASampler, float2(pm.y,-pm.z)/tile[k], seed[k], lod, dip[k]); ry = S8K::scan(ScanA, ScanASampler, float2(pm.x,-pm.z)/tile[k], seed[k]+3.0, lod, dip[k]); rz = S8K::scan(ScanA, ScanASampler, pm.xy/tile[k], seed[k]+6.0, lod, dip[k]); }
     g += a * float3(w.y*ry.x + w.z*rz.x, w.x*rx.x + w.z*rz.y, -w.x*rx.y - w.y*ry.y);
     float2 s = w.x*rx.zw + w.y*ry.zw + w.z*rz.zw; tone *= clamp(1.0 + a*(1.5*(s.x/mean - 1.0) + 0.9*(s.y - 0.5)), 0.25, 1.6);
   }

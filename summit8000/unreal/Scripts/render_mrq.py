@@ -419,8 +419,10 @@ def main():
             cam = make_camera(shot)
             assert les.save_current_level(), "save failed"
             seq_path = make_fly_sequence(shot[0], cam)
-            add_job(queue, shot, seq_path, state["out"])
-            if os.environ.get("S8K_DEPTH", "1") == "1":
+            only = os.environ.get("S8K_DEPTH_ONLY") == "1"           # the depth of frames saved from a broken part (Tools/film_parts.py)
+            if not only:
+                add_job(queue, shot, seq_path, state["out"])
+            if only or os.environ.get("S8K_DEPTH", "1") == "1":
                 add_job(queue, shot, seq_path, state["out"], depth=True)
             SHOTS[:] = [shot]
         else:
