@@ -20,6 +20,23 @@ struct S8K {
                      lerp(hash(i+float3(0,1,1)),hash(i+float3(1,1,1)),f.x),f.y),f.z);
   }
   static float fbm(float3 p, int oct){ float a=0.5, s=0.0; for(int i=0;i<oct;i++){ s+=a*vnoise(p); p*=2.03; a*=0.5; } return s; }
+#if S8K_DETAIL
+  // Snow finer than the 2.5 m ground, for the light only (no height is changed): runnels down the fall line, wind ridges, low humps and a few broken steps of mixed size, each in patches. ILLUSTRATIVE, not data. a: weights of the two vertical planes, st: 1 on steep ground.
+  static float crest(float q){ q = 2.0*q - 1.0; return 1.0 - sqrt(q*q + 0.03); }
+  static float3 bend(float3 p){ return p + 60.0*(float3(fbm(p/61.0,3), fbm(p/61.0+17.3,3), fbm(p/61.0+41.9,3)) - 0.44); }
+  static float run(float3 q, float2 a, float w, float l, float k){ return a.x*crest(vnoise(float3(q.y/w, q.z/(w*l), k))) + a.y*crest(vnoise(float3(q.x/w, q.z/(w*l), k+5.0))); }
+  static float snowH(float3 p, float2 a, float st){
+    float3 q = bend(p); float2 w = float2(0.94*q.x + 0.34*q.y, 0.94*q.y - 0.34*q.x);
+    float m1 = smoothstep(0.42,0.64,fbm(p/210.0,3)*1.14), m2 = smoothstep(0.42,0.62,fbm(p/95.0+7.0,3)*1.14), m3 = smoothstep(0.44,0.64,fbm(p/48.0+3.0,3)*1.14);
+    float h = st*(1.3*m1*run(q,a,19.0,6.0,1.0) + 0.70*m2*run(q,a,8.3,6.0,2.0) + 0.28*m3*run(q,a,4.1,4.0,3.0));
+    h += (1.0-0.5*st)*((1.0-m2)*0.60*crest(vnoise(float3(w.x/30.0,w.y/9.5,p.z/22.0))) + (1.0-m3)*0.30*crest(vnoise(float3(w.x/13.0+9.0,w.y/4.6,p.z/11.0))));
+    h += 2.6*fbm(q/37.0+5.0,5); float t = fbm(float3(q.xy/50.0+2.0, q.z/70.0+2.0),3);
+    h += 0.55*smoothstep(0.38,0.43,t)*smoothstep(0.50,0.66,fbm(p/55.0+34.0,2)*1.33) + 0.65*smoothstep(0.50,0.55,t)*smoothstep(0.50,0.66,fbm(p/55.0+45.0,2)*1.33);
+    return h; }
+  static float snowTone(float3 p, float2 a, float st){
+    float3 q = bend(p); float s = a.x*fbm(float3(q.y/5.5,q.z/120.0,8.0),3) + a.y*fbm(float3(q.x/5.5,q.z/120.0,9.0),3);
+    return 1.0 - 0.07*smoothstep(0.46,0.56,fbm(float3(q.xy/70.0+31.0,q.z/110.0+31.0),5)) + 0.08*(fbm(float3(q.xy/9.0,q.z/15.0),3)*1.14-0.5) - 0.10*st*smoothstep(0.50,0.66,s*1.14); }
+#endif
 };
 float3 pm = WorldPos / 100.0;                 // metres
 float alt = pm.z;
@@ -260,6 +277,11 @@ N = normalize(N - steepR * lerp(0.85, 0.42, snow) * ribG);
 #endif
 //                 // illustrative rib relief, lighting only
 WorldN = normalize(N - (S8K_REAL ? 0.45 : 1.0) * snow * lerp(1.0, lerp(lerp(0.40, 0.18, smoothstep(0.75, 0.90, slope)), 0.85, 1.0 - smoothstep(180.0, 380.0, length(pm.xy))), pw) * sg);          // the finer ground has runnels of its own
+#if S8K_DETAIL
+if (snow > 0.01)
+{ float e = 1.2, h0 = S8K::snowH(pm, aw, steepW); float3 dg = float3(S8K::snowH(pm+float3(e,0,0),aw,steepW), S8K::snowH(pm+float3(0,e,0),aw,steepW), S8K::snowH(pm+float3(0,0,e),aw,steepW)) - h0; dg /= e; dg -= dot(dg,N)*N;
+  WorldN = normalize(N - snow * S8K_DETAIL_AMOUNT * dg); col *= lerp(1.0, S8K::snowTone(pm, aw, steepW), snow * S8K_DETAIL_AMOUNT); }
+#endif
 float3 Nsnow = WorldN;
 #if S8K_MEGASCANS
 {
@@ -491,7 +513,7 @@ def build_material(log):
     cu.set_editor_property("inputs", ins)
     code = TERRAIN_HLSL.replace("#if S8K_MEGASCANS", "#if S8K_MEGASCANS" if mega else "#if 0")
     code = code.replace("//@GEOLOGY@\n", "" if c.PEAK == "everest" else geology_hlsl(log))
-    cu.set_editor_property("code", "#define S8K_REAL %d\n#define S8K_ALL %s\n" % (has_real, "1.0" if has_real else "pw") + "#define S8K_PATCH %d\n#define S8K_EDGE %.4f\n" % (has_patch, float(os.environ.get("S8K_EDGE", "0.015"))) + "#define S8K_EVEREST %d\n#define S8K_MEGASCANS %d\n#define S8K_GLACIER %d\n#define S8K_FINE %d\n#define S8K_VEG %d\n#define S8K_SNOWLINE %.1f\n" % (
+    cu.set_editor_property("code", "#define S8K_REAL %d\n#define S8K_ALL %s\n" % (has_real, "1.0" if has_real else "pw") + "#define S8K_DETAIL %d\n#define S8K_DETAIL_AMOUNT %.2f\n" % (has_real and float(os.environ.get("S8K_DETAIL", "0")) > 0, float(os.environ.get("S8K_DETAIL", "0"))) + "#define S8K_PATCH %d\n#define S8K_EDGE %.4f\n" % (has_patch, float(os.environ.get("S8K_EDGE", "0.015"))) + "#define S8K_EVEREST %d\n#define S8K_MEGASCANS %d\n#define S8K_GLACIER %d\n#define S8K_FINE %d\n#define S8K_VEG %d\n#define S8K_SNOWLINE %.1f\n" % (
         1 if c.PEAK == "everest" else 0, 1 if mega else 0, 1 if has_gl else 0, 1 if has_fine else 0, 0 if (c.terrain_meta()["lon0"] < 78.0 and c.PEAK != "nanga-parbat") else 1, snowline_m()) + code)
     wn = unreal.CustomOutput()
     wn.set_editor_property("output_name", "WorldN")
