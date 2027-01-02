@@ -395,7 +395,7 @@ def tick(dt):
         if not sub.is_rendering():
             files = sorted(os.listdir(state["out"]))
             log("files: %s" % files)
-            finish("OK" if any(f.endswith(".exr" if MASK else ".png") for f in files) else "FAILED (no images written)")
+            finish("OK" if any(f.endswith(".exr" if MASK or os.environ.get("S8K_DEPTH_ONLY") == "1" else ".png") for f in files) else "FAILED (no images written)")
     except Exception:
         log(traceback.format_exc())
         finish("FAILED")
