@@ -28,3 +28,11 @@ Percent of clearly dark ground that is in shadow / of clearly bright ground that
 Limits: dark rock can look like shadow. The satellite picture was straightened with a coarse ground, so edges on steep walls may be some 15 m out. Height differences under about 20 m cannot be judged.
 
 Contains modified Copernicus Sentinel data 2021, 2023, 2024 and 2026.
+
+## Kangchenjunga: the broad folds of the lower face (2 Jan 2027)
+
+View of the low sun picture (15 October, from the south-east). The light and shade of the lower face was worked out from the ground model alone and with our added relief.
+
+- The folds are in the ground model, not in what we added: pattern likeness 0.98. At 45 to 250 m width the model's slopes are 0.18 to 0.25, ours 0.01 to 0.03.
+- Two thirds of that face (67 %) has no 8 m measurement and is filled from the 30 m Copernicus ground. The broad shape there is measured, but coarsely: relief of 8 to 20 m width is half as strong as on the 8 m cells (0.08 against 0.17). That is why the folds look smooth and round.
+- Left as they are. Finer relief on the filled cells would be illustrative, not measured.
