@@ -252,6 +252,20 @@ def test_the_line_lies_on_the_filmed_ground():
             if q: z = np.concatenate([P[:, 2] for P, _ in v.pieces]) * 1000; assert len(z) == len(q["line"]) and abs(z - [k[3] for k in q["line"]]).max() < .11, n
     finally: o.Terrain.repaired = was
 
+def test_the_pointer_and_the_summit_dot():
+    """wide films: the thin line of "Approximate, not mapped" never crosses the route, and leads to a dash; the summit's dot is white in its middle although the line ends there"""
+    import json, make_camera as m
+    for n in share([n for n, q in json.load(open("films.json", encoding="utf-8")).items() if q["approx"]]):
+        c, _ = m.build(json.load(open(f"shots/{n}.json", encoding="utf-8")), "16x9"); p = json.load(open(f"shots/{n}-16x9-plan.json", encoding="utf-8")); r = p["route"]; v = o.Overlay(dict(c, width=960, height=540), p)
+        for t in np.arange(r["start"] + r["draw_seconds"] + .3, r["end"] - .4, 2.5):
+            i = int(t * 24); v.leader = None; a = np.asarray(v.frame(i)); k = o.Camera(c["frames"][i], c["space"], 960, 540)
+            if v._dot: x, y = v._dot[0] / 2, v._dot[1] / 2; assert a[int(y), int(x), :3].min() > 235, (n, float(t), "dot", a[int(y), int(x)])
+            if not v.leader: continue
+            x1, y1, x2, y2 = v.leader; D = math.hypot(x2 - x1, y2 - y1); f = min(.5, 4 / D); x1, y1 = x1 + (x2 - x1) * f, y1 + (y2 - y1) * f
+            for P, s in v.pieces:
+                x, y, ok = k.project(P); g = (v._vis(k, P, s) & ok); g = g[1:] & g[:-1]; X, Y, U, V = x[:-1][g], y[:-1][g], x[1:][g], y[1:][g]
+                A, B = (x2 - x1) * (Y - y1) - (y2 - y1) * (X - x1), (x2 - x1) * (V - y1) - (y2 - y1) * (U - x1); C, E = (U - X) * (y1 - Y) - (V - Y) * (x1 - X), (U - X) * (y2 - Y) - (V - Y) * (x2 - X); assert not ((A * B < 0) & (C * E < 0)).any(), (n, float(t), "the pointer crosses the route")
+
 def test_two_names_close_together():
     """single pictures: two tops a few pixels apart get two plates that do not touch"""
     import picture as pc

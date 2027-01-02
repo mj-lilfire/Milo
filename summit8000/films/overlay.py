@@ -276,7 +276,7 @@ class Overlay:
     def frame(self, i):
         t = i / self.fps; S = 2; W, H, u = self.W, self.H, self.u
         c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), W, H)
-        c.t = t; self._cl = self._cloud_mask(i); im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn = []
+        c.t = t; self._cl = self._cloud_mask(i); im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); self.drawn = []; self._dot = None
         r = self.plan.get("route"); q = self.plan.get("summit_label"); self.held = []; self.extra = 0          # extra: neighbours' names, which do not use up one of the four places
         for k in (self.plan.get("neighbours", []) if r else []): self._neighbour(d, c, k, t, S)          # first, so that every other label keeps off it
         if q and r and r["start"] < t <= q["start"]: k_ = len(self.drawn), len(self.held); self._labels(ImageDraw.Draw(Image.new("RGBA", im.size)), c, 0, self.total, S, None, summit=q["text"]); del self.drawn[k_[0]:]; self.extra += len(self.held) - k_[1]          # the summit's name is still to come: keep its place free, so that nothing has to move for it
@@ -284,6 +284,7 @@ class Overlay:
         if r:
             a = fade(t, r["start"], r["end"]); f = min(max((t - r["start"]) / r["draw_seconds"], 0), 1); f = f * f * (3 - 2 * f)
             if a > 0: self._route(d, c, a, f * self.total, S)
+            if getattr(self, "_dot", None): x, y, z, A, w_ = self._dot; d.ellipse([x - z, y - z, x + z, y + z], fill=(255, 255, 255, A), outline=(12, 16, 26, A), width=w_)          # the summit's dot lies on top of the line, not under its last dash
         k = self.plan.get("title")
         if k and k["start"] < t < k["end"]: self._title(im, c, k, fade(t, k["start"], k["end"], k.get("reveal", 2.5), 1.3), i, S)
         for k in self.plan.get("captions", []):
@@ -429,17 +430,17 @@ class Overlay:
 
     def _plan_label(self, lines, f, S):
         """one place for "Approximate, not mapped" for the whole time it is up: beside the ridge in the sky or over far country if there is such a place, on the mountain itself last. Sets the spot on the line, the side, the gap and the rise, which then stay"""
-        d = ImageDraw.Draw(Image.new("RGBA", (self.W * S, self.H * S))); r = self.plan["route"]; x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; m = 10 * self.u * S; w, h = max(d.textlength(q, font=f) for q in lines), f.size * 1.25 * len(lines); keep = self.drawn, self.held, self.extra, getattr(self, "_cl", None); M = []; q = self.plan.get("summit_label")
+        d = ImageDraw.Draw(Image.new("RGBA", (self.W * S, self.H * S))); r = self.plan["route"]; x0, y0, x1, y1 = [v * S for v in safe_box(self.W, self.H)]; m = 10 * self.u * S; w, h = max(d.textlength(q, font=f) for q in lines), f.size * 1.25 * len(lines); keep = self.drawn, self.held, self.extra, getattr(self, "_cl", None); M, M_ = [], []; q = self.plan.get("summit_label")
         for t in np.linspace(r["start"] + .45 * r["draw_seconds"], r["end"] - .3, 21):
             i = min(int(t * self.fps), len(self.cam["frames"]) - 1); c = Camera(self.cam["frames"][i], self.cam.get("space", "local"), self.W, self.H); c.t = t; self._cl = self._cloud_mask(i); self.drawn, self.held, self.extra = [], [], 0; k = min((t - r["start"]) / r["draw_seconds"], 1); up = k * k * (3 - 2 * k) * self.total
             for n in self.plan.get("neighbours", []): self._neighbour(d, c, n, t, S)
             if q: self._labels(d, c, 0, self.total, S, None, summit=q["text"])
-            held = self.held + [tuple(v * S for v in self._caption(Image.new("L", (1, 1)), k_, 1, S, measure=True)) for k_ in self.plan.get("captions", []) if k_["kind"] in ("note", "faint") and "x" in k_ and k_["start"] < t < k_["end"]]; P, far, ink = [], [], []
+            held = self.held + [tuple(v * S for v in self._caption(Image.new("L", (1, 1)), k_, 1, S, measure=True)) for k_ in self.plan.get("captions", []) if k_["kind"] in ("note", "faint") and "x" in k_ and k_["start"] < t < k_["end"]]; P, far, ink = [], [], []; lines_ = []
             for n, (Q, s) in enumerate(self.pieces):
-                x, y, ok = c.project(Q); on = (self._vis(c, Q, s) | bool(r.get("hidden"))) & ok & (x * S > x0) & (x * S < x1) & (y * S > y0) & (y * S < y1) & self._clear(x, y); ink.append(np.c_[x, y][ok] * S)
+                x, y, ok = c.project(Q); on = (self._vis(c, Q, s) | bool(r.get("hidden"))) & ok & (x * S > x0) & (x * S < x1) & (y * S > y0) & (y * S < y1) & self._clear(x, y); ink.append(np.c_[x, y][ok] * S); lines_.append((n, x * S, y * S, on, s))
                 if n >= self.solid: P.append(np.c_[x, y][on] * S); far.append(s[on])
             P, far = np.concatenate(P), np.concatenate(far)
-            if len(P): e = self.pieces[-1][0][len(self.pieces[-1][0]) // 2]; M.append((P, far, np.concatenate(ink), held, *self._mass(c, float(np.hypot(*(e - c.p)[:2])), far=True), up))
+            if len(P): e = self.pieces[-1][0][len(self.pieces[-1][0]) // 2]; M.append((P, far, np.concatenate(ink), held, *self._mass(c, float(np.hypot(*(e - c.p)[:2])), far=True), up)); M_.append(lines_)
         self.drawn, self.held, self.extra, self._cl = keep; best = None
         if not M: return
         far = np.concatenate([k[1] for k in M]); a, b = np.percentile(far, (0, 100))
@@ -462,7 +463,27 @@ class Overlay:
                         if not up_: continue
                         cost = cost / up_ + 40 * hits + gap / 60 + abs(dy) * .4 + abs(z - .5) * 4 + 6 * max(0, .7 - up_ / len(M))
                         if best is None or cost < best[0]: best = (cost, pin, sd, gap, dy)
-        if best: self._pin, self._al = float(best[1]), (-1, *best[2:]); self._planned = self._pin, self._al
+        if best: self._pin, self._al = float(best[1]), (-1, *best[2:]); self._tip = self._leader_tip(M, M_, best, w, h, m, S); self._planned = self._pin, self._al, self._tip
+
+    def _leader_tip(self, M, lines, best, w, h, m, S):
+        """the dash to which the label's thin line leads, as (piece, distance along the route): the nearest one that it reaches without crossing the route at any moment; then it stays at this dash"""
+        _, pin, sd, gap, dy = best; C = []; A = []
+        for n in range(self.solid, len(self.pieces)):
+            s = self.pieces[n][1]; u = self._even(n); on = .42 if self.sure[n - self.solid] == "weak" else .6
+            for j in range(int(np.floor(u[0])), int(np.ceil(u[-1])) + 1):
+                if u[0] <= j + on / 2 <= u[-1]: C.append((n, float(np.interp(j + on / 2, u, s))))
+        if not C: return None
+        cost = np.zeros(len(C)); used = 0
+        for (P, fr, ink, held, mass, back, up), L in zip(M, lines):
+            j = int(np.abs(fr - pin).argmin())
+            if up < pin or abs(fr[j] - pin) > .15: continue
+            used += 1; ax = P[j, 0] + sd * gap * self.u * S - sd * m; ay = P[j, 1] + dy * h; seg = [(x[:-1], y[:-1], x[1:], y[1:], on[1:] & on[:-1]) for _n, x, y, on, _s in L]; X0, Y0, X1, Y1, G = (np.concatenate(k) for k in zip(*seg)); X0, Y0, X1, Y1 = X0[G], Y0[G], X1[G], Y1[G]
+            for i, (n, s_) in enumerate(C):
+                _n, x, y, on, s = next(k for k in L if k[0] == n); tx, ty = np.interp(s_, s, x), np.interp(s_, s, y)
+                if s_ > up or not on[int(np.abs(s - s_).argmin())]: cost[i] += 2000; continue
+                D = math.hypot(tx - ax, ty - ay); k = 1 - min(.5, 7 * self.u * S / max(D, 1)); bx, by = ax + (tx - ax) * k, ay + (ty - ay) * k          # up to just short of the dash itself
+                o1, o2 = ((bx - ax) * (Y - ay) - (by - ay) * (X - ax) for X, Y in ((X0, Y0), (X1, Y1))); o3, o4 = ((X1 - X0) * (Y - Y0) - (Y1 - Y0) * (X - X0) for X, Y in ((ax, ay), (bx, by))); cost[i] += D / (self.u * S) + 1000 * bool(((o1 * o2 < 0) & (o3 * o4 < 0)).any())
+        return C[int(cost.argmin())] if used else None
 
     def _approx_label(self, d, c, a, upto, S):
         """No dashed line without its label: this is drawn by the overlay itself, not by the plan. Its place is kept free from the start, but it appears only once the line has reached the spot it points to"""
@@ -476,9 +497,9 @@ class Overlay:
         if self.plan_label and hasattr(c, "t") and getattr(self, "_al", None) is None: self._plan_label(lines, f, S)
         caps = [tuple(v * S for v in self._caption(Image.new("L", (1, 1)), k, 1, S, measure=True)) for k in self.plan.get("captions", []) if k["kind"] in ("note", "faint") and "x" in k and k["start"] < c.t < k["end"]] if hasattr(c, "t") else []     # whatever was drawn before, keep off these
         if getattr(self, "_planned", None):
-            self._pin, self._al = self._planned                       # a moment in which the spot is hidden does not change the plan
-            self.approx_at = self._pin
-            if upto < self._pin: return                               # the line is not there yet: nothing to place, nothing to keep free
+            self._pin, self._al, self._tip = self._planned                       # a moment in which the spot is hidden does not change the plan
+            self.approx_at = max(self._pin, self._tip[1] if self._tip else 0)
+            if upto < self.approx_at: return                               # the line is not there yet: nothing to place, nothing to keep free
         pin = getattr(self, "_pin", None)                             # once chosen, the label keeps to one place on the mountain, not to a share of the visible line, which jumps when a ridge hides a part
         for t in ((-1,) if pin is not None else ()) + (.5, .35, .65, .2, .8):
             at = int(np.abs(far - pin).argmin()) if t < 0 else int(t * (len(L) - 1)); px, py = L[at]
@@ -493,11 +514,14 @@ class Overlay:
         if best is None: raise RuntimeError("no room for the 'Approximate, not mapped' label: change the camera")
         _, *self._al, B, px, py, at = best; self._al = tuple(self._al); A = int(255 * a); self.held.append(B)
         self._pin = pin if self._al[0] < 0 else float(far[at]); self.approx_at = self._pin          # distance along the line of the spot it points to
+        if getattr(self, "_planned", None) and self._tip:
+            n, s_ = self._tip; P, s = self.pieces[n]; x, y, ok = c.project(P); i = int(np.abs(s - s_).argmin()); self.approx_at = max(self._pin, s_)
+            if (self._vis(c, P, s)[i] or self.plan["route"].get("hidden")) and ok[i] and self._clear(x, y)[i]: px, py = float(np.interp(s_, s, x)) * S, float(np.interp(s_, s, y)) * S
         if upto < self.approx_at: return
         if hasattr(c, "t") and upto < self.total:                 # half a second to appear, counted from the moment the line gets there
             q = self.plan["route"]; k = self.approx_at / self.total; g = .5 - math.sin(math.asin(1 - 2 * k) / 3); w_ = min(max((c.t - q["start"] - g * q["draw_seconds"]) / .5, 0), 1); a *= w_; A = int(255 * a)
         self.approx_label = tuple(v / S for v in B); self.drawn.append(("approximate", self.approx_label))
-        d.rounded_rectangle(B, radius=8 * self.u * S, fill=(8, 10, 16, int(175 * a))); d.line([(px, py), (B[0] if self._al[1] > 0 else B[2], (B[1] + B[3]) / 2)], fill=(255, 255, 255, int(200 * a)), width=max(1, int(2.2 * self.u * S)))
+        d.rounded_rectangle(B, radius=8 * self.u * S, fill=(8, 10, 16, int(175 * a))); self.leader = (px / S, py / S, (B[0] if self._al[1] > 0 else B[2]) / S, (B[1] + B[3]) / 2 / S); d.line([(px, py), (B[0] if self._al[1] > 0 else B[2], (B[1] + B[3]) / 2)], fill=(255, 255, 255, int(200 * a)), width=max(1, int(2.2 * self.u * S)))
         for n, q in enumerate(lines): d.text((B[0] + m, B[1] + m + lh * n), q, font=f, fill=(255, 214, 150, A), anchor="la")
 
     def _cloud_mask(self, i):
@@ -610,6 +634,7 @@ class Overlay:
             A = int(255 * a); d.rounded_rectangle(B, radius=8 * self.u * S, fill=(8, 10, 16, int(165 * a)))
             d.line([(x, y), ((x, by + h + m) if spot == "above" else (bx - m, by + h * .5)) if spot in ("above", "above right") else (bx - m if sd == 1 or spot else bx + w + m, by + h * .5)], fill=(255, 255, 255, int(190 * a)), width=max(1, int(2.2 * self.u * S)))
             q = 9 * self.u * S; ring = max(1, int(4 * self.u * S))
+            if summit is not None and a > 0 and not cp["estimated"]: self._dot = (x, y, q, A, max(1, ring // 2))
             if cp["estimated"]: d.ellipse([x - q, y - q, x + q, y + q], outline=(255, 255, 255, A), width=ring)
             else: d.ellipse([x - q, y - q, x + q, y + q], fill=(255, 255, 255, A), outline=(12, 16, 26, A), width=max(1, ring // 2))
             d.text((bx, by + (h if not alt else h * .98) * (.72 if not alt else .40)), cp["name"], font=f1, fill=(255, 255, 255, A), anchor="ls")
@@ -663,7 +688,8 @@ class Overlay:
         if measure: return self.boxes.pop(kind)
         ink = tuple(k["ink"]) if "ink" in k else (255, 250, 242) if kind == "height" else (255, 255, 255)
         if kind == "height" and k.get("shade") == "letters":        # on sky or cloud: only a close shadow in the shape of the letters, never a patch
-            m = Image.new("L", im.size, 0); e = ImageDraw.Draw(m); tracked(e, (mid, y), lines[0], f, tr, int(190 * a), "m"); m = m.filter(ImageFilter.GaussianBlur(f.size / 12)); im.alpha_composite(Image.merge("RGBA", [Image.new("L", im.size, q) for q in (10, 14, 26)] + [m]))
+            m = Image.new("L", im.size, 0); e = ImageDraw.Draw(m); tracked(e, (mid, y), lines[0], f, tr, int(190 * a), "m"); 
+            for blur, up in ((.55, 2.0), (1 / 12, 1.0)): z = m.filter(ImageFilter.GaussianBlur(f.size * blur)).point(lambda v: min(int(170 * a) if up > 1 else 255, int(v * up))); im.alpha_composite(Image.merge("RGBA", [Image.new("L", im.size, q) for q in (10, 14, 26)] + [z]))          # wide and soft, then close: readable on sunlit cloud too
         elif kind == "height" and "ink" not in k:                  # a soft shade so white numbers read over snow
             m = Image.new("L", (im.width // 4, im.height // 4), 0); e = ImageDraw.Draw(m); e.rounded_rectangle([(mid - w / 2 - p) / 4, (y - f.size) / 4, (mid + w / 2 + p) / 4, (y + p * .5) / 4], radius=int(f.size / 8), fill=int(105 * a))
             m = m.filter(ImageFilter.GaussianBlur(f.size / 7)).resize(im.size, Image.BILINEAR); im.alpha_composite(Image.merge("RGBA", [Image.new("L", im.size, q) for q in (10, 14, 26)] + [m]))

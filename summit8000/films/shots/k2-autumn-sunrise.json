@@ -1,0 +1,112 @@
+{
+ "id": "k2-autumn-sunrise",
+ "peak": "k2",
+ "route": "k2-abruzzi",
+ "summit": [
+  35.881372,
+  76.513134
+ ],
+ "summit_m": 8607,
+ "fps": 24,
+ "seconds": 28,
+ "title_until": 8.0,
+ "sun": [
+  {
+   "t": 0,
+   "azimuth": 118.4,
+   "height": 3.5
+  },
+  {
+   "t": 28,
+   "azimuth": 119.7,
+   "height": 5.0
+  }
+ ],
+ "cloud": "a sea of cloud as in the finished K2 film",
+ "keys": [
+  {
+   "t": 0,
+   "bearing": 177.5,
+   "km": 13.35,
+   "alt": 7180,
+   "look": [
+    -0.1,
+    0,
+    8105
+   ],
+   "hfov": {
+    "16x9": 31,
+    "9x16": 20.5
+   },
+   "look_9x16": [
+    -0.07,
+    0,
+    7620
+   ]
+  },
+  {
+   "t": 7.8,
+   "bearing": 178.5,
+   "km": 12.15,
+   "alt": 7320,
+   "look": [
+    -0.1,
+    0,
+    8105
+   ],
+   "hfov": {
+    "16x9": 31,
+    "9x16": 20.5
+   },
+   "look_9x16": [
+    -0.07,
+    0,
+    7620
+   ]
+  },
+  {
+   "t": 20.5,
+   "bearing": 186.5,
+   "km": 13.3,
+   "alt": 8650,
+   "look": [
+    0.45,
+    -1.75,
+    7260
+   ],
+   "hfov": {
+    "16x9": 46,
+    "9x16": 27.5
+   },
+   "look_9x16": [
+    0.35,
+    -1.75,
+    6560
+   ]
+  },
+  {
+   "t": 28,
+   "bearing": 188.5,
+   "km": 12.9,
+   "alt": 8800,
+   "look": [
+    0.45,
+    -1.8,
+    7260
+   ],
+   "hfov": {
+    "16x9": 46,
+    "9x16": 27.5
+   },
+   "look_9x16": [
+    0.35,
+    -1.8,
+    6540
+   ]
+  }
+ ],
+ "sun_stands_for": "21 November, rising",
+ "one_piece_from": 15,
+ "nearest_rock_km": 4,
+ "least_sky": 0.03
+}
