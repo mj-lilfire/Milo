@@ -19,7 +19,29 @@ smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - 
 lerp = lambda a, b, t: a + (b - a) * t
 ext = json.load(open(G + "../../terrain/unreal/%s_unreal.json" % P))["extentKm"] * 1000.0; geo = json.load(open(G + "../research/geology_units.json", encoding="utf-8"))[P]["dip"]
 sat = np.asarray(Image.open(G + P + "_sat%s.png" % DRY))[..., 3].astype(np.float32) / 255
+BLOCKS = os.environ.get("S8K_BLOCKS", "1") == "1"                            # broken rock in flat faces, angular edges of the snow
 SOFT = P == "dhaulagiri"                                                   # all from 30 m data: less, or the smooth surface shows even stripes
+
+
+def cells(N, S, size, seed, turn, long=1.5):
+    """Rock breaks along joints into blocks with flat faces: for every spot its block's middle (in cells of the grid) and three steady random numbers of that block. Blocks are `size` metres wide and `long` times as long, straight across the bearing `turn`."""
+    y, x = np.indices((N, N), dtype=np.float32); ca, sa = math.cos(turn), math.sin(turn); u, v = (x * ca + y * sa) * S / size, (-x * sa + y * ca) * S / (size * long); rng = np.random.default_rng(seed); J = np.float32(rng.random((512, 512, 5))); iu, iv = np.floor(u).astype(np.int32), np.floor(v).astype(np.int32)
+    best = np.full((N, N), 1e9, np.float32); bu, bv = np.zeros_like(best), np.zeros_like(best); who = np.zeros((N, N, 2), np.int32)
+    for i in (-1, 0, 1):
+        for k in (-1, 0, 1):
+            a, b = (iu + i) % 512, (iv + k) % 512; pu, pv = iu + i + 0.1 + 0.8 * J[a, b, 0], iv + k + 0.1 + 0.8 * J[a, b, 1]; q = (u - pu) ** 2 + (v - pv) ** 2; m = q < best; best = np.where(m, q, best); bu, bv = np.where(m, pu, bu), np.where(m, pv, bv); who[m] = np.stack([a, b], -1)[m]
+    U, V = bu * size / S, bv * size * long / S; k = J[who[..., 0], who[..., 1], 2:]; return np.float32(U * ca - V * sa), np.float32(U * sa + V * ca), np.float32(k)
+
+
+def faces(N, S, size, seed, turn):
+    """Every block a flat face with its own height and lean: steps between them, metres, spread about 1."""
+    mx, my, k = cells(N, S, size, seed, turn); y, x = np.indices((N, N), dtype=np.float32); return np.float32(1.5 * (k[..., 0] - 0.5) * 2 + ((x - mx) * (k[..., 1] - 0.5) + (y - my) * (k[..., 2] - 0.5)) * S / size * 2.6)
+
+
+def angular(d, S, where, turn):
+    """The edge of the snow follows the blocks: inside a block it is nearly all snow or all rock, so edges are broken and straight instead of round."""
+    for size, seed, much in ((13.0, 5, 0.55), (6.5, 6, 0.60)): mx, my, _ = cells(len(d), S, size, seed, turn + 0.3 * (seed - 5)); d = np.float32(d + where * much * (cv2.remap(d, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) - d))
+    return d
 
 
 def build(base, S, seed):
@@ -62,6 +84,8 @@ def build(base, S, seed):
     some = lambda m, w, a, b: smooth(a, b, norm(noise(m), w)); L1, L2 = norm(beds(24.0, 160.0, 1), 120), norm(beds(9.5, 60.0, 2), 60)
     ledge = (np.tanh(1.3 * L1) * some(60, 400, -0.4, 1.0) + 0.6 * np.tanh(1.4 * L2) * some(35, 250, -0.3, 1.0)) * (0.3 if SOFT else 1)
     r = steep * (0.55 + 0.45 * wild) * (-1.15 * np.clip(g1, -1.7, 2.8) - 1.20 * np.clip(g2, -1.7, 2.8) - 0.60 * np.clip(g3, -1.7, 2.8) + 1.15 * ledge + 1.35 * tooth) + (1 - steep) * 0.15 * tooth
+    turn = br + 0.35
+    if BLOCKS: r = r - 0.35 * steep * tooth + steep * (0.55 + 0.45 * wild) * (1.10 * faces(N, S, 27.0, 7, turn) + 0.85 * faces(N, S, 14.0, 8, turn + 0.5))
     r = np.float32(r - gs(r, 55)) * (0.6 if SOFT else 1)
     # snow: the satellite's share, put where this ground holds it
     t = np.float32((ax + ext / 2) / ext * 4096 - 0.5); f = np.clip(cv2.remap(sat, *np.meshgrid(t, t), cv2.INTER_CUBIC), 0, 1); plain = some(140, 900, -0.25, 0.55); share = np.clip(lerp(0.25, 0.70, plain) * gs(f, 9) + lerp(0.75, 0.30, plain) * gs(f, 34), 0, 1);          # plain: large walls of bare rock and large sheets of snow, as the satellite has them, with little fine pattern
@@ -75,6 +99,8 @@ def build(base, S, seed):
     d = np.float32(np.where(share > 0.985, np.maximum(d, 0.6), np.where(share < 0.006, np.minimum(d, -0.6), d)))
     for on, least in ((True, 45.0), (False, 30.0)):                                       # crumbs look like sprinkled rice: leave them out
         m = np.uint8((d > 0) == on); _, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8); big = np.bincount(lab.ravel(), plain.ravel(), len(st)) / np.maximum(st[:, 4], 1); small = st[:, 4] * S * S < least * (1 + 14 * big); small[0] = False; d = np.where(small[lab], -0.3 if on else 0.3, d)
+    if BLOCKS: d = angular(np.float32(d), S, steep * np.clip(1.5 - np.abs(d), 0, 1), turn)
+    if BLOCKS: d = np.float32(d - 0.9 * np.clip(gs(d > 0, 60) - gs(share, 60), -0.15, 0.15) * (np.abs(d) < 0.6))
     d = np.float32(d); snow = smooth(-0.16, 0.16, d); say("snow: satellite %.2f%%, placed %.2f%%, worst 100 m stretch %.0f points" % (100 * f.mean(), 100 * snow.mean(), 100 * abs(gs(snow - f, 50)).max()))
     # snow lies smooth: it fills the small relief; on steep snow shallow runnels stay, and the wind leaves low ridges
     wind = streaks(np.float32(0.94) + 0.25 * np.float32(np.tanh(norm(noise(60), 400))), np.float32(0.34) * np.ones_like(base) + 0.3 * np.float32(np.tanh(norm(noise(60), 400))), 45)
