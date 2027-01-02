@@ -37,6 +37,17 @@ struct S8K {
     float3 q = bend(p); float s = a.x*fbm(float3(q.y/5.5,q.z/120.0,8.0),3) + a.y*fbm(float3(q.x/5.5,q.z/120.0,9.0),3);
     return 1.0 - 0.07*smoothstep(0.46,0.56,fbm(float3(q.xy/70.0+31.0,q.z/110.0+31.0),5)) + 0.08*(fbm(float3(q.xy/9.0,q.z/15.0),3)*1.14-0.5) - 0.10*st*smoothstep(0.50,0.66,s*1.14); }
 #endif
+#if S8K_ROCKSCAN
+  // Photographed rock (Tools/rock_scan.py) laid in six-sided cells, each shifted and turned a little, so nothing repeats. Returns slope across, slope down, crack shade, height.
+  static float2 h2(float2 c, float k){ return frac(sin(float2(dot(c, float2(127.1,311.7)) + 74.7*k, dot(c, float2(269.5,183.3)) + 41.3*k)) * 43758.5453); }
+  static float4 cell(Texture2D T, SamplerState Q, float2 u, float2 c, float k, float lod){
+    float a = (h2(c, k).x - 0.5)*0.7, cs = cos(a), sn = sin(a); float4 q = T.SampleLevel(Q, float2(cs*u.x - sn*u.y, sn*u.x + cs*u.y) + h2(c, k+1.0), lod); float2 g = (q.rg - 0.5)*4.0;
+    return float4(cs*g.x + sn*g.y, -sn*g.x + cs*g.y, q.b, q.a); }
+  static float4 scan(Texture2D T, SamplerState Q, float2 u, float k, float lod){
+    float2 s = float2(u.x + 0.57735*u.y, 1.1547*u.y) * 1.3, b = floor(s), f = s - b; float z = 1.0 - f.x - f.y, o = step(z, 0.0), o2 = 2.0*o - 1.0;
+    float3 w = pow(saturate(float3(-z*o2, o - f.y*o2, o - f.x*o2)), 6.0); w /= w.x + w.y + w.z;
+    return w.x*cell(T,Q,u,b+float2(o,o),k,lod) + w.y*cell(T,Q,u,b+float2(o,1.0-o),k,lod) + w.z*cell(T,Q,u,b+float2(1.0-o,o),k,lod); }
+#endif
 };
 float3 pm = WorldPos / 100.0;                 // metres
 float alt = pm.z;
@@ -324,6 +335,21 @@ float3 Nsnow = WorldN;
   rough = saturate(rough + rockAmt * (0.5 - lum) * 0.25);
 }
 #endif
+#if S8K_ROCKSCAN
+if (snow < 0.99)
+{ // Joints and broken blocks of photographed rock, far larger than life because one picture point is 1 to 2 m here. Light and shade only: no height and no snow is changed, the colour stays ours. ILLUSTRATIVE, not this mountain's rock.
+  float3 w = pow(abs(N8), 4.0); w /= w.x + w.y + w.z; float3 g = float3(0,0,0); float tone = 1.0;
+  const float tile[3] = { 700.0, 230.0, 330.0 }, amp[3] = { 0.9, 0.5, 1.0 }, seed[3] = { 1.0, 5.0, 9.0 };
+  for (int k = 0; k < 3; k++) {
+    float lod = log2(1.1 * 2048.0 / tile[k]), a = amp[k] * (0.35 + 0.65*smoothstep(0.34, 0.62, S8K::fbm(pm/(2.2*tile[k]) + seed[k], 3)*1.14)), mean = k == 2 ? 0.973 : 0.788; float4 rx, ry, rz;
+    if (k == 2) { rx = S8K::scan(ScanB, ScanBSampler, float2(pm.y,-pm.z)/tile[k], seed[k], lod); ry = S8K::scan(ScanB, ScanBSampler, float2(pm.x,-pm.z)/tile[k], seed[k]+3.0, lod); rz = S8K::scan(ScanB, ScanBSampler, pm.xy/tile[k], seed[k]+6.0, lod); }
+    else        { rx = S8K::scan(ScanA, ScanASampler, float2(pm.y,-pm.z)/tile[k], seed[k], lod); ry = S8K::scan(ScanA, ScanASampler, float2(pm.x,-pm.z)/tile[k], seed[k]+3.0, lod); rz = S8K::scan(ScanA, ScanASampler, pm.xy/tile[k], seed[k]+6.0, lod); }
+    g += a * float3(w.y*ry.x + w.z*rz.x, w.x*rx.x + w.z*rz.y, -w.x*rx.y - w.y*ry.y);
+    float2 s = w.x*rx.zw + w.y*ry.zw + w.z*rz.zw; tone *= clamp(1.0 + a*(1.5*(s.x/mean - 1.0) + 0.9*(s.y - 0.5)), 0.25, 1.6);
+  }
+  g -= dot(g, N)*N; float ra = 1.0 - snow; WorldN = normalize(WorldN - ra * 0.6 * S8K_ROCKSCAN_AMOUNT * g); col *= lerp(1.0, tone, ra * min(S8K_ROCKSCAN_AMOUNT, 1.0));
+}
+#endif
 return float4(col, rough);
 """
 
@@ -510,10 +536,15 @@ def build_material(log):
         ci = unreal.CustomInput()
         ci.set_editor_property("input_name", nm)
         ins.append(ci)
+    scan = float(os.environ.get("S8K_ROCKSCAN", "0")) if has_real else 0.0       # photographed rock relief, test only (Tools/rock_scan.py)
+    for nm in ("ScanA", "ScanB") if scan > 0 else ():
+        ci = unreal.CustomInput()
+        ci.set_editor_property("input_name", nm)
+        ins.append(ci)
     cu.set_editor_property("inputs", ins)
     code = TERRAIN_HLSL.replace("#if S8K_MEGASCANS", "#if S8K_MEGASCANS" if mega else "#if 0")
     code = code.replace("//@GEOLOGY@\n", "" if c.PEAK == "everest" else geology_hlsl(log))
-    cu.set_editor_property("code", "#define S8K_REAL %d\n#define S8K_ALL %s\n" % (has_real, "1.0" if has_real else "pw") + "#define S8K_DETAIL %d\n#define S8K_DETAIL_AMOUNT %.2f\n" % (has_real and float(os.environ.get("S8K_DETAIL", "0")) > 0, float(os.environ.get("S8K_DETAIL", "0"))) + "#define S8K_PATCH %d\n#define S8K_EDGE %.4f\n" % (has_patch, float(os.environ.get("S8K_EDGE", "0.015"))) + "#define S8K_EVEREST %d\n#define S8K_MEGASCANS %d\n#define S8K_GLACIER %d\n#define S8K_FINE %d\n#define S8K_VEG %d\n#define S8K_SNOWLINE %.1f\n" % (
+    cu.set_editor_property("code", "#define S8K_REAL %d\n#define S8K_ALL %s\n" % (has_real, "1.0" if has_real else "pw") + "#define S8K_DETAIL %d\n#define S8K_DETAIL_AMOUNT %.2f\n" % (has_real and float(os.environ.get("S8K_DETAIL", "0")) > 0, float(os.environ.get("S8K_DETAIL", "0"))) + "#define S8K_ROCKSCAN %d\n#define S8K_ROCKSCAN_AMOUNT %.2f\n" % (scan > 0, scan) + "#define S8K_PATCH %d\n#define S8K_EDGE %.4f\n" % (has_patch, float(os.environ.get("S8K_EDGE", "0.015"))) + "#define S8K_EVEREST %d\n#define S8K_MEGASCANS %d\n#define S8K_GLACIER %d\n#define S8K_FINE %d\n#define S8K_VEG %d\n#define S8K_SNOWLINE %.1f\n" % (
         1 if c.PEAK == "everest" else 0, 1 if mega else 0, 1 if has_gl else 0, 1 if has_fine else 0, 0 if (c.terrain_meta()["lon0"] < 78.0 and c.PEAK != "nanga-parbat") else 1, snowline_m()) + code)
     wn = unreal.CustomOutput()
     wn.set_editor_property("output_name", "WorldN")
@@ -526,6 +557,11 @@ def build_material(log):
         to.set_editor_property("texture", ms_tex)
         to.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL if kind == "normal"
                                else unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+        mel.connect_material_expressions(to, "", cu, nm)
+    for i, nm in enumerate(("ScanA", "ScanB") if scan > 0 else ()):
+        to = mel.create_material_expression(mat, unreal.MaterialExpressionTextureObject, -1100, 1900 + 180 * i)
+        to.set_editor_property("texture", import_texture(log, "rock_scan_%s.png" % nm[-1].lower(), "T_Rock" + nm, unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP))
+        to.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
         mel.connect_material_expressions(to, "", cu, nm)
     mel.connect_material_expressions(wp, "", cu, "WorldPos")
     mel.connect_material_expressions(nrm, "", cu, "N")

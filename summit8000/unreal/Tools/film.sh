@@ -5,7 +5,7 @@
 # S8K_FLY_SECONDS (24), S8K_DEPTH (1). The sky is whatever Tools/look_test.sh or apply_sky.py last set.
 cd "$(dirname "$0")/.." || exit 2
 ROOT=$(pwd -W 2>/dev/null || pwd); UE="C:/Users/matth/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe"
-FREE=$(df -BG /c | tail -1 | awk '{print int($4)}'); [ "$FREE" -lt ${S8K_MIN_FREE_GB:-95} ] && { echo "only $FREE GB free; not rendering"; exit 1; }
+FREE=$(python -c "import shutil,os;print(int(min(shutil.disk_usage(d).free for d in ('C:/',os.getcwd()))/2**30))"); [ "$FREE" -lt ${S8K_MIN_FREE_GB:-95} ] && { echo "only $FREE GB free; not rendering"; exit 1; }
 export S8K_PEAK=$1 S8K_FLY=1 S8K_CLEAN=1 S8K_PATHTRACE=1 S8K_SAMPLES=${S8K_SAMPLES:-48} MSYS_NO_PATHCONV=1
 if [ -n "$S8K_CAMERA_FILE" ]; then      # stops if the plan and the scene do not share a map centre; moves Lhotse's camera into the Everest level
   SHOT=$(basename "$S8K_CAMERA_FILE" | sed 's/-\(16x9\|9x16\)-camera.json//'); PLAN=$(python -c "import json,sys;print(json.load(open('../films/shots/'+sys.argv[1]+'.json',encoding='utf-8'))['peak'])" "$SHOT") || { echo "STOPPED: no film plan found for $SHOT"; exit 1; }

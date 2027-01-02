@@ -34,7 +34,7 @@ if __name__ == "__main__":
         h = have(); lo = next((i for i in range(END) if i not in h), END)
         if lo >= END: break
         if os.path.exists("Generated/STOP_FILM"): say("stopped by request at frame", lo); sys.exit(3)
-        if shutil.disk_usage("C:/").free < 64e9: say("disk low, stopped at frame", lo); sys.exit(4)
+        if min(shutil.disk_usage(d).free for d in ("C:/", os.getcwd())) < 64e9: say("disk low, stopped at frame", lo); sys.exit(4)
         a = max(0, lo - 1); b = min(END, (lo // PART + 1) * PART); part = "%s_part_%04d_%d" % (S["name"], a, int(time.time()) % 100000); before = vs()
         say("sky:", bash("bash Tools/wait_for_app.sh; bash Tools/sky_only.sh " + S["peak"], S8K_CLOUD_T0=S.get("t0", 0) + a / 24.0, **SKY).strip()[-160:].replace("\n", " "))
         r = bash("bash Tools/wait_for_app.sh; bash Generated/film_plain.sh %s %s" % (S["peak"], part), **{**SKY, **dict(S8K_ANIMATE_SUN=1 if S.get("animateSun") else 0, S8K_CAMERA_FILE=os.path.abspath(S["camera"]).replace("\\", "/"), S8K_RES="%dx%d" % (S.get("width", 3840), S.get("height", 2160)),

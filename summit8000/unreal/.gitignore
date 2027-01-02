@@ -34,3 +34,6 @@ Megascans/
 
 # Every peak level holds a 4033 Landscape and rebuilds from the scripts
 Content/Maps/*.umap
+# Free photographed surfaces (CC0), kept on this PC only; sources in SourceData/polyhaven/SOURCES.md
+/SourceData/polyhaven/
+/Content/PolyHaven/
